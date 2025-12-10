@@ -1393,6 +1393,75 @@ func getMonitorFormulaQuerySchema() *schema.Schema {
 						},
 					},
 				},
+				"apm_metrics_query": {
+					Type:        schema.TypeList,
+					Optional:    true,
+					MaxItems:    5,
+					Description: "The APM metrics query using formulas and functions.",
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							"data_source": {
+								Type:             schema.TypeString,
+								Required:         true,
+								ValidateDiagFunc: validators.ValidateEnumValue(datadogV1.NewMonitorFormulaAndFunctionApmMetricDataSourceFromValue),
+								Description:      "The data source for APM metrics queries.",
+							},
+							"stat": {
+								Type:             schema.TypeString,
+								Required:         true,
+								ValidateDiagFunc: validators.ValidateEnumValue(datadogV1.NewMonitorFormulaAndFunctionApmMetricStatFromValue),
+								Description:      "Statistic to compute for an APM metric query.",
+							},
+							"name": {
+								Type:        schema.TypeString,
+								Required:    true,
+								Description: "Name of the query for use in formulas.",
+							},
+							"service": {
+								Type:        schema.TypeString,
+								Optional:    true,
+								Description: "APM service.",
+							},
+							"operation_name": {
+								Type:        schema.TypeString,
+								Optional:    true,
+								Description: "Name of operation on service.",
+							},
+							"resource_name": {
+								Type:        schema.TypeString,
+								Optional:    true,
+								Description: "APM resource name.",
+							},
+							"resource_hash": {
+								Type:        schema.TypeString,
+								Optional:    true,
+								Description: "Hash of the resource name that can be used to identify the resource instead of the resource name.",
+							},
+							"query_filter": {
+								Type:        schema.TypeString,
+								Optional:    true,
+								Description: "Query filter to apply to the APM metric query.",
+							},
+							"group_by": {
+								Type:        schema.TypeList,
+								Optional:    true,
+								Description: "List of tags to group by.",
+								Elem:        &schema.Schema{Type: schema.TypeString},
+							},
+							"span_kind": {
+								Type:        schema.TypeString,
+								Optional:    true,
+								Description: "Span kind.",
+							},
+							"operation_mode": {
+								Type:             schema.TypeString,
+								Optional:         true,
+								ValidateDiagFunc: validators.ValidateEnumValue(datadogV1.NewMonitorFormulaAndFunctionApmMetricOperationModeFromValue),
+								Description:      "Operation mode used for aggregate operation values.",
+							},
+						},
+					},
+				},
 			},
 		},
 	}
@@ -1665,6 +1734,22 @@ func buildMonitorStruct(d utils.Resource) (*datadogV1.Monitor, *datadogV1.Monito
 							panic(fmt.Sprintf("variables.data_jobs_query[%d]: expected a map/object but got invalid type", i))
 						}
 						monitorVariables = append(monitorVariables, *buildMonitorFormulaAndFunctionDataJobsQuery(queryMap))
+					}
+				}
+				if query, ok := m["apm_metrics_query"]; ok {
+					queries, ok := query.([]interface{})
+					if !ok {
+						panic("variables.apm_metrics_query: expected a list but got invalid type")
+					}
+					for i, q := range queries {
+						if q == nil {
+							continue
+						}
+						queryMap, ok := q.(map[string]interface{})
+						if !ok {
+							panic(fmt.Sprintf("variables.apm_metrics_query[%d]: expected a map/object but got invalid type", i))
+						}
+						monitorVariables = append(monitorVariables, *buildMonitorFormulaAndFunctionApmMetricsQuery(queryMap))
 					}
 				}
 				o.SetVariables(monitorVariables)
@@ -2333,6 +2418,40 @@ func buildMonitorFormulaAndFunctionDataJobsQuery(data map[string]interface{}) *d
 	return &definition
 }
 
+func buildMonitorFormulaAndFunctionApmMetricsQuery(data map[string]interface{}) *datadogV1.MonitorFormulaAndFunctionQueryDefinition {
+	name := getRequiredString(data, "name", "apm_metrics_query")
+	dataSource := datadogV1.MonitorFormulaAndFunctionApmMetricDataSource(getRequiredString(data, "data_source", "apm_metrics_query"))
+	stat := datadogV1.MonitorFormulaAndFunctionApmMetricStat(getRequiredString(data, "stat", "apm_metrics_query"))
+
+	apmMetricsQuery := datadogV1.NewMonitorFormulaAndFunctionApmMetricQueryDefinition(dataSource, name, stat)
+	if v, ok := getOptionalString(data, "service"); ok {
+		apmMetricsQuery.SetService(v)
+	}
+	if v, ok := getOptionalString(data, "operation_name"); ok {
+		apmMetricsQuery.SetOperationName(v)
+	}
+	if v, ok := getOptionalString(data, "resource_name"); ok {
+		apmMetricsQuery.SetResourceName(v)
+	}
+	if v, ok := getOptionalString(data, "resource_hash"); ok {
+		apmMetricsQuery.SetResourceHash(v)
+	}
+	if v, ok := getOptionalString(data, "query_filter"); ok {
+		apmMetricsQuery.SetQueryFilter(v)
+	}
+	if v := getOptionalStringSlice(data, "group_by"); v != nil {
+		apmMetricsQuery.SetGroupBy(v)
+	}
+	if v, ok := getOptionalString(data, "span_kind"); ok {
+		apmMetricsQuery.SetSpanKind(v)
+	}
+	if v, ok := getOptionalString(data, "operation_mode"); ok {
+		apmMetricsQuery.SetOperationMode(datadogV1.MonitorFormulaAndFunctionApmMetricOperationMode(v))
+	}
+	definition := datadogV1.MonitorFormulaAndFunctionApmMetricQueryDefinitionAsMonitorFormulaAndFunctionQueryDefinition(apmMetricsQuery)
+	return &definition
+}
+
 // Use CustomizeDiff to do monitor validation
 func resourceDatadogMonitorCustomizeDiff(ctx context.Context, diff *schema.ResourceDiff, meta interface{}) error {
 	if diff.NewValueKnown("type") && diff.NewValueKnown("variables") {
@@ -2575,6 +2694,11 @@ func updateMonitorState(d *schema.ResourceData, meta interface{}, m *datadogV1.M
 			}
 		} else if m.GetType() == datadogV1.MonitorType("data-jobs alert") {
 			terraformVariables := buildTerraformDataJobsMonitorVariables(*variables)
+			if err := d.Set("variables", terraformVariables); err != nil {
+				return diag.FromErr(err)
+			}
+		} else if m.GetType() == datadogV1.MonitorType("apm-metric alert") {
+			terraformVariables := buildTerraformApmMetricMonitorVariables(*variables)
 			if err := d.Set("variables", terraformVariables); err != nil {
 				return diag.FromErr(err)
 			}
@@ -3219,6 +3343,55 @@ func buildTerraformDataJobsQuery(def *datadogV1.MonitorFormulaAndFunctionDataJob
 		terraformQuery["monitor_options"] = []map[string]interface{}{terraformMonitorOptions}
 	}
 	return terraformQuery
+}
+
+func buildTerraformApmMetricMonitorVariables(datadogVariables []datadogV1.MonitorFormulaAndFunctionQueryDefinition) []map[string]interface{} {
+	queries := []map[string]interface{}{}
+	for _, query := range datadogVariables {
+		def := query.MonitorFormulaAndFunctionApmMetricQueryDefinition
+		if def == nil {
+			continue
+		}
+		terraformQuery := map[string]interface{}{}
+		if dataSource, ok := def.GetDataSourceOk(); ok {
+			terraformQuery["data_source"] = dataSource
+		}
+		if stat, ok := def.GetStatOk(); ok {
+			terraformQuery["stat"] = stat
+		}
+		if name, ok := def.GetNameOk(); ok {
+			terraformQuery["name"] = name
+		}
+		if service, ok := def.GetServiceOk(); ok {
+			terraformQuery["service"] = service
+		}
+		if operationName, ok := def.GetOperationNameOk(); ok {
+			terraformQuery["operation_name"] = operationName
+		}
+		if resourceName, ok := def.GetResourceNameOk(); ok {
+			terraformQuery["resource_name"] = resourceName
+		}
+		if resourceHash, ok := def.GetResourceHashOk(); ok {
+			terraformQuery["resource_hash"] = resourceHash
+		}
+		if queryFilter, ok := def.GetQueryFilterOk(); ok {
+			terraformQuery["query_filter"] = queryFilter
+		}
+		if groupBy, ok := def.GetGroupByOk(); ok {
+			terraformQuery["group_by"] = groupBy
+		}
+		if spanKind, ok := def.GetSpanKindOk(); ok {
+			terraformQuery["span_kind"] = spanKind
+		}
+		if operationMode, ok := def.GetOperationModeOk(); ok {
+			terraformQuery["operation_mode"] = operationMode
+		}
+		queries = append(queries, terraformQuery)
+	}
+	terraformVariables := []map[string]interface{}{{"apm_metrics_query": queries}}
+
+	log.Printf("[INFO] apm-metric variables: %+v", terraformVariables)
+	return terraformVariables
 }
 
 func resourceDatadogMonitorRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
