@@ -1,0 +1,20 @@
+resource "datadog_feature_flag" "example" {
+  key                  = "checkout-implementation"
+  name                 = "Checkout implementation"
+  description          = "Definition managed by Terraform; targeting managed separately."
+  value_type           = "STRING"
+  distribution_channel = "SERVER"
+  require_approval     = true
+  tags                 = ["team:checkout"]
+
+  variants = {
+    control = {
+      name  = "Control"
+      value = jsonencode("original")
+    }
+    treatment = {
+      name  = "Treatment"
+      value = jsonencode("updated")
+    }
+  }
+}

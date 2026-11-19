@@ -1,0 +1,336 @@
+package fwprovider
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+
+	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
+	"github.com/google/uuid"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
+	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setdefault"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
+	"github.com/hashicorp/terraform-plugin-framework/types"
+
+	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/utils"
+	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/validators"
+)
+
+var (
+	_ resource.ResourceWithConfigure      = &featureFlagResource{}
+	_ resource.ResourceWithImportState    = &featureFlagResource{}
+	_ resource.ResourceWithValidateConfig = &featureFlagResource{}
+	_ resource.ResourceWithModifyPlan     = &featureFlagResource{}
+)
+
+type featureFlagResource struct {
+	Api  featureFlagsAPI
+	Auth context.Context
+}
+
+func NewFeatureFlagResource() resource.Resource { return &featureFlagResource{} }
+func (r *featureFlagResource) Metadata(_ context.Context, _ resource.MetadataRequest, resp *resource.MetadataResponse) {
+	resp.TypeName = "feature_flag"
+}
+func (r *featureFlagResource) Configure(_ context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
+	if req.ProviderData == nil {
+		return
+	}
+	p, ok := req.ProviderData.(*FrameworkProvider)
+	if !ok {
+		resp.Diagnostics.AddError("Unexpected Resource Configure Type", fmt.Sprintf("Expected *FrameworkProvider, got %T.", req.ProviderData))
+		return
+	}
+	r.Api = p.DatadogApiInstances.GetFeatureFlagsApiV2()
+	r.Auth = p.Auth
+}
+func (r *featureFlagResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
+	resp.Schema = schema.Schema{Description: "Manages a Datadog feature flag definition and its variants. Environment targeting is managed separately. Destroy archives the flag and can cancel linked experiments. Terraform writes require approval override when in-app approval is enabled. SDK availability and the approval requirement for UI changes are configurable. To adopt an existing flag or recover lost state without manually finding its UUID, look it up by key with the datadog_feature_flag data source and use its id in a Terraform import block targeting this resource. Import does not generate configuration: declare the intended resource configuration and review the plan before applying, because differences can update the flag. Back up state and use a shared remote backend with locking for CI.", Attributes: map[string]schema.Attribute{
+		"id":          utils.ResourceIDAttribute(),
+		"key":         schema.StringAttribute{Required: true, Description: "Stable flag key used by applications. Cannot be changed after creation. Declare a separate resource to create a new flag while keeping this flag.", Validators: []validator.String{stringvalidator.LengthAtLeast(1)}},
+		"name":        schema.StringAttribute{Required: true, Description: "Display name of the flag.", Validators: []validator.String{stringvalidator.LengthAtLeast(1)}},
+		"description": schema.StringAttribute{Optional: true, Computed: true, Default: stringdefault.StaticString(""), Description: "Description of the flag. Removing this attribute clears it."},
+		"value_type":  schema.StringAttribute{Required: true, Description: "Variant value type. Cannot be changed after creation. Declare a separate resource to create a new flag while keeping this flag.", Validators: []validator.String{validators.NewEnumValidator[validator.String](datadogV2.NewValueTypeFromValue)}},
+		"variants": schema.MapNestedAttribute{Required: true, Description: "Complete set of variants keyed by stable variant key (1–200 UTF-8 bytes). Boolean flags require one true and one false variant. Keys are sorted at creation; the initial default is true for BOOLEAN and the first key for other types.", Validators: []validator.Map{mapvalidator.SizeAtLeast(1)}, NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
+			"id":    schema.StringAttribute{Computed: true, Description: "Server UUID of the variant. Preserved during in-place edits."},
+			"name":  schema.StringAttribute{Required: true, Description: "Unique display name within the flag, at most 200 UTF-8 bytes. New empty names and clearing an existing name are unsupported."},
+			"value": schema.StringAttribute{Required: true, CustomType: jsontypes.NormalizedType{}, Description: "JSON-encoded variant value, typically jsonencode(...). JSON flags require an object. New empty STRING values and clearing a value are unsupported. Boolean values cannot change in place."},
+		}}},
+		"json_schema":          schema.StringAttribute{Optional: true, CustomType: jsontypes.NormalizedType{}, Description: "JSON schema for JSON-type variant values. Removing this attribute clears the schema. Change schema and variant values in separate applies in this POC."},
+		"tags":                 schema.SetAttribute{Optional: true, Computed: true, ElementType: types.StringType, Default: setdefault.StaticValue(types.SetValueMust(types.StringType, nil)), Description: "Complete set of tags. Removing this attribute clears tags.", Validators: []validator.Set{setvalidator.SizeAtMost(100), setvalidator.ValueStringsAre(stringvalidator.LengthAtMost(200))}},
+		"distribution_channel": schema.StringAttribute{Optional: true, Computed: true, Description: "SDK availability. When omitted, creation uses the server default and updates preserve the current availability.", Validators: []validator.String{validators.NewEnumValidator[validator.String](datadogV2.NewFeatureFlagDistributionChannelFromValue)}},
+		"require_approval":     schema.BoolAttribute{Optional: true, Computed: true, Description: "Whether UI changes to this flag require approval. When omitted, creation uses the server default and updates preserve the current setting. Terraform applies synchronously using the caller's approval override permission, even when this setting is true. Disabling approval requires approval override permission."},
+		"terraform_managed":    schema.BoolAttribute{Computed: true, Description: "Whether the API marks this flag as managed by Terraform. Creation and apply set this to true. Import and refresh are read-only; apply after import claims management. Archiving preserves the marker."},
+		"archived":             schema.BoolAttribute{Computed: true, Description: "Whether the flag is archived. Externally archived flags remain tracked; unarchive externally before updating."},
+	}}
+}
+func (r *featureFlagResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
+	var config featureFlagModel
+	resp.Diagnostics.Append(req.Config.Get(ctx, &config)...)
+	if !resp.Diagnostics.HasError() {
+		resp.Diagnostics.Append(validateFeatureFlag(ctx, &config)...)
+	}
+}
+func (r *featureFlagResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	if req.Plan.Raw.IsNull() {
+		return
+	}
+	resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("terraform_managed"), true)...)
+	if req.State.Raw.IsNull() || resp.Diagnostics.HasError() {
+		return
+	}
+	var prior, plan featureFlagModel
+	resp.Diagnostics.Append(req.State.Get(ctx, &prior)...)
+	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.Append(validateFeatureFlagIdentity(&prior, &plan)...)
+	if resp.Diagnostics.HasError() || plan.Key.IsUnknown() || plan.ValueType.IsUnknown() {
+		return
+	}
+	if plan.Variants.IsUnknown() {
+		return
+	}
+	for _, v := range plan.Variants.Elements() {
+		if v.IsUnknown() || v.IsNull() {
+			return
+		}
+	}
+	desired, ds := featureFlagVariants(ctx, &plan)
+	resp.Diagnostics.Append(ds...)
+	for _, v := range desired {
+		if v.Name.IsUnknown() || v.Value.IsUnknown() {
+			return
+		}
+	}
+	old, ds := featureFlagVariants(ctx, &prior)
+	resp.Diagnostics.Append(ds...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.Append(validateFeatureFlagTransition(&prior, &plan, old, desired)...)
+}
+
+func featureFlagID(value string, diags *diag.Diagnostics) (uuid.UUID, bool) {
+	id, err := uuid.Parse(value)
+	if err != nil || id == uuid.Nil {
+		diags.AddError("Invalid feature flag ID", "Expected a nonzero feature flag UUID.")
+		return uuid.Nil, false
+	}
+	return id, true
+}
+
+func (r *featureFlagResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	id, ok := featureFlagID(req.ID, &resp.Diagnostics)
+	if !ok {
+		return
+	}
+	flag, httpResp, err := r.Api.GetFeatureFlag(r.Auth, id)
+	if err != nil {
+		featureFlagDiagnostic(&resp.Diagnostics, "importing feature flag", httpResp, err)
+		return
+	}
+	if flag.Data.Attributes.ArchivedAt.Get() != nil {
+		resp.Diagnostics.AddError("Cannot import archived flag", "Unarchive the flag externally before importing it.")
+		return
+	}
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), id.String())...)
+}
+
+func featureFlagDiagnostic(diags *diag.Diagnostics, operation string, httpResp *http.Response, err error) {
+	if err != nil {
+		diags.Append(utils.FrameworkErrorDiag(utils.TranslateClientError(err, httpResp, "error "+operation), ""))
+	}
+}
+
+func (r *featureFlagResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
+	var plan featureFlagModel
+	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	body, ds := featureFlagCreateBody(ctx, &plan)
+	resp.Diagnostics.Append(ds...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	result, httpResp, err := r.Api.CreateFeatureFlag(r.Auth, body, *datadogV2.NewCreateFeatureFlagOptionalParameters().WithCreationSource(datadogV2.FeatureFlagCreationSource("TF")))
+	err = featureFlagMutationError(httpResp, err, http.StatusCreated)
+	if err != nil {
+		featureFlagDiagnostic(&resp.Diagnostics, "creating feature flag", httpResp, err)
+		return
+	}
+	// Resolve computed values before persisting; even malformed readback must not
+	// discard an ID already returned by a successful creation.
+	if result.Data.Id == uuid.Nil {
+		resp.Diagnostics.AddError("Missing feature flag ID", "Create returned no UUID; inspect the sandbox before retrying.")
+		return
+	}
+	plan.ID = types.StringValue(result.Data.Id.String())
+	plan.Archived = types.BoolValue(false)
+	plan.DistributionChannel = types.StringNull()
+	plan.RequireApproval = types.BoolNull()
+	plan.TerraformManaged = types.BoolValue(true)
+	variants, ds := featureFlagVariants(ctx, &plan)
+	resp.Diagnostics.Append(ds...)
+	for k, v := range variants {
+		v.ID = types.StringNull()
+		variants[k] = v
+	}
+	plan.Variants, ds = types.MapValueFrom(ctx, featureFlagVariantType, variants)
+	resp.Diagnostics.Append(ds...)
+	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
+	resp.Diagnostics.Append(flattenFeatureFlag(ctx, &plan, result.Data)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
+	r.refreshMutation(ctx, &plan, &resp.State, &resp.Diagnostics)
+}
+func (r *featureFlagResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
+	var state featureFlagModel
+	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	id, ok := featureFlagID(state.ID.ValueString(), &resp.Diagnostics)
+	if !ok {
+		return
+	}
+	result, httpResp, err := r.Api.GetFeatureFlag(r.Auth, id)
+	if httpResp != nil && httpResp.StatusCode == http.StatusNotFound {
+		resp.State.RemoveResource(ctx)
+		return
+	}
+	if err != nil {
+		featureFlagDiagnostic(&resp.Diagnostics, "reading feature flag", httpResp, err)
+		return
+	}
+	resp.Diagnostics.Append(flattenFeatureFlag(ctx, &state, result.Data)...)
+	if !resp.Diagnostics.HasError() {
+		resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
+	}
+}
+func (r *featureFlagResource) refreshMutation(ctx context.Context, state *featureFlagModel, out *tfsdk.State, diags *diag.Diagnostics) {
+	id, ok := featureFlagID(state.ID.ValueString(), diags)
+	if !ok {
+		return
+	}
+	result, httpResp, err := r.Api.GetFeatureFlag(r.Auth, id)
+	if err != nil {
+		featureFlagDiagnostic(diags, "reading feature flag after mutation (identity retained)", httpResp, err)
+		return
+	}
+	ds := flattenFeatureFlag(ctx, state, result.Data)
+	diags.Append(ds...)
+	if !ds.HasError() {
+		diags.Append(out.Set(ctx, state)...)
+	}
+}
+func (r *featureFlagResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
+	var prior, plan featureFlagModel
+	resp.Diagnostics.Append(req.State.Get(ctx, &prior)...)
+	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	id, ok := featureFlagID(prior.ID.ValueString(), &resp.Diagnostics)
+	if !ok {
+		return
+	}
+	result, httpResp, err := r.Api.GetFeatureFlag(r.Auth, id)
+	if err != nil {
+		featureFlagDiagnostic(&resp.Diagnostics, "reading feature flag before update", httpResp, err)
+		return
+	}
+	resp.Diagnostics.Append(flattenFeatureFlag(ctx, &prior, result.Data)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.Append(resp.State.Set(ctx, &prior)...)
+	if prior.Archived.ValueBool() {
+		resp.Diagnostics.AddError("Feature flag is archived", "Unarchive externally before updating, or destroy this Terraform resource.")
+		return
+	}
+	resp.Diagnostics.Append(validateFeatureFlag(ctx, &plan)...)
+	operations, ds := planFeatureFlagVariants(ctx, &prior, &plan, result.Data)
+	resp.Diagnostics.Append(ds...)
+	body, changed, ds := featureFlagUpdateBody(ctx, &prior, &plan)
+	resp.Diagnostics.Append(ds...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	for _, operation := range operations {
+		httpResp, err = r.applyVariantOperation(id, operation)
+		if err != nil {
+			featureFlagDiagnostic(&resp.Diagnostics, "updating feature flag variants", httpResp, err)
+			r.refreshMutation(ctx, &prior, &resp.State, &resp.Diagnostics)
+			return
+		}
+	}
+	if changed {
+		_, httpResp, err = r.Api.UpdateFeatureFlag(r.Auth, id, body, *datadogV2.NewUpdateFeatureFlagOptionalParameters().WithCreationSource(datadogV2.FeatureFlagCreationSource("TF")))
+		err = featureFlagMutationError(httpResp, err, http.StatusOK)
+		if err != nil {
+			featureFlagDiagnostic(&resp.Diagnostics, "updating feature flag metadata", httpResp, err)
+		}
+	}
+	r.refreshMutation(ctx, &prior, &resp.State, &resp.Diagnostics)
+}
+func (r *featureFlagResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
+	var state featureFlagModel
+	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	id, ok := featureFlagID(state.ID.ValueString(), &resp.Diagnostics)
+	if !ok {
+		return
+	}
+	current, httpResp, err := r.Api.GetFeatureFlag(r.Auth, id)
+	if httpResp != nil && httpResp.StatusCode == http.StatusNotFound {
+		return
+	}
+	if err != nil {
+		featureFlagDiagnostic(&resp.Diagnostics, "reading feature flag before archive", httpResp, err)
+		return
+	}
+	if current.Data.Attributes.ArchivedAt.Get() != nil {
+		return
+	}
+	_, httpResp, err = r.Api.ArchiveFeatureFlag(r.Auth, id, *datadogV2.NewArchiveFeatureFlagOptionalParameters().WithCreationSource(datadogV2.FeatureFlagCreationSource("TF")))
+	if httpResp != nil && httpResp.StatusCode == http.StatusNotFound {
+		return
+	}
+	err = featureFlagMutationError(httpResp, err, http.StatusOK)
+	if err != nil && (httpResp == nil || httpResp.StatusCode != http.StatusConflict) {
+		featureFlagDiagnostic(&resp.Diagnostics, "archiving feature flag", httpResp, err)
+		return
+	}
+	// A 409 is only idempotent success when a read proves archival.
+	verified, readResp, readErr := r.Api.GetFeatureFlag(r.Auth, id)
+	if readResp != nil && readResp.StatusCode == http.StatusNotFound {
+		return
+	}
+	if readErr != nil {
+		featureFlagDiagnostic(&resp.Diagnostics, "verifying feature flag archive", readResp, readErr)
+		return
+	}
+	if verified.Data.Attributes.ArchivedAt.Get() == nil {
+		if err != nil {
+			featureFlagDiagnostic(&resp.Diagnostics, "archiving feature flag", httpResp, err)
+		} else {
+			resp.Diagnostics.AddError("Archive was not confirmed", "The flag remains active. Terraform retained its identity; no hard deletion was attempted.")
+		}
+	}
+}
