@@ -42,7 +42,7 @@ var (
 )
 
 type rumRetentionFilterResource struct {
-	Api  *datadogV2.RumRetentionFiltersApi
+	Api  *datadogV2.RUMRetentionFiltersApi
 	Auth context.Context
 }
 
@@ -235,7 +235,7 @@ func (r *rumRetentionFilterResource) Create(ctx context.Context, request resourc
 		return
 	}
 
-	var resp datadogV2.RumRetentionFilterResponse
+	var resp datadogV2.RUMRetentionFilterResponse
 	err := retryRumRetentionFilterOperation(ctx, func() (*http.Response, error) {
 		var httpResp *http.Response
 		var err error
@@ -285,7 +285,7 @@ func (r *rumRetentionFilterResource) updateFilter(ctx context.Context, plan *rum
 	if diags.HasError() {
 		return diags
 	}
-	var resp datadogV2.RumRetentionFilterResponse
+	var resp datadogV2.RUMRetentionFilterResponse
 	err := retryRumRetentionFilterOperation(ctx, func() (*http.Response, error) {
 		var httpResp *http.Response
 		var err error
@@ -387,7 +387,7 @@ func (r *rumRetentionFilterResource) Delete(ctx context.Context, request resourc
 	}
 }
 
-func (r *rumRetentionFilterResource) updateState(ctx context.Context, state *rumRetentionFilterModel, resp *datadogV2.RumRetentionFilterResponse) diag.Diagnostics {
+func (r *rumRetentionFilterResource) updateState(ctx context.Context, state *rumRetentionFilterModel, resp *datadogV2.RUMRetentionFilterResponse) diag.Diagnostics {
 	var diags diag.Diagnostics
 	data := resp.GetData()
 	attributes := data.GetAttributes()
@@ -403,7 +403,7 @@ func (r *rumRetentionFilterResource) updateState(ctx context.Context, state *rum
 	return diags
 }
 
-func crossProductSamplingState(ctx context.Context, attributes datadogV2.RumRetentionFilterAttributes) (types.Object, diag.Diagnostics) {
+func crossProductSamplingState(ctx context.Context, attributes datadogV2.RUMRetentionFilterAttributes) (types.Object, diag.Diagnostics) {
 	cps, ok := attributes.GetCrossProductSamplingOk()
 	if !ok {
 		return types.ObjectNull(rumRetentionFilterCrossProductSamplingAttrTypes), nil
@@ -417,12 +417,12 @@ func crossProductSamplingState(ctx context.Context, attributes datadogV2.RumRete
 	return types.ObjectValueFrom(ctx, rumRetentionFilterCrossProductSamplingAttrTypes, model)
 }
 
-func (r *rumRetentionFilterResource) buildRumRetentionFilterCreateRequestBody(state *rumRetentionFilterModel) (*datadogV2.RumRetentionFilterCreateRequest, diag.Diagnostics) {
+func (r *rumRetentionFilterResource) buildRumRetentionFilterCreateRequestBody(state *rumRetentionFilterModel) (*datadogV2.RUMRetentionFilterCreateRequest, diag.Diagnostics) {
 	diags := diag.Diagnostics{}
 
-	attributes := datadogV2.NewRumRetentionFilterCreateAttributesWithDefaults()
+	attributes := datadogV2.NewRUMRetentionFilterCreateAttributesWithDefaults()
 	attributes.SetName(state.Name.ValueString())
-	attributes.SetEventType(datadogV2.RumRetentionFilterEventType(state.EventType.ValueString()))
+	attributes.SetEventType(datadogV2.RUMRetentionFilterEventType(state.EventType.ValueString()))
 	attributes.SetSampleRate(state.SampleRate.ValueFloat64())
 
 	if !state.Query.IsNull() {
@@ -433,8 +433,8 @@ func (r *rumRetentionFilterResource) buildRumRetentionFilterCreateRequestBody(st
 		attributes.SetEnabled(state.Enabled.ValueBool())
 	}
 
-	req := datadogV2.NewRumRetentionFilterCreateRequestWithDefaults()
-	req.Data = *datadogV2.NewRumRetentionFilterCreateDataWithDefaults()
+	req := datadogV2.NewRUMRetentionFilterCreateRequestWithDefaults()
+	req.Data = *datadogV2.NewRUMRetentionFilterCreateDataWithDefaults()
 
 	req.Data.SetType(datadogV2.RUMRETENTIONFILTERTYPE_RETENTION_FILTERS)
 	req.Data.SetAttributes(*attributes)
@@ -445,12 +445,12 @@ func (r *rumRetentionFilterResource) buildRumRetentionFilterCreateRequestBody(st
 	return req, diags
 }
 
-func (r *rumRetentionFilterResource) buildRumRetentionFilterUpdateRequestBody(ctx context.Context, state *rumRetentionFilterModel, sendCrossProductSampling bool) (*datadogV2.RumRetentionFilterUpdateRequest, diag.Diagnostics) {
+func (r *rumRetentionFilterResource) buildRumRetentionFilterUpdateRequestBody(ctx context.Context, state *rumRetentionFilterModel, sendCrossProductSampling bool) (*datadogV2.RUMRetentionFilterUpdateRequest, diag.Diagnostics) {
 	diags := diag.Diagnostics{}
-	attributes := datadogV2.NewRumRetentionFilterUpdateAttributesWithDefaults()
+	attributes := datadogV2.NewRUMRetentionFilterUpdateAttributesWithDefaults()
 
 	attributes.SetName(state.Name.ValueString())
-	attributes.SetEventType(datadogV2.RumRetentionFilterEventType(state.EventType.ValueString()))
+	attributes.SetEventType(datadogV2.RUMRetentionFilterEventType(state.EventType.ValueString()))
 	attributes.SetSampleRate(state.SampleRate.ValueFloat64())
 
 	if !state.Query.IsNull() {
@@ -470,8 +470,8 @@ func (r *rumRetentionFilterResource) buildRumRetentionFilterUpdateRequestBody(ct
 		attributes.SetCrossProductSampling(*updateCps)
 	}
 
-	req := datadogV2.NewRumRetentionFilterUpdateRequestWithDefaults()
-	req.Data = *datadogV2.NewRumRetentionFilterUpdateDataWithDefaults()
+	req := datadogV2.NewRUMRetentionFilterUpdateRequestWithDefaults()
+	req.Data = *datadogV2.NewRUMRetentionFilterUpdateDataWithDefaults()
 
 	req.Data.SetId(state.ID.ValueString())
 	req.Data.SetType(datadogV2.RUMRETENTIONFILTERTYPE_RETENTION_FILTERS)
@@ -484,13 +484,13 @@ func (r *rumRetentionFilterResource) buildRumRetentionFilterUpdateRequestBody(ct
 }
 
 // crossProductSamplingUpdate keeps only the writable fields the plan knows, so the API leaves the others as they are.
-func crossProductSamplingUpdate(ctx context.Context, planned types.Object) (*datadogV2.RumCrossProductSamplingUpdate, diag.Diagnostics) {
+func crossProductSamplingUpdate(ctx context.Context, planned types.Object) (*datadogV2.RUMCrossProductSamplingUpdate, diag.Diagnostics) {
 	var cps rumRetentionFilterCrossProductSamplingModel
 	diags := planned.As(ctx, &cps, basetypes.ObjectAsOptions{})
 	if diags.HasError() {
 		return nil, diags
 	}
-	update := datadogV2.NewRumCrossProductSamplingUpdate()
+	update := datadogV2.NewRUMCrossProductSamplingUpdate()
 	if !cps.TraceEnabled.IsNull() && !cps.TraceEnabled.IsUnknown() {
 		update.SetTraceEnabled(cps.TraceEnabled.ValueBool())
 	}
