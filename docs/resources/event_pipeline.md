@@ -30,6 +30,7 @@ Provides a Datadog event pipeline resource, which processes events that match it
 ### Read-Only
 
 - `id` (String) The ID of the event pipeline.
+- `is_read_only` (Boolean) Whether the event pipeline is read-only. This is true for Datadog-managed integration pipelines, which can't be modified.
 
 <a id="nestedatt--filter"></a>
 ### Nested Schema for `filter`
