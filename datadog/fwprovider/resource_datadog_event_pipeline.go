@@ -2,17 +2,25 @@ package fwprovider
 
 import (
 	"context"
+	"fmt"
+	"net/http"
+	"strings"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	frameworkPath "github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+
+	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/utils"
 )
 
 var (
@@ -33,6 +41,7 @@ type eventPipelineModel struct {
 	Tags        types.Set                     `tfsdk:"tags"`
 	Filter      *eventPipelineFilterModel     `tfsdk:"filter"`
 	Processors  []eventPipelineProcessorModel `tfsdk:"processors"`
+	IsReadOnly  types.Bool                    `tfsdk:"is_read_only"`
 }
 
 type eventPipelineFilterModel struct {
@@ -105,6 +114,13 @@ func (r *eventPipelineResource) Schema(_ context.Context, _ resource.SchemaReque
 				},
 			},
 			"processors": eventPipelineProcessorsAttribute(),
+			"is_read_only": schema.BoolAttribute{
+				Description: "Whether the event pipeline is read-only. This is true for Datadog-managed integration pipelines, which can't be modified.",
+				Computed:    true,
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
+			},
 		},
 	}
 }
@@ -113,21 +129,277 @@ func (r *eventPipelineResource) ImportState(ctx context.Context, request resourc
 	resource.ImportStatePassthroughID(ctx, frameworkPath.Root("id"), request, response)
 }
 
-// The lifecycle methods are implemented in ECT-6930. Until then, the resource only
-// exposes its schema so that configurations can be validated.
+func (r *eventPipelineResource) Create(ctx context.Context, request resource.CreateRequest, response *resource.CreateResponse) {
+	var plan eventPipelineModel
+	response.Diagnostics.Append(request.Plan.Get(ctx, &plan)...)
+	if response.Diagnostics.HasError() {
+		return
+	}
 
-func (r *eventPipelineResource) Create(_ context.Context, _ resource.CreateRequest, response *resource.CreateResponse) {
-	response.Diagnostics.AddError("datadog_event_pipeline is not implemented yet", "Create is not supported yet.")
+	body, diags := buildEventPipelineCreateRequest(ctx, &plan)
+	response.Diagnostics.Append(diags...)
+	if response.Diagnostics.HasError() {
+		return
+	}
+
+	eventPipelineMutex.Lock()
+	defer eventPipelineMutex.Unlock()
+
+	resp, httpResp, err := r.Api.CreateEventPipeline(r.Auth, body)
+	if err != nil {
+		response.Diagnostics.Append(eventPipelineAPIErrorDiag(err, httpResp, "error creating event pipeline"))
+		return
+	}
+
+	response.Diagnostics.Append(setEventPipelineState(ctx, &plan, resp)...)
+	if response.Diagnostics.HasError() {
+		return
+	}
+	response.Diagnostics.Append(response.State.Set(ctx, &plan)...)
 }
 
-func (r *eventPipelineResource) Read(_ context.Context, _ resource.ReadRequest, response *resource.ReadResponse) {
-	response.Diagnostics.AddError("datadog_event_pipeline is not implemented yet", "Read is not supported yet.")
+func (r *eventPipelineResource) Read(ctx context.Context, request resource.ReadRequest, response *resource.ReadResponse) {
+	var state eventPipelineModel
+	response.Diagnostics.Append(request.State.Get(ctx, &state)...)
+	if response.Diagnostics.HasError() {
+		return
+	}
+
+	resp, httpResp, err := r.Api.GetEventPipeline(r.Auth, state.ID.ValueString())
+	if err != nil {
+		if httpResp != nil && httpResp.StatusCode == http.StatusNotFound {
+			response.State.RemoveResource(ctx)
+			return
+		}
+		response.Diagnostics.Append(eventPipelineAPIErrorDiag(err, httpResp, "error retrieving event pipeline"))
+		return
+	}
+
+	response.Diagnostics.Append(setEventPipelineState(ctx, &state, resp)...)
+	if response.Diagnostics.HasError() {
+		return
+	}
+	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
 
-func (r *eventPipelineResource) Update(_ context.Context, _ resource.UpdateRequest, response *resource.UpdateResponse) {
-	response.Diagnostics.AddError("datadog_event_pipeline is not implemented yet", "Update is not supported yet.")
+func (r *eventPipelineResource) Update(ctx context.Context, request resource.UpdateRequest, response *resource.UpdateResponse) {
+	var plan eventPipelineModel
+	response.Diagnostics.Append(request.Plan.Get(ctx, &plan)...)
+	if response.Diagnostics.HasError() {
+		return
+	}
+
+	// The API replaces the whole pipeline, so the request always carries every attribute.
+	body, diags := buildEventPipelineUpdateRequest(ctx, &plan)
+	response.Diagnostics.Append(diags...)
+	if response.Diagnostics.HasError() {
+		return
+	}
+
+	eventPipelineMutex.Lock()
+	defer eventPipelineMutex.Unlock()
+
+	resp, httpResp, err := r.Api.UpdateEventPipeline(r.Auth, plan.ID.ValueString(), body)
+	if err != nil {
+		response.Diagnostics.Append(eventPipelineAPIErrorDiag(err, httpResp, "error updating event pipeline"))
+		return
+	}
+
+	response.Diagnostics.Append(setEventPipelineState(ctx, &plan, resp)...)
+	if response.Diagnostics.HasError() {
+		return
+	}
+	response.Diagnostics.Append(response.State.Set(ctx, &plan)...)
 }
 
-func (r *eventPipelineResource) Delete(_ context.Context, _ resource.DeleteRequest, response *resource.DeleteResponse) {
-	response.Diagnostics.AddError("datadog_event_pipeline is not implemented yet", "Delete is not supported yet.")
+func (r *eventPipelineResource) Delete(ctx context.Context, request resource.DeleteRequest, response *resource.DeleteResponse) {
+	var state eventPipelineModel
+	response.Diagnostics.Append(request.State.Get(ctx, &state)...)
+	if response.Diagnostics.HasError() {
+		return
+	}
+
+	eventPipelineMutex.Lock()
+	defer eventPipelineMutex.Unlock()
+
+	httpResp, err := r.Api.DeleteEventPipeline(r.Auth, state.ID.ValueString())
+	if err != nil {
+		if httpResp != nil && httpResp.StatusCode == http.StatusNotFound {
+			return
+		}
+		response.Diagnostics.Append(eventPipelineAPIErrorDiag(err, httpResp, "error deleting event pipeline"))
+	}
+}
+
+// eventPipelineConflictHint is appended to the error detail when the API answers 409 Conflict.
+const eventPipelineConflictHint = "The event pipeline was modified concurrently, in the Datadog UI or by another Terraform apply. " +
+	"Run the apply again to retry."
+
+func eventPipelineAPIErrorDiag(err error, httpResp *http.Response, msg string) diag.Diagnostic {
+	d := utils.FrameworkErrorDiag(err, msg)
+	if httpResp != nil && httpResp.StatusCode == http.StatusConflict {
+		return diag.NewErrorDiagnostic(d.Summary(), d.Detail()+"\n\n"+eventPipelineConflictHint)
+	}
+	return d
+}
+
+// eventPipelineRequestAttributes holds the attributes shared by the create and update requests.
+type eventPipelineRequestAttributes struct {
+	Name        string
+	IsEnabled   *bool
+	Description *string
+	Filter      *datadogV2.EventPipelineFilter
+	Tags        []string
+	Processors  []datadogV2.EventPipelineProcessor
+}
+
+// expandEventPipelineAttributes converts the plan to request attributes. Null optional
+// attributes are omitted, which resets them server-side; empty values set by the user
+// (`description = ""`, `tags = []`, `processors = []`) are sent as such.
+func expandEventPipelineAttributes(ctx context.Context, m *eventPipelineModel) (eventPipelineRequestAttributes, diag.Diagnostics) {
+	var diags diag.Diagnostics
+	out := eventPipelineRequestAttributes{
+		Name:        m.Name.ValueString(),
+		IsEnabled:   m.IsEnabled.ValueBoolPointer(),
+		Description: m.Description.ValueStringPointer(),
+	}
+	if m.Filter != nil {
+		out.Filter = &datadogV2.EventPipelineFilter{Query: m.Filter.Query.ValueStringPointer()}
+	}
+	if !m.Tags.IsNull() && !m.Tags.IsUnknown() {
+		tags := []string{}
+		diags.Append(m.Tags.ElementsAs(ctx, &tags, false)...)
+		out.Tags = tags
+	}
+	if m.Processors != nil {
+		processors, d := expandEventPipelineProcessors(ctx, m.Processors)
+		diags.Append(d...)
+		out.Processors = processors
+	}
+	return out, diags
+}
+
+func buildEventPipelineCreateRequest(ctx context.Context, m *eventPipelineModel) (datadogV2.EventPipelineCreateRequest, diag.Diagnostics) {
+	a, diags := expandEventPipelineAttributes(ctx, m)
+	attributes := datadogV2.NewEventPipelineCreateAttributes(a.Name)
+	attributes.IsEnabled = a.IsEnabled
+	attributes.Description = a.Description
+	attributes.Filter = a.Filter
+	attributes.Tags = a.Tags
+	attributes.Processors = a.Processors
+	data := datadogV2.NewEventPipelineCreateData(*attributes, datadogV2.EVENTPIPELINETYPE_EVENT_PIPELINE)
+	return *datadogV2.NewEventPipelineCreateRequest(*data), diags
+}
+
+func buildEventPipelineUpdateRequest(ctx context.Context, m *eventPipelineModel) (datadogV2.EventPipelineUpdateRequest, diag.Diagnostics) {
+	a, diags := expandEventPipelineAttributes(ctx, m)
+	attributes := datadogV2.NewEventPipelineUpdateAttributes(a.Name)
+	attributes.IsEnabled = a.IsEnabled
+	attributes.Description = a.Description
+	attributes.Filter = a.Filter
+	attributes.Tags = a.Tags
+	attributes.Processors = a.Processors
+	data := datadogV2.NewEventPipelineUpdateData(*attributes, m.ID.ValueString(), datadogV2.EVENTPIPELINETYPE_EVENT_PIPELINE)
+	return *datadogV2.NewEventPipelineUpdateRequest(*data), diags
+}
+
+// setEventPipelineState overwrites m with the pipeline returned by the API. m holds the
+// prior plan or state on entry: it decides whether an empty API value is stored as null
+// (the attribute was omitted) or as an empty value (the user set it to empty).
+func setEventPipelineState(ctx context.Context, m *eventPipelineModel, resp datadogV2.EventPipelineResponse) diag.Diagnostics {
+	var diags diag.Diagnostics
+	data := resp.Data
+	attributes := data.Attributes
+
+	if d := eventPipelineUnsupportedProcessorsDiag(data.Id, attributes.Processors); d != nil {
+		diags.Append(d)
+		return diags
+	}
+	if err := utils.CheckForUnparsed(resp); err != nil {
+		diags.AddError("response contains unparsed object", err.Error())
+		return diags
+	}
+
+	processors, d := flattenEventPipelineProcessors(ctx, attributes.Processors)
+	diags.Append(d...)
+	tags, d := eventPipelineOptionalStringSet(ctx, attributes.Tags, m.Tags)
+	diags.Append(d...)
+	if diags.HasError() {
+		return diags
+	}
+
+	m.ID = types.StringValue(data.Id)
+	m.Name = types.StringValue(attributes.Name)
+	m.IsEnabled = types.BoolValue(attributes.IsEnabled)
+	m.IsReadOnly = types.BoolValue(attributes.IsReadOnly)
+	m.Description = eventPipelineOptionalString(attributes.Description, m.Description)
+	m.Tags = tags
+	m.Filter = eventPipelineOptionalFilter(attributes.Filter, m.Filter)
+	m.Processors = eventPipelineOptionalProcessors(processors, m.Processors)
+	return diags
+}
+
+// The helpers below map empty API values to null unless the prior value was set, so that
+// omitted optional attributes don't produce a perpetual diff.
+
+func eventPipelineOptionalString(v string, prior types.String) types.String {
+	if v == "" && prior.IsNull() {
+		return types.StringNull()
+	}
+	return types.StringValue(v)
+}
+
+func eventPipelineOptionalStringSet(ctx context.Context, v []string, prior types.Set) (types.Set, diag.Diagnostics) {
+	if len(v) == 0 && prior.IsNull() {
+		return types.SetNull(types.StringType), nil
+	}
+	elements := make([]attr.Value, 0, len(v))
+	for _, s := range v {
+		elements = append(elements, types.StringValue(s))
+	}
+	return types.SetValue(types.StringType, elements)
+}
+
+func eventPipelineOptionalFilter(v datadogV2.EventPipelineFilter, prior *eventPipelineFilterModel) *eventPipelineFilterModel {
+	query := v.GetQuery()
+	if query == "" && prior == nil {
+		return nil
+	}
+	return &eventPipelineFilterModel{Query: types.StringValue(query)}
+}
+
+func eventPipelineOptionalProcessors(v []eventPipelineProcessorModel, prior []eventPipelineProcessorModel) []eventPipelineProcessorModel {
+	if len(v) == 0 {
+		if prior == nil {
+			return nil
+		}
+		return []eventPipelineProcessorModel{}
+	}
+	return v
+}
+
+// eventPipelineUnsupportedProcessorsDiag returns an error naming the pipeline when it holds
+// processors this resource can't represent, such as VRL processors added in the UI.
+func eventPipelineUnsupportedProcessorsDiag(pipelineID string, processors []datadogV2.EventPipelineProcessor) diag.Diagnostic {
+	var unsupported []string
+	for i, p := range processors {
+		if p.GetActualInstance() != nil {
+			continue
+		}
+		processorType := "unknown"
+		if raw, ok := p.UnparsedObject.(map[string]interface{}); ok {
+			if t, ok := raw["type"].(string); ok && t != "" {
+				processorType = t
+			}
+		}
+		unsupported = append(unsupported, fmt.Sprintf("index %d (type %q)", i, processorType))
+	}
+	if len(unsupported) == 0 {
+		return nil
+	}
+	return diag.NewErrorDiagnostic("Unsupported event pipeline processor",
+		fmt.Sprintf("Event pipeline %q contains processors whose type isn't supported by the datadog_event_pipeline resource: %s. "+
+			"VRL processors and nested pipelines can't be managed with Terraform. "+
+			"Remove these processors from the pipeline in Datadog, or stop managing this pipeline with Terraform.",
+			pipelineID, strings.Join(unsupported, ", ")))
 }
