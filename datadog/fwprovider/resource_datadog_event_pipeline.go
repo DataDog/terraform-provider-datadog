@@ -26,12 +26,13 @@ type eventPipelineResource struct {
 }
 
 type eventPipelineModel struct {
-	ID          types.String              `tfsdk:"id"`
-	Name        types.String              `tfsdk:"name"`
-	IsEnabled   types.Bool                `tfsdk:"is_enabled"`
-	Description types.String              `tfsdk:"description"`
-	Tags        types.Set                 `tfsdk:"tags"`
-	Filter      *eventPipelineFilterModel `tfsdk:"filter"`
+	ID          types.String                  `tfsdk:"id"`
+	Name        types.String                  `tfsdk:"name"`
+	IsEnabled   types.Bool                    `tfsdk:"is_enabled"`
+	Description types.String                  `tfsdk:"description"`
+	Tags        types.Set                     `tfsdk:"tags"`
+	Filter      *eventPipelineFilterModel     `tfsdk:"filter"`
+	Processors  []eventPipelineProcessorModel `tfsdk:"processors"`
 }
 
 type eventPipelineFilterModel struct {
@@ -55,7 +56,8 @@ func (r *eventPipelineResource) Metadata(_ context.Context, _ resource.MetadataR
 func (r *eventPipelineResource) Schema(_ context.Context, _ resource.SchemaRequest, response *resource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		Description: "Provides a Datadog event pipeline resource, which processes events that match its filter with an ordered list of processors. " +
-			"Requires an application key with the `events_write_pipelines` and `events_write_processors` scopes.",
+			"Requires an application key with the `events_write_pipelines` and `events_write_processors` scopes. " +
+			"VRL processors and nested pipelines are not supported.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Description: "The ID of the event pipeline.",
@@ -102,6 +104,7 @@ func (r *eventPipelineResource) Schema(_ context.Context, _ resource.SchemaReque
 					},
 				},
 			},
+			"processors": eventPipelineProcessorsAttribute(),
 		},
 	}
 }

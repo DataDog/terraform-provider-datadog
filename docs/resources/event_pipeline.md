@@ -3,12 +3,12 @@
 page_title: "datadog_event_pipeline Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Provides a Datadog event pipeline resource, which processes events that match its filter with an ordered list of processors. Requires an application key with the events_write_pipelines and events_write_processors scopes.
+  Provides a Datadog event pipeline resource, which processes events that match its filter with an ordered list of processors. Requires an application key with the events_write_pipelines and events_write_processors scopes. VRL processors and nested pipelines are not supported.
 ---
 
 # datadog_event_pipeline (Resource)
 
-Provides a Datadog event pipeline resource, which processes events that match its filter with an ordered list of processors. Requires an application key with the `events_write_pipelines` and `events_write_processors` scopes.
+Provides a Datadog event pipeline resource, which processes events that match its filter with an ordered list of processors. Requires an application key with the `events_write_pipelines` and `events_write_processors` scopes. VRL processors and nested pipelines are not supported.
 
 
 
@@ -24,6 +24,7 @@ Provides a Datadog event pipeline resource, which processes events that match it
 - `description` (String) A description of the event pipeline.
 - `filter` (Attributes) The filter that selects which events the pipeline processes. (see [below for nested schema](#nestedatt--filter))
 - `is_enabled` (Boolean) Whether the event pipeline is enabled. Defaults to `false`.
+- `processors` (Attributes List) The ordered list of processors applied to events that match the pipeline filter. Each entry must set exactly one processor type. (see [below for nested schema](#nestedatt--processors))
 - `tags` (Set of String) A list of tags associated with the event pipeline.
 
 ### Read-Only
@@ -36,3 +37,211 @@ Provides a Datadog event pipeline resource, which processes events that match it
 Required:
 
 - `query` (String) The event search query that selects which events the pipeline processes.
+
+
+<a id="nestedatt--processors"></a>
+### Nested Schema for `processors`
+
+Optional:
+
+- `aggregation_key_processor` (Attributes) Aggregation key processor, which computes the event aggregation key from the values of event attributes and tags. (see [below for nested schema](#nestedatt--processors--aggregation_key_processor))
+- `arithmetic_processor` (Attributes) Arithmetic processor, which stores the result of a formula over event attributes in a target attribute. (see [below for nested schema](#nestedatt--processors--arithmetic_processor))
+- `attribute_remapper` (Attributes) Attribute remapper, which remaps one or more source attributes or tags to a target attribute or tag. (see [below for nested schema](#nestedatt--processors--attribute_remapper))
+- `category_processor` (Attributes) Category processor, which assigns a value to the target attribute based on the first category whose filter matches the event. (see [below for nested schema](#nestedatt--processors--category_processor))
+- `date_remapper` (Attributes) Date remapper, which defines the event timestamp from one of the source attributes. (see [below for nested schema](#nestedatt--processors--date_remapper))
+- `grok_parser` (Attributes) Grok parser, which extracts attributes from a semi-structured text attribute using grok rules. (see [below for nested schema](#nestedatt--processors--grok_parser))
+- `lookup_processor` (Attributes) Lookup processor, which maps the value of a source attribute to a target attribute using a static mapping table. (see [below for nested schema](#nestedatt--processors--lookup_processor))
+- `reference_table_lookup_processor` (Attributes) Reference table lookup processor, which maps the value of a source attribute to a target attribute using a Reference Table. (see [below for nested schema](#nestedatt--processors--reference_table_lookup_processor))
+- `service_remapper` (Attributes) Service remapper, which defines the event service from one of the source attributes. (see [below for nested schema](#nestedatt--processors--service_remapper))
+- `status_remapper` (Attributes) Status remapper, which defines the event status from one of the source attributes. (see [below for nested schema](#nestedatt--processors--status_remapper))
+- `string_builder_processor` (Attributes) String builder processor, which stores the result of a template over event attributes and raw text in a target attribute. (see [below for nested schema](#nestedatt--processors--string_builder_processor))
+
+<a id="nestedatt--processors--aggregation_key_processor"></a>
+### Nested Schema for `processors.aggregation_key_processor`
+
+Required:
+
+- `sources` (List of String) Event attributes and tags whose values are hashed into the aggregation key. Prefix a value with `@` to use an event attribute (for example `@check.name`); any other value is a tag key (for example `host`). Between 1 and 5 sources.
+
+Optional:
+
+- `is_enabled` (Boolean) Whether the processor is enabled. Defaults to `false`.
+- `name` (String) Name of the processor.
+- `overwrite_existing` (Boolean) Whether to replace an aggregation key the event already has. If `false`, events that already have an aggregation key are left unchanged. Defaults to `false`.
+
+
+<a id="nestedatt--processors--arithmetic_processor"></a>
+### Nested Schema for `processors.arithmetic_processor`
+
+Required:
+
+- `expression` (String) Arithmetic operation between one or more event attributes.
+- `target` (String) Name of the attribute that contains the result of the arithmetic operation.
+
+Optional:
+
+- `is_enabled` (Boolean) Whether the processor is enabled. Defaults to `false`.
+- `is_replace_missing` (Boolean) If `true`, replaces all missing attributes in `expression` with `0`. If `false`, skips the operation when an attribute is missing. Defaults to `false`.
+- `name` (String) Name of the processor.
+
+
+<a id="nestedatt--processors--attribute_remapper"></a>
+### Nested Schema for `processors.attribute_remapper`
+
+Required:
+
+- `sources` (List of String) List of source attributes or tags.
+- `target` (String) Final attribute or tag name to remap the sources to.
+
+Optional:
+
+- `is_enabled` (Boolean) Whether the processor is enabled. Defaults to `false`.
+- `name` (String) Name of the processor.
+- `override_on_conflict` (Boolean) Whether to override the target element if it is already set. Defaults to `false`.
+- `preserve_source` (Boolean) Whether to preserve the remapped source element instead of removing it. Defaults to `false`.
+- `source_type` (String) Defines whether the sources are event `attribute`s or `tag`s. Defaults to `"attribute"`.
+- `target_format` (String) If the `target_type` is `attribute`, try to cast the value to this type. If the cast is not possible, the original type is kept. Must not be set when `target_type` is `tag`. Valid values are `auto`, `string`, `integer`, `double`.
+- `target_type` (String) Defines whether the target is an event `attribute` or `tag`. Defaults to `"attribute"`.
+
+
+<a id="nestedatt--processors--category_processor"></a>
+### Nested Schema for `processors.category_processor`
+
+Required:
+
+- `categories` (Attributes List) List of categories, each with a filter and the value to assign to events that match it. (see [below for nested schema](#nestedatt--processors--category_processor--categories))
+- `target` (String) Name of the target attribute whose value is defined by the matching category.
+
+Optional:
+
+- `is_enabled` (Boolean) Whether the processor is enabled. Defaults to `false`.
+- `name` (String) Name of the processor.
+
+<a id="nestedatt--processors--category_processor--categories"></a>
+### Nested Schema for `processors.category_processor.categories`
+
+Optional:
+
+- `filter` (Attributes) Filter that selects the events that belong to the category. (see [below for nested schema](#nestedatt--processors--category_processor--categories--filter))
+- `name` (String) Value to assign to the target attribute when the category filter matches.
+
+<a id="nestedatt--processors--category_processor--categories--filter"></a>
+### Nested Schema for `processors.category_processor.categories.filter`
+
+Optional:
+
+- `query` (String) The event search query that selects the events that belong to the category.
+
+
+
+
+<a id="nestedatt--processors--date_remapper"></a>
+### Nested Schema for `processors.date_remapper`
+
+Required:
+
+- `sources` (List of String) List of source attributes, in order of precedence.
+
+Optional:
+
+- `is_enabled` (Boolean) Whether the processor is enabled. Defaults to `false`.
+- `name` (String) Name of the processor.
+
+
+<a id="nestedatt--processors--grok_parser"></a>
+### Nested Schema for `processors.grok_parser`
+
+Required:
+
+- `grok` (Attributes) The grok rules of the parser. (see [below for nested schema](#nestedatt--processors--grok_parser--grok))
+
+Optional:
+
+- `is_enabled` (Boolean) Whether the processor is enabled. Defaults to `false`.
+- `name` (String) Name of the processor.
+- `samples` (List of String) List of sample events used to test the grok parser. At most 5 samples.
+- `source` (String) Name of the event attribute to parse. Defaults to `"message"`.
+
+<a id="nestedatt--processors--grok_parser--grok"></a>
+### Nested Schema for `processors.grok_parser.grok`
+
+Required:
+
+- `match_rules` (String) Match rules for the grok parser, separated by a new line.
+
+Optional:
+
+- `support_rules` (String) Support rules for the grok parser, separated by a new line. Defaults to `""`.
+
+
+
+<a id="nestedatt--processors--lookup_processor"></a>
+### Nested Schema for `processors.lookup_processor`
+
+Required:
+
+- `lookup_table` (List of String) Mapping table of source values and their associated target values, formatted as `["source_key1,target_value1", "source_key2,target_value2"]`.
+- `source` (String) Source attribute used to perform the lookup.
+- `target` (String) Name of the attribute that contains the corresponding value in the mapping table, or `default_lookup` if the value is not found.
+
+Optional:
+
+- `default_lookup` (String) Value to set the target attribute to if the source value is not found in the mapping table.
+- `is_enabled` (Boolean) Whether the processor is enabled. Defaults to `false`.
+- `name` (String) Name of the processor.
+
+
+<a id="nestedatt--processors--reference_table_lookup_processor"></a>
+### Nested Schema for `processors.reference_table_lookup_processor`
+
+Required:
+
+- `lookup_enrichment_table` (String) Name of the Reference Table that maps source values to target values.
+- `source` (String) Source attribute used to perform the lookup.
+- `target` (String) Name of the attribute that contains the corresponding value from the Reference Table.
+
+Optional:
+
+- `is_enabled` (Boolean) Whether the processor is enabled. Defaults to `false`.
+- `name` (String) Name of the processor.
+
+
+<a id="nestedatt--processors--service_remapper"></a>
+### Nested Schema for `processors.service_remapper`
+
+Required:
+
+- `sources` (List of String) List of source attributes, in order of precedence.
+
+Optional:
+
+- `is_enabled` (Boolean) Whether the processor is enabled. Defaults to `false`.
+- `name` (String) Name of the processor.
+
+
+<a id="nestedatt--processors--status_remapper"></a>
+### Nested Schema for `processors.status_remapper`
+
+Required:
+
+- `sources` (List of String) List of source attributes, in order of precedence.
+
+Optional:
+
+- `is_enabled` (Boolean) Whether the processor is enabled. Defaults to `false`.
+- `name` (String) Name of the processor.
+
+
+<a id="nestedatt--processors--string_builder_processor"></a>
+### Nested Schema for `processors.string_builder_processor`
+
+Required:
+
+- `target` (String) Name of the attribute that contains the result of the template.
+- `template` (String) A formula with one or more attributes and raw text. At most 256 characters.
+
+Optional:
+
+- `is_enabled` (Boolean) Whether the processor is enabled. Defaults to `false`.
+- `is_replace_missing` (Boolean) If `true`, replaces all missing attributes in `template` with an empty string. If `false`, skips the operation when an attribute is missing. Defaults to `false`.
+- `name` (String) Name of the processor.
