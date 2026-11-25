@@ -66,6 +66,7 @@ type ApiInstances struct {
 	datasetsApiV2                  *datadogV2.DatasetsApi
 	domainAllowlistApiV2           *datadogV2.DomainAllowlistApi
 	downtimesApiV2                 *datadogV2.DowntimesApi
+	eventPipelinesApiV2            *datadogV2.EventPipelinesApi
 	eventsApiV2                    *datadogV2.EventsApi
 	executionPolicyApiV2           *datadogV2.ExecutionPolicyApi
 	fastlyIntegrationApiV2         *datadogV2.FastlyIntegrationApi
@@ -458,6 +459,14 @@ func (i *ApiInstances) GetDashboardListsApiV2() *datadogV2.DashboardListsApi {
 		i.dashboardListsApiV2 = datadogV2.NewDashboardListsApi(i.HttpClient)
 	}
 	return i.dashboardListsApiV2
+}
+
+// GetEventPipelinesApiV2 get instance of EventPipelinesApi
+func (i *ApiInstances) GetEventPipelinesApiV2() *datadogV2.EventPipelinesApi {
+	if i.eventPipelinesApiV2 == nil {
+		i.eventPipelinesApiV2 = datadogV2.NewEventPipelinesApi(i.HttpClient)
+	}
+	return i.eventPipelinesApiV2
 }
 
 // GetEventsApiV2 get instance of EventsApi

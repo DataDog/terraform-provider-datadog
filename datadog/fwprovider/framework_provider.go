@@ -102,6 +102,7 @@ var Resources = []func() resource.Resource{
 	NewRumRetentionQuotaResource,
 	NewSecurityFindingsMuteRuleResource,
 	NewSecurityFindingsMuteRulesOrderResource,
+	NewEventPipelineResource,
 	NewSecurityFindingsDueDateRuleResource,
 	NewSecurityFindingsDueDateRulesOrderResource,
 	NewSecurityFindingsTicketCreationRuleResource,
@@ -833,6 +834,13 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 	ddClientConfig.SetUnstableOperationEnabled("v2.CreateDataset", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateDataset", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteDataset", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.ListEventPipelines", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.GetEventPipeline", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.CreateEventPipeline", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateEventPipeline", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteEventPipeline", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.GetEventPipelineOrder", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateEventPipelineOrder", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.CreateAWSCloudAuthPersonaMapping", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.GetAWSCloudAuthPersonaMapping", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteAWSCloudAuthPersonaMapping", true)
