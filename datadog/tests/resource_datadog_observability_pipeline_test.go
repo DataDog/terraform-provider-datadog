@@ -10659,3 +10659,61 @@ resource "datadog_observability_pipeline" "crowdstrike_fdr_source" {
 		},
 	})
 }
+
+func TestAccDatadogObservabilityPipeline_anomalyDetection(t *testing.T) {
+	_, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+
+	resourceName := "datadog_observability_pipeline.anomaly_detection"
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy:             testAccCheckDatadogPipelinesDestroy(providers.frameworkProvider),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccObservabilityPipelineAnomalyDetectionConfig(true),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogPipelinesExists(providers.frameworkProvider),
+					resource.TestCheckResourceAttr(resourceName, "name", "anomaly detection pipeline"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.anomaly_detection.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.anomaly_detection.0.enabled", "true"),
+				),
+			},
+			{
+				Config: testAccObservabilityPipelineAnomalyDetectionConfig(false),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogPipelinesExists(providers.frameworkProvider),
+					resource.TestCheckResourceAttr(resourceName, "config.0.anomaly_detection.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.anomaly_detection.0.enabled", "false"),
+				),
+			},
+		},
+	})
+}
+
+func testAccObservabilityPipelineAnomalyDetectionConfig(enabled bool) string {
+	return fmt.Sprintf(`
+resource "datadog_observability_pipeline" "anomaly_detection" {
+  name = "anomaly detection pipeline"
+
+  config {
+    anomaly_detection {
+      enabled = %t
+    }
+
+    source {
+      id = "source-1"
+
+      datadog_agent {
+      }
+    }
+
+    destination {
+      id     = "destination-1"
+      inputs = ["source-1"]
+
+      datadog_logs {
+      }
+    }
+  }
+}`, enabled)
+}
