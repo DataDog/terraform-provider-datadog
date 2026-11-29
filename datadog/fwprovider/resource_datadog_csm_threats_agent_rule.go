@@ -391,7 +391,7 @@ func (r *csmThreatsAgentRuleResource) Read(ctx context.Context, request resource
 	}
 
 	if err != nil {
-		if httpResp.StatusCode == 404 {
+		if httpResp != nil && httpResp.StatusCode == 404 {
 			response.State.RemoveResource(ctx)
 			return
 		}
