@@ -111,7 +111,7 @@ func (d *statusPageDataSource) Schema(_ context.Context, _ datasource.SchemaRequ
 				Computed:    true,
 			},
 			"subscriptions_enabled": schema.BoolAttribute{
-				Description: "Whether the email subscription button is shown visually as an option on the status page.",
+				Description: "Whether the email subscription option is shown on the status page.",
 				Computed:    true,
 			},
 			"visualization_layout": schema.StringAttribute{

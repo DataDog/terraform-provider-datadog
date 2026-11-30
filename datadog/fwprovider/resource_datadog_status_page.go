@@ -206,7 +206,7 @@ func (r *statusPageResource) Schema(_ context.Context, _ resource.SchemaRequest,
 				},
 			},
 			"subscriptions_enabled": schema.BoolAttribute{
-				Description: "Whether the email subscription button is shown visually as an option on the status page.",
+				Description: "Whether the email subscription option is shown on the status page.",
 				Optional:    true,
 				Computed:    true,
 				PlanModifiers: []planmodifier.Bool{
