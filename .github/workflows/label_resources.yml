@@ -8,8 +8,9 @@ name: Label affected resources
 # their description ("Resource datadog_x") records which name they belong to,
 # so don't edit those descriptions.
 #
-# Fork PRs get a read-only token on pull_request, so the scheduled run labels
-# them instead.
+# Fork PRs get a read-only token on pull_request, and GitHub starts no
+# pull_request run for a PR with merge conflicts, so the scheduled run labels
+# both instead.
 
 permissions:
   contents: read
@@ -68,12 +69,15 @@ jobs:
           fi
           limit=500
           gh pr list --repo "${GITHUB_REPOSITORY}" --state open --base master \
-            --limit "${limit}" --json number,isCrossRepository > "${RUNNER_TEMP}/prs.json"
+            --limit "${limit}" --json number,isCrossRepository,mergeable > "${RUNNER_TEMP}/prs.json"
           if [ "$(jq length "${RUNNER_TEMP}/prs.json")" -ge "${limit}" ]; then
-            echo "::warning::${limit} or more open PRs; some fork PRs may be skipped"
+            echo "::warning::${limit} or more open PRs; some fork or conflicting PRs may be skipped"
           fi
-          jq -r '.[] | select(.isCrossRepository) | .number' "${RUNNER_TEMP}/prs.json" > "${RUNNER_TEMP}/numbers"
-          echo "Fork PRs to label: $(tr '\n' ' ' < "${RUNNER_TEMP}/numbers")"
+          # Not != "MERGEABLE": GitHub computes mergeable lazily and returns UNKNOWN
+          # for many PRs, which would select most open PRs.
+          jq -r '.[] | select(.isCrossRepository or .mergeable == "CONFLICTING") | .number' \
+            "${RUNNER_TEMP}/prs.json" > "${RUNNER_TEMP}/numbers"
+          echo "Fork or conflicting PRs to label: $(tr '\n' ' ' < "${RUNNER_TEMP}/numbers")"
       - name: Detect and apply labels
         env:
           GH_TOKEN: ${{ github.token }}
