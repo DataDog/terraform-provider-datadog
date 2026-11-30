@@ -956,9 +956,6 @@ resource "datadog_custom_allocation_rules" "test_order" {
 
 func testAccCheckDatadogCustomAllocationRulesConfigCreateBaseWithUnmanagedRules(uniq string) string {
 	return fmt.Sprintf(`
-# Concurrent creates get the same order_id and the API sorts ties by rule_name,
-# which puts all unmanaged rules last. depends_on serializes creation to get
-# the order first, unmanaged_first, second, unmanaged_second, third.
 resource "datadog_custom_allocation_rule" "first" {
   costs_to_allocate {
     condition = "is"
