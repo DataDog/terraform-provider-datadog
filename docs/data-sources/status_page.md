@@ -40,6 +40,6 @@ data "datadog_status_page" "acme_status_page" {
 - `page_url` (String) The URL of the status page.
 - `slack_app_icon` (String) The icon used for the status page's Slack app integration.
 - `slack_subscriptions_enabled` (Boolean) Whether Slack subscriber notifications are enabled for the status page.
-- `subscriptions_enabled` (Boolean) Whether subscriber notifications are enabled for the status page.
+- `subscriptions_enabled` (Boolean) Whether the email subscription button is shown visually as an option on the status page.
 - `type` (String) The type of the status page.
 - `visualization_type` (String) How component statuses are visualized on the page.

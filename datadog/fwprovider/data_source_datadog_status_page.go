@@ -107,7 +107,7 @@ func (d *statusPageDataSource) Schema(_ context.Context, _ datasource.SchemaRequ
 				Computed:    true,
 			},
 			"subscriptions_enabled": schema.BoolAttribute{
-				Description: "Whether subscriber notifications are enabled for the status page.",
+				Description: "Whether the email subscription button is shown visually as an option on the status page.",
 				Computed:    true,
 			},
 			"slack_subscriptions_enabled": schema.BoolAttribute{

@@ -40,7 +40,7 @@ resource "datadog_status_page" "acme_status_page" {
 - `favicon` (String) The favicon displayed for the status page.
 - `slack_app_icon` (String) The icon used for the status page's Slack app integration.
 - `slack_subscriptions_enabled` (Boolean) Whether Slack subscriber notifications are enabled for the status page.
-- `subscriptions_enabled` (Boolean) Whether subscriber notifications are enabled for the status page.
+- `subscriptions_enabled` (Boolean) Whether the email subscription button is shown visually as an option on the status page.
 
 ### Read-Only
 
