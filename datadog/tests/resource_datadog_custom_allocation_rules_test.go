@@ -956,6 +956,9 @@ resource "datadog_custom_allocation_rules" "test_order" {
 
 func testAccCheckDatadogCustomAllocationRulesConfigCreateBaseWithUnmanagedRules(uniq string) string {
 	return fmt.Sprintf(`
+# Concurrent creates get the same order_id and the API sorts ties by rule_name,
+# which puts all unmanaged rules last. depends_on serializes creation to get
+# the order first, unmanaged_first, second, unmanaged_second, third.
 resource "datadog_custom_allocation_rule" "first" {
   costs_to_allocate {
     condition = "is"
@@ -978,6 +981,8 @@ resource "datadog_custom_allocation_rule" "first" {
 }
 
 resource "datadog_custom_allocation_rule" "second" {
+  depends_on = [datadog_custom_allocation_rule.unmanaged_first]
+
   costs_to_allocate {
     condition = "is"
     tag       = "aws_product"
@@ -999,6 +1004,8 @@ resource "datadog_custom_allocation_rule" "second" {
 }
 
 resource "datadog_custom_allocation_rule" "third" {
+  depends_on = [datadog_custom_allocation_rule.unmanaged_second]
+
   costs_to_allocate {
     condition = "is"
     tag       = "aws_product"
@@ -1019,8 +1026,9 @@ resource "datadog_custom_allocation_rule" "third" {
   }
 }
 
-# Create unmanaged rules that will be in the middle
 resource "datadog_custom_allocation_rule" "unmanaged_first" {
+  depends_on = [datadog_custom_allocation_rule.first]
+
   costs_to_allocate {
     condition = "is"
     tag       = "aws_product"
@@ -1042,6 +1050,8 @@ resource "datadog_custom_allocation_rule" "unmanaged_first" {
 }
 
 resource "datadog_custom_allocation_rule" "unmanaged_second" {
+  depends_on = [datadog_custom_allocation_rule.second]
+
   costs_to_allocate {
     condition = "is"
     tag       = "aws_product"
