@@ -857,7 +857,7 @@ func (r *observabilityPipelineResource) Schema(_ context.Context, _ resource.Sch
 					Blocks: map[string]schema.Block{
 						"anomaly_detection": schema.ListNestedBlock{
 							Description: "Anomaly detection settings for the pipeline. " +
-								"Only applies to `logs` pipelines. Requires Observability Pipelines Worker 2.25 or later.",
+								"Only applies to `logs` pipelines.",
 							NestedObject: schema.NestedBlockObject{
 								Attributes: map[string]schema.Attribute{
 									"enabled": schema.BoolAttribute{

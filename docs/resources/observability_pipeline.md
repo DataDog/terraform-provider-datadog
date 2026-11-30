@@ -89,7 +89,7 @@ resource "datadog_observability_pipeline" "test" {
 
 Optional:
 
-- `anomaly_detection` (Block List) Anomaly detection settings for the pipeline. Only applies to `logs` pipelines. Requires Observability Pipelines Worker 2.25 or later. (see [below for nested schema](#nestedblock--config--anomaly_detection))
+- `anomaly_detection` (Block List) Anomaly detection settings for the pipeline. Only applies to `logs` pipelines. (see [below for nested schema](#nestedblock--config--anomaly_detection))
 - `destination` (Block List) List of destinations. (see [below for nested schema](#nestedblock--config--destination))
 - `pipeline_type` (String) The type of data being ingested. Defaults to `logs` if not specified. Valid values are `logs`, `metrics`, `traces`.
 - `processor_group` (Block List) A processor group containing common configuration and nested processors. (see [below for nested schema](#nestedblock--config--processor_group))
