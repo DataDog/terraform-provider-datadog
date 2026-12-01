@@ -682,6 +682,7 @@ func (n *schemaNormalizer) normalizeSchema(s *base.Schema, depth int, ctx schema
 
 	case model.SchemaKindArray:
 		// Array: a single element schema, carried in out.Items.
+		out.UniqueItems = s.UniqueItems != nil && *s.UniqueItems
 		if s.Items != nil && s.Items.IsA() {
 			item, err := n.normalizeProxyAt(s.Items.A, depth, schemaContext{
 				path:     model.ChildPath(ctx.path, "[]"),

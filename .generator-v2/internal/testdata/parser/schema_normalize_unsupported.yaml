@@ -138,6 +138,29 @@ paths:
       responses:
         '204':
           description: no content
+  /unique-array:
+    post:
+      operationId: CreateUniqueArray
+      requestBody:
+        content:
+          application/json:
+            schema:
+              # uniqueItems survives normalization so the model can emit a set.
+              type: array
+              uniqueItems: true
+              items:
+                type: integer
+                format: int64
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: integer
+                  format: int64
 tags:
 - name: Terraform
   x-datadog-tf-generator:
@@ -211,3 +234,10 @@ tags:
           create: CreateTypedPrimitive
           read: CreateTypedPrimitive
           delete: CreateTypedPrimitive
+    unique_array_r:
+      resource:
+        artifact_name: unique_array_r
+        group:
+          create: CreateUniqueArray
+          read: CreateUniqueArray
+          delete: CreateUniqueArray

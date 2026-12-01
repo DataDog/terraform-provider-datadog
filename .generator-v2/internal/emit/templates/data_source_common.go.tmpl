@@ -197,15 +197,41 @@ Attributes: map[string]schema.Attribute{
 {{- if eq .Kind "primitive" -}}
 if {{ .Var }}, ok := {{ .GetterOk }}; ok && {{ .Var }} != nil {
 	var collectionDiags diag.Diagnostics
-	{{- if eq .ContainerKind "map" }}
-	{{ .LHS }}, collectionDiags = types.MapValueFrom(ctx, {{ .ElementType }}, *{{ .Var }})
+	{{- $source := printf "*%s" .Var }}
+	{{- with .Element }}
+	{{- $source = .ElementsVar }}
+	{{- if eq $.ContainerKind "map" }}
+	{{ .ElementsVar }} := make(map[string]{{ .NativeType }}, len(*{{ $.Var }}))
+	for {{ .ElemVar }}Key, {{ .ElemVar }} := range *{{ $.Var }} {
 	{{- else }}
-	{{ .LHS }}, collectionDiags = types.ListValueFrom(ctx, {{ .ElementType }}, *{{ .Var }})
+	{{ .ElementsVar }} := make([]{{ .NativeType }}, 0, len(*{{ $.Var }}))
+	for _, {{ .ElemVar }} := range *{{ $.Var }} {
+	{{- end }}
+		{{- if .Parse }}
+		{{ .ValueVar }}, _ := {{ .Expr }}
+		{{- else }}
+		{{ .ValueVar }} := {{ .Expr }}
+		{{- end }}
+		{{- if eq $.ContainerKind "map" }}
+		{{ .ElementsVar }}[{{ .ElemVar }}Key] = {{ .ValueVar }}
+		{{- else }}
+		{{ .ElementsVar }} = append({{ .ElementsVar }}, {{ .ValueVar }})
+		{{- end }}
+	}
+	{{- end }}
+	{{- if eq .ContainerKind "map" }}
+	{{ .LHS }}, collectionDiags = types.MapValueFrom(ctx, {{ .ElementType }}, {{ $source }})
+	{{- else if eq .ContainerKind "set" }}
+	{{ .LHS }}, collectionDiags = types.SetValueFrom(ctx, {{ .ElementType }}, {{ $source }})
+	{{- else }}
+	{{ .LHS }}, collectionDiags = types.ListValueFrom(ctx, {{ .ElementType }}, {{ $source }})
 	{{- end }}
 	diags.Append(collectionDiags...)
 } else {
 	{{- if eq .ContainerKind "map" }}
 	{{ .LHS }} = types.MapNull({{ .ElementType }})
+	{{- else if eq .ContainerKind "set" }}
+	{{ .LHS }} = types.SetNull({{ .ElementType }})
 	{{- else }}
 	{{ .LHS }} = types.ListNull({{ .ElementType }})
 	{{- end }}

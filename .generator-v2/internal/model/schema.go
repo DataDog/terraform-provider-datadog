@@ -270,6 +270,7 @@ func (b *treeBuilder) attribute(s *Schema, path string, required bool) (*Attribu
 			if err != nil {
 				return nil, collectionAttributeError(path, "[]", err)
 			}
+			b.applyElementEnum(attr, s.Items)
 		}
 
 	case SchemaKindMap:
@@ -293,10 +294,35 @@ func (b *treeBuilder) attribute(s *Schema, path string, required bool) (*Attribu
 			if err != nil {
 				return nil, collectionAttributeError(path, "{}", err)
 			}
+			b.applyElementEnum(attr, s.Items)
 		}
 	}
 
 	return attr, nil
+}
+
+// applyElementEnum records a string-enum element's request component and the
+// per-element validator restricting configured members to the enum values,
+// e.g. listvalidator.ValueStringsAre(stringvalidator.OneOf("a", "b")). The
+// validator reports a bad member at its own element path during validation,
+// before any request is built.
+func (b *treeBuilder) applyElementEnum(attr *Attribute, items *Schema) {
+	if !attr.ElementIsEnum {
+		return
+	}
+	attr.ElementRequestRefName = items.RequestRefName
+	if attr.ElementRequestRefName == "" && b.kind != resourceTree {
+		attr.ElementRequestRefName = items.RefName
+	}
+	args := make([]string, len(items.Enum))
+	for i, v := range items.Enum {
+		args[i] = strconv.Quote(v)
+	}
+	pkg := strings.ToLower(FrameworkTypeName(attr.GoType)) + "validator"
+	attr.Validators = append(attr.Validators, ValidatorSpec{
+		Name: pkg + ".ValueStringsAre",
+		Args: []string{"stringvalidator.OneOf(" + strings.Join(args, ", ") + ")"},
+	})
 }
 
 // resourceDefaultEligible limits native defaults to configurable primitive
@@ -342,7 +368,116 @@ func elementInfo(items *Schema) (elementType, format string, isEnum bool, err er
 	if err != nil {
 		return "", "", false, err
 	}
+	if err := checkElementShape(items); err != nil {
+		return "", "", false, err
+	}
 	return elementType, items.Format, isStringEnum(items), nil
+}
+
+// checkElementShape rejects a primitive collection element whose OpenAPI format
+// or enum the generated code cannot convert between its Terraform value and the
+// SDK's Go type. A direct element may carry any format in
+// CollectionElementFormatSupported, or be a string enum; a nested chain
+// (list of lists, map of lists, ...) is converted by reflection alone, so only
+// its terminal's identity formats — those whose Go type equals the framework's
+// native one — are accepted there. A failure names the format and, through the
+// element path, where it sits.
+func checkElementShape(items *Schema) error {
+	switch items.Kind {
+	case SchemaKindArray, SchemaKindMap:
+		marker := "[]"
+		if items.Kind == SchemaKindMap {
+			marker = "{}"
+		}
+		if err := checkNestedTerminal(items.Items); err != nil {
+			return prependElementPath(marker, err)
+		}
+		return nil
+	case SchemaKindPrimitive:
+		if len(items.Enum) > 0 && items.Type != "string" {
+			return fmt.Errorf("model: collection element enum of type %q is not supported; only string enums are", items.Type)
+		}
+		if !CollectionElementFormatSupported(items.Type, items.Format) {
+			return fmt.Errorf("model: collection element format %q (type %q) is not supported", items.Format, items.Type)
+		}
+		if isStringEnum(items) && items.Format != "" && SDKStringFormat(items.Format) != "string" {
+			return fmt.Errorf("model: collection element enum with format %q is not supported", items.Format)
+		}
+	}
+	return nil
+}
+
+// checkNestedTerminal walks a nested collection chain to its primitive terminal
+// and rejects a format or enum that would need an explicit element conversion.
+func checkNestedTerminal(s *Schema) error {
+	if s == nil {
+		return nil
+	}
+	switch s.Kind {
+	case SchemaKindArray, SchemaKindMap:
+		marker := "[]"
+		if s.Kind == SchemaKindMap {
+			marker = "{}"
+		}
+		if err := checkNestedTerminal(s.Items); err != nil {
+			return prependElementPath(marker, err)
+		}
+	case SchemaKindPrimitive:
+		if len(s.Enum) > 0 {
+			return fmt.Errorf("model: an enum element inside a nested collection is not supported")
+		}
+		if !collectionElementIdentityFormat(s.Type, s.Format) {
+			return fmt.Errorf("model: nested collection element format %q (type %q) is not supported", s.Format, s.Type)
+		}
+	}
+	return nil
+}
+
+// CollectionElementFormatSupported reports whether a primitive collection
+// element of the given OpenAPI type and format has a generated conversion to
+// and from the SDK's Go element type: int32/int64 integers, float/double
+// numbers, date-time and uuid strings, and every string format the SDK keeps
+// as a plain Go string. date and binary strings, and any other numeric or
+// boolean format, have none.
+func CollectionElementFormatSupported(typ, format string) bool {
+	switch typ {
+	case "integer":
+		return format == "" || format == "int32" || format == "int64"
+	case "number":
+		return format == "" || format == "float" || format == "double"
+	case "string":
+		switch SDKStringFormat(format) {
+		case "string", "time.Time", "uuid.UUID":
+			return format != "date"
+		}
+		return false
+	case "boolean":
+		return format == ""
+	}
+	return false
+}
+
+// collectionElementIdentityFormat reports a format whose SDK Go type is the
+// framework's native element type, so no explicit conversion is needed.
+func collectionElementIdentityFormat(typ, format string) bool {
+	switch typ {
+	case "integer":
+		return format == "" || format == "int64"
+	case "number":
+		return format == "" || format == "double"
+	case "string":
+		return SDKStringFormat(format) == "string"
+	case "boolean":
+		return format == ""
+	}
+	return false
+}
+
+// SDKStringFormat is the Go type the pinned SDK spells a string of the given
+// format as, mirroring SDKScalarGoType's string branch.
+func SDKStringFormat(format string) string {
+	spelling, _ := SDKScalarGoType(&Schema{Type: "string", Format: format})
+	return spelling
 }
 
 // children builds one child attribute per property of parent, each pathed
