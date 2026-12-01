@@ -22,6 +22,21 @@ resource "datadog_gcp_uc_config" "example" {
   export_prefix       = "datadog_cloud_cost_detailed_usage_export"
   export_project_name = "my-gcp-project"
   service_account     = "datadog-cost-management@my-gcp-project.iam.gserviceaccount.com"
+
+  # Optional: read the committed use discount (CUD) metadata export.
+  # The service account needs roles/bigquery.dataViewer on the CUD dataset
+  # and roles/bigquery.readSessionUser on the CUD project.
+  # If you grant these roles in the same configuration, add the bindings to
+  # depends_on so the account is created after them:
+  # depends_on = [
+  #   google_bigquery_dataset_iam_member.cud_reader,
+  #   google_project_iam_member.cud_read_session,
+  # ]
+  cud_metadata_config = {
+    project_id = "my-gcp-project"
+    dataset_id = "cud_export"
+    table_id   = "cud_subscriptions_export"
+  }
 }
 ```
 
@@ -38,11 +53,15 @@ resource "datadog_gcp_uc_config" "example" {
 
 ### Optional
 
+- `cud_metadata_config` (Attributes) The BigQuery table Datadog reads the Google Cloud committed use discount (CUD) metadata export from. Adding, changing, or removing it updates the account in place. Removing it turns the CUD metadata export off. A CUD metadata config set outside Terraform (for example in the Datadog UI) is ignored until it is declared here or the resource is imported. When the account is replaced, a CUD metadata config set outside Terraform is dropped unless it is declared here. Not available on the Government sites (US1-FED and US2-FED). (see [below for nested schema](#nestedatt--cud_metadata_config))
 - `export_prefix` (String) The export prefix used for the Google Cloud Usage Cost report.
 
 ### Read-Only
 
 - `created_at` (String) The timestamp when the GCP UC configuration was created.
+- `cud_metadata_error_codes` (List of Number) The error codes reported for the CUD metadata export. Not available on the Government sites (US1-FED and US2-FED).
+- `cud_metadata_state` (String) The state of the CUD metadata export, for example `pending`, `ok`, or `error`. Not available on the Government sites (US1-FED and US2-FED).
+- `cud_metadata_status_updated_at` (String) The timestamp when the CUD metadata export state was last updated. Not available on the Government sites (US1-FED and US2-FED).
 - `dataset` (String) The dataset name used for the GCP Usage Cost export.
 - `error_messages` (List of String) List of error messages if the GCP UC configuration encountered any issues during setup or data processing.
 - `id` (String) The ID of this resource.
@@ -50,6 +69,15 @@ resource "datadog_gcp_uc_config" "example" {
 - `status` (String) The current status of the GCP UC configuration.
 - `status_updated_at` (String) The timestamp when the configuration status was last updated.
 - `updated_at` (String) The timestamp when the GCP UC configuration was last modified.
+
+<a id="nestedatt--cud_metadata_config"></a>
+### Nested Schema for `cud_metadata_config`
+
+Required:
+
+- `dataset_id` (String) The BigQuery dataset ID of the CUD metadata export.
+- `project_id` (String) The Google Cloud project ID of the CUD metadata export.
+- `table_id` (String) The BigQuery table ID of the CUD metadata export. Google Cloud names it `cud_subscriptions_export`.
 
 ## Import
 
