@@ -153,7 +153,10 @@ func buildSingularByIdArtifact(op *Operation) (*Artifact, error) {
 	if err != nil {
 		return nil, err
 	}
-	read := sdkCall(op, true)
+	read, err := sdkCall(op, idSelector{mode: selectTerminalID})
+	if err != nil {
+		return nil, dataSourceIDError(op, err)
+	}
 	inputs, err := buildRequiredInputLeaves(read.Arguments)
 	if err != nil {
 		return nil, err
@@ -241,7 +244,10 @@ func buildSingularBothArtifact(op *Operation) (*Artifact, error) {
 	if err != nil {
 		return nil, err
 	}
-	read := sdkCall(op, true)
+	read, err := sdkCall(op, idSelector{mode: selectTerminalID})
+	if err != nil {
+		return nil, dataSourceIDError(op, err)
+	}
 	search := listCall(searchOp)
 	inputs, err := mergeRequiredInputLeaves(read.Arguments, search.Arguments)
 	if err != nil {
@@ -403,10 +409,68 @@ func SDKPackageForPath(path string) string {
 	return "datadog" + strings.ToUpper(versionSegment(path))
 }
 
+// idSelection is how one call picks the required path argument that receives
+// Terraform's computed id. Inferred and explicit (id_parameter) selection share
+// applySDKBinding, so both get the same ambiguity and collision checks.
+type idSelection int
+
+const (
+	// selectNoID binds nothing to the id: a list call, or a Create without
+	// id_parameter, whose path cannot name a record that does not exist yet.
+	selectNoID idSelection = iota
+	// selectTerminalID infers the id argument: the path parameter ending the
+	// URL, when there is one.
+	selectTerminalID
+	// selectNamedID binds exactly the id_parameter path argument, which every
+	// call using it must declare.
+	selectNamedID
+	// rejectNamedID is Create under id_parameter. The named argument must not be
+	// required, since the id it carries comes from Create's own response, and no
+	// other argument may claim the id either.
+	rejectNamedID
+)
+
+// idSelector picks a call's id argument. parameter is the id_parameter name,
+// set only for selectNamedID and rejectNamedID.
+type idSelector struct {
+	mode      idSelection
+	parameter string
+}
+
+func (s idSelector) matches(op *Operation, arg SDKArgument) bool {
+	if arg.Location != "path" {
+		return false
+	}
+	switch s.mode {
+	case selectTerminalID:
+		return strings.HasSuffix(strings.TrimRight(op.Path, "/"), "/{"+arg.Name+"}")
+	case selectNamedID, rejectNamedID:
+		return arg.Name == s.parameter
+	}
+	return false
+}
+
+// idBindingError reports why a call's id argument cannot be bound. Parameter is
+// the id_parameter name, or the inferred argument's name. Callers add the
+// artifact and lifecycle context.
+type idBindingError struct {
+	Parameter string
+	Reason    string
+}
+
+func (e *idBindingError) Error() string {
+	return fmt.Sprintf("id path argument %q: %s", e.Parameter, e.Reason)
+}
+
+// dataSourceIDError adds a data source's context to an id binding failure.
+func dataSourceIDError(op *Operation, err error) error {
+	return fmt.Errorf("model: data source %q: operation %q: inferred %w", op.Tracking.ArtifactName, op.OperationId, err)
+}
+
 // sdkCall resolves the datadog-api-client-go binding shared by every call shape:
-// package, API struct, method, response type and bound arguments. aliasTerminalID
-// renames a trailing path-id argument to "id".
-func sdkCall(op *Operation, aliasTerminalID bool) *SDKCall {
+// package, API struct, method, response type and bound arguments. sel picks the
+// argument renamed to "id".
+func sdkCall(op *Operation, sel idSelector) (*SDKCall, error) {
 	call := &SDKCall{
 		GoPackage:       SDKPackageForPath(op.Path),
 		GoApiStruct:     SdkClassName(op.Tag),
@@ -417,8 +481,10 @@ func sdkCall(op *Operation, aliasTerminalID bool) *SDKCall {
 	if data := envelopeData(op.ResponseSchema); data != nil && data.Kind == SchemaKindObject {
 		call.GoResponseDataType = data.RefName
 	}
-	applySDKBinding(call, op, aliasTerminalID)
-	return call
+	if err := applySDKBinding(call, op, sel); err != nil {
+		return nil, err
+	}
+	return call, nil
 }
 
 // listCall resolves the binding for op's list call: the base read binding plus
@@ -426,7 +492,8 @@ func sdkCall(op *Operation, aliasTerminalID bool) *SDKCall {
 // the endpoint declares query parameters, pagination params included), and the
 // pagination flag.
 func listCall(op *Operation) *SDKCall {
-	c := sdkCall(op, false)
+	// Selecting no id argument cannot fail.
+	c, _ := sdkCall(op, idSelector{mode: selectNoID})
 	c.ItemType = op.ItemRefName
 	c.Paginated = op.Pagination != nil
 	if op.SDKBinding == nil && len(op.QueryParams) > 0 {
@@ -435,17 +502,38 @@ func listCall(op *Operation) *SDKCall {
 	return c
 }
 
-func applySDKBinding(call *SDKCall, op *Operation, aliasTerminalID bool) {
+// applySDKBinding copies op's SDK arguments onto call and renames the one sel
+// picks to "id". A failed selection never falls back to another mode.
+func applySDKBinding(call *SDKCall, op *Operation, sel idSelector) error {
+	selected := -1
+	fail := func(reason string) error {
+		parameter := sel.parameter
+		if parameter == "" && selected >= 0 {
+			parameter = call.Arguments[selected].Name
+		}
+		return &idBindingError{Parameter: parameter, Reason: reason}
+	}
+	const missing = "the operation has no required SDK path argument with this exact OpenAPI name; check id_parameter and the lifecycle operation"
+
 	if op.SDKBinding == nil {
-		return
+		if sel.mode == selectNamedID {
+			return fail(missing)
+		}
+		return nil
 	}
 	call.BindingResolved = true
 	call.OptionalParamsType = op.SDKBinding.OptionalParamsType
 	for _, raw := range op.SDKBinding.Required {
 		arg := raw
 		arg.TFName = SnakeCase(arg.Name)
-		if aliasTerminalID && arg.Location == "path" && strings.HasSuffix(strings.TrimRight(op.Path, "/"), "/{"+arg.Name+"}") {
-			arg.TFName = "id"
+		if sel.matches(op, arg) {
+			switch {
+			case sel.mode == rejectNamedID:
+				return fail("Create requires this path parameter before response data.id exists; choose a resource identity that is not required during Create")
+			case selected >= 0:
+				return fail("the operation has multiple matching path arguments; the binding must be unambiguous")
+			}
+			selected = len(call.Arguments)
 		}
 		call.Arguments = append(call.Arguments, arg)
 	}
@@ -454,6 +542,43 @@ func applySDKBinding(call *SDKCall, op *Operation, aliasTerminalID bool) {
 		arg.TFName = SnakeCase(arg.Name)
 		call.OptionalArguments = append(call.OptionalArguments, arg)
 	}
+
+	switch {
+	case selected >= 0:
+		// An inferred argument of an unsupported type is left to the emitter, which
+		// reads the same conversion table and reports it as an unsupported node.
+		// An explicit selection fails here instead, naming the annotation.
+		if sel.mode == selectNamedID && !SupportsIDConversion(call.Arguments[selected]) {
+			return fail(fmt.Sprintf("path argument type %q has no supported conversion from Terraform's string id; use a supported scalar or UUID path parameter", call.Arguments[selected].GoType))
+		}
+		call.Arguments[selected].TFName = "id"
+	case sel.mode == selectNamedID:
+		return fail(missing)
+	case sel.mode != rejectNamedID:
+		return nil // Nothing claims the id, so nothing can collide with it.
+	}
+
+	for i, arg := range call.Arguments {
+		if i != selected && arg.TFName == "id" {
+			return fail(fmt.Sprintf("another argument %q (%s) also claims Terraform's id; rename or remove the conflicting input", arg.Name, arg.Location))
+		}
+	}
+	for _, arg := range call.OptionalArguments {
+		if arg.TFName == "id" {
+			return fail(fmt.Sprintf("another optional argument %q (%s) also claims Terraform's id; rename or remove the conflicting input", arg.Name, arg.Location))
+		}
+	}
+	return nil
+}
+
+// SupportsIDConversion reports whether arg can receive Terraform's string id,
+// by the same SDKIDConversion table the emitter spells the conversion from.
+func SupportsIDConversion(arg SDKArgument) bool {
+	if arg.Schema == nil || arg.Schema.Kind != SchemaKindPrimitive {
+		return false
+	}
+	_, ok := SDKIDConversion(arg.GoType, IsSDKStringEnum(arg.GoType, arg.Schema))
+	return ok
 }
 
 // argumentsOf returns a call's positional arguments, tolerating a nil call so
