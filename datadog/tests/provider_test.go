@@ -295,6 +295,8 @@ var testFiles2EndpointTags = map[string]string{
 	"tests/resource_datadog_logs_archive_test":                                           "logs-archive",
 	"tests/resource_datadog_logs_custom_destination_test":                                "logs-custom-destination",
 	"tests/resource_datadog_logs_custom_pipeline_test":                                   "logs-pipelines",
+	"tests/resource_datadog_event_pipeline_test":                                         "event-pipelines",
+	"tests/resource_datadog_event_pipeline_order_test":                                   "event-pipelines",
 	"tests/resource_datadog_logs_index_test":                                             "logs-index",
 	"tests/resource_datadog_logs_metric_test":                                            "logs-metric",
 	"tests/resource_datadog_logs_restriction_query_test":                                 "logs-restriction-queries",
