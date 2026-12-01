@@ -62,7 +62,9 @@ func (r *eventPipelineOrderResource) Schema(_ context.Context, _ resource.Schema
 			"There is a single order per organization, so define at most one `datadog_event_pipeline_order` resource. " +
 			"The order must list every event pipeline in the organization exactly once, including read-only integration pipelines. " +
 			"Deleting this resource only removes it from the Terraform state; the order in Datadog is left unchanged. " +
-			"Requires an application key with the `events_write_pipelines` scope.",
+			"Requires an application key with the `events_write_pipelines` scope. " +
+			"Order writes are serialised with `datadog_event_pipeline` writes in the provider, so they don't conflict during parallel applies. " +
+			"VRL processors and nested pipelines are not supported by `datadog_event_pipeline` in this version.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Description: "The ID of the pipeline order. Set to `name`.",
