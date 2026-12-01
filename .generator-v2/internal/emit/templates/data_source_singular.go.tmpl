@@ -18,6 +18,9 @@ import (
 {{- if .UsesStrconv }}
 	"strconv"
 {{- end }}
+{{- if .UsesTime }}
+	"time"
+{{- end }}
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/{{ .SDKPackage }}"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"

@@ -394,7 +394,8 @@ func BuildDataSourceView(a *model.Artifact) (DataSourceView, error) {
 		APIStruct:   primary.GoApiStruct,
 		APIAccessor: defaultAPIAccessor(primary),
 		UsesUUID:    readUUID || searchUUID || filterUUID,
-		UsesStrconv: readStrconv || searchStrconv || filterStrconv,
+		UsesStrconv: readStrconv || searchStrconv || filterStrconv || b.stateUsesStrconv,
+		UsesTime:    b.stateUsesTime,
 		ByID:        byID,
 		Searchable:  searchable,
 		Read:        readView,
@@ -792,6 +793,14 @@ type dataSourceBuilder struct {
 	// usesStringValidators records that some scalar attribute rendered a string
 	// validator, for the template's import block.
 	usesStringValidators bool
+	// validatorPkgs records the collection validator subpackages
+	// (listvalidator, setvalidator, mapvalidator) an element enum's
+	// ValueStringsAre needs; the inner OneOf still records stringvalidator.
+	validatorPkgs map[string]struct{}
+	// stateUsesTime and stateUsesStrconv record a response-side element
+	// conversion's imports: a date-time element formats with time.RFC3339Nano
+	// and a float element rounds through strconv.
+	stateUsesTime, stateUsesStrconv bool
 	// usesObjectValidators records oneOf selection validators, kept separate from
 	// the string ones so only the referenced constructor packages are imported.
 	usesObjectValidators bool
@@ -856,9 +865,17 @@ func (b *dataSourceBuilder) validatorViews(a *model.Attribute) (names []string, 
 	names = make([]string, len(a.Validators))
 	for i, v := range a.Validators {
 		names[i] = v.Name + "(" + strings.Join(v.Args, ", ") + ")"
+		if pkg, _, _ := strings.Cut(v.Name, "."); pkg != "stringvalidator" {
+			if b.validatorPkgs == nil {
+				b.validatorPkgs = make(map[string]struct{})
+			}
+			b.validatorPkgs[pkg] = struct{}{}
+		}
 	}
+	// Every validator is either a string one or a collection's
+	// ValueStringsAre(stringvalidator.OneOf(...)), so both import it.
 	b.usesStringValidators = true
-	return names, "String"
+	return names, model.FrameworkTypeName(a.GoType)
 }
 
 // oneOfVariantValidators returns an ExactlyOneOf validator for a configurable
@@ -1018,7 +1035,8 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 				})
 			}
 
-		case "schema.ListAttribute":
+		case "schema.ListAttribute", "schema.SetAttribute", "schema.MapAttribute":
+			collectionValidators, collectionValidatorType := b.validatorViews(a)
 			attrViews = append(attrViews, AttrView{
 				TFName:           tfName,
 				TFType:           a.TfType,
@@ -1028,44 +1046,19 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 				Optional:         a.Optional,
 				Computed:         a.Computed,
 				Sensitive:        a.Sensitive,
+				Validators:       collectionValidators,
+				ValidatorType:    collectionValidatorType,
 				PlanModifiers:    pmNames,
 				PlanModifierType: pmType,
 			})
-			fields = append(fields, ModelFieldView{GoField: field, GoType: a.GoType, TFName: tfName}) // types.List
+			fields = append(fields, ModelFieldView{GoField: field, GoType: a.GoType, TFName: tfName}) // types.List/Set/Map
 			if b.responds(a) {
-				lists = append(lists, ListAssignment{
-					Kind:          "primitive",
-					ContainerKind: "list",
-					LHS:           lhsPrefix + "." + field,
-					GetterOk:      getterOk(receiver, tfName),
-					Var:           leafVar(tfName),
-					ElementType:   a.ElementType,
-				})
-			}
-
-		case "schema.MapAttribute":
-			attrViews = append(attrViews, AttrView{
-				TFName:           tfName,
-				TFType:           a.TfType,
-				ElementType:      a.ElementType,
-				Description:      a.Description,
-				Required:         a.Required,
-				Optional:         a.Optional,
-				Computed:         a.Computed,
-				Sensitive:        a.Sensitive,
-				PlanModifiers:    pmNames,
-				PlanModifierType: pmType,
-			})
-			fields = append(fields, ModelFieldView{GoField: field, GoType: a.GoType, TFName: tfName})
-			if b.responds(a) {
-				lists = append(lists, ListAssignment{
-					Kind:          "primitive",
-					ContainerKind: "map",
-					LHS:           lhsPrefix + "." + field,
-					GetterOk:      getterOk(receiver, tfName),
-					Var:           leafVar(tfName),
-					ElementType:   a.ElementType,
-				})
+				la, reason := b.primitiveListAssignment(a, lhsPrefix+"."+field, getterOk(receiver, tfName), leafVar(tfName))
+				if reason != "" {
+					b.unsupported = append(b.unsupported, UnsupportedNode{Path: elementPath(a), Reason: reason})
+					continue
+				}
+				lists = append(lists, la)
 			}
 
 		case "schema.ListNestedAttribute":
@@ -1389,10 +1382,11 @@ func isLeafType(tfType string) bool {
 }
 
 // isArrayType reports whether tfType is a collection-of-primitive
-// (ListAttribute) or an array-of-object (ListNestedAttribute).
+// (ListAttribute, or SetAttribute for a uniqueItems array) or an
+// array-of-object (ListNestedAttribute).
 func isArrayType(tfType string) bool {
 	switch tfType {
-	case "schema.ListAttribute", "schema.ListNestedAttribute":
+	case "schema.ListAttribute", "schema.SetAttribute", "schema.ListNestedAttribute":
 		return true
 	default:
 		return false
@@ -1636,18 +1630,17 @@ func buildPluralView(a *model.Artifact) (DataSourceView, error) {
 		}
 
 		switch n.TfType {
-		case "schema.ListAttribute", "schema.MapAttribute":
-			containerKind := "list"
-			if n.TfType == "schema.MapAttribute" {
-				containerKind = "map"
+		case "schema.ListAttribute", "schema.SetAttribute", "schema.MapAttribute":
+			la, reason := b.primitiveListAssignment(n, "r."+field, getter, leafVar(tfName))
+			if reason != "" {
+				unsupported = append(unsupported, UnsupportedNode{Path: elementPath(n), Reason: reason})
+				continue
 			}
 			itemAttrs = append(itemAttrs, AttrView{
 				TFName: tfName, TFType: n.TfType, ElementType: n.ElementType, Description: n.Description, Computed: true, Sensitive: n.Sensitive,
 			})
 			itemFields = append(itemFields, ModelFieldView{GoField: field, GoType: n.GoType, TFName: tfName})
-			itemLists = append(itemLists, ListAssignment{
-				Kind: "primitive", ContainerKind: containerKind, LHS: "r." + field, GetterOk: getter, Var: leafVar(tfName), ElementType: n.ElementType,
-			})
+			itemLists = append(itemLists, la)
 		case "schema.ListNestedAttribute":
 			// itemStem, not "": these hang off the item element, so an inline child
 			// accumulates from the item struct the same way it would under walk.
@@ -1724,7 +1717,8 @@ func buildPluralView(a *model.Artifact) (DataSourceView, error) {
 		APIStruct:   call.GoApiStruct,
 		APIAccessor: defaultAPIAccessor(call),
 		UsesUUID:    usesUUID || filterUUID,
-		UsesStrconv: usesStrconv || filterStrconv,
+		UsesStrconv: usesStrconv || filterStrconv || b.stateUsesStrconv,
+		UsesTime:    b.stateUsesTime,
 		Read: SDKReadView{
 			Method:             call.GoMethod,
 			Paginated:          call.Paginated,
@@ -2192,8 +2186,9 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 		DefaultPackages:         defaultPkgs,
 		Import:                  buildImportView(pathAttrs),
 		UsesUUID:                createUUID || readUUID || updateUUID || deleteUUID || requestImps.uuid,
-		UsesStrconv:             createStrconv || readStrconv || updateStrconv || deleteStrconv,
-		UsesTime:                requestImps.time,
+		UsesStrconv:             createStrconv || readStrconv || updateStrconv || deleteStrconv || b.stateUsesStrconv,
+		UsesTime:                requestImps.time || b.stateUsesTime,
+		ValidatorPackages:       sortedKeys(b.validatorPkgs),
 		WriteOnlySecrets:        b.writeOnlySecrets,
 		UsesWriteOnly:           len(b.writeOnlySecrets) > 0,
 		Dropped:                 b.dropped,
@@ -2428,13 +2423,14 @@ func buildRequestFields(attrs []*model.Attribute, role *model.Schema, stateExpr,
 			imports = imports.or(nested)
 			continue
 
-		case "schema.ListAttribute", "schema.MapAttribute":
-			rf, reason := buildPrimitiveCollectionField(a, tfName, field, childState, target)
+		case "schema.ListAttribute", "schema.SetAttribute", "schema.MapAttribute":
+			rf, collectionImports, reason := buildPrimitiveCollectionField(a, roleChildSchema, tfName, field, childState, target, sdkPackage)
 			if reason != "" {
 				*unsupported = append(*unsupported, UnsupportedNode{Path: elementPath(a), Reason: reason})
 				continue
 			}
 			fields = append(fields, rf)
+			imports = imports.or(collectionImports)
 			continue
 
 		case "schema.ListNestedBlock", "schema.ListNestedAttribute":
@@ -2560,6 +2556,10 @@ func computedNullExpr(attribute *model.Attribute) string {
 		if attribute.ElementType != "" {
 			return "types.ListNull(" + attribute.ElementType + ")"
 		}
+	case "types.Set":
+		if attribute.ElementType != "" {
+			return "types.SetNull(" + attribute.ElementType + ")"
+		}
 	case "types.Map":
 		if attribute.ElementType != "" {
 			return "types.MapNull(" + attribute.ElementType + ")"
@@ -2624,64 +2624,76 @@ func buildNestedRequestField(a *model.Attribute, role *model.Schema, field, mode
 	return rf, imports, true
 }
 
-// buildPrimitiveCollectionField derives a primitive-terminal list or map
+// buildPrimitiveCollectionField derives a primitive-terminal list, set or map
 // field's RequestFieldView. State holds the framework's raw types.List /
-// types.Map, which the SDK's Set<Field>([]<T>) / Set<Field>(map[string]<T>)
-// cannot take, so it is first decoded into a native Go slice or map via
-// ElementsAs — a ctx-taking, diag.Diagnostics-returning conversion. reason is
-// non-empty when the element itself is unsupported, naming why.
-func buildPrimitiveCollectionField(a *model.Attribute, tfName, field, childState, target string) (rf RequestFieldView, reason string) {
-	goElem, reason := primitiveElementGoType(a)
+// types.Set / types.Map, which the SDK's Set<Field>([]<T>) /
+// Set<Field>(map[string]<T>) cannot take, so it is first decoded into a native
+// Go slice or map via ElementsAs — a ctx-taking, diag.Diagnostics-returning
+// conversion — and then, when the SDK spells the element differently, each
+// element is converted (cast, parsed, or validated into a named enum). role is
+// the element's node in the calling role's request schema, which names an
+// enum element's SDK type. reason is non-empty when the element itself is
+// unsupported, naming why.
+func buildPrimitiveCollectionField(a *model.Attribute, role *model.Schema, tfName, field, childState, target, sdkPackage string) (rf RequestFieldView, imports requestImports, reason string) {
+	enumType := ""
+	if a.ElementIsEnum {
+		refName := a.ElementRequestRefName
+		if role != nil {
+			refName = role.RefName
+		}
+		if refName == "" {
+			return RequestFieldView{}, requestImports{}, "enum element has no named request-side SDK type (its schema was never reached through a $ref component)"
+		}
+		enumType = sdkPackage + "." + refName
+	}
+	conv, reason := elementConversionFor(a, enumType)
 	if reason != "" {
-		return RequestFieldView{}, reason
+		return RequestFieldView{}, requestImports{}, reason
 	}
 
-	convertType := "[]" + goElem
-	if isMapType(a.TfType) {
-		convertType = "map[string]" + goElem
+	isMap := isMapType(a.TfType)
+	convertType := "[]" + conv.Native
+	if isMap {
+		convertType = "map[string]" + conv.Native
 	}
-	convertVar := leafVar(tfName) + "Elements"
+	base := leafVar(tfName)
+	convertVar := base + "Elements"
+	collection := &RequestCollectionView{
+		Kind:        "primitive",
+		ConvertVar:  convertVar,
+		ConvertType: convertType,
+		ConvertCall: childState + ".ElementsAs(ctx, &" + convertVar + ", false)",
+	}
+	if !conv.identity() {
+		element := &RequestElementView{
+			TFName:    tfName,
+			Map:       isMap,
+			ValuesVar: base + "Values",
+			SDKType:   conv.SDK,
+			KeyVar:    base + "Key",
+			ElemVar:   base + "Element",
+			ValueVar:  base + "Value",
+			Deref:     conv.ParseDeref,
+		}
+		if conv.ParseSDK != "" {
+			element.ParseCall = fmt.Sprintf(conv.ParseSDK, element.ElemVar)
+			imports.fmt = true
+		} else {
+			element.Expr = fmt.Sprintf(conv.ToSDK, element.ElemVar)
+		}
+		collection.Element = element
+		imports.uuid, imports.time = conv.UsesUUID, conv.UsesTime
+	}
 	rf = RequestFieldView{
-		GoField:  field,
-		Target:   target,
-		Required: a.Required,
-		Collection: &RequestCollectionView{
-			Kind:        "primitive",
-			ConvertVar:  convertVar,
-			ConvertType: convertType,
-			ConvertCall: childState + ".ElementsAs(ctx, &" + convertVar + ", false)",
-		},
+		GoField:    field,
+		Target:     target,
+		Required:   a.Required,
+		Collection: collection,
 	}
 	if !a.Required {
 		rf.NullCheck = notNullOrUnknown(childState)
 	}
-	return rf, ""
-}
-
-// primitiveElementGoType maps a primitive collection's element to the native Go
-// type ElementsAs decodes into, rejecting whatever the request side cannot
-// recover a typed SDK value for: a format or enum on the element — ElementType
-// collapses those to plain "types.StringType", hence the separate
-// ElementFormat/ElementIsEnum — or an element outside the four scalar forms.
-func primitiveElementGoType(a *model.Attribute) (goType, reason string) {
-	if a.ElementFormat != "" {
-		return "", fmt.Sprintf("collection element format %q is not yet supported on a resource request", a.ElementFormat)
-	}
-	if a.ElementIsEnum {
-		return "", "a collection of enum strings is not yet supported on a resource request"
-	}
-	switch a.ElementType {
-	case "types.StringType":
-		return "string", ""
-	case "types.Int64Type":
-		return "int64", ""
-	case "types.Float64Type":
-		return "float64", ""
-	case "types.BoolType":
-		return "bool", ""
-	default:
-		return "", fmt.Sprintf("collection element type %q is not yet supported on a resource request", a.ElementType)
-	}
+	return rf, imports, ""
 }
 
 // elementPath names a collection attribute's element for a diagnostic, using

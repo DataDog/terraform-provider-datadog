@@ -39,6 +39,9 @@ import (
 {{- if .UsesObjectValidators }}
 	"github.com/hashicorp/terraform-plugin-framework-validators/objectvalidator"
 {{- end }}
+{{- range .ValidatorPackages }}
+	"github.com/hashicorp/terraform-plugin-framework-validators/{{ . }}"
+{{- end }}
 {{- if .UsesStringValidators }}
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 {{- end }}
@@ -445,7 +448,7 @@ response omitted from reaching final Create state. */}}
 	{{ .Target }}.Set{{ .GoField }}(*{{ .Nested.Var }})
 {{- else if .Collection }}
 {{ template "requestCollectionValue" . }}
-	{{ .Target }}.Set{{ .GoField }}({{ .Collection.ConvertVar }})
+	{{ .Target }}.Set{{ .GoField }}({{ if .Collection.Element }}{{ .Collection.Element.ValuesVar }}{{ else }}{{ .Collection.ConvertVar }}{{ end }})
 {{- else if .ParsedVar }}
 	{{ .ParsedVar }}, err := {{ .ParseCall }}
 	if err != nil {
@@ -471,6 +474,33 @@ response omitted from reaching final Create state. */}}
 	if response.Diagnostics.HasError() {
 		return
 	}
+{{- with .Collection.Element }}
+{{- if .Map }}
+	{{ .ValuesVar }} := make(map[string]{{ .SDKType }}, len({{ $.Collection.ConvertVar }}))
+{{- else }}
+	{{ .ValuesVar }} := make([]{{ .SDKType }}, 0, len({{ $.Collection.ConvertVar }}))
+{{- end }}
+	for {{ if or .Map .ParseCall }}{{ .KeyVar }}{{ else }}_{{ end }}, {{ .ElemVar }} := range {{ $.Collection.ConvertVar }} {
+{{- if .ParseCall }}
+		{{ .ValueVar }}, err := {{ .ParseCall }}
+		if err != nil {
+{{- if .Map }}
+			response.Diagnostics.AddError({{ printf "Invalid %s" .TFName | printf "%q" }}, fmt.Sprintf("element %q: %s", {{ .KeyVar }}, err.Error()))
+{{- else }}
+			response.Diagnostics.AddError({{ printf "Invalid %s" .TFName | printf "%q" }}, fmt.Sprintf("element %d: %s", {{ .KeyVar }}, err.Error()))
+{{- end }}
+			return
+		}
+{{- else }}
+		{{ .ValueVar }} := {{ .Expr }}
+{{- end }}
+{{- if .Map }}
+		{{ .ValuesVar }}[{{ .KeyVar }}] = {{ if .Deref }}*{{ end }}{{ .ValueVar }}
+{{- else }}
+		{{ .ValuesVar }} = append({{ .ValuesVar }}, {{ if .Deref }}*{{ end }}{{ .ValueVar }})
+{{- end }}
+	}
+{{- end }}
 {{- else }}
 	var {{ .Collection.ConvertVar }} []{{ .Collection.ElementGoType }}
 	for _, {{ .Collection.LoopVar }} := range {{ .Collection.RangeExpr }} {

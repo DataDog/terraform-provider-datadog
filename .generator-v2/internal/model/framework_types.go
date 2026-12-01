@@ -24,8 +24,14 @@ func FrameworkType(s *Schema) (tfType, goType string, err error) {
 		}
 		switch s.Items.Kind {
 		case SchemaKindPrimitive, SchemaKindArray, SchemaKindMap:
+			// uniqueItems makes a primitive-terminal array an unordered set.
+			if s.UniqueItems {
+				return "schema.SetAttribute", "types.Set", nil
+			}
 			return "schema.ListAttribute", "types.List", nil
 		case SchemaKindObject, SchemaKindOneOf:
+			// Object and union elements stay lists even under uniqueItems:
+			// nested sets are not generated yet.
 			return "schema.ListNestedAttribute", "types.List", nil
 		default:
 			return "", "", fmt.Errorf("model: array element kind %q is not representable%s", s.Items.Kind, reasonText(s.Items.UnsupportedReason))
@@ -111,6 +117,9 @@ func ElementType(elem *Schema) (string, error) {
 		child, err := ElementType(elem.Items)
 		if err != nil {
 			return "", prependElementPath("[]", err)
+		}
+		if elem.UniqueItems {
+			return "types.SetType{ElemType: " + child + "}", nil
 		}
 		return "types.ListType{ElemType: " + child + "}", nil
 	case SchemaKindMap:
