@@ -95,7 +95,9 @@ are parsed from Terraform's string ID. Collections, objects, date-time values,
 and other unsupported conversions fail the artifact. Invalid selection never
 falls back to inference: a missing parameter, a competing argument named `id`,
 or a Create operation requiring the selected parameter fails with the artifact,
-lifecycle role, operation ID, and parameter name.
+lifecycle role, operation ID, and parameter name. Positional inference shares the
+ambiguity and competing-`id` checks; an inferred argument of an unsupported type
+is still reported per argument by the emitter, from the same conversion table.
 
 The annotation is resource-only. Different names per lifecycle, new extraction
 strategies, and a response-derived ID required during Create are unsupported.

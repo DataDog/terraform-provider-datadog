@@ -111,6 +111,13 @@ Empty or non-string `id_parameter` values, or placement on a data source,
 family, or group, fail registry validation before generation. Only resource
 blocks accept the field.
 
+**`resource "<artifact>": group.<role> operation "<operation>": inferred id path argument "<parameter>": <reason>`**
+(or **`data source "<artifact>": operation "<operation>": inferred id path argument …`**):
+without `id_parameter`, the terminal path parameter was inferred as Terraform's
+`id`, but another required or optional argument also maps to `id`. Inference and
+`id_parameter` share this check, so the artifact fails rather than binding both
+arguments to one value. Rename the conflicting parameter in the spec.
+
 **SDK binding failure**: the generated call cannot be resolved against the Go SDK.
 Generation can still succeed, because OpenAPI-derived binding is authoritative and
 the pinned SDK is only corroboration; the failure then surfaces at `make build`

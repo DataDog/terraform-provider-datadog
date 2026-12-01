@@ -39,6 +39,29 @@ inference. Omitting the annotation preserves positional inference, including for
 sibling artifacts sharing the same operations. Supported conversions and
 diagnostics are in [reference/scope.md](../reference/scope.md).
 
+## One selection path, one conversion table
+
+Inference and `id_parameter` are two modes of the same selection step, which
+runs as each SDK call is bound, rather than inference followed by a second
+explicit pass. Both modes reject an ambiguous selection and a second argument
+claiming Terraform's `id`, so the checks cannot drift between them. Before this
+change an inferred collision silently bound both arguments to one value; it now
+fails the artifact. No path in the public v1 or v2 spec places `{id}` before
+another parameter, so no existing operation is affected.
+
+Some checks stay explicit-only on purpose. A missing parameter fails only under
+`id_parameter`, because an inferred call with no terminal path parameter is
+valid. The Create check also applies only there: under inference, a Create path
+parameter is an ordinary input. An unsupported type fails `id_parameter`
+immediately, while an inferred one remains an unsupported node reported by the
+emitter, so existing generation results do not change.
+
+The supported ID types live in one table, `model.SDKIDConversion`. The model
+reads it to accept a binding and the emitter reads it to spell the conversion,
+so a type cannot be accepted by one and not the other. Named enums qualify only
+when their validating constructor takes a string (`model.IsSDKStringEnum`), the
+same predicate the request-body ID uses.
+
 ## Alternatives
 
 - **A new `id_strategy` value.** `id_strategy` describes extraction from the
@@ -70,3 +93,8 @@ generates and compiles the resource against a local HTTP server. It verifies tha
 the UUID returned by Create reaches Get, Update, and Archive without a configured
 `feature_flag_id`, and that a single UUID imports. This is mock evidence only;
 live feature flag acceptance is part of step 4.
+
+Unit tests in `internal/model/id_selection_test.go` cover inferred collisions on
+resources and data sources, and that the conversion table accepts and rejects
+the same types the emitter does; `internal/emit/id_conversion_test.go` checks
+the emitter against that table. Existing fixture goldens are unchanged.

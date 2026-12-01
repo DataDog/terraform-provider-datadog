@@ -558,7 +558,7 @@ func sdkArgumentExpression(sdkPackage string, arg model.SDKArgument) (expr, pars
 	// path parameter's own type, so a non-string Go type has to be recovered by
 	// parsing that string rather than by the schema-type switch below.
 	if arg.TFName == "id" {
-		return idArgumentExpression(sdkPackage, source, parsedIDVar, arg.GoType, len(arg.Schema.Enum) > 0)
+		return idArgumentExpression(sdkPackage, source, parsedIDVar, arg.GoType, model.IsSDKStringEnum(arg.GoType, arg.Schema))
 	}
 
 	var value string
@@ -594,37 +594,26 @@ func sdkArgumentExpression(sdkPackage string, arg model.SDKArgument) (expr, pars
 
 // idArgumentExpression binds an SDK argument aliased from the "id" attribute,
 // whose model field is always types.String. A string-typed argument reads it
-// directly; every other type is recovered by parsing that string.
-func idArgumentExpression(sdkPackage, source, name, goType string, hasEnum bool) (expr, parsedVar, parseCall, reason string) {
+// directly; every other type is recovered by parsing that string. The supported
+// types come from model.SDKIDConversion, the same table the model checks an
+// explicit id_parameter against. stringEnum is model.IsSDKStringEnum.
+func idArgumentExpression(sdkPackage, source, name, goType string, stringEnum bool) (expr, parsedVar, parseCall, reason string) {
 	value := source + ".ValueString()"
-	switch goType {
-	case "string":
+	conversion, ok := model.SDKIDConversion(goType, stringEnum)
+	switch {
+	case !ok:
+		return "", "", "", fmt.Sprintf("id-bound SDK argument type %s is outside scalar-first support", goType)
+	case conversion.EnumConstructor != "":
+		// The validating constructor recovers an enum — the id carries no
+		// validator of its own — and returns a pointer, hence the deref.
+		return "*" + name, name, sdkPackage + "." + conversion.EnumConstructor + "(" + value + ")", ""
+	case conversion.Parse == "":
 		return value, "", "", ""
-	case "uuid.UUID":
-		return name, name, "uuid.Parse(" + value + ")", ""
-	case "int64":
-		return name, name, "strconv.ParseInt(" + value + ", 10, 64)", ""
-	// Narrower types parse at their own bit size, so an out-of-range id fails
-	// with a range error instead of wrapping onto a different resource.
-	case "int":
-		return goType + "(" + name + ")", name, "strconv.ParseInt(" + value + ", 10, 0)", ""
-	case "int32":
-		return goType + "(" + name + ")", name, "strconv.ParseInt(" + value + ", 10, 32)", ""
-	case "float64":
-		return name, name, "strconv.ParseFloat(" + value + ", 64)", ""
-	case "float32":
-		return goType + "(" + name + ")", name, "strconv.ParseFloat(" + value + ", 32)", ""
-	case "bool":
-		return name, name, "strconv.ParseBool(" + value + ")", ""
+	case conversion.Cast:
+		return goType + "(" + name + ")", name, fmt.Sprintf(conversion.Parse, value), ""
+	default:
+		return name, name, fmt.Sprintf(conversion.Parse, value), ""
 	}
-
-	// An enum-typed parameter is spelled as its component's Go type, so it misses
-	// the "string" case above. The validating constructor recovers it — the id
-	// carries no validator of its own — and returns a pointer, hence the deref.
-	if constructor, ok := model.SDKEnumFromValueConstructor(goType); ok && hasEnum {
-		return "*" + name, name, sdkPackage + "." + constructor + "(" + value + ")", ""
-	}
-	return "", "", "", fmt.Sprintf("id-bound SDK argument type %s is outside scalar-first support", goType)
 }
 
 // flattenedEnvelope is the result of recognizing a singular JSON:API envelope:
