@@ -335,3 +335,315 @@ func TestEventPipelineStringBuilderTemplateLength(t *testing.T) {
 		}
 	}
 }
+
+func fullEventPipelineModel() eventPipelineModel {
+	models := fullEventPipelineProcessorModels()
+	processors := make([]eventPipelineProcessorModel, 0, len(eventPipelineProcessorTypes))
+	for _, processorType := range eventPipelineProcessorTypes {
+		processors = append(processors, models[processorType])
+	}
+	return eventPipelineModel{
+		ID:          types.StringValue("abc-123"),
+		Name:        types.StringValue("my pipeline"),
+		IsEnabled:   types.BoolValue(true),
+		Description: types.StringValue("my description"),
+		Tags:        types.SetValueMust(types.StringType, []attr.Value{types.StringValue("team:a"), types.StringValue("env:prod")}),
+		Filter:      &eventPipelineFilterModel{Query: types.StringValue("source:nagios")},
+		Processors:  processors,
+		IsReadOnly:  types.BoolUnknown(),
+	}
+}
+
+func marshalEventPipelineAttributes(t *testing.T, body interface{}) map[string]interface{} {
+	t.Helper()
+	raw, err := json.Marshal(body)
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	var decoded struct {
+		Data struct {
+			ID         string                 `json:"id"`
+			Type       string                 `json:"type"`
+			Attributes map[string]interface{} `json:"attributes"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal(raw, &decoded); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	if decoded.Data.Type != "event_pipeline" {
+		t.Fatalf("unexpected type in %s", raw)
+	}
+	decoded.Data.Attributes["_id"] = decoded.Data.ID
+	return decoded.Data.Attributes
+}
+
+func checkFullEventPipelineAttributes(t *testing.T, attributes map[string]interface{}) {
+	t.Helper()
+	if attributes["name"] != "my pipeline" || attributes["is_enabled"] != true || attributes["description"] != "my description" {
+		t.Errorf("unexpected scalar attributes: %v", attributes)
+	}
+	if filter, _ := attributes["filter"].(map[string]interface{}); filter["query"] != "source:nagios" {
+		t.Errorf("unexpected filter: %v", attributes["filter"])
+	}
+	if tags, _ := attributes["tags"].([]interface{}); len(tags) != 2 {
+		t.Errorf("unexpected tags: %v", attributes["tags"])
+	}
+	processors, _ := attributes["processors"].([]interface{})
+	if len(processors) != len(eventPipelineProcessorTypes) {
+		t.Fatalf("expected %d processors, got %v", len(eventPipelineProcessorTypes), attributes["processors"])
+	}
+	if first, _ := processors[0].(map[string]interface{}); first["type"] != "grok-parser" {
+		t.Errorf("processors out of order: %v", processors[0])
+	}
+}
+
+func TestEventPipelineBuildCreateRequest(t *testing.T) {
+	ctx := context.Background()
+	m := fullEventPipelineModel()
+	body, diags := buildEventPipelineCreateRequest(ctx, &m)
+	if diags.HasError() {
+		t.Fatalf("build: %v", diags)
+	}
+	attributes := marshalEventPipelineAttributes(t, body)
+	checkFullEventPipelineAttributes(t, attributes)
+	if attributes["_id"] != "" {
+		t.Errorf("create request must not carry an id, got %v", attributes["_id"])
+	}
+
+	t.Run("omitted optional attributes", func(t *testing.T) {
+		m := eventPipelineModel{
+			Name:        types.StringValue("minimal"),
+			IsEnabled:   types.BoolValue(false),
+			Description: types.StringNull(),
+			Tags:        types.SetNull(types.StringType),
+		}
+		body, diags := buildEventPipelineCreateRequest(ctx, &m)
+		if diags.HasError() {
+			t.Fatalf("build: %v", diags)
+		}
+		attributes := marshalEventPipelineAttributes(t, body)
+		delete(attributes, "_id")
+		want := map[string]interface{}{"name": "minimal", "is_enabled": false}
+		if !reflect.DeepEqual(attributes, want) {
+			t.Errorf("got %v, want %v", attributes, want)
+		}
+	})
+}
+
+func TestEventPipelineBuildUpdateRequest(t *testing.T) {
+	ctx := context.Background()
+	m := fullEventPipelineModel()
+	body, diags := buildEventPipelineUpdateRequest(ctx, &m)
+	if diags.HasError() {
+		t.Fatalf("build: %v", diags)
+	}
+	attributes := marshalEventPipelineAttributes(t, body)
+	checkFullEventPipelineAttributes(t, attributes)
+	if attributes["_id"] != "abc-123" {
+		t.Errorf("unexpected id %v", attributes["_id"])
+	}
+
+	t.Run("explicit empty values are sent", func(t *testing.T) {
+		m := eventPipelineModel{
+			ID:          types.StringValue("abc-123"),
+			Name:        types.StringValue("empty"),
+			IsEnabled:   types.BoolValue(false),
+			Description: types.StringValue(""),
+			Tags:        types.SetValueMust(types.StringType, []attr.Value{}),
+			Processors:  []eventPipelineProcessorModel{},
+		}
+		body, diags := buildEventPipelineUpdateRequest(ctx, &m)
+		if diags.HasError() {
+			t.Fatalf("build: %v", diags)
+		}
+		attributes := marshalEventPipelineAttributes(t, body)
+		if attributes["description"] != "" {
+			t.Errorf("expected empty description, got %v", attributes)
+		}
+		for _, key := range []string{"tags", "processors"} {
+			if v, ok := attributes[key].([]interface{}); !ok || len(v) != 0 {
+				t.Errorf("expected empty %s, got %v", key, attributes[key])
+			}
+		}
+	})
+}
+
+func eventPipelineResponseFromRequest(t *testing.T, body datadogV2.EventPipelineCreateRequest, id string, isReadOnly bool) datadogV2.EventPipelineResponse {
+	t.Helper()
+	a := body.Data.Attributes
+	filter := datadogV2.EventPipelineFilter{}
+	if a.Filter != nil {
+		filter = *a.Filter
+	}
+	attributes := datadogV2.NewEventPipelineAttributes(a.GetDescription(), filter, a.GetIsEnabled(), isReadOnly, a.Name, a.Processors, a.Tags)
+	resp := datadogV2.NewEventPipelineResponse(*datadogV2.NewEventPipelineData(*attributes, id, datadogV2.EVENTPIPELINETYPE_EVENT_PIPELINE))
+	// Round-trip through JSON so the response looks like one decoded from the API.
+	raw, err := json.Marshal(resp)
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	var decoded datadogV2.EventPipelineResponse
+	if err := json.Unmarshal(raw, &decoded); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	return decoded
+}
+
+func TestEventPipelineSetStateFromResponse(t *testing.T) {
+	ctx := context.Background()
+	plan := fullEventPipelineModel()
+	body, diags := buildEventPipelineCreateRequest(ctx, &plan)
+	if diags.HasError() {
+		t.Fatalf("build: %v", diags)
+	}
+	resp := eventPipelineResponseFromRequest(t, body, "new-id", true)
+
+	state := plan
+	if diags := setEventPipelineState(ctx, &state, resp); diags.HasError() {
+		t.Fatalf("set state: %v", diags)
+	}
+	want := fullEventPipelineModel()
+	want.ID = types.StringValue("new-id")
+	want.IsReadOnly = types.BoolValue(true)
+	if !reflect.DeepEqual(state, want) {
+		t.Fatalf("state mismatch\n got: %+v\nwant: %+v", state, want)
+	}
+
+	// Import: the prior state only holds the id, and the mapping must give the same result.
+	imported := eventPipelineModel{ID: types.StringValue("new-id"), Tags: types.SetNull(types.StringType)}
+	if diags := setEventPipelineState(ctx, &imported, resp); diags.HasError() {
+		t.Fatalf("set state: %v", diags)
+	}
+	if !reflect.DeepEqual(imported, want) {
+		t.Fatalf("imported state mismatch\n got: %+v\nwant: %+v", imported, want)
+	}
+}
+
+func emptyEventPipelineResponse(t *testing.T) datadogV2.EventPipelineResponse {
+	t.Helper()
+	var resp datadogV2.EventPipelineResponse
+	raw := `{"data":{"id":"p1","type":"event_pipeline","attributes":{"name":"p","is_enabled":false,"is_read_only":false,` +
+		`"description":"","filter":{},"tags":[],"processors":[]}}}`
+	if err := json.Unmarshal([]byte(raw), &resp); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	return resp
+}
+
+func TestEventPipelineSetStateNullVersusEmpty(t *testing.T) {
+	ctx := context.Background()
+	resp := emptyEventPipelineResponse(t)
+
+	t.Run("omitted attributes stay null", func(t *testing.T) {
+		m := eventPipelineModel{
+			ID:          types.StringValue("p1"),
+			Description: types.StringNull(),
+			Tags:        types.SetNull(types.StringType),
+		}
+		if diags := setEventPipelineState(ctx, &m, resp); diags.HasError() {
+			t.Fatalf("set state: %v", diags)
+		}
+		if !m.Description.IsNull() || !m.Tags.IsNull() || m.Filter != nil || m.Processors != nil {
+			t.Fatalf("expected null optional attributes, got %+v", m)
+		}
+	})
+
+	t.Run("explicit empty values are kept", func(t *testing.T) {
+		m := eventPipelineModel{
+			ID:          types.StringValue("p1"),
+			Description: types.StringValue(""),
+			Tags:        types.SetValueMust(types.StringType, []attr.Value{}),
+			Filter:      &eventPipelineFilterModel{Query: types.StringValue("")},
+			Processors:  []eventPipelineProcessorModel{},
+		}
+		if diags := setEventPipelineState(ctx, &m, resp); diags.HasError() {
+			t.Fatalf("set state: %v", diags)
+		}
+		if m.Description.IsNull() || m.Description.ValueString() != "" {
+			t.Errorf("expected empty description, got %v", m.Description)
+		}
+		if m.Tags.IsNull() || len(m.Tags.Elements()) != 0 {
+			t.Errorf("expected empty tags, got %v", m.Tags)
+		}
+		if m.Filter == nil || m.Filter.Query.ValueString() != "" {
+			t.Errorf("expected empty filter query, got %+v", m.Filter)
+		}
+		if m.Processors == nil || len(m.Processors) != 0 {
+			t.Errorf("expected empty processors, got %+v", m.Processors)
+		}
+	})
+}
+
+func TestEventPipelineOptionalHelpers(t *testing.T) {
+	ctx := context.Background()
+	for _, tc := range []struct {
+		name  string
+		v     string
+		prior types.String
+		want  types.String
+	}{
+		{"empty, prior null", "", types.StringNull(), types.StringNull()},
+		{"empty, prior empty", "", types.StringValue(""), types.StringValue("")},
+		{"empty, prior set", "", types.StringValue("old"), types.StringValue("")},
+		{"set, prior null", "new", types.StringNull(), types.StringValue("new")},
+	} {
+		if got := eventPipelineOptionalString(tc.v, tc.prior); !got.Equal(tc.want) {
+			t.Errorf("string %s: got %v, want %v", tc.name, got, tc.want)
+		}
+	}
+
+	emptySet := types.SetValueMust(types.StringType, []attr.Value{})
+	oneTag := types.SetValueMust(types.StringType, []attr.Value{types.StringValue("a")})
+	for _, tc := range []struct {
+		name  string
+		v     []string
+		prior types.Set
+		want  types.Set
+	}{
+		{"nil, prior null", nil, types.SetNull(types.StringType), types.SetNull(types.StringType)},
+		{"empty, prior null", []string{}, types.SetNull(types.StringType), types.SetNull(types.StringType)},
+		{"empty, prior empty", []string{}, emptySet, emptySet},
+		{"empty, prior set", []string{}, oneTag, emptySet},
+		{"set, prior null", []string{"a"}, types.SetNull(types.StringType), oneTag},
+	} {
+		got, diags := eventPipelineOptionalStringSet(ctx, tc.v, tc.prior)
+		if diags.HasError() || !got.Equal(tc.want) {
+			t.Errorf("set %s: got %v (%v), want %v", tc.name, got, diags, tc.want)
+		}
+	}
+
+	query := "source:nagios"
+	if got := eventPipelineOptionalFilter(datadogV2.EventPipelineFilter{}, nil); got != nil {
+		t.Errorf("filter: expected nil, got %+v", got)
+	}
+	if got := eventPipelineOptionalFilter(datadogV2.EventPipelineFilter{Query: &query}, nil); got == nil || got.Query.ValueString() != query {
+		t.Errorf("filter: expected %q, got %+v", query, got)
+	}
+
+	if got := eventPipelineOptionalProcessors([]eventPipelineProcessorModel{}, nil); got != nil {
+		t.Errorf("processors: expected nil, got %+v", got)
+	}
+	if got := eventPipelineOptionalProcessors(nil, []eventPipelineProcessorModel{}); got == nil || len(got) != 0 {
+		t.Errorf("processors: expected empty, got %+v", got)
+	}
+}
+
+func TestEventPipelineUnsupportedProcessor(t *testing.T) {
+	ctx := context.Background()
+	var resp datadogV2.EventPipelineResponse
+	raw := `{"data":{"id":"p1","type":"event_pipeline","attributes":{"name":"p","is_enabled":true,"is_read_only":false,` +
+		`"description":"","filter":{"query":"*"},"tags":[],"processors":[` +
+		`{"type":"date-remapper","sources":["timestamp"]},{"type":"vrl-processor","name":"vrl","source":"."}]}}}`
+	if err := json.Unmarshal([]byte(raw), &resp); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	m := eventPipelineModel{ID: types.StringValue("p1"), Tags: types.SetNull(types.StringType)}
+	diags := setEventPipelineState(ctx, &m, resp)
+	if len(diags.Errors()) != 1 {
+		t.Fatalf("expected one error, got %v", diags)
+	}
+	detail := diags.Errors()[0].Detail()
+	if !strings.Contains(detail, `Event pipeline "p1"`) || !strings.Contains(detail, `index 1 (type "vrl-processor")`) {
+		t.Fatalf("unexpected error detail: %s", detail)
+	}
+}
