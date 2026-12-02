@@ -625,6 +625,7 @@ type ResourceView struct {
 	UsesStringValidators bool
 	UsesCustomValidators bool
 	UsesObjectValidators bool
+	UsesRegexp           bool
 	// ValidatorPackages are the collection validator subpackages an element
 	// enum's ValueStringsAre needs, e.g. ["listvalidator", "setvalidator"].
 	ValidatorPackages       []string
@@ -662,6 +663,7 @@ type CRUDCallView struct {
 	GoRequestType   string
 	GoResponseType  string
 	HasResponseBody bool
+	HasClearValues  bool
 	// Arguments are the positional SDK call arguments in call order (e.g. the
 	// terminal path id, aliased to "id").
 	Arguments []SDKArgumentView
@@ -786,6 +788,10 @@ type RequestFieldView struct {
 	// request construction. When set, the original SDK setter receives its Value
 	// only when ShouldSetValue is true; no Terraform model field is read.
 	WriteOnlyResult string
+	// PriorCheck and ClearExpr emit an "else if <PriorCheck> { <Target>.Set<GoField>(<ClearExpr>) }"
+	// branch in Update when a previously set field is removed from configuration.
+	PriorCheck string
+	ClearExpr  string
 
 	// Nested is set for an object field: the request-side SDK type to build
 	// via New<SDKType>WithDefaults(), and its own Set<GoField> calls

@@ -235,6 +235,14 @@ func (b *treeBuilder) attribute(s *Schema, path string, required bool) (*Attribu
 			args[i] = strconv.Quote(v)
 		}
 		attr.Validators = []ValidatorSpec{{Name: "stringvalidator.OneOf", Args: args}}
+	} else if s.Kind == SchemaKindPrimitive && s.Type == "string" && s.Format == "uuid" {
+		attr.Validators = []ValidatorSpec{{
+			Name: "stringvalidator.RegexMatches",
+			Args: []string{
+				`regexp.MustCompile("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")`,
+				`"must be a valid UUID"`,
+			},
+		}}
 	}
 
 	// Recurse into object shapes, or record the element type for a collection
