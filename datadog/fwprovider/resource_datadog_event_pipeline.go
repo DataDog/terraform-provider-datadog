@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
+	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -89,26 +90,29 @@ func (r *eventPipelineResource) Schema(_ context.Context, _ resource.SchemaReque
 				Default:     booldefault.StaticBool(false),
 			},
 			"description": schema.StringAttribute{
-				Description: "A description of the event pipeline.",
+				Description: "A description of the event pipeline. Omit it for no description; an empty string isn't accepted.",
 				Optional:    true,
 				Validators: []validator.String{
-					stringvalidator.LengthAtMost(35000),
+					stringvalidator.LengthBetween(1, 35000),
 				},
 			},
 			"tags": schema.SetAttribute{
-				Description: "A list of tags associated with the event pipeline.",
+				Description: "A list of tags associated with the event pipeline. Omit it for no tags; an empty list isn't accepted.",
 				ElementType: types.StringType,
 				Optional:    true,
+				Validators: []validator.Set{
+					setvalidator.SizeAtLeast(1),
+				},
 			},
 			"filter": schema.SingleNestedAttribute{
 				Description: "The filter that selects which events the pipeline processes.",
 				Optional:    true,
 				Attributes: map[string]schema.Attribute{
 					"query": schema.StringAttribute{
-						Description: "The event search query that selects which events the pipeline processes.",
+						Description: "The event search query that selects which events the pipeline processes. Omit `filter` instead of setting an empty query.",
 						Required:    true,
 						Validators: []validator.String{
-							stringvalidator.LengthAtMost(5000),
+							stringvalidator.LengthBetween(1, 5000),
 						},
 					},
 				},

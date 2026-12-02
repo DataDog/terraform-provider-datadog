@@ -163,8 +163,11 @@ type eventPipelineStringBuilderProcessorModel struct {
 func eventPipelineProcessorsAttribute() schema.ListNestedAttribute {
 	return schema.ListNestedAttribute{
 		Description: "The ordered list of processors applied to events that match the pipeline filter. " +
-			"Each entry must set exactly one processor type.",
+			"Each entry must set exactly one processor type. Omit it for a pipeline without processors; an empty list isn't accepted.",
 		Optional: true,
+		Validators: []validator.List{
+			listvalidator.SizeAtLeast(1),
+		},
 		NestedObject: schema.NestedAttributeObject{
 			Validators: []validator.Object{eventPipelineExactlyOneProcessorValidator{}},
 			Attributes: map[string]schema.Attribute{
