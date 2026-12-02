@@ -716,15 +716,15 @@ func TestCollectionSchemasAndValidation(t *testing.T) {
 
 	for _, tc := range []struct {
 		name      string
-		attr      string
+		wantPath  *tftypes.AttributePath
 		opList    []string
 		opSet     []string
 		opMap     map[string]string
 		wantInMsg string
 	}{
-		{name: "invalid list enum element", attr: "operation_list", opList: []string{"read", "bogus"}, wantInMsg: "bogus"},
-		{name: "invalid set enum element", attr: "operation_set", opSet: []string{"bogus"}, wantInMsg: "bogus"},
-		{name: "invalid map enum element", attr: "operation_map", opMap: map[string]string{"eu": "bogus"}, wantInMsg: "bogus"},
+		{name: "invalid list enum element", wantPath: tftypes.NewAttributePath().WithAttributeName("operation_list").WithElementKeyInt(1), opList: []string{"read", "bogus"}, wantInMsg: "bogus"},
+		{name: "invalid set enum element", wantPath: tftypes.NewAttributePath().WithAttributeName("operation_set").WithElementKeyValue(tftypes.NewValue(tftypes.String, "bogus")), opSet: []string{"bogus"}, wantInMsg: "bogus"},
+		{name: "invalid map enum element", wantPath: tftypes.NewAttributePath().WithAttributeName("operation_map").WithElementKeyString("eu"), opMap: map[string]string{"eu": "bogus"}, wantInMsg: "bogus"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			cfg := makeConfig(tc.opList, tc.opSet, tc.opMap)
@@ -739,14 +739,12 @@ func TestCollectionSchemasAndValidation(t *testing.T) {
 			for _, d := range resp.Diagnostics {
 				if d.Severity == tfprotov6.DiagnosticSeverityError &&
 					strings.Contains(d.Detail, tc.wantInMsg) &&
-					d.Attribute != nil && len(d.Attribute.Steps()) > 0 {
-					if name, ok := d.Attribute.Steps()[0].(tftypes.AttributeName); ok && string(name) == tc.attr {
-						found = true
-					}
+					d.Attribute != nil && d.Attribute.Equal(tc.wantPath) {
+					found = true
 				}
 			}
 			if !found {
-				t.Fatalf("expected invalid enum diagnostic on %s mentioning %q, got %#v", tc.attr, tc.wantInMsg, resp.Diagnostics)
+				t.Fatalf("expected invalid enum diagnostic on %s mentioning %q, got %#v", tc.wantPath, tc.wantInMsg, resp.Diagnostics)
 			}
 		})
 	}
