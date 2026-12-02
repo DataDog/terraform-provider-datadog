@@ -3,17 +3,24 @@ name: Dashboard spec sync
 # Weekday job that keeps the dashboard resources in step with the public API
 # spec. Proof of concept; see .github/dashboard-sync/README.md.
 #
+# Each run opens small draft PRs: one per widget for the changes the script
+# writes, and one for a single gap that needs a design choice. A PR whose
+# branch already has an open PR is skipped until that PR merges or closes, so
+# a run never overwrites commits a person added, such as cassettes.
+#
 # Security model. Each job gets only what it needs:
-#   find     No AI, no secrets. Runs scripts/dashboard-sync, which writes the
-#            simple gaps itself and lists the rest.
+#   find     No AI, no secrets. Runs scripts/dashboard-sync to list the PRs,
+#            and reads the open PRs with the read-only GITHUB_TOKEN.
 #   design   Claude handles one gap that needs a design choice. Read-only
 #            GITHUB_TOKEN and the Anthropic key, which is scrubbed from the
 #            commands Claude runs. Its only output is a patch artifact.
 #            Skipped when no gap needs it.
-#   verify   No AI, no secrets. Applies the patch, regenerates docs, runs tests.
-#   open-pr  Never runs Claude and never builds the patched code. Checks that
-#            the patch only touches allowed paths, then pushes a branch and
-#            opens a draft PR with a dd-octo-sts token.
+#   verify   One job per PR. No AI, no secrets. Writes the widget's changes or
+#            applies Claude's patch, then regenerates docs and runs tests.
+#   open-pr  One job per PR. Never runs Claude and never builds the patched
+#            code. Checks that the patch only touches allowed paths, then
+#            pushes the PR's branch and opens a draft PR with a dd-octo-sts
+#            token.
 # Do not give the design job any other secret or a token broker: a
 # prompt-injected Claude could read anything that reaches it.
 
@@ -39,9 +46,13 @@ env:
 jobs:
   find:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
-      applied: ${{ steps.gaps.outputs.applied }}
-      design: ${{ steps.gaps.outputs.design }}
+      prs: ${{ steps.plan.outputs.prs }}
+      count: ${{ steps.plan.outputs.count }}
+      design: ${{ steps.plan.outputs.design }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -50,17 +61,33 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
-      - name: Find gaps and write the simple ones
-        id: gaps
+      - name: Find gaps and list the PRs to open
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p out
           curl -sSfL "$SPEC_URL" -o out/openapi.yaml
-          go run ./scripts/dashboard-sync -spec out/openapi.yaml -apply -json out/gaps.json -report out/report.md
-          git add -A -- . ':(exclude)out'
-          git diff --cached > out/script.patch
-          echo "applied=$(jq '.counts.applied // 0' out/gaps.json)" >> "$GITHUB_OUTPUT"
-          echo "design=$(jq '[.gaps[] | select((.kind | IN("new-widget", "nested-field", "either-or", "free-form")) or ((.kind | IN("simple-field", "enum-value", "shared-block")) and (.applied | not)))] | length' out/gaps.json)" >> "$GITHUB_OUTPUT"
-          cat out/report.md >> "$GITHUB_STEP_SUMMARY"
+          go run ./scripts/dashboard-sync -spec out/openapi.yaml -json out/gaps.json -report out/report.md
+          # Skip PRs that are already open. Keep every widget PR, and the
+          # first design PR: one gap that needs a design choice per run.
+          gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 500 --json headRefName \
+            --jq '[.[].headRefName]' > out/open-branches.json
+          jq -c --slurpfile open out/open-branches.json '
+            [.prs[] | select(.branch | IN($open[0][]) | not)]
+            | map(select(.kind == "script")) + (map(select(.kind == "design")) | .[:1])' \
+            out/gaps.json > out/plan.json
+          {
+            echo "prs=$(cat out/plan.json)"
+            echo "count=$(jq length out/plan.json)"
+            echo "design=$(jq -r 'map(select(.kind == "design"))[0].id // ""' out/plan.json)"
+          } >> "$GITHUB_OUTPUT"
+          {
+            cat out/report.md
+            echo "### This run opens"
+            echo
+            jq -r '.[] | "- `\(.branch)`: \(.title)"' out/plan.json
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: find
@@ -68,7 +95,7 @@ jobs:
 
   design:
     needs: find
-    if: needs.find.outputs.design != '0'
+    if: needs.find.outputs.design != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -84,9 +111,11 @@ jobs:
         with:
           name: find
           path: out
-      - name: Apply the script's changes
-        run: if [ -s out/script.patch ]; then git apply out/script.patch; fi
-      - name: Claude handles one design-choice gap
+      - name: Narrow the gap report to the chosen gap
+        env:
+          PR_ID: ${{ needs.find.outputs.design }}
+        run: go run ./scripts/dashboard-sync -spec out/openapi.yaml -pr "$PR_ID" -json out/design-gap.json -report out/design-report.md
+      - name: Claude handles the design-choice gap
         uses: anthropics/claude-code-action@61a9c274fa7110a66dfafc1bbbced03833eb25fe # v1.0.269
         env:
           # Keep the API key out of the commands Claude runs.
@@ -104,14 +133,17 @@ jobs:
             --permission-mode dontAsk
           prompt: |
             Follow .github/dashboard-sync/prompts/design-choice.md.
-            The gap report is out/gaps.json and the spec is out/openapi.yaml.
+            The gap report is out/design-gap.json and the spec is out/openapi.yaml.
             Write your summary for the PR description to out/design-summary.md.
       - name: Save the patch
         run: |
           mkdir -p design
           git add -A -- . ':(exclude)out' ':(exclude)design'
-          git diff --cached > design/combined.patch
-          if [ -f out/design-summary.md ]; then cp out/design-summary.md design/; fi
+          git diff --cached > design/design.patch
+          cp out/design-report.md design/report.md
+          if [ -f out/design-summary.md ]; then
+            { echo; echo '### Design choices (Claude)'; echo; cat out/design-summary.md; } >> design/report.md
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: design
@@ -119,10 +151,14 @@ jobs:
 
   verify:
     needs: [find, design]
-    if: ${{ always() && needs.find.result == 'success' && (needs.design.result == 'success' || needs.design.result == 'skipped') }}
+    # Runs even when the design job fails, so widget PRs don't wait on Claude.
+    if: ${{ !cancelled() && needs.find.result == 'success' && needs.find.outputs.count != '0' }}
     runs-on: ubuntu-latest
-    outputs:
-      changed: ${{ steps.final.outputs.changed }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        pr: ${{ fromJSON(needs.find.outputs.prs) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -140,14 +176,21 @@ jobs:
           name: find
           path: out
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        if: needs.design.result == 'success'
+        if: matrix.pr.kind == 'design'
         with:
           name: design
           path: design
-      - name: Apply the changes
+      - name: Make the changes
+        env:
+          PR_ID: ${{ matrix.pr.id }}
+          PR_KIND: ${{ matrix.pr.kind }}
         run: |
-          if [ -s design/combined.patch ]; then git apply design/combined.patch
-          elif [ -s out/script.patch ]; then git apply out/script.patch
+          mkdir -p final
+          if [ "$PR_KIND" = design ]; then
+            if [ -s design/design.patch ]; then git apply design/design.patch; fi
+            cp design/report.md final/report.md
+          else
+            go run ./scripts/dashboard-sync -spec out/openapi.yaml -pr "$PR_ID" -apply -report final/report.md
           fi
       - name: Regenerate docs
         run: make docs
@@ -157,37 +200,42 @@ jobs:
           go test ./datadog/dashboardmapping/...
           go test ./datadog -run 'TestDashboardV2|TestPowerpackV2' -count=1
       - name: Save the final patch
-        id: final
         run: |
-          mkdir -p final
           git add -A -- . ':(exclude)out' ':(exclude)design' ':(exclude)final'
           git diff --cached > final/final.patch
-          cp out/report.md final/report.md
-          if [ -f design/design-summary.md ]; then
-            { echo; echo '### Design choices (Claude)'; echo; cat design/design-summary.md; } >> final/report.md
-          fi
-          if [ -s final/final.patch ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; else echo "changed=false" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: final
+          name: final-${{ matrix.pr.id }}
           path: final/
 
   open-pr:
-    needs: verify
-    if: needs.verify.outputs.changed == 'true'
+    needs: [find, verify]
+    # Runs for every PR. One whose verify job failed has no artifact and stops
+    # at the first check.
+    if: ${{ !cancelled() && needs.find.result == 'success' && needs.find.outputs.count != '0' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write # dd-octo-sts
+    strategy:
+      fail-fast: false
+      matrix:
+        pr: ${{ fromJSON(needs.find.outputs.prs) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        continue-on-error: true
         with:
-          name: final
+          name: final-${{ matrix.pr.id }}
           path: final
+      - name: Check there's a change
+        id: check
+        run: |
+          if [ -s final/final.patch ]; then echo "open=true" >> "$GITHUB_OUTPUT"; else echo "Nothing to open."; fi
       - name: Check the patch only touches allowed paths
+        if: steps.check.outputs.open == 'true'
         run: |
           git apply --numstat final/final.patch | cut -f3 > files.txt
           cat files.txt
@@ -196,25 +244,28 @@ jobs:
             exit 1
           fi
       - name: Get a write token
+        if: steps.check.outputs.open == 'true'
         id: token
         uses: DataDog/dd-octo-sts-action@96a25462dbcb10ebf0bfd6e2ccc917d2ab235b9a # v1.0.4
         with:
           scope: DataDog/terraform-provider-datadog
           policy: self.dashboard-sync.open-pr
           pool_name: dd-api-reliability
-      - name: Push a branch and open a draft PR
+      - name: Push the branch and open a draft PR
+        if: steps.check.outputs.open == 'true'
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
+          BRANCH: ${{ matrix.pr.branch }}
+          TITLE: ${{ matrix.pr.title }}
         run: |
-          branch="dashboard-sync/${GITHUB_RUN_ID}"
-          git switch -c "$branch"
+          git switch -c "$BRANCH"
           git apply final/final.patch
           git add -A -- datadog docs
           git -c user.name="dashboard-sync" -c user.email="dashboard-sync@users.noreply.github.com" \
-            commit -m "[datadog_dashboard] Sync widget fields with the API spec"
-          # If master requires signed commits, push through the GitHub API
-          # instead, so the commit is signed by the app.
-          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
-          gh pr create --draft --base master --head "$branch" \
-            --title "[datadog_dashboard] Sync widget fields with the API spec" \
-            --body-file final/report.md
+            commit -m "$TITLE"
+          # find skipped branches with an open PR, so --force only replaces a
+          # branch whose PR was closed. If master requires signed commits,
+          # push through the GitHub API instead, so the app signs the commit.
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$BRANCH"
+          gh pr create --repo "$GITHUB_REPOSITORY" --draft --base master --head "$BRANCH" \
+            --title "$TITLE" --body-file final/report.md

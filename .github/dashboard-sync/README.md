@@ -11,6 +11,7 @@ automatically, so we can compare them. Both use the same pieces.
 | Gap finder and writer | `scripts/dashboard-sync/` | No |
 | Paths to skip, with reasons | `scripts/dashboard-sync/known_differences.yaml` | No |
 | Instructions for gaps that need a design choice | `.github/dashboard-sync/prompts/design-choice.md` | Claude |
+| Review workflow, for both options | `.github/workflows/dashboard-sync-review.yml` | Claude, in one job |
 | Instructions for the review | `.github/dashboard-sync/prompts/review.md` | Claude |
 
 The script compares the dashboard part of the spec with what the FieldSpec
@@ -21,56 +22,78 @@ maps on other widgets, such as `custom_link`. It lists the rest for Claude
 spec dropped, or required fields that aren't mapped). With no gap, nothing
 happens.
 
+## Small PRs
+
+The script splits the work into draft PRs and lists them under `prs` in its
+JSON report:
+
+- One PR per widget for the changes the script writes. Widgets whose changes
+  edit the same shared FieldSpec list share a PR, so two PRs never edit the
+  same lines.
+- One PR per gap that needs a design choice. Each run handles one.
+
+Each PR has an id (the widget, or `design-<widget>-<path>`), a branch
+(`dashboard-sync/<id>`) and a title, such as
+``[datadog_dashboard_v2] Add `palette` to the scatterplot widget``. Titles start
+with `[datadog_dashboard_v2]`, which also covers `datadog_dashboard`: both
+resources run on the same engine. With `-pr <id>`, the script applies and
+reports only that PR.
+
 ## Option A: GitHub Actions
 
 `.github/workflows/dashboard-sync.yml` runs every weekday. Four jobs, each with
 only what it needs:
 
-1. `find` runs the script. No AI, no secrets.
+1. `find` runs the script and lists the PRs to open. It skips a PR whose
+   branch already has an open PR, so a run never overwrites commits a person
+   added. No AI, no secrets.
 2. `design` runs Claude on one design-choice gap, with a read-only token and
    the Anthropic key only. Its output is a patch.
-3. `verify` applies the patch, regenerates docs and runs the tests. No AI, no
-   secrets.
-4. `open-pr` checks the patch only touches allowed paths, then opens a draft
-   PR with a dd-octo-sts token (`.github/chainguard/self.dashboard-sync.open-pr.sts.yaml`).
+3. `verify`, one job per PR, writes the widget's changes or applies Claude's
+   patch, regenerates docs and runs the tests. No AI, no secrets.
+4. `open-pr`, one job per PR, checks the patch only touches allowed paths,
+   then opens a draft PR with a dd-octo-sts token (`.github/chainguard/self.dashboard-sync.open-pr.sts.yaml`).
    It never runs Claude.
 
 Before it can run: an `ANTHROPIC_API_KEY` secret on the repository, approval
 of the token policy, and the workflow merged to `master`. GitHub only runs a
 schedule, or offers "Run workflow", for workflows on the default branch.
 
-## Option B: Datadog Code automation
+## Option B: Datadog Code
 
-A Datadog Code automation runs on a schedule and follows
-`.github/dashboard-sync/datadog-code/automation-prompt.md`. Setup steps are in
-`.github/dashboard-sync/datadog-code/setup.md`. The session does the same steps
-as option A in Datadog's sandbox. Datadog Code can't push to public
-repositories, so the automation owner opens each PR with Create PR.
+A Workflow Automation in Datadog starts one Datadog Code session per PR. Each
+session follows `.github/dashboard-sync/datadog-code/automation-prompt.md` in
+Datadog's sandbox. A session can't push to a public repository, so the
+workflow's Create pull request step opens the draft PR, as the workflow owner.
+Setup steps are in `.github/dashboard-sync/datadog-code/setup.md`.
 
-Before it can run: someone creates the automation, and the script and prompt
-files are on the branch the automation reads.
+Before it can run: someone creates the workflow, and the script and prompt
+files are on the branch the sessions start from.
 
 ## Comparison
 
-| | A: GitHub Actions | B: Datadog Code automation |
+| | A: GitHub Actions | B: Datadog Code |
 | --- | --- | --- |
 | Where Claude runs | GitHub runner, in a job with a read-only token | Datadog's sandbox |
-| Who can write to the repo | Only `open-pr`, which never runs Claude | Nobody automatically; the owner clicks Create PR |
-| Asks to other teams | Anthropic key secret, token policy | None |
-| Who the PR is from | The dd-octo-sts GitHub App | The automation owner's GitHub account |
+| Who can write to the repo | Only `open-pr`, which never runs Claude | The workflow's Create pull request step, as the workflow owner |
+| Paths checked before the PR is public | Yes, in `open-pr` | No; the review workflow flags them afterwards |
+| Asks to other teams | Anthropic key secret, token policy | None, but confirm that publishing with no person deciding each PR is intended |
+| Who the PR is from | The dd-octo-sts GitHub App | The workflow owner's GitHub account |
 | Who can approve | Any code owner | Any code owner except the owner |
-| Where the review shows | A PR comment and label on every push (review workflow) | The PR description, once |
-| Schedule | `cron` in the workflow; runs only from `master` | The automation's schedule |
+| One PR per widget | One job per PR, from the script's list | One session per PR; the workflow needs the list up front |
+| Schema diagram and review | Review workflow: diagram at the top of the description and one comment, updated on every push | The same, once the session adds the `dashboard-sync` label |
+| Rest of the description | The script's report | Datadog Code's footer, which links to Datadog pages |
+| Schedule | `cron` in the workflow; runs only from `master` | A schedule on the published workflow |
 | If the owner leaves | Keeps running | Stops until someone recreates it |
 | Model billing | The repository's Anthropic key | Datadog Code |
-| To run it once | Merge the workflow, add the secret, approve the policy | Push the branch, create the automation |
+| To run it once | Merge the workflow, add the secret, approve the policy | Push the branch, run the workflow |
 
 Both options still need a person to record cassettes, approve and merge.
 
 ## Schema diagram in the review
 
-The review comment starts with the Terraform schema changes the PR makes,
-drawn from the FieldSpec declarations with no AI:
+The review workflow writes the Terraform schema changes the PR makes at the
+top of the PR description, drawn from the FieldSpec declarations with no AI:
 
 1. `go run ./scripts/dashboard-sync/spectree` dumps `SpecTree()` (in
    `datadog/dashboardmapping/spec_tree.go`): one record per HCL path.
@@ -81,21 +104,24 @@ drawn from the FieldSpec declarations with no AI:
    writes a Mermaid diagram plus a table (`schema-diff.md`) and a summary
    (`schema-diff.json`).
 
+Each push replaces the diagram. The agent's notes and the label go in one PR
+comment.
+
 Any Breaking or Check change, or a change to `engine.go`, `schema_gen.go` or
 the hand-written resource code, sets the review to `ai-review/needs-review`.
 Above 40 diagram nodes, only the table is shown.
 
-In option B, no workflow runs before the PR opens, so the Datadog Code session
-makes the diagram itself. It dumps the schema before and after its changes,
-runs `schema_diff.py`, and starts the PR description with `schema-diff.md`.
-The label rules above are in its prompt instead of a script, and the
-description isn't updated after later commits.
+GitHub runs the review workflow from the PR's base branch, so it also covers
+PRs into a branch that has it, before it reaches `master`. Option B needs it
+for the diagram: the Create pull request step drops the session's
+description.
 
 ## Try the script locally
 
 ```
-go run ./scripts/dashboard-sync            # report only
-go run ./scripts/dashboard-sync -apply     # also writes the simple changes
+go run ./scripts/dashboard-sync                          # report only, with the PR list
+go run ./scripts/dashboard-sync -apply                   # also writes every simple change
+go run ./scripts/dashboard-sync -pr scatterplot -apply   # writes one PR's changes
 go run ./scripts/dashboard-sync -spec path/to/openapi.yaml -apply -json gaps.json -report report.md
 ```
 
@@ -105,4 +131,5 @@ go run ./scripts/dashboard-sync -spec path/to/openapi.yaml -apply -json gaps.jso
 - Cassettes for new fields need a person with test-org keys.
 - The baseline entries in `known_differences.yaml` haven't been reviewed.
 - Top-level dashboard fields aren't compared yet, only widgets.
-- Neither option has run for real.
+- Option A hasn't run. Option B ran once as a trial, before PRs were split by
+  widget.
