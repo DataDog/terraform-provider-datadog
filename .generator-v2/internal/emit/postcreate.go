@@ -65,7 +65,45 @@ func buildCreateInitialization(attrs []*model.Attribute, create, update *model.S
 		return nil
 	}
 	call.WriteOnlySecrets = writeOnlySecretsForFields(secrets, call.Envelope.Fields, "GetSecretForCreate(ctx, &request.Config)")
+	call.HasClearValues = false
+	if call.Envelope != nil {
+		envCopy := *call.Envelope
+		envCopy.Fields = cloneFieldsWithoutClear(call.Envelope.Fields)
+		call.Envelope = &envCopy
+	}
 	return &CreateInitializationView{Call: call, Fields: fields}
+}
+
+func cloneFieldsWithoutClear(fields []RequestFieldView) []RequestFieldView {
+	if len(fields) == 0 {
+		return fields
+	}
+	out := make([]RequestFieldView, len(fields))
+	for i, f := range fields {
+		f.ClearExpr = ""
+		f.PriorCheck = ""
+		if f.Nested != nil {
+			nested := *f.Nested
+			nested.Fields = cloneFieldsWithoutClear(nested.Fields)
+			f.Nested = &nested
+		}
+		if f.Collection != nil {
+			coll := *f.Collection
+			coll.Fields = cloneFieldsWithoutClear(coll.Fields)
+			f.Collection = &coll
+		}
+		if f.OneOf != nil {
+			oneOf := *f.OneOf
+			oneOf.Variants = make([]RequestOneOfVariantView, len(f.OneOf.Variants))
+			for j, v := range f.OneOf.Variants {
+				v.Fields = cloneFieldsWithoutClear(v.Fields)
+				oneOf.Variants[j] = v
+			}
+			f.OneOf = &oneOf
+		}
+		out[i] = f
+	}
+	return out
 }
 
 // A nested field cannot simply be overlaid on a possibly absent response

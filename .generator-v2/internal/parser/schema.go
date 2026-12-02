@@ -660,6 +660,7 @@ func (n *schemaNormalizer) normalizeSchema(s *base.Schema, depth int, ctx schema
 		RefName: ctx.refName,
 	}
 	out.Default = normalizeSchemaDefault(s.Default, out)
+	out.ClearValue = clearValueExtension(s)
 
 	// Kind decides which children to recurse into and where to store them.
 	// Primitive and Unsupported have none, so they have no case and keep only
@@ -1751,4 +1752,49 @@ func boolExtension(s *base.Schema, name string) bool {
 	}
 	var value bool
 	return node.Decode(&value) == nil && value
+}
+
+// clearValueExtension reads an x-terraform-clear-value Schema Object extension.
+func clearValueExtension(s *base.Schema) *model.ClearValueSpec {
+	if s.Extensions == nil {
+		return nil
+	}
+	node := s.Extensions.GetOrZero("x-terraform-clear-value")
+	if node == nil {
+		return nil
+	}
+	switch node.Kind {
+	case yaml.ScalarNode:
+		switch node.Tag {
+		case "!!str":
+			var v string
+			if node.Decode(&v) == nil {
+				return &model.ClearValueSpec{Kind: model.ClearValueString, String: v}
+			}
+		case "!!int":
+			var v int64
+			if node.Decode(&v) == nil {
+				return &model.ClearValueSpec{Kind: model.ClearValueInt, Int: v}
+			}
+		case "!!float":
+			var v float64
+			if node.Decode(&v) == nil {
+				return &model.ClearValueSpec{Kind: model.ClearValueFloat, Float: v}
+			}
+		case "!!bool":
+			var v bool
+			if node.Decode(&v) == nil {
+				return &model.ClearValueSpec{Kind: model.ClearValueBool, Bool: v}
+			}
+		}
+	case yaml.MappingNode:
+		if len(node.Content) == 0 {
+			return &model.ClearValueSpec{Kind: model.ClearValueEmptyMap}
+		}
+	case yaml.SequenceNode:
+		if len(node.Content) == 0 {
+			return &model.ClearValueSpec{Kind: model.ClearValueEmptyArray}
+		}
+	}
+	return nil
 }

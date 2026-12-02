@@ -129,6 +129,28 @@ func (d *ScalarDefault) Equal(other *ScalarDefault) bool {
 	}
 }
 
+// ClearValueKind identifies the Go literal shape of an x-terraform-clear-value
+// marker on an Update request schema property.
+type ClearValueKind string
+
+const (
+	ClearValueString     ClearValueKind = "string"
+	ClearValueInt        ClearValueKind = "int"
+	ClearValueFloat      ClearValueKind = "float"
+	ClearValueBool       ClearValueKind = "bool"
+	ClearValueEmptyMap   ClearValueKind = "empty_map"
+	ClearValueEmptyArray ClearValueKind = "empty_array"
+)
+
+// ClearValueSpec holds the parsed x-terraform-clear-value sentinel.
+type ClearValueSpec struct {
+	Kind   ClearValueKind
+	String string
+	Int    int64
+	Float  float64
+	Bool   bool
+}
+
 // SchemaDefault is the usable form of one OpenAPI `default` declaration;
 // Schema.HasDefault records that a declaration was present at all. Value is nil
 // when the declaration was null or cannot satisfy the normalized field, and
@@ -450,6 +472,10 @@ type Schema struct {
 	Type string
 	// Format is the optional OpenAPI format (date-time, int64, ...).
 	Format string
+	// ClearValue is the sentinel value declared by x-terraform-clear-value on
+	// an Update request property to clear a previously set attribute when it is
+	// removed from configuration.
+	ClearValue *ClearValueSpec
 	// Enum holds the allowed values, if constrained.
 	Enum []string
 	// HasDefault records that the schema declares a `default`, ReadOnly that it

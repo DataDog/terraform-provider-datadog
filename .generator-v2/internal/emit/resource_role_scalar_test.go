@@ -1,0 +1,107 @@
+package emit
+
+import (
+	"strings"
+
+	. "github.com/onsi/ginkgo/v2"
+	. "github.com/onsi/gomega"
+
+	"github.com/terraform-providers/terraform-provider-datadog/generator/internal/model"
+)
+
+func roleScalarWidgetOperation() *model.Operation {
+	op := widgetResourceOperation()
+
+	createAttrs := operationAttributes(op.ResolvedGroup.Create.RequestSchema)
+	updateAttrs := operationAttributes(op.ResolvedGroup.Update.RequestSchema)
+	readAttrs := operationAttributes(op.ResolvedGroup.Read.ResponseSchema)
+
+	// Scope ID: format: uuid on Create and Read, plain string with clear "" on Update.
+	createAttrs.Properties["scope_id"] = &model.Schema{
+		Kind: model.SchemaKindPrimitive, Type: "string", Format: "uuid", Description: "UUID scope.",
+	}
+	updateAttrs.Properties["scope_id"] = &model.Schema{
+		Kind: model.SchemaKindPrimitive, Type: "string", Description: "String scope; empty string clears.",
+		ClearValue: &model.ClearValueSpec{Kind: model.ClearValueString, String: ""},
+	}
+	readAttrs.Properties["scope_id"] = &model.Schema{
+		Kind: model.SchemaKindPrimitive, Type: "string", Format: "uuid", Description: "UUID scope.",
+	}
+
+	// Update-only field triggers post-create initialization.
+	updateAttrs.Properties["enabled"] = prim("boolean", "Whether enabled.")
+	readAttrs.Properties["enabled"] = prim("boolean", "Whether enabled.")
+
+	// Clearable integer, map, and object list on Update.
+	createAttrs.Properties["quota"] = &model.Schema{
+		Kind: model.SchemaKindPrimitive, Type: "integer", Format: "int64", Description: "Quota.",
+	}
+	updateAttrs.Properties["quota"] = &model.Schema{
+		Kind: model.SchemaKindPrimitive, Type: "integer", Format: "int64", Description: "Quota; 0 clears.",
+		ClearValue: &model.ClearValueSpec{Kind: model.ClearValueInt, Int: 0},
+	}
+	readAttrs.Properties["quota"] = &model.Schema{
+		Kind: model.SchemaKindPrimitive, Type: "integer", Format: "int64", Description: "Quota.",
+	}
+
+	createAttrs.Properties["labels"] = &model.Schema{Kind: model.SchemaKindMap, Items: prim("string", "Label.")}
+	updateAttrs.Properties["labels"] = &model.Schema{
+		Kind: model.SchemaKindMap, Items: prim("string", "Label."), Description: "Labels; {} clears.",
+		ClearValue: &model.ClearValueSpec{Kind: model.ClearValueEmptyMap},
+	}
+	readAttrs.Properties["labels"] = &model.Schema{Kind: model.SchemaKindMap, Items: prim("string", "Label.")}
+
+	ruleElem := &model.Schema{
+		Kind: model.SchemaKindObject, RefName: "WidgetRule",
+		Properties: map[string]*model.Schema{"name": prim("string", "Rule name.")},
+		Required:   []string{"name"},
+	}
+	createAttrs.Properties["rules"] = &model.Schema{Kind: model.SchemaKindArray, Items: ruleElem}
+	updateAttrs.Properties["rules"] = &model.Schema{
+		Kind: model.SchemaKindArray, Items: ruleElem,
+		ClearValue: &model.ClearValueSpec{Kind: model.ClearValueEmptyArray},
+	}
+	readAttrs.Properties["rules"] = &model.Schema{Kind: model.SchemaKindArray, Items: ruleElem}
+
+	return op
+}
+
+var _ = Describe("BuildResourceView per-operation scalar conversion and clear values", func() {
+	It("uses each operation's own scalar format, validates UUIDs, and emits Update-only clear values", func() {
+		art, err := model.BuildArtifact(roleScalarWidgetOperation())
+		Expect(err).NotTo(HaveOccurred())
+
+		view, err := BuildResourceView(art)
+		Expect(err).NotTo(HaveOccurred())
+
+		Expect(view.UsesRegexp).To(BeTrue())
+		Expect(view.Update.HasClearValues).To(BeTrue())
+		Expect(view.Initialize).NotTo(BeNil())
+		Expect(view.Initialize.Call.HasClearValues).To(BeFalse())
+
+		scopeAttr := attrByPath(schemaTree(view), "scope_id")
+		Expect(scopeAttr.TFType).To(Equal("schema.StringAttribute"))
+		Expect(scopeAttr.Validators).To(ContainElement(ContainSubstring("stringvalidator.RegexMatches(regexp.MustCompile(")))
+
+		source := string(mustRenderResource(view))
+		updateStart := strings.Index(source, "func (r *datadogWidgetResource) Update(")
+		Expect(updateStart).To(BeNumerically(">", 0))
+		updateBody := source[updateStart:]
+
+		// Create parses scope_id as UUID.
+		Expect(source).To(ContainSubstring(`scopeIdParsed, err := uuid.Parse(state.ScopeId.ValueString())`))
+		Expect(source).To(ContainSubstring(`bodyAttributes.SetScopeId(scopeIdParsed)`))
+
+		// Update and post-create initialization pass scope_id as string without uuid.Parse.
+		Expect(updateBody).To(ContainSubstring(`bodyAttributes.SetScopeId(state.ScopeId.ValueString())`))
+
+		// Update decodes prior state and emits clear branches for removed fields.
+		Expect(updateBody).To(ContainSubstring(`var prior resourceDatadogWidget_Model`))
+		Expect(updateBody).To(ContainSubstring(`} else if !prior.ScopeId.IsNull() && !prior.ScopeId.IsUnknown() {`))
+		Expect(updateBody).To(ContainSubstring(`bodyAttributes.SetScopeId("")`))
+		Expect(updateBody).To(ContainSubstring(`bodyAttributes.SetQuota(0)`))
+		Expect(updateBody).To(ContainSubstring(`bodyAttributes.SetLabels(map[string]string{})`))
+		Expect(updateBody).To(ContainSubstring(`} else if prior.Rules != nil {`))
+		Expect(updateBody).To(ContainSubstring(`bodyAttributes.SetRules([]datadogV2.WidgetRule{})`))
+	})
+})

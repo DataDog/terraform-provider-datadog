@@ -135,6 +135,17 @@ retained in state so it can be refreshed or destroyed.
 Update-only descendants inside a shared Create/Update object or collection
 remain unsupported and fail generation with their schema path.
 
+When Create and Update declare different OpenAPI formats for the same scalar
+attribute (for example `format: uuid` on Create and unformatted `string` on
+Update), each request builder uses its own operation's schema format. Configurable
+`format: uuid` string attributes also validate UUID syntax at plan time before
+any request is sent.
+
+Update request properties annotated with `x-terraform-clear-value` (`""`, `0`,
+`{}`, or `[]`) send that clear value on Update when a previously set field is
+removed from configuration, while fields that were never set (and post-create
+initialization) omit it.
+
 **Supported:**
 
 - scalars, nested objects, lists, and sets
