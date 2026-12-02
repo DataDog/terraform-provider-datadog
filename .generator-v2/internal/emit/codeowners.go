@@ -32,9 +32,18 @@ func (a CodeownersArtifact) sourceRelPath() string {
 }
 
 type codeownersRule struct {
-	pattern string
-	owners  []string
-	re      *regexp.Regexp
+	pattern  string
+	owners   []string
+	compiled bool
+	re       *regexp.Regexp
+}
+
+func (r *codeownersRule) match(relPath string) bool {
+	if !r.compiled {
+		r.compiled = true
+		r.re, _ = compileCodeownersPattern(r.pattern)
+	}
+	return r.re != nil && r.re.MatchString(relPath)
 }
 
 // SyncCodeowners ensures every generated artifact in artifacts has an owning
@@ -53,34 +62,23 @@ func SyncCodeowners(path string, artifacts []CodeownersArtifact, check bool) (mo
 	}
 
 	rules := parseCodeowners(string(raw))
+	seen := make(map[string]bool, len(artifacts))
 	var additions []string
 
 	for _, a := range artifacts {
-		if a.Name == "" {
+		if a.Name == "" || seen[a.Name] {
 			continue
 		}
 		if hasCodeowner(rules, a.sourceRelPath()) {
+			seen[a.Name] = true
 			continue
 		}
+		seen[a.Name] = true
 
-		resPattern := "datadog/**/*datadog_" + a.Name + "*"
-		exPattern := "examples/**/datadog_" + a.Name + "*"
 		additions = append(additions,
-			formatCodeownersLine(resPattern, DefaultCodeownersOwner),
-			formatCodeownersLine(exPattern, DefaultCodeownersOwner),
+			fmt.Sprintf("%-50s %s", "datadog/**/*datadog_"+a.Name+"*", DefaultCodeownersOwner),
+			fmt.Sprintf("%-50s %s", "examples/**/datadog_"+a.Name+"*", DefaultCodeownersOwner),
 		)
-
-		// Record the new rules in-memory so a resource and data source sharing
-		// the same name in a single run do not emit duplicate entries.
-		for _, p := range []string{resPattern, exPattern} {
-			if re, compileErr := compileCodeownersPattern(p); compileErr == nil {
-				rules = append(rules, codeownersRule{
-					pattern: p,
-					owners:  []string{DefaultCodeownersOwner},
-					re:      re,
-				})
-			}
-		}
 	}
 
 	if len(additions) == 0 {
@@ -88,36 +86,26 @@ func SyncCodeowners(path string, artifacts []CodeownersArtifact, check bool) (mo
 	}
 
 	updated := insertCodeownersLines(string(raw), additions)
-	return WriteFile(path, []byte(updated), check)
-}
-
-func formatCodeownersLine(pattern, owner string) string {
-	return fmt.Sprintf("%-50s %s", pattern, owner)
+	return writeContent(path, []byte(updated), raw, check)
 }
 
 func parseCodeowners(content string) []codeownersRule {
 	var rules []codeownersRule
 	for line := range strings.SplitSeq(content, "\n") {
-		trimmed := strings.TrimSpace(line)
-		if trimmed == "" || strings.HasPrefix(trimmed, "#") {
+		fields := strings.Fields(line)
+		if len(fields) == 0 || strings.HasPrefix(fields[0], "#") {
 			continue
 		}
-		// Strip inline comments that are preceded by whitespace.
-		if idx := strings.Index(trimmed, " #"); idx != -1 {
-			trimmed = strings.TrimSpace(trimmed[:idx])
-		}
-		fields := strings.Fields(trimmed)
-		if len(fields) == 0 {
-			continue
-		}
-		re, err := compileCodeownersPattern(fields[0])
-		if err != nil {
-			continue
+		owners := fields[1:]
+		for i, f := range owners {
+			if strings.HasPrefix(f, "#") {
+				owners = owners[:i]
+				break
+			}
 		}
 		rules = append(rules, codeownersRule{
 			pattern: fields[0],
-			owners:  fields[1:],
-			re:      re,
+			owners:  owners,
 		})
 	}
 	return rules
@@ -126,7 +114,7 @@ func parseCodeowners(content string) []codeownersRule {
 func hasCodeowner(rules []codeownersRule, relPath string) bool {
 	// GitHub CODEOWNERS evaluates rules bottom-to-top (last match wins).
 	for i := len(rules) - 1; i >= 0; i-- {
-		if rules[i].re.MatchString(relPath) {
+		if rules[i].match(relPath) {
 			return len(rules[i].owners) > 0
 		}
 	}
