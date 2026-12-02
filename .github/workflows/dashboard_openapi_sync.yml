@@ -3,26 +3,20 @@ name: Dashboard spec sync
 # Weekday job that keeps the dashboard resources in step with the public API
 # spec. See .github/dashboard-sync/README.md.
 #
-# Each run opens small draft PRs: one per widget for the changes the script
-# writes, and one for a single gap that needs a design choice. A PR whose
+# Each run opens small draft PRs, one per widget, for the changes the script
+# writes. No AI: gaps that need a design choice are only listed in the run
+# summary for a person. A PR whose
 # branch already has an open PR is skipped until that PR merges or closes, so
 # a run never overwrites commits a person added, such as cassettes.
 #
 # Security model. Each job gets only what it needs:
 #   find     No AI, no secrets. Runs scripts/dashboard-sync to list the PRs,
 #            and reads the open PRs with the read-only GITHUB_TOKEN.
-#   design   Claude handles one gap that needs a design choice. Read-only
-#            GITHUB_TOKEN and the Anthropic key, which is scrubbed from the
-#            commands Claude runs. Its only output is a patch artifact.
-#            Skipped when no gap needs it.
-#   verify   One job per PR. No AI, no secrets. Writes the widget's changes or
-#            applies Claude's patch, then regenerates docs and runs tests.
-#   open-pr  One job per PR. Never runs Claude and never builds the patched
-#            code. Checks that the patch only touches allowed paths, then
+#   verify   One job per PR. No secrets. Writes the widget's changes, then
+#            regenerates docs and runs tests.
+#   open-pr  One job per PR. Never builds the patched code. Checks that the patch only touches allowed paths, then
 #            pushes the PR's branch and opens a draft PR with a dd-octo-sts
 #            token.
-# Do not give the design job any other secret or a token broker: a
-# prompt-injected Claude could read anything that reaches it.
 
 on:
   schedule:
@@ -52,7 +46,6 @@ jobs:
     outputs:
       prs: ${{ steps.plan.outputs.prs }}
       count: ${{ steps.plan.outputs.count }}
-      design: ${{ steps.plan.outputs.design }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -69,18 +62,17 @@ jobs:
           mkdir -p out
           curl -sSfL "$SPEC_URL" -o out/openapi.yaml
           go run ./scripts/dashboard-sync -spec out/openapi.yaml -json out/gaps.json -report out/report.md
-          # Skip PRs that are already open. Keep every widget PR, and the
-          # first design PR: one gap that needs a design choice per run.
+          # Open the widget PRs whose branch has no open PR yet. Design PRs
+          # need a person, so they stay in the report only.
           gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 500 --json headRefName \
             --jq '[.[].headRefName]' > out/open-branches.json
           jq -c --slurpfile open out/open-branches.json '
             [.prs[] | select(.branch | IN($open[0][]) | not)]
-            | map(select(.kind == "script")) + (map(select(.kind == "design")) | .[:1])' \
+            | map(select(.kind == "script"))' \
             out/gaps.json > out/plan.json
           {
             echo "prs=$(cat out/plan.json)"
             echo "count=$(jq length out/plan.json)"
-            echo "design=$(jq -r 'map(select(.kind == "design"))[0].id // ""' out/plan.json)"
           } >> "$GITHUB_OUTPUT"
           {
             cat out/report.md
@@ -93,65 +85,8 @@ jobs:
           name: find
           path: out/
 
-  design:
-    needs: find
-    if: needs.find.outputs.design != ''
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
-        with:
-          go-version-file: go.mod
-          cache: true
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: find
-          path: out
-      - name: Narrow the gap report to the chosen gap
-        env:
-          PR_ID: ${{ needs.find.outputs.design }}
-        run: go run ./scripts/dashboard-sync -spec out/openapi.yaml -pr "$PR_ID" -json out/design-gap.json -report out/design-report.md
-      - name: Claude handles the design-choice gap
-        uses: anthropics/claude-code-action@61a9c274fa7110a66dfafc1bbbced03833eb25fe # v1.0.269
-        env:
-          # Keep the API key out of the commands Claude runs.
-          CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
-        with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          github_token: ${{ github.token }}
-          # Turns on the action's subprocess sandbox. Not a real user login.
-          allowed_non_write_users: "__force_sandbox_dummy__"
-          claude_args: |
-            --model claude-opus-5-5
-            --max-turns 80
-            --tools "Read,Glob,Grep,Edit,Write,Bash"
-            --allowedTools "Read,Glob,Grep,Edit,Write,Bash(go build:*),Bash(go test:*),Bash(gofmt:*)"
-            --permission-mode dontAsk
-          prompt: |
-            Follow .github/dashboard-sync/prompts/design-choice.md.
-            The gap report is out/design-gap.json and the spec is out/openapi.yaml.
-            Write your summary for the PR description to out/design-summary.md.
-      - name: Save the patch
-        run: |
-          mkdir -p design
-          git add -A -- . ':(exclude)out' ':(exclude)design'
-          git diff --cached > design/design.patch
-          cp out/design-report.md design/report.md
-          if [ -f out/design-summary.md ]; then
-            { echo; echo '### Design choices (Claude)'; echo; cat out/design-summary.md; } >> design/report.md
-          fi
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: design
-          path: design/
-
   verify:
-    needs: [find, design]
-    # Runs even when the design job fails, so widget PRs don't wait on Claude.
+    needs: find
     if: ${{ !cancelled() && needs.find.result == 'success' && needs.find.outputs.count != '0' }}
     runs-on: ubuntu-latest
     strategy:
@@ -175,23 +110,12 @@ jobs:
         with:
           name: find
           path: out
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        if: matrix.pr.kind == 'design'
-        with:
-          name: design
-          path: design
       - name: Make the changes
         env:
           PR_ID: ${{ matrix.pr.id }}
-          PR_KIND: ${{ matrix.pr.kind }}
         run: |
           mkdir -p final
-          if [ "$PR_KIND" = design ]; then
-            if [ -s design/design.patch ]; then git apply design/design.patch; fi
-            cp design/report.md final/report.md
-          else
-            go run ./scripts/dashboard-sync -spec out/openapi.yaml -pr "$PR_ID" -apply -report final/report.md
-          fi
+          go run ./scripts/dashboard-sync -spec out/openapi.yaml -pr "$PR_ID" -apply -report final/report.md
       - name: Regenerate docs
         run: make docs
       - name: Test
@@ -201,7 +125,7 @@ jobs:
           go test ./datadog -run 'TestDashboardV2|TestPowerpackV2' -count=1
       - name: Save the final patch
         run: |
-          git add -A -- . ':(exclude)out' ':(exclude)design' ':(exclude)final'
+          git add -A -- . ':(exclude)out' ':(exclude)final'
           git diff --cached > final/final.patch
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
