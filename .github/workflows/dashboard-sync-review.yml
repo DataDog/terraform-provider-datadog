@@ -1,0 +1,164 @@
+name: Dashboard sync review
+
+# Reviews dashboard sync PRs: branches named dashboard-sync/*, or PRs labeled
+# dashboard-sync, that change datadog/dashboardmapping/. Proof of concept; see
+# .github/dashboard-sync/README.md.
+#
+# Security model. Treat the PR's files and diff as untrusted input.
+#   facts   No AI, no secrets. Lists the changed files and flags risky ones.
+#   review  Claude with read-only tools (Read, Glob, Grep) and the Anthropic
+#           key only. Its only output is a JSON verdict.
+#   post    Never runs Claude. Posts one comment and sets the label with the
+#           workflow GITHUB_TOKEN. Scripted checks can only make the label
+#           stricter, never looser.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
+    paths:
+      - "datadog/dashboardmapping/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dashboard-sync-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  facts:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (startsWith(github.head_ref, 'dashboard-sync/') ||
+       contains(github.event.pull_request.labels.*.name, 'dashboard-sync'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Collect facts
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mkdir -p facts
+          git diff --name-only "$BASE_SHA...HEAD" > facts/files.txt
+          git diff "$BASE_SHA...HEAD" > facts/pr.diff
+          jq -n --rawfile files facts/files.txt '
+            ($files | split("\n") | map(select(. != ""))) as $f |
+            {
+              files: $f,
+              engine_changed: ($f | map(select(test("^datadog/dashboardmapping/(engine|schema_gen)\\.go$"))) | length > 0),
+              outside_allowed: ($f | map(select(test("^(datadog/dashboardmapping/|datadog/tests/|docs/resources/(dashboard|dashboard_v2|powerpack_v2)\\.md$)") | not)))
+            }' > facts/risk-facts.json
+          cat facts/risk-facts.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: facts
+          path: facts/
+
+  review:
+    needs: facts
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: facts
+          path: facts
+      - name: Review
+        id: claude
+        uses: anthropics/claude-code-action@61a9c274fa7110a66dfafc1bbbced03833eb25fe # v1.0.269
+        env:
+          CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ github.token }}
+          # Turns on the action's subprocess sandbox. Not a real user login.
+          allowed_non_write_users: "__force_sandbox_dummy__"
+          claude_args: |
+            --model claude-opus-5-5
+            --tools "Read,Glob,Grep"
+            --allowedTools "Read,Glob,Grep"
+            --permission-mode dontAsk
+            --disallowedTools "Bash,Edit,Write,MultiEdit,NotebookEdit"
+          prompt: |
+            Follow .github/dashboard-sync/prompts/review.md.
+            The diff is facts/pr.diff and the script's facts are facts/risk-facts.json.
+            The changed files are checked out in the working directory.
+            Reply with the JSON object only.
+      - name: Read the verdict
+        env:
+          EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          mkdir -p verdict
+          # The execution file is a JSON array of SDK messages. The last
+          # assistant text message is Claude's reply.
+          jq -r '[.[] | select(.type == "assistant") | .message.content[]? | select(.type == "text") | .text] | last // ""' \
+            "$EXECUTION_FILE" | sed -e '/^```/d' > verdict/raw.txt || true
+          if jq -e 'type == "object" and (.label == "low" or .label == "needs-review")' verdict/raw.txt > /dev/null 2>&1; then
+            jq '.' verdict/raw.txt > verdict/review.json
+          else
+            echo '{"label":"needs-review","summary":"The review agent did not return a valid verdict."}' > verdict/review.json
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: verdict
+          path: verdict/review.json
+
+  post:
+    needs: [facts, review]
+    if: ${{ always() && needs.facts.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: facts
+          path: facts
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: needs.review.result == 'success'
+        with:
+          name: verdict
+          path: verdict
+      - name: Post the comment and set the label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          [ -f verdict/review.json ] || echo '{"label":"needs-review","summary":"The review did not run."}' > verdict/review.json
+          label=$(jq -r '.label' verdict/review.json)
+          notes=""
+          if [ "$(jq '.engine_changed' facts/risk-facts.json)" = true ]; then
+            label=needs-review; notes="${notes}- Engine code changed (engine.go or schema_gen.go). The review doesn't cover it."$'\n'
+          fi
+          if [ "$(jq '.outside_allowed | length' facts/risk-facts.json)" != 0 ]; then
+            label=needs-review; notes="${notes}- Files outside the allowed paths: $(jq -r '.outside_allowed | join(", ")' facts/risk-facts.json)"$'\n'
+          fi
+          {
+            echo '<!-- dashboard-sync-review -->'
+            echo "## Dashboard sync review: \`ai-review/$label\`"
+            echo
+            printf '%s' "$notes"
+            echo
+            jq -r '.summary // ""' verdict/review.json
+            echo
+            jq -r '(.reasons // [])[] | "- **\(.rule // "check")** `\(.where // "")`: \(.why // "")"' verdict/review.json
+          } | sed -e 's/@/@\xe2\x80\x8b/g' > comment.md   # neutralize @mentions
+          existing=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq '[.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- dashboard-sync-review -->")))] | last | .id // empty')
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$existing" -F body=@comment.md > /dev/null
+          else
+            gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file comment.md
+          fi
+          other=$([ "$label" = low ] && echo needs-review || echo low)
+          gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --remove-label "ai-review/$other" --add-label "ai-review/$label" || \
+            echo "::warning::Couldn't set the label. Create the ai-review/low and ai-review/needs-review labels."
