@@ -9,16 +9,12 @@ import (
 	"github.com/terraform-providers/terraform-provider-datadog/generator/internal/model"
 )
 
-// DefaultCodeownersOwner is the team assigned to newly generated resources and
-// data sources when no existing CODEOWNERS rule covers them.
-const DefaultCodeownersOwner = "@DataDog/api-reliability"
+const (
+	defaultCodeownersOwner  = "@DataDog/api-reliability"
+	codeownersSweeperAnchor = "# Resource-specific sweepers"
+)
 
-// codeownersSweeperAnchor marks the boundary immediately after the framework
-// resource/data-source rules in .github/CODEOWNERS.
-const codeownersSweeperAnchor = "# Resource-specific sweepers"
-
-// CodeownersArtifact identifies one generated resource or data source whose
-// CODEOWNERS coverage should be ensured.
+// CodeownersArtifact identifies a generated resource or data source for CODEOWNERS coverage.
 type CodeownersArtifact struct {
 	Name string
 	Kind model.ArtifactKind
@@ -46,16 +42,13 @@ func (r *codeownersRule) match(relPath string) bool {
 	return r.re != nil && r.re.MatchString(relPath)
 }
 
-// SyncCodeowners ensures every generated artifact in artifacts has an owning
-// team in the CODEOWNERS file at path. Artifacts already matched by a rule with
-// at least one owner are left untouched; unowned artifacts get
-// datadog/**/*datadog_<name>* and examples/**/datadog_<name>* entries owned by
-// DefaultCodeownersOwner.
+// SyncCodeowners ensures every artifact in artifacts has an owner in the
+// CODEOWNERS file at path, adding @DataDog/api-reliability entries for any
+// unowned resource or data source.
 func SyncCodeowners(path string, artifacts []CodeownersArtifact, check bool) (model.ArtifactStatus, error) {
 	if len(artifacts) == 0 {
 		return model.ArtifactStatusUnchanged, nil
 	}
-
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		return model.ArtifactStatusFailed, err
@@ -69,24 +62,20 @@ func SyncCodeowners(path string, artifacts []CodeownersArtifact, check bool) (mo
 		if a.Name == "" || seen[a.Name] {
 			continue
 		}
+		seen[a.Name] = true
 		if hasCodeowner(rules, a.sourceRelPath()) {
-			seen[a.Name] = true
 			continue
 		}
-		seen[a.Name] = true
-
 		additions = append(additions,
-			fmt.Sprintf("%-50s %s", "datadog/**/*datadog_"+a.Name+"*", DefaultCodeownersOwner),
-			fmt.Sprintf("%-50s %s", "examples/**/datadog_"+a.Name+"*", DefaultCodeownersOwner),
+			fmt.Sprintf("%-50s %s", "datadog/**/*datadog_"+a.Name+"*", defaultCodeownersOwner),
+			fmt.Sprintf("%-50s %s", "examples/**/datadog_"+a.Name+"*", defaultCodeownersOwner),
 		)
 	}
-
 	if len(additions) == 0 {
 		return model.ArtifactStatusUnchanged, nil
 	}
 
-	updated := insertCodeownersLines(string(raw), additions)
-	return writeContent(path, []byte(updated), raw, check)
+	return writeContent(path, []byte(insertCodeownersLines(string(raw), additions)), raw, check)
 }
 
 func parseCodeowners(content string) []codeownersRule {
@@ -103,16 +92,12 @@ func parseCodeowners(content string) []codeownersRule {
 				break
 			}
 		}
-		rules = append(rules, codeownersRule{
-			pattern: fields[0],
-			owners:  owners,
-		})
+		rules = append(rules, codeownersRule{pattern: fields[0], owners: owners})
 	}
 	return rules
 }
 
 func hasCodeowner(rules []codeownersRule, relPath string) bool {
-	// GitHub CODEOWNERS evaluates rules bottom-to-top (last match wins).
 	for i := len(rules) - 1; i >= 0; i-- {
 		if rules[i].match(relPath) {
 			return len(rules[i].owners) > 0
@@ -136,7 +121,6 @@ func compileCodeownersPattern(pattern string) (*regexp.Regexp, error) {
 	} else {
 		b.WriteString("(?:^|/)")
 	}
-
 	for i := 0; i < len(pattern); {
 		switch {
 		case strings.HasPrefix(pattern[i:], "**/"):
@@ -156,7 +140,6 @@ func compileCodeownersPattern(pattern string) (*regexp.Regexp, error) {
 			i++
 		}
 	}
-
 	if dirOnly {
 		b.WriteString(".*$")
 	} else {
@@ -166,32 +149,12 @@ func compileCodeownersPattern(pattern string) (*regexp.Regexp, error) {
 }
 
 func insertCodeownersLines(content string, additions []string) string {
-	lines := strings.Split(content, "\n")
-	anchorIdx := -1
-	for i, line := range lines {
-		if strings.TrimSpace(line) == codeownersSweeperAnchor {
-			anchorIdx = i
-			break
-		}
+	block := strings.Join(additions, "\n") + "\n"
+	if before, after, ok := strings.Cut(content, codeownersSweeperAnchor); ok {
+		return strings.TrimRight(before, "\n") + "\n" + block + "\n" + codeownersSweeperAnchor + after
 	}
-
-	if anchorIdx == -1 {
-		if content != "" && !strings.HasSuffix(content, "\n") {
-			content += "\n"
-		}
-		return content + strings.Join(additions, "\n") + "\n"
+	if content != "" && !strings.HasSuffix(content, "\n") {
+		content += "\n"
 	}
-
-	// Insert before any blank lines immediately preceding the anchor so the
-	// new entries stay grouped with the framework resource/data-source block.
-	insertAt := anchorIdx
-	for insertAt > 0 && strings.TrimSpace(lines[insertAt-1]) == "" {
-		insertAt--
-	}
-
-	out := make([]string, 0, len(lines)+len(additions))
-	out = append(out, lines[:insertAt]...)
-	out = append(out, additions...)
-	out = append(out, lines[insertAt:]...)
-	return strings.Join(out, "\n")
+	return content + block
 }

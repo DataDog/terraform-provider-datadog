@@ -49,7 +49,6 @@ Generate Terraform artifacts from the OpenAPI spec.
 | Flag | Type | Default | Purpose |
 |---|---|---|---|
 | `--check` | `bool` | `false` | Read-only mode: exit 3 if any file would change |
-| `--codeowners-file` | `string` | _empty_ | Path to .github/CODEOWNERS (defaults to <output-root>/../../.github/CODEOWNERS when present) |
 | `--docs-root` | `string` | `docs/data-sources` | Root directory for data-source docs pages (used when retiring) |
 | `--emit-tests` | `bool` | `false` | Also emit a generated acceptance-test scaffold for each data source |
 | `--examples-output-root` | `string` | `examples/data-sources` | Root directory for generated data-source examples |

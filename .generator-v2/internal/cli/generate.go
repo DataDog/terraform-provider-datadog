@@ -47,7 +47,6 @@ func newGenerateCmd(flags *globalFlags) *cobra.Command {
 	var reconcile bool
 	var retire string
 	var onlyTags string
-	var codeownersFile string
 
 	cmd := &cobra.Command{
 		Use:               "generate",
@@ -218,7 +217,7 @@ func newGenerateCmd(flags *globalFlags) *cobra.Command {
 				}
 				if deferredErr == nil {
 					var codeownersChanged bool
-					codeownersChanged, deferredErr = wireCodeowners(outputRoot, codeownersFile, codeownersArtifacts, check)
+					codeownersChanged, deferredErr = wireCodeowners(outputRoot, codeownersArtifacts, check)
 					wiringChanged = wiringChanged || codeownersChanged
 				}
 
@@ -297,7 +296,6 @@ func newGenerateCmd(flags *globalFlags) *cobra.Command {
 	cmd.PersistentFlags().StringVar(&testsOutputRoot, "tests-output-root", "datadog/tests", "Root directory for generated acceptance-test files")
 	cmd.PersistentFlags().StringVar(&examplesOutputRoot, "examples-output-root", "examples/data-sources", "Root directory for generated data-source examples")
 	cmd.PersistentFlags().StringVar(&docsRoot, "docs-root", "docs/data-sources", "Root directory for data-source docs pages (used when retiring)")
-	cmd.PersistentFlags().StringVar(&codeownersFile, "codeowners-file", "", "Path to .github/CODEOWNERS (defaults to <output-root>/../../.github/CODEOWNERS when present)")
 	cmd.PersistentFlags().BoolVar(&reconcile, "reconcile", false, "Retire generated data sources no longer annotated (requires the full spec; incompatible with --include)")
 	cmd.PersistentFlags().StringVar(&onlyTags, "only-tags", "", "Comma-separated x-datadog-tf-generator tags to generate and reconcile; all other artifacts are skipped and left untouched (empty = all)")
 	cmd.PersistentFlags().StringVar(&retire, "retire", "", "Comma-separated artifact names to retire without generating (deletes files + registration)")
@@ -737,20 +735,17 @@ func warnUnknownTags(cmd *cobra.Command, ops []*model.Operation, tags map[string
 // parseInclude converts the --include value into a name set. A nil map means
 // "include all".
 
-func wireCodeowners(outputRoot, codeownersFile string, artifacts []emit.CodeownersArtifact, check bool) (bool, error) {
+func wireCodeowners(outputRoot string, artifacts []emit.CodeownersArtifact, check bool) (bool, error) {
 	if len(artifacts) == 0 {
 		return false, nil
 	}
-	if codeownersFile == "" {
-		candidate := filepath.Join(outputRoot, "..", "..", ".github", "CODEOWNERS")
-		if _, err := os.Stat(candidate); errors.Is(err, os.ErrNotExist) {
-			return false, nil
-		} else if err != nil {
-			return false, err
-		}
-		codeownersFile = candidate
+	path := filepath.Join(outputRoot, "..", "..", ".github", "CODEOWNERS")
+	if _, err := os.Stat(path); errors.Is(err, os.ErrNotExist) {
+		return false, nil
+	} else if err != nil {
+		return false, err
 	}
-	status, err := emit.SyncCodeowners(codeownersFile, artifacts, check)
+	status, err := emit.SyncCodeowners(path, artifacts, check)
 	return wouldChange(status), err
 }
 
