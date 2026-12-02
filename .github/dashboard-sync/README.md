@@ -85,6 +85,12 @@ Any Breaking or Check change, or a change to `engine.go`, `schema_gen.go` or
 the hand-written resource code, sets the review to `ai-review/needs-review`.
 Above 40 diagram nodes, only the table is shown.
 
+In option B, no workflow runs before the PR opens, so the Datadog Code session
+makes the diagram itself. It dumps the schema before and after its changes,
+runs `schema_diff.py`, and starts the PR description with `schema-diff.md`.
+The label rules above are in its prompt instead of a script, and the
+description isn't updated after later commits.
+
 ## Try the script locally
 
 ```
