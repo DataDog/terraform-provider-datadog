@@ -892,6 +892,7 @@ var DistributionWidgetSpec = WidgetSpec{
 		{HCLKey: "marker", JSONKey: "markers", Type: TypeBlockList, OmitEmpty: true,
 			Description: "A nested block describing the marker to use when displaying the widget. The structure of this block is described below. Multiple `marker` blocks are allowed within a given `distribution_definition` block.",
 			Children:    widgetMarkerFields},
+		widgetCustomLinkField,
 	},
 }
 
@@ -1152,6 +1153,8 @@ var ScatterplotWidgetSpec = WidgetSpec{
 		{HCLKey: "color_by_groups", Type: TypeStringList, OmitEmpty: true,
 			Description: "List of groups used for colors."},
 		widgetCustomLinkField,
+		{HCLKey: "palette", Type: TypeString, OmitEmpty: true,
+			Description: "Color palette to apply to the widget. Supported values include `datadog16`, `datadog32`, `semantic`, `classic`, and `dog_classic`. A guide to the available color palettes can be found at https://docs.datadoghq.com/dashboards/guide/widget_colors"},
 	},
 }
 

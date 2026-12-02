@@ -3258,6 +3258,7 @@ Required:
 
 Optional:
 
+- `custom_link` (Block List) A nested block describing a custom link. Multiple `custom_link` blocks are allowed using the structure below. (see [below for nested schema](#nestedblock--widget--distribution_definition--custom_link))
 - `description` (String) The description of the widget.
 - `hide_incomplete_cost_data` (Boolean) Hide any portion of the widget's timeframe that is incomplete due to cost data not being available.
 - `legend_size` (String) The size of the legend displayed in the widget.
@@ -3271,6 +3272,17 @@ Optional:
 - `title_size` (String) The size of the widget's title (defaults to 16).
 - `xaxis` (Block List, Max: 1) A nested block describing the X-Axis Controls. Exactly one nested block is allowed using the structure below. (see [below for nested schema](#nestedblock--widget--distribution_definition--xaxis))
 - `yaxis` (Block List, Max: 1) A nested block describing the Y-Axis Controls. Exactly one nested block is allowed using the structure below. (see [below for nested schema](#nestedblock--widget--distribution_definition--yaxis))
+
+<a id="nestedblock--widget--distribution_definition--custom_link"></a>
+### Nested Schema for `widget.distribution_definition.custom_link`
+
+Optional:
+
+- `is_hidden` (Boolean) The flag for toggling context menu link visibility.
+- `label` (String) The label for the custom link URL. Keep the label short and descriptive. Use metrics and tags as variables.
+- `link` (String) The URL of the custom link. URL must include `http` or `https`. A relative URL must start with `/`.
+- `override_label` (String) The label ID that refers to a context menu link. Can be `logs`, `hosts`, `traces`, `profiles`, `processes`, `containers`, or `rum`.
+
 
 <a id="nestedblock--widget--distribution_definition--marker"></a>
 ### Nested Schema for `widget.distribution_definition.marker`
@@ -9104,6 +9116,7 @@ Required:
 
 Optional:
 
+- `custom_link` (Block List) A nested block describing a custom link. Multiple `custom_link` blocks are allowed using the structure below. (see [below for nested schema](#nestedblock--widget--group_definition--widget--distribution_definition--custom_link))
 - `description` (String) The description of the widget.
 - `hide_incomplete_cost_data` (Boolean) Hide any portion of the widget's timeframe that is incomplete due to cost data not being available.
 - `legend_size` (String) The size of the legend displayed in the widget.
@@ -9117,6 +9130,17 @@ Optional:
 - `title_size` (String) The size of the widget's title (defaults to 16).
 - `xaxis` (Block List, Max: 1) A nested block describing the X-Axis Controls. Exactly one nested block is allowed using the structure below. (see [below for nested schema](#nestedblock--widget--group_definition--widget--distribution_definition--xaxis))
 - `yaxis` (Block List, Max: 1) A nested block describing the Y-Axis Controls. Exactly one nested block is allowed using the structure below. (see [below for nested schema](#nestedblock--widget--group_definition--widget--distribution_definition--yaxis))
+
+<a id="nestedblock--widget--group_definition--widget--distribution_definition--custom_link"></a>
+### Nested Schema for `widget.group_definition.widget.distribution_definition.custom_link`
+
+Optional:
+
+- `is_hidden` (Boolean) The flag for toggling context menu link visibility.
+- `label` (String) The label for the custom link URL. Keep the label short and descriptive. Use metrics and tags as variables.
+- `link` (String) The URL of the custom link. URL must include `http` or `https`. A relative URL must start with `/`.
+- `override_label` (String) The label ID that refers to a context menu link. Can be `logs`, `hosts`, `traces`, `profiles`, `processes`, `containers`, or `rum`.
+
 
 <a id="nestedblock--widget--group_definition--widget--distribution_definition--marker"></a>
 ### Nested Schema for `widget.group_definition.widget.distribution_definition.marker`
@@ -17599,13 +17623,19 @@ Required:
 
 Optional:
 
+- `assignee_uuids` (List of String) Filter by assignee UUIDs. Usable only with `issue_stream`.
 - `clustering_pattern_field_path` (String) Specifies the field for logs pattern clustering. Can only be used with `logs_pattern_stream`.
 - `event_size` (String) Size of events displayed in widget. Required if `data_source` is `event_stream`. Valid values are `s`, `l`.
 - `group_by` (Block List) Group by configuration for the List Stream widget. Group by can only be used with `logs_pattern_stream` (up to 4 items) or `logs_transaction_stream` (one group by item is required) list stream source. (see [below for nested schema](#nestedblock--widget--group_definition--widget--list_stream_definition--request--query--group_by))
 - `indexes` (List of String) List of indexes.
+- `persona` (String) Persona filter for the `issue_stream` data source. Valid values are `all`, `browser`, `mobile`, `backend`.
 - `query_string` (String) Widget query.
 - `sort` (Block List, Max: 1) The facet and order to sort the data, for example: `{"column": "time", "order": "desc"}`. (see [below for nested schema](#nestedblock--widget--group_definition--widget--list_stream_definition--request--query--sort))
+- `states` (List of String) Filter by issue states. Usable only with `issue_stream`. Valid values are `OPEN`, `IGNORED`, `ACKNOWLEDGED`, `RESOLVED`.
 - `storage` (String) Storage location (private beta).
+- `suspected_causes` (List of String) Filter by suspected causes. Usable only with `issue_stream`.
+- `team_handles` (List of String) Filter by team handles. Usable only with `issue_stream`.
+- `version` (String) Version of the query for the logs transaction stream widget. When omitted, v1 query behavior is preserved. Set to `sequential_query` to use v2 behavior. **This feature is in Preview.** Valid values are `sequential_query`.
 
 <a id="nestedblock--widget--group_definition--widget--list_stream_definition--request--query--group_by"></a>
 ### Nested Schema for `widget.group_definition.widget.list_stream_definition.request.query.group_by`
@@ -21487,6 +21517,7 @@ Optional:
 - `description` (String) The description of the widget.
 - `hide_incomplete_cost_data` (Boolean) Hide any portion of the widget's timeframe that is incomplete due to cost data not being available.
 - `live_span` (String) The timeframe to use when displaying the widget. Valid values are `1m`, `5m`, `10m`, `15m`, `30m`, `1h`, `4h`, `1d`, `2d`, `1w`, `1mo`, `3mo`, `6mo`, `week_to_date`, `month_to_date`, `1y`, `alert`.
+- `palette` (String) Color palette to apply to the widget. Supported values include `datadog16`, `datadog32`, `semantic`, `classic`, and `dog_classic`. A guide to the available color palettes can be found at https://docs.datadoghq.com/dashboards/guide/widget_colors
 - `request` (Block List, Max: 1) A nested block describing the request to use when displaying the widget. Exactly one `request` block is allowed using the structure below. (see [below for nested schema](#nestedblock--widget--group_definition--widget--scatterplot_definition--request))
 - `time` (Block List, Max: 1) A nested block used to specify a time span for the widget. Use this or `live_span`, not both. (see [below for nested schema](#nestedblock--widget--group_definition--widget--scatterplot_definition--time))
 - `title` (String) The title of the widget.
@@ -30528,13 +30559,19 @@ Required:
 
 Optional:
 
+- `assignee_uuids` (List of String) Filter by assignee UUIDs. Usable only with `issue_stream`.
 - `clustering_pattern_field_path` (String) Specifies the field for logs pattern clustering. Can only be used with `logs_pattern_stream`.
 - `event_size` (String) Size of events displayed in widget. Required if `data_source` is `event_stream`. Valid values are `s`, `l`.
 - `group_by` (Block List) Group by configuration for the List Stream widget. Group by can only be used with `logs_pattern_stream` (up to 4 items) or `logs_transaction_stream` (one group by item is required) list stream source. (see [below for nested schema](#nestedblock--widget--group_definition--widget--wildcard_definition--request--liststream_request--query--group_by))
 - `indexes` (List of String) List of indexes.
+- `persona` (String) Persona filter for the `issue_stream` data source. Valid values are `all`, `browser`, `mobile`, `backend`.
 - `query_string` (String) Widget query.
 - `sort` (Block List, Max: 1) The facet and order to sort the data, for example: `{"column": "time", "order": "desc"}`. (see [below for nested schema](#nestedblock--widget--group_definition--widget--wildcard_definition--request--liststream_request--query--sort))
+- `states` (List of String) Filter by issue states. Usable only with `issue_stream`. Valid values are `OPEN`, `IGNORED`, `ACKNOWLEDGED`, `RESOLVED`.
 - `storage` (String) Storage location (private beta).
+- `suspected_causes` (List of String) Filter by suspected causes. Usable only with `issue_stream`.
+- `team_handles` (List of String) Filter by team handles. Usable only with `issue_stream`.
+- `version` (String) Version of the query for the logs transaction stream widget. When omitted, v1 query behavior is preserved. Set to `sequential_query` to use v2 behavior. **This feature is in Preview.** Valid values are `sequential_query`.
 
 <a id="nestedblock--widget--group_definition--widget--wildcard_definition--request--liststream_request--query--group_by"></a>
 ### Nested Schema for `widget.group_definition.widget.wildcard_definition.request.liststream_request.query.group_by`
@@ -38695,13 +38732,19 @@ Required:
 
 Optional:
 
+- `assignee_uuids` (List of String) Filter by assignee UUIDs. Usable only with `issue_stream`.
 - `clustering_pattern_field_path` (String) Specifies the field for logs pattern clustering. Can only be used with `logs_pattern_stream`.
 - `event_size` (String) Size of events displayed in widget. Required if `data_source` is `event_stream`. Valid values are `s`, `l`.
 - `group_by` (Block List) Group by configuration for the List Stream widget. Group by can only be used with `logs_pattern_stream` (up to 4 items) or `logs_transaction_stream` (one group by item is required) list stream source. (see [below for nested schema](#nestedblock--widget--list_stream_definition--request--query--group_by))
 - `indexes` (List of String) List of indexes.
+- `persona` (String) Persona filter for the `issue_stream` data source. Valid values are `all`, `browser`, `mobile`, `backend`.
 - `query_string` (String) Widget query.
 - `sort` (Block List, Max: 1) The facet and order to sort the data, for example: `{"column": "time", "order": "desc"}`. (see [below for nested schema](#nestedblock--widget--list_stream_definition--request--query--sort))
+- `states` (List of String) Filter by issue states. Usable only with `issue_stream`. Valid values are `OPEN`, `IGNORED`, `ACKNOWLEDGED`, `RESOLVED`.
 - `storage` (String) Storage location (private beta).
+- `suspected_causes` (List of String) Filter by suspected causes. Usable only with `issue_stream`.
+- `team_handles` (List of String) Filter by team handles. Usable only with `issue_stream`.
+- `version` (String) Version of the query for the logs transaction stream widget. When omitted, v1 query behavior is preserved. Set to `sequential_query` to use v2 behavior. **This feature is in Preview.** Valid values are `sequential_query`.
 
 <a id="nestedblock--widget--list_stream_definition--request--query--group_by"></a>
 ### Nested Schema for `widget.list_stream_definition.request.query.group_by`
@@ -42667,6 +42710,7 @@ Optional:
 - `description` (String) The description of the widget.
 - `hide_incomplete_cost_data` (Boolean) Hide any portion of the widget's timeframe that is incomplete due to cost data not being available.
 - `live_span` (String) The timeframe to use when displaying the widget. Valid values are `1m`, `5m`, `10m`, `15m`, `30m`, `1h`, `4h`, `1d`, `2d`, `1w`, `1mo`, `3mo`, `6mo`, `week_to_date`, `month_to_date`, `1y`, `alert`.
+- `palette` (String) Color palette to apply to the widget. Supported values include `datadog16`, `datadog32`, `semantic`, `classic`, and `dog_classic`. A guide to the available color palettes can be found at https://docs.datadoghq.com/dashboards/guide/widget_colors
 - `request` (Block List, Max: 1) A nested block describing the request to use when displaying the widget. Exactly one `request` block is allowed using the structure below. (see [below for nested schema](#nestedblock--widget--scatterplot_definition--request))
 - `time` (Block List, Max: 1) A nested block used to specify a time span for the widget. Use this or `live_span`, not both. (see [below for nested schema](#nestedblock--widget--scatterplot_definition--time))
 - `title` (String) The title of the widget.
@@ -51108,6 +51152,7 @@ Optional:
 - `description` (String) The description of the widget.
 - `hide_incomplete_cost_data` (Boolean) Hide any portion of the widget's timeframe that is incomplete due to cost data not being available.
 - `live_span` (String) The timeframe to use when displaying the widget. Valid values are `1m`, `5m`, `10m`, `15m`, `30m`, `1h`, `4h`, `1d`, `2d`, `1w`, `1mo`, `3mo`, `6mo`, `week_to_date`, `month_to_date`, `1y`, `alert`.
+- `palette` (String) Color palette to apply to the widget. Supported values include `datadog16`, `datadog32`, `semantic`, `classic`, and `dog_classic`. A guide to the available color palettes can be found at https://docs.datadoghq.com/dashboards/guide/widget_colors
 - `request` (Block List, Max: 1) A nested block describing the request to use when displaying the widget. Exactly one `request` block is allowed using the structure below. (see [below for nested schema](#nestedblock--widget--split_graph_definition--source_widget_definition--scatterplot_definition--request))
 - `time` (Block List, Max: 1) A nested block used to specify a time span for the widget. Use this or `live_span`, not both. (see [below for nested schema](#nestedblock--widget--split_graph_definition--source_widget_definition--scatterplot_definition--time))
 - `title` (String) The title of the widget.
@@ -65280,13 +65325,19 @@ Required:
 
 Optional:
 
+- `assignee_uuids` (List of String) Filter by assignee UUIDs. Usable only with `issue_stream`.
 - `clustering_pattern_field_path` (String) Specifies the field for logs pattern clustering. Can only be used with `logs_pattern_stream`.
 - `event_size` (String) Size of events displayed in widget. Required if `data_source` is `event_stream`. Valid values are `s`, `l`.
 - `group_by` (Block List) Group by configuration for the List Stream widget. Group by can only be used with `logs_pattern_stream` (up to 4 items) or `logs_transaction_stream` (one group by item is required) list stream source. (see [below for nested schema](#nestedblock--widget--wildcard_definition--request--liststream_request--query--group_by))
 - `indexes` (List of String) List of indexes.
+- `persona` (String) Persona filter for the `issue_stream` data source. Valid values are `all`, `browser`, `mobile`, `backend`.
 - `query_string` (String) Widget query.
 - `sort` (Block List, Max: 1) The facet and order to sort the data, for example: `{"column": "time", "order": "desc"}`. (see [below for nested schema](#nestedblock--widget--wildcard_definition--request--liststream_request--query--sort))
+- `states` (List of String) Filter by issue states. Usable only with `issue_stream`. Valid values are `OPEN`, `IGNORED`, `ACKNOWLEDGED`, `RESOLVED`.
 - `storage` (String) Storage location (private beta).
+- `suspected_causes` (List of String) Filter by suspected causes. Usable only with `issue_stream`.
+- `team_handles` (List of String) Filter by team handles. Usable only with `issue_stream`.
+- `version` (String) Version of the query for the logs transaction stream widget. When omitted, v1 query behavior is preserved. Set to `sequential_query` to use v2 behavior. **This feature is in Preview.** Valid values are `sequential_query`.
 
 <a id="nestedblock--widget--wildcard_definition--request--liststream_request--query--group_by"></a>
 ### Nested Schema for `widget.wildcard_definition.request.liststream_request.query.group_by`
