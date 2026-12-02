@@ -3466,9 +3466,7 @@ resource "datadog_monitor" "foo" {
 
 var monitorBlockStart = regexp.MustCompile(`^\s*resource "datadog_monitor" "[^"]*"\s*\{\s*$`)
 
-// pinRequireFullWindow sets require_full_window = true on every datadog_monitor
-// block that omits it, so SDKv2 cassettes recorded under the former provider
-// default keep matching. Framework tests reuse the same configs unpinned.
+// pinRequireFullWindow keeps SDKv2 cassettes recorded with the former default (true) matching.
 func pinRequireFullWindow(config string) string {
 	lines := strings.Split(config, "\n")
 	out := make([]string, 0, len(lines))
