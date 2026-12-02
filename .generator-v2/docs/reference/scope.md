@@ -158,11 +158,13 @@ failure prevented the spec from loading at all.
 
 ## Primitive collections
 
-An array whose element is a primitive (or a nested list/map ending in one)
-becomes a `schema.ListAttribute`, or a `schema.SetAttribute` when the array
-declares `uniqueItems: true`. `additionalProperties` with a primitive value
-becomes a `schema.MapAttribute`. This applies to resources and data sources
-alike.
+An array whose element is a primitive becomes a `schema.ListAttribute`, or a
+`schema.SetAttribute` when the array declares `uniqueItems: true`.
+`additionalProperties` with a primitive value becomes a `schema.MapAttribute`.
+This applies to resources and data sources alike. Nested primitive collections
+(such as a list of lists or a map of lists ending in an identity-format
+primitive) are supported on data sources and response-only resource attributes;
+they are currently unsupported on resource requests, even for identity formats.
 
 For a resource, a set is emitted only when every body that declares the array
 (Create request, Update request, Read response) also declares
@@ -198,8 +200,11 @@ and the element's schema path:
 - `date`, `binary` and any other format without a conversion above
 - a non-string enum element, an enum with a `date-time` or `uuid` format, and an
   inline enum element on a resource request (the SDK has no named type for it)
+- a nested primitive collection (such as a list of lists or a map of lists) on a
+  resource request, even for identity formats
 - a formatted (non-identity) or enum element inside a nested collection, such
-  as a list of lists of `int32`; identity formats are accepted there
+  as a list of lists of `int32`; identity formats are accepted there only on
+  data sources and response-only resource attributes
 - a set of objects or unions: `uniqueItems` on an object array still emits a
   `ListNestedAttribute`
 
