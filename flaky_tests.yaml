@@ -1,99 +1,5 @@
 skipped_tests:
-  # Missing cloud integrations — AWS/Azure/GCP not configured (12 tests)
-  - test: TestAccAwsCurConfigBasic
-    reason: "Initial sync of tests failing on master branch"
-    added: "2026-03-02"
-    author: fpighi
-  - test: TestAccAwsCurConfigImport
-    reason: "Initial sync of tests failing on master branch"
-    added: "2026-03-02"
-    author: fpighi
-  - test: TestAccAwsCurConfigWithAccountFilters
-    reason: "Initial sync of tests failing on master branch"
-    added: "2026-03-02"
-    author: fpighi
-  - test: TestAccAzureUcConfigBasic
-    reason: "Initial sync of tests failing on master branch"
-    added: "2026-03-02"
-    author: fpighi
-  - test: TestAccAzureUcConfigImport
-    reason: "Initial sync of tests failing on master branch"
-    added: "2026-03-02"
-    author: fpighi
-  - test: TestAccGcpUcConfigBasic
-    reason: "Initial sync of tests failing on master branch"
-    added: "2026-03-02"
-    author: fpighi
-  - test: TestAccGcpUcConfigImport
-    reason: "Initial sync of tests failing on master branch"
-    added: "2026-03-02"
-    author: fpighi
-
-  # User/Team datasource — Eventual consistency (9 tests)
-  - test: TestAccDatadogUserDatasourceExactMatch
-    reason: "Eventual consistency — user not found immediately after creation"
-    added: "2026-04-24"
-    author: fpighi
-  - test: TestAccDatadogUserDatasourceWithExactMatch
-    reason: "Initial sync of tests failing on master branch"
-    added: "2026-03-02"
-    author: fpighi
-  - test: TestAccDatadogUserDatasourceWithExactMatchError
-    reason: "Initial sync of tests failing on master branch"
-    added: "2026-03-02"
-    author: fpighi
-  - test: TestAccDatadogUserDatasourceWithExcludeServiceAccounts
-    reason: "Initial sync of tests failing on master branch"
-    added: "2026-03-02"
-    author: fpighi
-  - test: TestAccDatadogUserDatasourceWithExcludeServiceAccountsMultipleUsersWithError
-    reason: "Initial sync of tests failing on master branch"
-    added: "2026-03-02"
-    author: fpighi
-  - test: TestAccDatadogUserDatasourceWithExcludeServiceAccountsWithError
-    reason: "Initial sync of tests failing on master branch"
-    added: "2026-03-02"
-    author: fpighi
-  - test: TestAccDatadogTeamMembershipsDatasourceExactMatch
-    reason: "Initial sync of tests failing on master branch"
-    added: "2026-03-02"
-    author: fpighi
-  - test: TestAccDatadogUsersDatasourceFilter
-    reason: "Initial sync of tests failing on master branch"
-    added: "2026-03-02"
-    author: fpighi
-  - test: TestAccDatadogUsersDatasourceFilterStatus
-    reason: "Initial sync of tests failing on master branch"
-    added: "2026-03-02"
-    author: fpighi
-
-  # Reference Tables — Cloud storage not configured (6 tests)
-  - test: TestAccReferenceTable_Import
-    reason: "Initial sync of tests failing on master branch"
-    added: "2026-03-02"
-    author: fpighi
-  - test: TestAccReferenceTable_SchemaOnCreate
-    reason: "Initial sync of tests failing on master branch"
-    added: "2026-03-02"
-    author: fpighi
-  - test: TestAccReferenceTable_UpdateSyncEnabled
-    reason: "Initial sync of tests failing on master branch"
-    added: "2026-03-02"
-    author: fpighi
-  - test: TestAccReferenceTableS3_Basic
-    reason: "Initial sync of tests failing on master branch"
-    added: "2026-03-02"
-    author: fpighi
-  - test: TestAccDatadogReferenceTableDataSource
-    reason: "Initial sync of tests failing on master branch"
-    added: "2026-03-02"
-    author: fpighi
-  - test: TestAccDatadogReferenceTableRowsDataSource
-    reason: "Initial sync of tests failing on master branch"
-    added: "2026-03-02"
-    author: fpighi
-
-  # Metric datasource/TagConfig — Metrics don't exist in org (4 tests)
+  # Metric datasources — Metrics don't exist in org (3 tests)
   - test: TestAccDatadogMetricsDatasource
     reason: "Initial sync of tests failing on master branch"
     added: "2026-03-02"
@@ -103,10 +9,6 @@ skipped_tests:
     added: "2026-03-02"
     author: fpighi
   - test: TestAccDatadogMetricActiveTagsAndAggregationsDatasource
-    reason: "Initial sync of tests failing on master branch"
-    added: "2026-03-02"
-    author: fpighi
-  - test: TestAccDatadogMetricTagConfiguration_Import
     reason: "Initial sync of tests failing on master branch"
     added: "2026-03-02"
     author: fpighi
@@ -173,12 +75,8 @@ skipped_tests:
     added: "2026-04-24"
     author: fpighi
 
-  # Provider bugs (3 tests)
+  # Provider bugs (2 tests)
   - test: TestAccServiceAccountApplicationKeyBasic_import
-    reason: "Initial sync of tests failing on master branch"
-    added: "2026-03-02"
-    author: fpighi
-  - test: TestAccRumRetentionFiltersDatasource
     reason: "Initial sync of tests failing on master branch"
     added: "2026-03-02"
     author: fpighi

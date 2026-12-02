@@ -1126,9 +1126,11 @@ var widgetNumberFormatFields = []FieldSpec{
 			},
 		},
 	},
+	// The API requires unit_scale.type, and canonical_unit is its only valid value.
 	{HCLKey: "unit_scale", Type: TypeBlock, OmitEmpty: true,
-		Description: "The definition of `NumberFormatUnitScale` object.",
-		Children:    numberFormatUnitScaleFields},
+		Description:   "The definition of `NumberFormatUnitScale` object.",
+		Discriminator: &OneOfDiscriminator{JSONKey: "type", Value: "canonical_unit"},
+		Children:      numberFormatUnitScaleFields},
 }
 
 // widgetFormulaFields corresponds to OpenAPI components/schemas/WidgetFormula.
@@ -2568,6 +2570,9 @@ var DashboardTopLevelFields = []FieldSpec{
 		Type: TypeBlockList, OmitEmpty: true, SchemaOnly: true,
 		Description: "List of tabs for organizing widgets.",
 		Children:    dashboardTabFields},
+
+	// NullOnClear: removing the block sends JSON null to the API, clearing the server-side value.
+	DashboardDefaultTimeframeField(),
 
 	// notify_list: always send [], never omit (OmitEmpty: false)
 	{HCLKey: "notify_list", Type: TypeStringList, UseSet: true, OmitEmpty: false,

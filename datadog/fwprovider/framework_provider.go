@@ -46,8 +46,11 @@ func EnableGeneratedUnstableOperations(config *datadog.Configuration) {
 
 var Resources = []func() resource.Resource{
 	NewAgentlessScanningAwsScanOptionsResource,
+	NewAiGatewayDataCaptureOverrideResource,
 	NewAgentlessScanningAzureScanOptionsResource,
 	NewAgentlessScanningGcpScanOptionsResource,
+	NewAiGatewayBudgetResource,
+	NewAiGatewayGovernanceResource,
 	NewOpenapiApiResource,
 	NewAPIKeyResource,
 	NewUsageQuotaResource,
@@ -85,6 +88,11 @@ var Resources = []func() resource.Resource{
 	NewRumApplicationResource,
 	NewRumExclusionFilterResource,
 	NewRumMetricResource,
+	NewAiGatewayRateLimitResource,
+	NewAiGatewayModelGroupResource,
+	NewAiGatewayProviderResource,
+	NewAiGatewayPolicyResource,
+	NewAiGatewayRoutingRuleResource,
 	NewRumOperationResource,
 	NewRumOperationJourneyLinkResource,
 	NewRumRetentionFilterResource,
@@ -182,6 +190,7 @@ var Resources = []func() resource.Resource{
 	NewStatusPageResource,
 	NewStatusPageComponentResource,
 	NewStatusPageDegradationTemplateResource,
+	NewStatusPageEmailAccessPolicyResource,
 	NewStatusPageMaintenanceTemplateResource,
 }
 
@@ -216,6 +225,7 @@ var Datasources = []func() datasource.DataSource{
 	NewDatadogOrgGroupPoliciesDataSource,
 	NewDatadogOrgGroupPolicyOverridesDataSource,
 	NewHostsDataSource,
+	NewDatadogIntegrationSlackChannelsDataSource,
 	NewIPRangesDataSource,
 	NewRumApplicationDataSource,
 	NewRumRetentionFiltersDataSource,
@@ -799,6 +809,9 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 	}
 	ddClientConfig := datadog.NewConfiguration()
 	ddClientConfig.UserAgent = utils.GetUserAgentFramework(ddClientConfig.UserAgent, request.TerraformVersion)
+	// Used to identify Workflow Automation requests made from Terraform.
+	// Set once here: resource Configure runs concurrently and DefaultHeader is an unsynchronized map.
+	ddClientConfig.AddDefaultHeader("X-Datadog-Workflow-Automation-Source", "terraform")
 	// The SDK debug logger does not redact ContextDelegatedToken credentials.
 	// Suppress raw HTTP dumps for WIT and pup authentication until SDK redaction supports it.
 	ddClientConfig.Debug = logging.IsDebugOrHigher() && workloadIdentityConfig == nil && pupConfig == nil
@@ -832,6 +845,37 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 	ddClientConfig.SetUnstableOperationEnabled("v2.GetGitHubCloudAuthPersonaMapping", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteGitHubCloudAuthPersonaMapping", true)
 
+	// Enable AI Gateway rate limits
+	ddClientConfig.SetUnstableOperationEnabled("v2.CreateAiGatewayRateLimit", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.GetAiGatewayRateLimit", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateAiGatewayRateLimit", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteAiGatewayRateLimit", true)
+
+	// Enable AI Gateway model groups
+	ddClientConfig.SetUnstableOperationEnabled("v2.CreateAiGatewayModelGroup", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.GetAiGatewayModelGroup", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateAiGatewayModelGroup", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteAiGatewayModelGroup", true)
+
+	// Enable AI Gateway providers
+	ddClientConfig.SetUnstableOperationEnabled("v2.CreateAiGatewayProvider", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.GetAiGatewayProvider", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateAiGatewayProvider", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteAiGatewayProvider", true)
+
+	// Enable AI Gateway policies
+	ddClientConfig.SetUnstableOperationEnabled("v2.UpsertAiGatewayPolicy", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.GetAiGatewayPolicy", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteAiGatewayPolicy", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.ListAiGatewayPolicies", true)
+
+	// Enable AI Gateway routing rules
+	ddClientConfig.SetUnstableOperationEnabled("v2.CreateAiGatewayRoutingRule", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.GetAiGatewayRoutingRule", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateAiGatewayRoutingRule", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteAiGatewayRoutingRule", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.ListAiGatewayRoutingRules", true)
+
 	// Fleet Automation schedule reads are stable. Only mutations use Preview endpoints.
 	ddClientConfig.SetUnstableOperationEnabled("v2.CreateFleetSchedule", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateFleetSchedule", true)
@@ -855,6 +899,12 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateTagRule", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteTagRule", true)
 
+	// Enable AI Gateway data capture overrides
+	ddClientConfig.SetUnstableOperationEnabled("v2.GetAiGatewayDataCaptureConfiguration", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.CreateAiGatewayDataCaptureOverride", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateAiGatewayDataCaptureOverride", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteAiGatewayDataCaptureOverride", true)
+
 	// Enable Logs Restriction Queries
 	ddClientConfig.SetUnstableOperationEnabled("v2.CreateRestrictionQuery", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.GetRestrictionQuery", true)
@@ -867,6 +917,10 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 	ddClientConfig.SetUnstableOperationEnabled("v2.GetAWSAccountCCMConfig", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateAWSAccountCCMConfig", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteAWSAccountCCMConfig", true)
+
+	// Enable AI Gateway governance
+	ddClientConfig.SetUnstableOperationEnabled("v2.GetAiGatewayGovernance", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateAiGatewayGovernance", true)
 
 	// Enable Custom Forecast
 	ddClientConfig.SetUnstableOperationEnabled("v2.UpsertCustomForecast", true)
@@ -1013,6 +1067,12 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 	ddClientConfig.SetUnstableOperationEnabled("v2.GetQuota", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateQuota", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteQuota", true)
+
+	// Enable AI Gateway budgets
+	ddClientConfig.SetUnstableOperationEnabled("v2.CreateAiGatewayBudget", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.GetAiGatewayBudget", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateAiGatewayBudget", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteAiGatewayBudget", true)
 
 	EnableGeneratedUnstableOperations(ddClientConfig)
 

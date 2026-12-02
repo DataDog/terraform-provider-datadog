@@ -978,6 +978,8 @@ resource "datadog_custom_allocation_rule" "first" {
 }
 
 resource "datadog_custom_allocation_rule" "second" {
+  depends_on = [datadog_custom_allocation_rule.unmanaged_first]
+
   costs_to_allocate {
     condition = "is"
     tag       = "aws_product"
@@ -999,6 +1001,8 @@ resource "datadog_custom_allocation_rule" "second" {
 }
 
 resource "datadog_custom_allocation_rule" "third" {
+  depends_on = [datadog_custom_allocation_rule.unmanaged_second]
+
   costs_to_allocate {
     condition = "is"
     tag       = "aws_product"
@@ -1019,8 +1023,9 @@ resource "datadog_custom_allocation_rule" "third" {
   }
 }
 
-# Create unmanaged rules that will be in the middle
 resource "datadog_custom_allocation_rule" "unmanaged_first" {
+  depends_on = [datadog_custom_allocation_rule.first]
+
   costs_to_allocate {
     condition = "is"
     tag       = "aws_product"
@@ -1042,6 +1047,8 @@ resource "datadog_custom_allocation_rule" "unmanaged_first" {
 }
 
 resource "datadog_custom_allocation_rule" "unmanaged_second" {
+  depends_on = [datadog_custom_allocation_rule.second]
+
   costs_to_allocate {
     condition = "is"
     tag       = "aws_product"
