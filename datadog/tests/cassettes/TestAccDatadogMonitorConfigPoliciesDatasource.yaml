@@ -13,7 +13,7 @@ interactions:
         remote_addr: ""
         request_uri: ""
         body: |
-            {"data":{"attributes":{"policy":{"tag_key":"tf-TestAccDatadogMonitorConfigPoliciesDatasource-local-1749222063-1","tag_key_required":false,"valid_tag_values":["value"]},"policy_type":"tag"},"type":"monitor-config-policy"}}
+            {"data":{"attributes":{"policy":{"tag_key":"tf-TestAccDatadogMonitorConfigPoliciesDatasource-local-1796243438-1","tag_key_required":false,"valid_tag_values":["value"]},"policy_type":"tag"},"type":"monitor-config-policy"}}
         form: {}
         headers:
             Accept:
@@ -31,14 +31,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: |
-            {"data":{"type":"monitor-config-policy","attributes":{"policy":{"tag_key":"tf-TestAccDatadogMonitorConfigPoliciesDatasource-local-1749222063-1","valid_tag_values":["value"],"tag_key_required":false},"policy_type":"tag"},"id":"feb7fd62-35b1-43f0-bfc7-e735745c9736"}}
+        body: '{"data":{"type":"monitor-config-policy","id":"75b8bca8-fe8d-443f-932d-8dd84db950ae","attributes":{"policy_type":"tag","policy":{"tag_key":"tf-TestAccDatadogMonitorConfigPoliciesDatasource-local-1796243438-1","valid_tag_values":["value"],"tag_key_required":false}}}}'
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 497.699708ms
+        duration: 156.933ms
     - id: 1
       request:
         proto: HTTP/1.1
@@ -51,7 +50,7 @@ interactions:
         remote_addr: ""
         request_uri: ""
         body: |
-            {"data":{"attributes":{"policy":{"tag_key":"tf-TestAccDatadogMonitorConfigPoliciesDatasource-local-1749222063-2","tag_key_required":false,"valid_tag_values":["value"]},"policy_type":"tag"},"type":"monitor-config-policy"}}
+            {"data":{"attributes":{"policy":{"tag_key":"tf-TestAccDatadogMonitorConfigPoliciesDatasource-local-1796243438-2","tag_key_required":false,"valid_tag_values":["value"]},"policy_type":"tag"},"type":"monitor-config-policy"}}
         form: {}
         headers:
             Accept:
@@ -69,14 +68,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: |
-            {"data":{"type":"monitor-config-policy","attributes":{"policy":{"tag_key_required":false,"tag_key":"tf-TestAccDatadogMonitorConfigPoliciesDatasource-local-1749222063-2","valid_tag_values":["value"]},"policy_type":"tag"},"id":"278c91e3-5461-486e-bc27-e9405ea5a28a"}}
+        body: '{"data":{"type":"monitor-config-policy","id":"8bd19be4-0ada-4de7-ad9f-21151018e1cd","attributes":{"policy_type":"tag","policy":{"tag_key":"tf-TestAccDatadogMonitorConfigPoliciesDatasource-local-1796243438-2","valid_tag_values":["value"],"tag_key_required":false}}}}'
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 198.236167ms
+        duration: 81.128209ms
     - id: 2
       request:
         proto: HTTP/1.1
@@ -104,14 +102,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: |
-            {"data":[{"type":"monitor-config-policy","attributes":{"policy":{"tag_key_required":false,"tag_key":"tagKey","valid_tag_values":["value"]},"policy_type":"tag"},"id":"2817dfb9-d616-4a75-8a6b-c34f20493b76"},{"type":"monitor-config-policy","attributes":{"policy":{"tag_key_required":false,"tag_key":"tf-TestAccDatadogMonitorConfigPoliciesDatasource-local-1749222063-1","valid_tag_values":["value"]},"policy_type":"tag"},"id":"feb7fd62-35b1-43f0-bfc7-e735745c9736"},{"type":"monitor-config-policy","attributes":{"policy":{"tag_key_required":false,"tag_key":"tf-TestAccDatadogMonitorConfigPoliciesDatasource-local-1749222063-2","valid_tag_values":["value"]},"policy_type":"tag"},"id":"278c91e3-5461-486e-bc27-e9405ea5a28a"}]}
+        body: '{"data":[{"type":"monitor-config-policy","id":"75b8bca8-fe8d-443f-932d-8dd84db950ae","attributes":{"policy_type":"tag","policy":{"tag_key":"tf-TestAccDatadogMonitorConfigPoliciesDatasource-local-1796243438-1","valid_tag_values":["value"],"tag_key_required":false}}},{"type":"monitor-config-policy","id":"8bd19be4-0ada-4de7-ad9f-21151018e1cd","attributes":{"policy_type":"tag","policy":{"tag_key":"tf-TestAccDatadogMonitorConfigPoliciesDatasource-local-1796243438-2","valid_tag_values":["value"],"tag_key_required":false}}}]}'
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 140.648125ms
+        duration: 50.932875ms
     - id: 3
       request:
         proto: HTTP/1.1
@@ -139,14 +136,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: |
-            {"data":[{"type":"monitor-config-policy","attributes":{"policy":{"valid_tag_values":["value"],"tag_key":"tagKey","tag_key_required":false},"policy_type":"tag"},"id":"2817dfb9-d616-4a75-8a6b-c34f20493b76"},{"type":"monitor-config-policy","attributes":{"policy":{"valid_tag_values":["value"],"tag_key":"tf-TestAccDatadogMonitorConfigPoliciesDatasource-local-1749222063-1","tag_key_required":false},"policy_type":"tag"},"id":"feb7fd62-35b1-43f0-bfc7-e735745c9736"},{"type":"monitor-config-policy","attributes":{"policy":{"valid_tag_values":["value"],"tag_key":"tf-TestAccDatadogMonitorConfigPoliciesDatasource-local-1749222063-2","tag_key_required":false},"policy_type":"tag"},"id":"278c91e3-5461-486e-bc27-e9405ea5a28a"}]}
+        body: '{"data":[{"type":"monitor-config-policy","id":"75b8bca8-fe8d-443f-932d-8dd84db950ae","attributes":{"policy_type":"tag","policy":{"tag_key":"tf-TestAccDatadogMonitorConfigPoliciesDatasource-local-1796243438-1","valid_tag_values":["value"],"tag_key_required":false}}},{"type":"monitor-config-policy","id":"8bd19be4-0ada-4de7-ad9f-21151018e1cd","attributes":{"policy_type":"tag","policy":{"tag_key":"tf-TestAccDatadogMonitorConfigPoliciesDatasource-local-1796243438-2","valid_tag_values":["value"],"tag_key_required":false}}}]}'
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 142.324583ms
+        duration: 67.730709ms
     - id: 4
       request:
         proto: HTTP/1.1
@@ -163,7 +159,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/monitor/policy/feb7fd62-35b1-43f0-bfc7-e735745c9736
+        url: https://api.datadoghq.com/api/v2/monitor/policy/75b8bca8-fe8d-443f-932d-8dd84db950ae
         method: GET
       response:
         proto: HTTP/1.1
@@ -174,14 +170,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: |
-            {"data":{"type":"monitor-config-policy","attributes":{"policy":{"tag_key_required":false,"tag_key":"tf-TestAccDatadogMonitorConfigPoliciesDatasource-local-1749222063-1","valid_tag_values":["value"]},"policy_type":"tag"},"id":"feb7fd62-35b1-43f0-bfc7-e735745c9736"}}
+        body: '{"data":{"type":"monitor-config-policy","id":"75b8bca8-fe8d-443f-932d-8dd84db950ae","attributes":{"policy_type":"tag","policy":{"tag_key":"tf-TestAccDatadogMonitorConfigPoliciesDatasource-local-1796243438-1","valid_tag_values":["value"],"tag_key_required":false}}}}'
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 156.315625ms
+        duration: 59.7335ms
     - id: 5
       request:
         proto: HTTP/1.1
@@ -198,7 +193,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/monitor/policy/278c91e3-5461-486e-bc27-e9405ea5a28a
+        url: https://api.datadoghq.com/api/v2/monitor/policy/8bd19be4-0ada-4de7-ad9f-21151018e1cd
         method: GET
       response:
         proto: HTTP/1.1
@@ -209,14 +204,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: |
-            {"data":{"type":"monitor-config-policy","attributes":{"policy":{"tag_key":"tf-TestAccDatadogMonitorConfigPoliciesDatasource-local-1749222063-2","tag_key_required":false,"valid_tag_values":["value"]},"policy_type":"tag"},"id":"278c91e3-5461-486e-bc27-e9405ea5a28a"}}
+        body: '{"data":{"type":"monitor-config-policy","id":"8bd19be4-0ada-4de7-ad9f-21151018e1cd","attributes":{"policy_type":"tag","policy":{"tag_key":"tf-TestAccDatadogMonitorConfigPoliciesDatasource-local-1796243438-2","valid_tag_values":["value"],"tag_key_required":false}}}}'
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 147.8315ms
+        duration: 90.613ms
     - id: 6
       request:
         proto: HTTP/1.1
@@ -244,14 +238,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: |
-            {"data":[{"type":"monitor-config-policy","attributes":{"policy":{"tag_key":"tagKey","tag_key_required":false,"valid_tag_values":["value"]},"policy_type":"tag"},"id":"2817dfb9-d616-4a75-8a6b-c34f20493b76"},{"type":"monitor-config-policy","attributes":{"policy":{"tag_key":"tf-TestAccDatadogMonitorConfigPoliciesDatasource-local-1749222063-1","tag_key_required":false,"valid_tag_values":["value"]},"policy_type":"tag"},"id":"feb7fd62-35b1-43f0-bfc7-e735745c9736"},{"type":"monitor-config-policy","attributes":{"policy":{"tag_key":"tf-TestAccDatadogMonitorConfigPoliciesDatasource-local-1749222063-2","tag_key_required":false,"valid_tag_values":["value"]},"policy_type":"tag"},"id":"278c91e3-5461-486e-bc27-e9405ea5a28a"}]}
+        body: '{"data":[{"type":"monitor-config-policy","id":"75b8bca8-fe8d-443f-932d-8dd84db950ae","attributes":{"policy_type":"tag","policy":{"tag_key":"tf-TestAccDatadogMonitorConfigPoliciesDatasource-local-1796243438-1","valid_tag_values":["value"],"tag_key_required":false}}},{"type":"monitor-config-policy","id":"8bd19be4-0ada-4de7-ad9f-21151018e1cd","attributes":{"policy_type":"tag","policy":{"tag_key":"tf-TestAccDatadogMonitorConfigPoliciesDatasource-local-1796243438-2","valid_tag_values":["value"],"tag_key_required":false}}}]}'
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 142.15025ms
+        duration: 84.048041ms
     - id: 7
       request:
         proto: HTTP/1.1
@@ -268,7 +261,7 @@ interactions:
         headers:
             Accept:
                 - '*/*'
-        url: https://api.datadoghq.com/api/v2/monitor/policy/278c91e3-5461-486e-bc27-e9405ea5a28a
+        url: https://api.datadoghq.com/api/v2/monitor/policy/8bd19be4-0ada-4de7-ad9f-21151018e1cd
         method: DELETE
       response:
         proto: HTTP/1.1
@@ -279,12 +272,10 @@ interactions:
         content_length: 0
         uncompressed: false
         body: ""
-        headers:
-            Content-Type:
-                - text/html; charset=utf-8
+        headers: {}
         status: 204 No Content
         code: 204
-        duration: 164.930084ms
+        duration: 67.4435ms
     - id: 8
       request:
         proto: HTTP/1.1
@@ -301,7 +292,7 @@ interactions:
         headers:
             Accept:
                 - '*/*'
-        url: https://api.datadoghq.com/api/v2/monitor/policy/feb7fd62-35b1-43f0-bfc7-e735745c9736
+        url: https://api.datadoghq.com/api/v2/monitor/policy/75b8bca8-fe8d-443f-932d-8dd84db950ae
         method: DELETE
       response:
         proto: HTTP/1.1
@@ -312,9 +303,7 @@ interactions:
         content_length: 0
         uncompressed: false
         body: ""
-        headers:
-            Content-Type:
-                - text/html; charset=utf-8
+        headers: {}
         status: 204 No Content
         code: 204
-        duration: 171.788ms
+        duration: 92.110208ms
