@@ -281,6 +281,8 @@ func (r *datadogDerivedMetricResource) updateState(ctx context.Context, state *r
 	attributes := resp.Data.GetAttributes()
 	if id, ok := resp.Data.GetIdOk(); ok && id != nil {
 		state.ID = types.StringValue(*id)
+	} else if ok {
+		state.ID = types.StringNull()
 	}
 	if definition, ok := attributes.GetDefinitionOk(); ok && definition != nil {
 		definitionModel := state.Definition
@@ -289,6 +291,8 @@ func (r *datadogDerivedMetricResource) updateState(ctx context.Context, state *r
 		}
 		if formula, ok := definition.GetFormulaOk(); ok && formula != nil {
 			definitionModel.Formula = types.StringValue(*formula)
+		} else if ok {
+			definitionModel.Formula = types.StringNull()
 		}
 		if queries, ok := definition.GetQueriesOk(); ok && queries != nil {
 			queriesExisting := definitionModel.Queries
@@ -300,12 +304,18 @@ func (r *datadogDerivedMetricResource) updateState(ctx context.Context, state *r
 				}
 				if dataSource, ok := queriesItem.GetDataSourceOk(); ok && dataSource != nil {
 					queriesModel.DataSource = types.StringValue(*dataSource)
+				} else if ok {
+					queriesModel.DataSource = types.StringNull()
 				}
 				if name, ok := queriesItem.GetNameOk(); ok && name != nil {
 					queriesModel.Name = types.StringValue(*name)
+				} else if ok {
+					queriesModel.Name = types.StringNull()
 				}
 				if query, ok := queriesItem.GetQueryOk(); ok && query != nil {
 					queriesModel.Query = types.StringValue(*query)
+				} else if ok {
+					queriesModel.Query = types.StringNull()
 				}
 				definitionModel.Queries = append(definitionModel.Queries, queriesModel)
 			}

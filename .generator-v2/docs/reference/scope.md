@@ -135,6 +135,14 @@ retained in state so it can be refreshed or destroyed.
 Update-only descendants inside a shared Create/Update object or collection
 remain unsupported and fail generation with their schema path.
 
+Explicit `null` values returned for nullable scalar response fields (where the
+SDK `Get<Field>Ok()` getter reports `ok == true` with a `nil` pointer) are
+mapped to Terraform `null` during `Create`, `Read`, and `Update`, clearing any
+prior non-null state on `Update`. Omitted fields (`ok == false`), non-nullable
+fields, and request-only fields are left untouched by response mapping, and
+`Update` normalizes any remaining computed `Unknown` values to `null` before
+saving state.
+
 **Supported:**
 
 - scalars, nested objects, lists, and sets

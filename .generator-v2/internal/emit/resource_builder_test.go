@@ -112,6 +112,11 @@ var _ = Describe("BuildResourceView", func() {
 				IDExpr:         "state.ID.ValueString()",
 				AttributesType: "IncidentTypeUpdateAttributes",
 			},
+			NormalizeUnknowns: []UnknownNormalizationView{
+				{Kind: "value", Expr: "state.Description", NullExpr: "types.StringNull()"},
+				{Kind: "value", Expr: "state.LastSeen", NullExpr: "types.StringNull()"},
+				{Kind: "value", Expr: "state.ResolutionPlaybook", NullExpr: "types.StringNull()"},
+			},
 		}))
 		Expect(view.Delete).To(Equal(CRUDCallView{
 			Method:    "DeleteIncidentType",
@@ -876,10 +881,101 @@ var _ = Describe("RenderResource", func() {
 		updateState := out[updateStateStart:]
 		guardedAssignment := `if description, ok := attributes.GetDescriptionOk(); ok && description != nil {
 		state.Description = types.StringValue(*description)
+	} else if ok {
+		state.Description = types.StringNull()
 	}`
 		Expect(updateState).To(ContainSubstring(guardedAssignment))
-		Expect(strings.Count(updateState, `state.Description =`)).To(Equal(1),
-			"an unguarded fallback assignment would erase the planned value on a sparse response")
+		Expect(strings.Count(updateState, `state.Description =`)).To(Equal(2),
+			"only the guarded ok&&!=nil value branch and explicit-null else-if-ok branch may assign description")
+	})
+
+	It("maps explicit null scalar responses to Terraform null in updateState and normalizes unknowns on Update", func() {
+		op := incidentTypeResourceOperation(true)
+		createAttrs := op.ResolvedGroup.Create.RequestSchema.Properties["data"].Properties["attributes"]
+		updateAttrs := op.ResolvedGroup.Update.RequestSchema.Properties["data"].Properties["attributes"]
+		readAttrs := op.ResolvedGroup.Read.ResponseSchema.Properties["data"].Properties["attributes"]
+
+		// Computed nullable scalar response field (like monitor_id on ai_gateway_budget).
+		monitorID := prim("integer", "Backing monitor ID.")
+		monitorID.Format = "int64"
+		monitorID.ReadOnly = true
+		readAttrs.Properties["monitor_id"] = monitorID
+
+		// Request-only control field (like apply_to_current_period on ai_gateway_budget).
+		applyNow := prim("boolean", "Apply immediately.")
+		applyNow.HasDefault = true
+		applyNow.Default = model.SchemaDefault{Value: model.NewBoolDefault(false)}
+		updateAttrs.Properties["apply_to_current_period"] = applyNow
+		createAttrs.Properties["apply_to_current_period"] = applyNow
+
+		// Nested SingleNestedAttribute and ListNestedAttribute with scalar response fields.
+		nestedObj := &model.Schema{
+			Kind: model.SchemaKindObject, RefName: "IncidentTypeDetails",
+			Properties: map[string]*model.Schema{
+				"summary": prim("string", "Summary."),
+			},
+		}
+		nestedList := &model.Schema{
+			Kind: model.SchemaKindArray,
+			Items: &model.Schema{
+				Kind: model.SchemaKindObject, RefName: "IncidentTypeTag",
+				Properties: map[string]*model.Schema{
+					"value": prim("string", "Tag value."),
+				},
+			},
+		}
+		readAttrs.Properties["details"] = nestedObj
+		readAttrs.Properties["tags"] = nestedList
+
+		art, err := model.BuildArtifact(op)
+		Expect(err).NotTo(HaveOccurred())
+		view, err := BuildResourceView(art)
+		Expect(err).NotTo(HaveOccurred())
+
+		out := string(mustRenderResource(view))
+
+		By("wiring NormalizeUnknowns into Update for computed scalar and nested fields")
+		updateStart := strings.Index(out, `func (r *datadogIncidentTypeResource) Update(`)
+		deleteStart := strings.Index(out, `func (r *datadogIncidentTypeResource) Delete(`)
+		Expect(updateStart).To(BeNumerically(">=", 0))
+		Expect(deleteStart).To(BeNumerically(">", updateStart))
+		updateMethod := out[updateStart:deleteStart]
+		Expect(updateMethod).To(ContainSubstring(`if state.MonitorId.IsUnknown() {
+		state.MonitorId = types.Int64Null()
+	}`))
+		Expect(updateMethod).To(ContainSubstring(`if state.Details != nil {
+		if state.Details.Summary.IsUnknown() {
+			state.Details.Summary = types.StringNull()
+		}
+	}`))
+		Expect(updateMethod).To(ContainSubstring(`for _, tagsItem := range state.Tags {
+		if tagsItem != nil {
+			if tagsItem.Value.IsUnknown() {
+				tagsItem.Value = types.StringNull()
+			}
+		}
+	}`))
+
+		By("mapping explicit null scalar responses to Terraform null in updateState while leaving request-only fields untouched")
+		updateStateStart := strings.Index(out, `func (r *datadogIncidentTypeResource) updateState(`)
+		Expect(updateStateStart).To(BeNumerically(">=", 0))
+		updateState := out[updateStateStart:]
+		Expect(updateState).To(ContainSubstring(`if monitorId, ok := attributes.GetMonitorIdOk(); ok && monitorId != nil {
+		state.MonitorId = types.Int64Value(int64(*monitorId))
+	} else if ok {
+		state.MonitorId = types.Int64Null()
+	}`))
+		Expect(updateState).To(ContainSubstring(`if summary, ok := details.GetSummaryOk(); ok && summary != nil {
+			detailsModel.Summary = types.StringValue(*summary)
+		} else if ok {
+			detailsModel.Summary = types.StringNull()
+		}`))
+		Expect(updateState).To(ContainSubstring(`if value, ok := tagsItem.GetValueOk(); ok && value != nil {
+				tagsModel.Value = types.StringValue(*value)
+			} else if ok {
+				tagsModel.Value = types.StringNull()
+			}`))
+		Expect(updateState).NotTo(ContainSubstring(`ApplyToCurrentPeriod`))
 	})
 
 	It("stubs Update with an error rather than a request builder when the group resolves no Update role", func() {

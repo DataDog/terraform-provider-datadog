@@ -268,6 +268,9 @@ func (r *datadogTfgenFeatureFlagFixtureResource) Update(ctx context.Context, req
 		return
 	}
 
+	if state.Description.IsUnknown() {
+		state.Description = types.StringNull()
+	}
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
 
@@ -300,18 +303,28 @@ func (r *datadogTfgenFeatureFlagFixtureResource) updateState(ctx context.Context
 	attributes := resp.Data.GetAttributes()
 	if id, ok := resp.Data.GetIdOk(); ok && id != nil {
 		state.ID = types.StringValue(id.String())
+	} else if ok {
+		state.ID = types.StringNull()
 	}
 	if description, ok := attributes.GetDescriptionOk(); ok && description != nil {
 		state.Description = types.StringValue(*description)
+	} else if ok {
+		state.Description = types.StringNull()
 	}
 	if key, ok := attributes.GetKeyOk(); ok && key != nil {
 		state.Key = types.StringValue(*key)
+	} else if ok {
+		state.Key = types.StringNull()
 	}
 	if name, ok := attributes.GetNameOk(); ok && name != nil {
 		state.Name = types.StringValue(*name)
+	} else if ok {
+		state.Name = types.StringNull()
 	}
 	if valueType, ok := attributes.GetValueTypeOk(); ok && valueType != nil {
 		state.ValueType = types.StringValue(string(*valueType))
+	} else if ok {
+		state.ValueType = types.StringNull()
 	}
 	if variants, ok := attributes.GetVariantsOk(); ok && variants != nil {
 		variantsExisting := state.Variants
@@ -323,12 +336,18 @@ func (r *datadogTfgenFeatureFlagFixtureResource) updateState(ctx context.Context
 			}
 			if key, ok := variantsItem.GetKeyOk(); ok && key != nil {
 				variantsModel.Key = types.StringValue(*key)
+			} else if ok {
+				variantsModel.Key = types.StringNull()
 			}
 			if name, ok := variantsItem.GetNameOk(); ok && name != nil {
 				variantsModel.Name = types.StringValue(*name)
+			} else if ok {
+				variantsModel.Name = types.StringNull()
 			}
 			if value, ok := variantsItem.GetValueOk(); ok && value != nil {
 				variantsModel.Value = types.StringValue(*value)
+			} else if ok {
+				variantsModel.Value = types.StringNull()
 			}
 			state.Variants = append(state.Variants, variantsModel)
 		}

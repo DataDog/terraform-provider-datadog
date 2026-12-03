@@ -144,27 +144,43 @@ func (d *datadogDatastoreDataSource) updateState(ctx context.Context, state *dat
 	attributes := data.GetAttributes()
 	if id, ok := data.GetIdOk(); ok && id != nil {
 		state.ID = types.StringValue(*id)
+	} else if ok {
+		state.ID = types.StringNull()
 	}
 	if creatorUserId, ok := attributes.GetCreatorUserIdOk(); ok && creatorUserId != nil {
 		state.CreatorUserId = types.Int64Value(int64(*creatorUserId))
+	} else if ok {
+		state.CreatorUserId = types.Int64Null()
 	}
 	if creatorUserUuid, ok := attributes.GetCreatorUserUuidOk(); ok && creatorUserUuid != nil {
 		state.CreatorUserUuid = types.StringValue(*creatorUserUuid)
+	} else if ok {
+		state.CreatorUserUuid = types.StringNull()
 	}
 	if description, ok := attributes.GetDescriptionOk(); ok && description != nil {
 		state.Description = types.StringValue(*description)
+	} else if ok {
+		state.Description = types.StringNull()
 	}
 	if name, ok := attributes.GetNameOk(); ok && name != nil {
 		state.Name = types.StringValue(*name)
+	} else if ok {
+		state.Name = types.StringNull()
 	}
 	if orgId, ok := attributes.GetOrgIdOk(); ok && orgId != nil {
 		state.OrgId = types.Int64Value(int64(*orgId))
+	} else if ok {
+		state.OrgId = types.Int64Null()
 	}
 	if primaryColumnName, ok := attributes.GetPrimaryColumnNameOk(); ok && primaryColumnName != nil {
 		state.PrimaryColumnName = types.StringValue(*primaryColumnName)
+	} else if ok {
+		state.PrimaryColumnName = types.StringNull()
 	}
 	if primaryKeyGenerationStrategy, ok := attributes.GetPrimaryKeyGenerationStrategyOk(); ok && primaryKeyGenerationStrategy != nil {
 		state.PrimaryKeyGenerationStrategy = types.StringValue(string(*primaryKeyGenerationStrategy))
+	} else if ok {
+		state.PrimaryKeyGenerationStrategy = types.StringNull()
 	}
 	return diags
 }

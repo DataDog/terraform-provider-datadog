@@ -402,10 +402,13 @@ type StateView struct {
 // full target ("state.Name") for a singular assignment, or just the field name
 // ("Handle") for a plural item field. Var is bound from the SDK optional getter
 // GetterOk and RHS reads through it ("types.StringValue(*name)"); both are
-// empty for plural item fields, which render unguarded.
+// empty for plural item fields, which render unguarded. NullExpr is the
+// Terraform null value ("types.StringNull()") assigned when GetterOk reports
+// an explicit null (ok && var == nil).
 type StateAssignment struct {
 	LHS      string
 	RHS      string
+	NullExpr string
 	Var      string
 	GetterOk string
 }
@@ -634,8 +637,7 @@ type CRUDCallView struct {
 	// request body, in deterministic resource-tree order.
 	WriteOnlySecrets []WriteOnlySecretView
 	// NormalizeUnknowns contains the computed Framework values that may remain
-	// unknown after a sparse Create response. It is populated only for Create;
-	// Read begins from state and Update preserves its planned values.
+	// unknown after a sparse Create or Update response. Read begins from state.
 	NormalizeUnknowns []UnknownNormalizationView
 }
 

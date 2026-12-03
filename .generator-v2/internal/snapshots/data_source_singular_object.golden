@@ -137,22 +137,32 @@ func (d *datadogApmRetentionFilterDataSource) updateState(ctx context.Context, s
 	attributes := resp.Data.GetAttributes()
 	if id, ok := resp.Data.GetIdOk(); ok && id != nil {
 		state.ID = types.StringValue(*id)
+	} else if ok {
+		state.ID = types.StringNull()
 	}
 	if enabled, ok := attributes.GetEnabledOk(); ok && enabled != nil {
 		state.Enabled = types.BoolValue(*enabled)
+	} else if ok {
+		state.Enabled = types.BoolNull()
 	}
 	if name, ok := attributes.GetNameOk(); ok && name != nil {
 		state.Name = types.StringValue(*name)
+	} else if ok {
+		state.Name = types.StringNull()
 	}
 	if filter, ok := attributes.GetFilterOk(); ok && filter != nil {
 		filterModel := &datadogApmRetentionFilter_FilterModel{}
 		if query, ok := filter.GetQueryOk(); ok && query != nil {
 			filterModel.Query = types.StringValue(*query)
+		} else if ok {
+			filterModel.Query = types.StringNull()
 		}
 		if metadata, ok := filter.GetMetadataOk(); ok && metadata != nil {
 			metadataModel := &datadogApmRetentionFilter_FilterMetadataModel{}
 			if createdBy, ok := metadata.GetCreatedByOk(); ok && createdBy != nil {
 				metadataModel.CreatedBy = types.StringValue(*createdBy)
+			} else if ok {
+				metadataModel.CreatedBy = types.StringNull()
 			}
 			filterModel.Metadata = metadataModel
 		}

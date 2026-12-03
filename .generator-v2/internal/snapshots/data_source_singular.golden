@@ -102,15 +102,23 @@ func (d *datadogIncidentTypeDataSource) updateState(ctx context.Context, state *
 	attributes := resp.Data.GetAttributes()
 	if id, ok := resp.Data.GetIdOk(); ok && id != nil {
 		state.ID = types.StringValue(*id)
+	} else if ok {
+		state.ID = types.StringNull()
 	}
 	if description, ok := attributes.GetDescriptionOk(); ok && description != nil {
 		state.Description = types.StringValue(*description)
+	} else if ok {
+		state.Description = types.StringNull()
 	}
 	if isDefault, ok := attributes.GetIsDefaultOk(); ok && isDefault != nil {
 		state.IsDefault = types.BoolValue(*isDefault)
+	} else if ok {
+		state.IsDefault = types.BoolNull()
 	}
 	if name, ok := attributes.GetNameOk(); ok && name != nil {
 		state.Name = types.StringValue(*name)
+	} else if ok {
+		state.Name = types.StringNull()
 	}
 	return diags
 }

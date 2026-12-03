@@ -129,9 +129,13 @@ func (d *datadogGizmosDataSource) updateState(ctx context.Context, state *datado
 			specModel := &datadogGizmos_GizmoSpecModel{}
 			if shape, ok := spec.GetShapeOk(); ok && shape != nil {
 				specModel.Shape = types.StringValue(*shape)
+			} else if ok {
+				specModel.Shape = types.StringNull()
 			}
 			if size, ok := spec.GetSizeOk(); ok && size != nil {
 				specModel.Size = types.Int64Value(int64(*size))
+			} else if ok {
+				specModel.Size = types.Int64Null()
 			}
 			r.Spec = specModel
 		}
