@@ -2,7 +2,7 @@ name: Dashboard sync review
 
 # Reviews dashboard sync PRs that change datadog/dashboardmapping/: branches
 # named dashboard-terraform-sync/* (option A) or dd/dashboard-terraform-sync/* (option B), or PRs
-# labeled dashboard-terraform-sync. Proof of concept; see .github/dashboard-sync/README.md.
+# labeled dashboard-terraform-sync. Proof of concept; see .github/dashboard-terraform-sync/README.md.
 #
 # GitHub runs this file from the PR's base branch, so it also covers PRs into a
 # branch that has it, before it reaches master.
@@ -27,7 +27,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: dashboard-sync-review-${{ github.event.pull_request.number }}
+  group: dashboard-terraform-sync-review-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
@@ -68,12 +68,12 @@ jobs:
         run: |
           # Dump the FieldSpec tree on the head and on the base. The base may
           # predate the dump code, so copy it in when it's missing.
-          go run ./scripts/dashboard-sync/spectree > facts/schema-head.json
+          go run ./scripts/dashboard-terraform-sync/spectree > facts/schema-head.json
           git worktree add --detach ../base "$BASE_SHA"
           [ -f ../base/datadog/dashboardmapping/spec_tree.go ] || cp datadog/dashboardmapping/spec_tree.go ../base/datadog/dashboardmapping/
-          mkdir -p ../base/scripts/dashboard-sync/spectree
-          [ -f ../base/scripts/dashboard-sync/spectree/main.go ] || cp scripts/dashboard-sync/spectree/main.go ../base/scripts/dashboard-sync/spectree/
-          (cd ../base && go run ./scripts/dashboard-sync/spectree) > facts/schema-base.json || echo "::warning::Couldn't dump the base schema."
+          mkdir -p ../base/scripts/dashboard-terraform-sync/spectree
+          [ -f ../base/scripts/dashboard-terraform-sync/spectree/main.go ] || cp scripts/dashboard-terraform-sync/spectree/main.go ../base/scripts/dashboard-terraform-sync/spectree/
+          (cd ../base && go run ./scripts/dashboard-terraform-sync/spectree) > facts/schema-base.json || echo "::warning::Couldn't dump the base schema."
           python3 scripts/schema_diff.py --base facts/schema-base.json --head facts/schema-head.json \
             --base-sha "$BASE_SHA" --head-sha "$(git rev-parse HEAD)" --changed-files facts/files.txt \
             --json facts/schema-diff.json --markdown facts/schema-diff.md
@@ -115,7 +115,7 @@ jobs:
             --permission-mode dontAsk
             --disallowedTools "Bash,Edit,Write,MultiEdit,NotebookEdit"
           prompt: |
-            Follow .github/dashboard-sync/prompts/review.md.
+            Follow .github/dashboard-terraform-sync/prompts/review.md.
             The diff is facts/pr.diff and the script's facts are facts/risk-facts.json.
             facts/schema-diff.json lists every Terraform schema change the PR makes;
             add your notes to those changes, and list in "hcl_changes" the paths you
@@ -183,7 +183,7 @@ jobs:
             label=needs-review; notes="${notes}- Files outside the allowed paths: $(jq -r '.outside_allowed | join(", ")' facts/risk-facts.json)"$'\n'
           fi
           {
-            echo '<!-- dashboard-sync-review -->'
+            echo '<!-- dashboard-terraform-sync-review -->'
             echo "## Dashboard sync review: \`ai-review/$label\`"
             echo
             if [ -f facts/schema-diff.md ]; then
@@ -201,18 +201,18 @@ jobs:
           # replaces the diagram from the run before.
           if [ -f facts/schema-diff.md ]; then
             {
-              echo '<!-- dashboard-sync-diagram:start -->'
+              echo '<!-- dashboard-terraform-sync-diagram:start -->'
               cat facts/schema-diff.md
-              echo '<!-- dashboard-sync-diagram:end -->'
+              echo '<!-- dashboard-terraform-sync-diagram:end -->'
             } | sed -e 's/@/@\xe2\x80\x8b/g' > diagram.md
             gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json body --jq '.body // ""' \
-              | sed -e '/<!-- dashboard-sync-diagram:start -->/,/<!-- dashboard-sync-diagram:end -->/d' \
+              | sed -e '/<!-- dashboard-terraform-sync-diagram:start -->/,/<!-- dashboard-terraform-sync-diagram:end -->/d' \
               | sed -e '/./,$!d' > rest.md   # drop the blank lines the old diagram left
             { cat diagram.md; echo; cat rest.md; } > body.md
             gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --body-file body.md
           fi
           existing=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
-            --jq '[.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- dashboard-sync-review -->")))] | last | .id // empty')
+            --jq '[.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- dashboard-terraform-sync-review -->")))] | last | .id // empty')
           if [ -n "$existing" ]; then
             gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$existing" -F body=@comment.md > /dev/null
           else

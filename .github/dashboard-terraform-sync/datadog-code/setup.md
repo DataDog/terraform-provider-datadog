@@ -4,13 +4,13 @@ A Datadog Code session can't push to a public repository. A Workflow
 Automation in Datadog starts the sessions and opens their PRs instead.
 
 1. Create a workflow with an input `prs`: the ids of the PRs to open, such as
-   `["scatterplot", "list_stream"]`. `go run ./scripts/dashboard-sync -json
+   `["scatterplot", "list_stream"]`. `go run ./scripts/dashboard-terraform-sync -json
    gaps.json` lists them under `prs`. The workflow can't run the script, so
    someone gives it the list.
 2. Loop over `prs` with these steps:
    1. Create code session. Repository
       `github.com/DataDog/terraform-provider-datadog`, branch `master`, prompt
-      `Follow .github/dashboard-sync/datadog-code/automation-prompt.md for PR <id>.`
+      `Follow .github/dashboard-terraform-sync/datadog-code/automation-prompt.md for PR <id>.`
    2. Get code session, retried every minute until the session finishes
       (completed, error, canceled or archived).
    3. If the session wrote code, Create pull request as a draft, with Body

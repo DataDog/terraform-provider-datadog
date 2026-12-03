@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare two dashboard schema dumps and render the changes for a PR comment.
 
-Each dump is the JSON that `go run ./scripts/dashboard-sync/spectree` prints:
+Each dump is the JSON that `go run ./scripts/dashboard-terraform-sync/spectree` prints:
 a sorted list of {"path": ..., "attrs": {...}} records, one per HCL path.
 
 The script matches records by path, labels each change Additive, Check,

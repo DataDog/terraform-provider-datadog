@@ -18,7 +18,7 @@ type SpecTreeRecord struct {
 }
 
 // SpecTree returns the FieldSpec declarations behind the dashboard schema as
-// one record per HCL path, sorted by path. scripts/dashboard-sync/spectree
+// one record per HCL path, sorted by path. scripts/dashboard-terraform-sync/spectree
 // prints it so that two commits can be compared.
 //
 // It reads FieldSpec with reflection, so it also lists attributes added after
