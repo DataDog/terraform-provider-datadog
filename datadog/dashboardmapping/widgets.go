@@ -1579,6 +1579,7 @@ var allWidgetSpecs = []WidgetSpec{
 	SankeyWidgetSpec,
 	WildcardWidgetSpec,
 	PointPlotWidgetSpec,
+	JourneyMapWidgetSpec,
 }
 
 // FunnelWidgetSpec corresponds to OpenAPI FunnelWidgetDefinition.
@@ -1617,6 +1618,22 @@ var ProductAnalyticsFunnelWidgetSpec = WidgetSpec{
 		{HCLKey: "grouped_display", Type: TypeString, OmitEmpty: true,
 			Description: "Display mode for grouped funnel results.",
 			ValidValues: []string{"stacked", "side_by_side"}},
+	},
+}
+
+// JourneyMapWidgetSpec corresponds to OpenAPI JourneyMapWidgetDefinition.
+// The Journey Paths widget visualizes the paths users take between two steps of
+// a Product Analytics journey.
+var JourneyMapWidgetSpec = WidgetSpec{
+	HCLKey:      "journey_map_definition",
+	JSONType:    "journey_map",
+	Description: "The definition for a Journey Paths widget.",
+	Fields: []FieldSpec{
+		{HCLKey: "request", JSONKey: "requests", Type: TypeBlockList, OmitEmpty: false, Required: true,
+			MinItems:    1,
+			MaxItems:    1,
+			Description: "List of Journey Paths widget requests. Exactly one `request` block is supported.",
+			Children:    journeyMapWidgetRequestFields},
 	},
 }
 

@@ -273,6 +273,7 @@ Optional:
 - `id` (Number) The ID of the widget.
 - `iframe_definition` (Block List, Max: 1) The definition for an Iframe widget. (see [below for nested schema](#nestedblock--widget--iframe_definition))
 - `image_definition` (Block List, Max: 1) The definition for an Image widget (see [below for nested schema](#nestedblock--widget--image_definition))
+- `journey_map_definition` (Block List, Max: 1) The definition for a Journey Paths widget. (see [below for nested schema](#nestedblock--widget--journey_map_definition))
 - `list_stream_definition` (Block List, Max: 1) The definition for a List Stream widget. (see [below for nested schema](#nestedblock--widget--list_stream_definition))
 - `log_stream_definition` (Block List, Max: 1) The definition for an Log Stream widget. (see [below for nested schema](#nestedblock--widget--log_stream_definition))
 - `manage_status_definition` (Block List, Max: 1) The definition for an Manage Status widget. (see [below for nested schema](#nestedblock--widget--manage_status_definition))
@@ -6121,6 +6122,7 @@ Optional:
 - `id` (Number) The ID of the widget.
 - `iframe_definition` (Block List, Max: 1) The definition for an Iframe widget. (see [below for nested schema](#nestedblock--widget--group_definition--widget--iframe_definition))
 - `image_definition` (Block List, Max: 1) The definition for an Image widget (see [below for nested schema](#nestedblock--widget--group_definition--widget--image_definition))
+- `journey_map_definition` (Block List, Max: 1) The definition for a Journey Paths widget. (see [below for nested schema](#nestedblock--widget--group_definition--widget--journey_map_definition))
 - `list_stream_definition` (Block List, Max: 1) The definition for a List Stream widget. (see [below for nested schema](#nestedblock--widget--group_definition--widget--list_stream_definition))
 - `log_stream_definition` (Block List, Max: 1) The definition for an Log Stream widget. (see [below for nested schema](#nestedblock--widget--group_definition--widget--log_stream_definition))
 - `manage_status_definition` (Block List, Max: 1) The definition for an Manage Status widget. (see [below for nested schema](#nestedblock--widget--group_definition--widget--manage_status_definition))
@@ -17540,6 +17542,213 @@ Required:
 
 <a id="nestedblock--widget--group_definition--widget--image_definition--time--live"></a>
 ### Nested Schema for `widget.group_definition.widget.image_definition.time.live`
+
+Required:
+
+- `unit` (String) Unit of the time span. Valid values are `minute`, `hour`, `day`, `week`, `month`, `year`.
+- `value` (Number) Value of the time span.
+
+
+
+
+<a id="nestedblock--widget--group_definition--widget--journey_map_definition"></a>
+### Nested Schema for `widget.group_definition.widget.journey_map_definition`
+
+Required:
+
+- `request` (Block List, Min: 1, Max: 1) List of Journey Paths widget requests. Exactly one `request` block is supported. (see [below for nested schema](#nestedblock--widget--group_definition--widget--journey_map_definition--request))
+
+Optional:
+
+- `description` (String) The description of the widget.
+- `hide_incomplete_cost_data` (Boolean) Hide any portion of the widget's timeframe that is incomplete due to cost data not being available.
+- `live_span` (String) The timeframe to use when displaying the widget. Valid values are `1m`, `5m`, `10m`, `15m`, `30m`, `1h`, `4h`, `1d`, `2d`, `1w`, `1mo`, `3mo`, `6mo`, `week_to_date`, `month_to_date`, `1y`, `alert`.
+- `time` (Block List, Max: 1) A nested block used to specify a time span for the widget. Use this or `live_span`, not both. (see [below for nested schema](#nestedblock--widget--group_definition--widget--journey_map_definition--time))
+- `title` (String) The title of the widget.
+- `title_align` (String) The alignment of the widget's title. Valid values are `center`, `left`, `right`.
+- `title_size` (String) The size of the widget's title (defaults to 16).
+
+<a id="nestedblock--widget--group_definition--widget--journey_map_definition--request"></a>
+### Nested Schema for `widget.group_definition.widget.journey_map_definition.request`
+
+Required:
+
+- `query` (Block List, Min: 1, Max: 1) Journey Paths query displayed by the widget. (see [below for nested schema](#nestedblock--widget--group_definition--widget--journey_map_definition--request--query))
+- `request_type` (String) Request type for the Journey Paths widget. Valid values are `journey_map`.
+
+<a id="nestedblock--widget--group_definition--widget--journey_map_definition--request--query"></a>
+### Nested Schema for `widget.group_definition.widget.journey_map_definition.request.query`
+
+Required:
+
+- `data_source` (String) Data source for Journey Paths queries. Valid values are `product_analytics_journey`.
+- `search` (Block List, Min: 1, Max: 1) User journey search configuration. (see [below for nested schema](#nestedblock--widget--group_definition--widget--journey_map_definition--request--query--search))
+- `target` (Block List, Min: 1, Max: 1) The pair of journey steps the paths are visualized between. (see [below for nested schema](#nestedblock--widget--group_definition--widget--journey_map_definition--request--query--target))
+
+Optional:
+
+- `conversion_type` (String) Whether to show the paths that convert to the end step or drop off before it. Valid values are `conversion`, `drop-off`.
+- `counting_method` (String) Whether to count unique journeys or all journeys. Valid values are `uniques`, `totals`.
+- `entries_per_step` (Number) Maximum number of paths shown per step.
+- `event_filter` (String) Filter applied to the events shown along the paths.
+- `expanded_prefix` (Block List) Paths expanded to show the events that follow them. (see [below for nested schema](#nestedblock--widget--group_definition--widget--journey_map_definition--request--query--expanded_prefix))
+- `group_by` (Block List) Group by configuration. (see [below for nested schema](#nestedblock--widget--group_definition--widget--journey_map_definition--request--query--group_by))
+
+<a id="nestedblock--widget--group_definition--widget--journey_map_definition--request--query--search"></a>
+### Nested Schema for `widget.group_definition.widget.journey_map_definition.request.query.search`
+
+Required:
+
+- `expression` (String) Expression describing the journey between nodes.
+- `node_objects` (String) JSON object mapping journey node names to Product Analytics base queries.
+
+Optional:
+
+- `filters` (Block List, Max: 1) Filters for the user journey search. (see [below for nested schema](#nestedblock--widget--group_definition--widget--journey_map_definition--request--query--search--filters))
+- `join_keys` (Block List, Max: 1) Join keys for the user journey query. (see [below for nested schema](#nestedblock--widget--group_definition--widget--journey_map_definition--request--query--search--join_keys))
+- `step_aliases` (String) JSON object mapping journey step names to display aliases.
+
+<a id="nestedblock--widget--group_definition--widget--journey_map_definition--request--query--search--filters"></a>
+### Nested Schema for `widget.group_definition.widget.journey_map_definition.request.query.search.filters`
+
+Optional:
+
+- `audience_filters` (Block List, Max: 1) Product Analytics audience filters. (see [below for nested schema](#nestedblock--widget--group_definition--widget--journey_map_definition--request--query--search--filters--audience_filters))
+- `graph_filter` (Block List) Graph filters for the user journey search. (see [below for nested schema](#nestedblock--widget--group_definition--widget--journey_map_definition--request--query--search--filters--graph_filter))
+- `string_filter` (String) String filter for the user journey search.
+
+<a id="nestedblock--widget--group_definition--widget--journey_map_definition--request--query--search--filters--audience_filters"></a>
+### Nested Schema for `widget.group_definition.widget.journey_map_definition.request.query.search.filters.audience_filters`
+
+Optional:
+
+- `account` (Block List) Product Analytics audience account subqueries. (see [below for nested schema](#nestedblock--widget--group_definition--widget--journey_map_definition--request--query--search--filters--audience_filters--account))
+- `filter_condition` (String) An optional filter condition applied to the audience subquery.
+- `segment` (Block List) Product Analytics audience segment subqueries. (see [below for nested schema](#nestedblock--widget--group_definition--widget--journey_map_definition--request--query--search--filters--audience_filters--segment))
+- `user` (Block List) Product Analytics audience user subqueries. (see [below for nested schema](#nestedblock--widget--group_definition--widget--journey_map_definition--request--query--search--filters--audience_filters--user))
+
+<a id="nestedblock--widget--group_definition--widget--journey_map_definition--request--query--search--filters--audience_filters--account"></a>
+### Nested Schema for `widget.group_definition.widget.journey_map_definition.request.query.search.filters.audience_filters.account`
+
+Optional:
+
+- `name` (String) The name of the account subquery.
+- `query` (String) The query string for the account subquery.
+
+
+<a id="nestedblock--widget--group_definition--widget--journey_map_definition--request--query--search--filters--audience_filters--segment"></a>
+### Nested Schema for `widget.group_definition.widget.journey_map_definition.request.query.search.filters.audience_filters.segment`
+
+Optional:
+
+- `name` (String) The name of the segment subquery.
+- `segment_id` (String) The unique identifier of the segment.
+
+
+<a id="nestedblock--widget--group_definition--widget--journey_map_definition--request--query--search--filters--audience_filters--user"></a>
+### Nested Schema for `widget.group_definition.widget.journey_map_definition.request.query.search.filters.audience_filters.user`
+
+Optional:
+
+- `name` (String) The name of the user subquery.
+- `query` (String) The query string for the user subquery.
+
+
+
+<a id="nestedblock--widget--group_definition--widget--journey_map_definition--request--query--search--filters--graph_filter"></a>
+### Nested Schema for `widget.group_definition.widget.journey_map_definition.request.query.search.filters.graph_filter`
+
+Optional:
+
+- `name` (String) Graph filter name.
+- `operator` (String) Graph filter operator.
+- `target` (Block List, Max: 1) Target for the graph filter. (see [below for nested schema](#nestedblock--widget--group_definition--widget--journey_map_definition--request--query--search--filters--graph_filter--target))
+- `value` (Number) Graph filter value.
+
+<a id="nestedblock--widget--group_definition--widget--journey_map_definition--request--query--search--filters--graph_filter--target"></a>
+### Nested Schema for `widget.group_definition.widget.journey_map_definition.request.query.search.filters.graph_filter.target`
+
+Required:
+
+- `type` (String) Target type.
+
+Optional:
+
+- `end` (String) End node of the target range.
+- `start` (String) Start node of the target range.
+- `value` (String) Target node value.
+
+
+
+
+<a id="nestedblock--widget--group_definition--widget--journey_map_definition--request--query--search--join_keys"></a>
+### Nested Schema for `widget.group_definition.widget.journey_map_definition.request.query.search.join_keys`
+
+Required:
+
+- `primary` (String) Primary join key.
+
+Optional:
+
+- `secondary` (List of String) Secondary join keys.
+
+
+
+<a id="nestedblock--widget--group_definition--widget--journey_map_definition--request--query--target"></a>
+### Nested Schema for `widget.group_definition.widget.journey_map_definition.request.query.target`
+
+Required:
+
+- `end` (String) Key of the end step in `search.node_objects`.
+- `start` (String) Key of the start step in `search.node_objects`.
+
+
+<a id="nestedblock--widget--group_definition--widget--journey_map_definition--request--query--expanded_prefix"></a>
+### Nested Schema for `widget.group_definition.widget.journey_map_definition.request.query.expanded_prefix`
+
+Required:
+
+- `events` (List of String) Events of the expanded path, in order.
+
+Optional:
+
+- `path_limit` (Number) Maximum number of paths shown after the expanded path.
+
+
+<a id="nestedblock--widget--group_definition--widget--journey_map_definition--request--query--group_by"></a>
+### Nested Schema for `widget.group_definition.widget.journey_map_definition.request.query.group_by`
+
+Required:
+
+- `facet` (String) Facet to group by. Must be a valid tag name.
+- `value_filters` (List of String) Facet values to keep.
+
+Optional:
+
+- `source` (String) Audience the group by facet is read from. Valid values are `product_analytics_audience_filters.users`, `product_analytics_audience_filters.accounts`.
+
+
+
+
+<a id="nestedblock--widget--group_definition--widget--journey_map_definition--time"></a>
+### Nested Schema for `widget.group_definition.widget.journey_map_definition.time`
+
+Optional:
+
+- `fixed` (Block List, Max: 1) A fixed time range with explicit start and end times. (see [below for nested schema](#nestedblock--widget--group_definition--widget--journey_map_definition--time--fixed))
+- `live` (Block List, Max: 1) An arbitrary live time span, such as 17 minutes or 6 hours. (see [below for nested schema](#nestedblock--widget--group_definition--widget--journey_map_definition--time--live))
+
+<a id="nestedblock--widget--group_definition--widget--journey_map_definition--time--fixed"></a>
+### Nested Schema for `widget.group_definition.widget.journey_map_definition.time.fixed`
+
+Required:
+
+- `from` (Number) Start time in seconds since epoch.
+- `to` (Number) End time in seconds since epoch.
+
+
+<a id="nestedblock--widget--group_definition--widget--journey_map_definition--time--live"></a>
+### Nested Schema for `widget.group_definition.widget.journey_map_definition.time.live`
 
 Required:
 
@@ -38636,6 +38845,213 @@ Required:
 
 <a id="nestedblock--widget--image_definition--time--live"></a>
 ### Nested Schema for `widget.image_definition.time.live`
+
+Required:
+
+- `unit` (String) Unit of the time span. Valid values are `minute`, `hour`, `day`, `week`, `month`, `year`.
+- `value` (Number) Value of the time span.
+
+
+
+
+<a id="nestedblock--widget--journey_map_definition"></a>
+### Nested Schema for `widget.journey_map_definition`
+
+Required:
+
+- `request` (Block List, Min: 1, Max: 1) List of Journey Paths widget requests. Exactly one `request` block is supported. (see [below for nested schema](#nestedblock--widget--journey_map_definition--request))
+
+Optional:
+
+- `description` (String) The description of the widget.
+- `hide_incomplete_cost_data` (Boolean) Hide any portion of the widget's timeframe that is incomplete due to cost data not being available.
+- `live_span` (String) The timeframe to use when displaying the widget. Valid values are `1m`, `5m`, `10m`, `15m`, `30m`, `1h`, `4h`, `1d`, `2d`, `1w`, `1mo`, `3mo`, `6mo`, `week_to_date`, `month_to_date`, `1y`, `alert`.
+- `time` (Block List, Max: 1) A nested block used to specify a time span for the widget. Use this or `live_span`, not both. (see [below for nested schema](#nestedblock--widget--journey_map_definition--time))
+- `title` (String) The title of the widget.
+- `title_align` (String) The alignment of the widget's title. Valid values are `center`, `left`, `right`.
+- `title_size` (String) The size of the widget's title (defaults to 16).
+
+<a id="nestedblock--widget--journey_map_definition--request"></a>
+### Nested Schema for `widget.journey_map_definition.request`
+
+Required:
+
+- `query` (Block List, Min: 1, Max: 1) Journey Paths query displayed by the widget. (see [below for nested schema](#nestedblock--widget--journey_map_definition--request--query))
+- `request_type` (String) Request type for the Journey Paths widget. Valid values are `journey_map`.
+
+<a id="nestedblock--widget--journey_map_definition--request--query"></a>
+### Nested Schema for `widget.journey_map_definition.request.query`
+
+Required:
+
+- `data_source` (String) Data source for Journey Paths queries. Valid values are `product_analytics_journey`.
+- `search` (Block List, Min: 1, Max: 1) User journey search configuration. (see [below for nested schema](#nestedblock--widget--journey_map_definition--request--query--search))
+- `target` (Block List, Min: 1, Max: 1) The pair of journey steps the paths are visualized between. (see [below for nested schema](#nestedblock--widget--journey_map_definition--request--query--target))
+
+Optional:
+
+- `conversion_type` (String) Whether to show the paths that convert to the end step or drop off before it. Valid values are `conversion`, `drop-off`.
+- `counting_method` (String) Whether to count unique journeys or all journeys. Valid values are `uniques`, `totals`.
+- `entries_per_step` (Number) Maximum number of paths shown per step.
+- `event_filter` (String) Filter applied to the events shown along the paths.
+- `expanded_prefix` (Block List) Paths expanded to show the events that follow them. (see [below for nested schema](#nestedblock--widget--journey_map_definition--request--query--expanded_prefix))
+- `group_by` (Block List) Group by configuration. (see [below for nested schema](#nestedblock--widget--journey_map_definition--request--query--group_by))
+
+<a id="nestedblock--widget--journey_map_definition--request--query--search"></a>
+### Nested Schema for `widget.journey_map_definition.request.query.search`
+
+Required:
+
+- `expression` (String) Expression describing the journey between nodes.
+- `node_objects` (String) JSON object mapping journey node names to Product Analytics base queries.
+
+Optional:
+
+- `filters` (Block List, Max: 1) Filters for the user journey search. (see [below for nested schema](#nestedblock--widget--journey_map_definition--request--query--search--filters))
+- `join_keys` (Block List, Max: 1) Join keys for the user journey query. (see [below for nested schema](#nestedblock--widget--journey_map_definition--request--query--search--join_keys))
+- `step_aliases` (String) JSON object mapping journey step names to display aliases.
+
+<a id="nestedblock--widget--journey_map_definition--request--query--search--filters"></a>
+### Nested Schema for `widget.journey_map_definition.request.query.search.filters`
+
+Optional:
+
+- `audience_filters` (Block List, Max: 1) Product Analytics audience filters. (see [below for nested schema](#nestedblock--widget--journey_map_definition--request--query--search--filters--audience_filters))
+- `graph_filter` (Block List) Graph filters for the user journey search. (see [below for nested schema](#nestedblock--widget--journey_map_definition--request--query--search--filters--graph_filter))
+- `string_filter` (String) String filter for the user journey search.
+
+<a id="nestedblock--widget--journey_map_definition--request--query--search--filters--audience_filters"></a>
+### Nested Schema for `widget.journey_map_definition.request.query.search.filters.audience_filters`
+
+Optional:
+
+- `account` (Block List) Product Analytics audience account subqueries. (see [below for nested schema](#nestedblock--widget--journey_map_definition--request--query--search--filters--audience_filters--account))
+- `filter_condition` (String) An optional filter condition applied to the audience subquery.
+- `segment` (Block List) Product Analytics audience segment subqueries. (see [below for nested schema](#nestedblock--widget--journey_map_definition--request--query--search--filters--audience_filters--segment))
+- `user` (Block List) Product Analytics audience user subqueries. (see [below for nested schema](#nestedblock--widget--journey_map_definition--request--query--search--filters--audience_filters--user))
+
+<a id="nestedblock--widget--journey_map_definition--request--query--search--filters--audience_filters--account"></a>
+### Nested Schema for `widget.journey_map_definition.request.query.search.filters.audience_filters.account`
+
+Optional:
+
+- `name` (String) The name of the account subquery.
+- `query` (String) The query string for the account subquery.
+
+
+<a id="nestedblock--widget--journey_map_definition--request--query--search--filters--audience_filters--segment"></a>
+### Nested Schema for `widget.journey_map_definition.request.query.search.filters.audience_filters.segment`
+
+Optional:
+
+- `name` (String) The name of the segment subquery.
+- `segment_id` (String) The unique identifier of the segment.
+
+
+<a id="nestedblock--widget--journey_map_definition--request--query--search--filters--audience_filters--user"></a>
+### Nested Schema for `widget.journey_map_definition.request.query.search.filters.audience_filters.user`
+
+Optional:
+
+- `name` (String) The name of the user subquery.
+- `query` (String) The query string for the user subquery.
+
+
+
+<a id="nestedblock--widget--journey_map_definition--request--query--search--filters--graph_filter"></a>
+### Nested Schema for `widget.journey_map_definition.request.query.search.filters.graph_filter`
+
+Optional:
+
+- `name` (String) Graph filter name.
+- `operator` (String) Graph filter operator.
+- `target` (Block List, Max: 1) Target for the graph filter. (see [below for nested schema](#nestedblock--widget--journey_map_definition--request--query--search--filters--graph_filter--target))
+- `value` (Number) Graph filter value.
+
+<a id="nestedblock--widget--journey_map_definition--request--query--search--filters--graph_filter--target"></a>
+### Nested Schema for `widget.journey_map_definition.request.query.search.filters.graph_filter.target`
+
+Required:
+
+- `type` (String) Target type.
+
+Optional:
+
+- `end` (String) End node of the target range.
+- `start` (String) Start node of the target range.
+- `value` (String) Target node value.
+
+
+
+
+<a id="nestedblock--widget--journey_map_definition--request--query--search--join_keys"></a>
+### Nested Schema for `widget.journey_map_definition.request.query.search.join_keys`
+
+Required:
+
+- `primary` (String) Primary join key.
+
+Optional:
+
+- `secondary` (List of String) Secondary join keys.
+
+
+
+<a id="nestedblock--widget--journey_map_definition--request--query--target"></a>
+### Nested Schema for `widget.journey_map_definition.request.query.target`
+
+Required:
+
+- `end` (String) Key of the end step in `search.node_objects`.
+- `start` (String) Key of the start step in `search.node_objects`.
+
+
+<a id="nestedblock--widget--journey_map_definition--request--query--expanded_prefix"></a>
+### Nested Schema for `widget.journey_map_definition.request.query.expanded_prefix`
+
+Required:
+
+- `events` (List of String) Events of the expanded path, in order.
+
+Optional:
+
+- `path_limit` (Number) Maximum number of paths shown after the expanded path.
+
+
+<a id="nestedblock--widget--journey_map_definition--request--query--group_by"></a>
+### Nested Schema for `widget.journey_map_definition.request.query.group_by`
+
+Required:
+
+- `facet` (String) Facet to group by. Must be a valid tag name.
+- `value_filters` (List of String) Facet values to keep.
+
+Optional:
+
+- `source` (String) Audience the group by facet is read from. Valid values are `product_analytics_audience_filters.users`, `product_analytics_audience_filters.accounts`.
+
+
+
+
+<a id="nestedblock--widget--journey_map_definition--time"></a>
+### Nested Schema for `widget.journey_map_definition.time`
+
+Optional:
+
+- `fixed` (Block List, Max: 1) A fixed time range with explicit start and end times. (see [below for nested schema](#nestedblock--widget--journey_map_definition--time--fixed))
+- `live` (Block List, Max: 1) An arbitrary live time span, such as 17 minutes or 6 hours. (see [below for nested schema](#nestedblock--widget--journey_map_definition--time--live))
+
+<a id="nestedblock--widget--journey_map_definition--time--fixed"></a>
+### Nested Schema for `widget.journey_map_definition.time.fixed`
+
+Required:
+
+- `from` (Number) Start time in seconds since epoch.
+- `to` (Number) End time in seconds since epoch.
+
+
+<a id="nestedblock--widget--journey_map_definition--time--live"></a>
+### Nested Schema for `widget.journey_map_definition.time.live`
 
 Required:
 

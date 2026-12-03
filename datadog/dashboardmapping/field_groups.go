@@ -963,6 +963,72 @@ var productAnalyticsFunnelRequestFields = []FieldSpec{
 		Description: "Segments to compare in the funnel."},
 }
 
+// journeyMapTargetFields corresponds to OpenAPI JourneyMapTarget.
+var journeyMapTargetFields = []FieldSpec{
+	{HCLKey: "start", Type: TypeString, OmitEmpty: false, Required: true,
+		Description: "Key of the start step in `search.node_objects`."},
+	{HCLKey: "end", Type: TypeString, OmitEmpty: false, Required: true,
+		Description: "Key of the end step in `search.node_objects`."},
+}
+
+// journeyMapExpandedPrefixFields corresponds to OpenAPI JourneyMapExpandedPrefix.
+var journeyMapExpandedPrefixFields = []FieldSpec{
+	{HCLKey: "events", Type: TypeStringList, OmitEmpty: false, Required: true, MinItems: 1,
+		Description: "Events of the expanded path, in order."},
+	{HCLKey: "path_limit", Type: TypeInt, OmitEmpty: true,
+		Description: "Maximum number of paths shown after the expanded path."},
+}
+
+// journeyMapGroupByFields corresponds to OpenAPI JourneyMapGroupBy.
+var journeyMapGroupByFields = []FieldSpec{
+	{HCLKey: "facet", Type: TypeString, OmitEmpty: false, Required: true,
+		Description: "Facet to group by. Must be a valid tag name."},
+	{HCLKey: "value_filters", Type: TypeStringList, OmitEmpty: false, Required: true, MinItems: 1,
+		Description: "Facet values to keep."},
+	{HCLKey: "source", Type: TypeString, OmitEmpty: true,
+		Description: "Audience the group by facet is read from.",
+		ValidValues: []string{"product_analytics_audience_filters.users", "product_analytics_audience_filters.accounts"}},
+}
+
+// journeyMapQueryFields corresponds to OpenAPI JourneyMapQuery.
+var journeyMapQueryFields = []FieldSpec{
+	{HCLKey: "data_source", Type: TypeString, OmitEmpty: false, Required: true,
+		Description: "Data source for Journey Paths queries.",
+		ValidValues: []string{"product_analytics_journey"}},
+	{HCLKey: "search", Type: TypeBlock, OmitEmpty: false, Required: true,
+		Description: "User journey search configuration.",
+		Children:    userJourneySearchFields},
+	{HCLKey: "target", Type: TypeBlock, OmitEmpty: false, Required: true,
+		Description: "The pair of journey steps the paths are visualized between.",
+		Children:    journeyMapTargetFields},
+	{HCLKey: "conversion_type", Type: TypeString, OmitEmpty: true,
+		Description: "Whether to show the paths that convert to the end step or drop off before it.",
+		ValidValues: []string{"conversion", "drop-off"}},
+	{HCLKey: "counting_method", Type: TypeString, OmitEmpty: true,
+		Description: "Whether to count unique journeys or all journeys.",
+		ValidValues: []string{"uniques", "totals"}},
+	{HCLKey: "entries_per_step", Type: TypeInt, OmitEmpty: true,
+		Description: "Maximum number of paths shown per step."},
+	{HCLKey: "event_filter", Type: TypeString, OmitEmpty: true,
+		Description: "Filter applied to the events shown along the paths."},
+	{HCLKey: "expanded_prefix", JSONKey: "expanded_prefixes", Type: TypeBlockList, OmitEmpty: true,
+		Description: "Paths expanded to show the events that follow them.",
+		Children:    journeyMapExpandedPrefixFields},
+	{HCLKey: "group_by", Type: TypeBlockList, OmitEmpty: true,
+		Description: "Group by configuration.",
+		Children:    journeyMapGroupByFields},
+}
+
+// journeyMapWidgetRequestFields corresponds to OpenAPI JourneyMapWidgetRequest.
+var journeyMapWidgetRequestFields = []FieldSpec{
+	{HCLKey: "request_type", Type: TypeString, OmitEmpty: false, Required: true,
+		Description: "Request type for the Journey Paths widget.",
+		ValidValues: []string{"journey_map"}},
+	{HCLKey: "query", Type: TypeBlock, OmitEmpty: false, Required: true,
+		Description: "Journey Paths query displayed by the widget.",
+		Children:    journeyMapQueryFields},
+}
+
 // formulaAndFunctionQueryFields corresponds to the elements within a "query" TypeBlockList.
 // Each element is a oneOf FormulaAndFunction query type — exactly one sub-block should be set.
 // HCL: query { metric_query { ... } } or query { event_query { ... } } etc.
