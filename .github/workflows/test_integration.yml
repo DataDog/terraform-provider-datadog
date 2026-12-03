@@ -119,11 +119,47 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
-          # New test functions, plus the functions git names in the hunk header
-          # of each changed block (the enclosing func in Go files).
-          git diff -U0 "$BASE_SHA"...HEAD -- 'datadog/tests/*_test.go' \
-            | grep -oE '^(\+func |@@ .* @@ func )TestAcc[A-Za-z0-9_]+' \
-            | grep -oE 'TestAcc[A-Za-z0-9_]+' | sort -u > /tmp/tests.txt || true
+          # The TestAcc functions the PR adds or changes, including ones whose
+          # config or asserts (a top-level const or var) it edits.
+          python3 - "$BASE_SHA" > /tmp/tests.txt <<'PY'
+          import re, subprocess, sys
+
+          base = sys.argv[1]
+          def git(*args):
+              return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
+
+          tests = set()
+          for f in git("diff", "--name-only", f"{base}...HEAD", "--", "datadog/tests/*_test.go").split():
+              try:
+                  lines = open(f).read().split("\n")
+              except FileNotFoundError:
+                  continue
+              changed = set()
+              for m in re.finditer(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", git("diff", "-U0", f"{base}...HEAD", "--", f), re.M):
+                  start, n = int(m.group(1)), int(m.group(2) or 1)
+                  changed.update(range(start, start + max(n, 1)))
+              decl, names, bodies, cur = None, set(), {}, None
+              for i, line in enumerate(lines, 1):
+                  m = re.match(r"(?:func|const|var) (\w+)", line)
+                  if m:
+                      decl = m.group(1)
+                  if i in changed and decl and line.strip():
+                      names.add(decl)
+                  fm = re.match(r"func (TestAcc\w+)\(", line)
+                  if fm:
+                      cur = fm.group(1)
+                      bodies[cur] = ""
+                  elif cur:
+                      if line.startswith("}"):
+                          cur = None
+                      else:
+                          bodies[cur] += line + "\n"
+              for fn, body in bodies.items():
+                  if fn in names or any(re.search(r"\b" + re.escape(n) + r"\b", body) for n in names):
+                      tests.add(fn)
+          if tests:
+              print("\n".join(sorted(tests)))
+          PY
           cat /tmp/tests.txt
           if [ ! -s /tmp/tests.txt ]; then
             echo "::notice::The PR adds or changes no acceptance test. Nothing to record."
