@@ -1,6 +1,6 @@
 # Design-choice gaps: instructions for Claude
 
-You're adding one dashboard feature that `scripts/dashboard-sync` couldn't add
+You're adding one dashboard feature that `scripts/dashboard-terraform-sync` couldn't add
 by itself. A person reviews your change before it merges.
 
 ## Input

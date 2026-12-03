@@ -8,11 +8,11 @@ automatically, so we can compare them. Both use the same pieces.
 
 | Piece | Path | Uses AI? |
 | --- | --- | --- |
-| Gap finder and writer | `scripts/dashboard-sync/` | No |
-| Paths to skip, with reasons | `scripts/dashboard-sync/known_differences.yaml` | No |
-| Instructions for gaps that need a design choice | `.github/dashboard-sync/prompts/design-choice.md` | Claude |
-| Review workflow, for both options | `.github/workflows/dashboard-sync-review.yml` | Claude, in one job |
-| Instructions for the review | `.github/dashboard-sync/prompts/review.md` | Claude |
+| Gap finder and writer | `scripts/dashboard-terraform-sync/` | No |
+| Paths to skip, with reasons | `scripts/dashboard-terraform-sync/known_differences.yaml` | No |
+| Instructions for gaps that need a design choice | `.github/dashboard-terraform-sync/prompts/design-choice.md` | Claude |
+| Review workflow, for both options | `.github/workflows/dashboard-terraform-sync-review.yml` | Claude, in one job |
+| Instructions for the review | `.github/dashboard-terraform-sync/prompts/review.md` | Claude |
 
 The script compares the dashboard part of the spec with what the FieldSpec
 engine maps. It writes the simple gaps itself: new enum values; new string,
@@ -41,7 +41,7 @@ reports only that PR.
 
 ## Option A: GitHub Actions
 
-`.github/workflows/dashboard-sync.yml` runs every weekday. Four jobs, each with
+`.github/workflows/dashboard-terraform-sync.yml` runs every weekday. Four jobs, each with
 only what it needs:
 
 1. `find` runs the script and lists the PRs to open. It skips a PR whose
@@ -52,7 +52,7 @@ only what it needs:
 3. `verify`, one job per PR, writes the widget's changes or applies Claude's
    patch, regenerates docs and runs the tests. No AI, no secrets.
 4. `open-pr`, one job per PR, checks the patch only touches allowed paths,
-   then opens a draft PR with a dd-octo-sts token (`.github/chainguard/self.dashboard-sync.open-pr.sts.yaml`).
+   then opens a draft PR with a dd-octo-sts token (`.github/chainguard/self.dashboard-terraform-sync.open-pr.sts.yaml`).
    It never runs Claude.
 
 Before it can run: an `ANTHROPIC_API_KEY` secret on the repository, approval
@@ -62,11 +62,11 @@ schedule, or offers "Run workflow", for workflows on the default branch.
 ## Option B: Datadog Code
 
 A Workflow Automation in Datadog starts one Datadog Code session per PR. Each
-session follows `.github/dashboard-sync/datadog-code/automation-prompt.md` in
+session follows `.github/dashboard-terraform-sync/datadog-code/automation-prompt.md` in
 Datadog's sandbox. A session can't push to a public repository, so the
 workflow's Create pull request step opens the draft PR, as the workflow owner,
 with the session's final message as the description.
-Setup steps are in `.github/dashboard-sync/datadog-code/setup.md`.
+Setup steps are in `.github/dashboard-terraform-sync/datadog-code/setup.md`.
 
 Before it can run: someone creates the workflow, and the script and prompt
 files are on the branch the sessions start from.
@@ -99,7 +99,7 @@ later: #4715).
 The review workflow writes the Terraform schema changes the PR makes at the
 top of the PR description, drawn from the FieldSpec declarations with no AI:
 
-1. `go run ./scripts/dashboard-sync/spectree` dumps `SpecTree()` (in
+1. `go run ./scripts/dashboard-terraform-sync/spectree` dumps `SpecTree()` (in
    `datadog/dashboardmapping/spec_tree.go`): one record per HCL path.
 2. The review workflow dumps the PR's base and head. When the base predates the
    dump code, it copies the code in first.
@@ -123,10 +123,10 @@ the diagram on top, so the diagram never passes through the AI.
 ## Try the script locally
 
 ```
-go run ./scripts/dashboard-sync                          # report only, with the PR list
-go run ./scripts/dashboard-sync -apply                   # also writes every simple change
-go run ./scripts/dashboard-sync -pr scatterplot -apply   # writes one PR's changes
-go run ./scripts/dashboard-sync -spec path/to/openapi.yaml -apply -json gaps.json -report report.md
+go run ./scripts/dashboard-terraform-sync                          # report only, with the PR list
+go run ./scripts/dashboard-terraform-sync -apply                   # also writes every simple change
+go run ./scripts/dashboard-terraform-sync -pr scatterplot -apply   # writes one PR's changes
+go run ./scripts/dashboard-terraform-sync -spec path/to/openapi.yaml -apply -json gaps.json -report report.md
 ```
 
 ## Not done yet
