@@ -33,7 +33,7 @@ JSON report:
 - One PR per gap that needs a design choice. Each run handles one.
 
 Each PR has an id (the widget, or `design-<widget>-<path>`), a branch
-(`dashboard-sync/<id>`) and a title, such as
+(`dashboard-terraform-sync/<id>`) and a title, such as
 ``[datadog_dashboard_v2] Add `palette` to the scatterplot widget``. Titles start
 with `[datadog_dashboard_v2]`, which also covers `datadog_dashboard`: both
 resources run on the same engine. With `-pr <id>`, the script applies and

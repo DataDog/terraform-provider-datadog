@@ -110,7 +110,7 @@ const (
 	// The title prefix also covers datadog_dashboard: both resources run on
 	// the same engine.
 	titlePrefix  = "[datadog_dashboard_v2] "
-	branchPrefix = "dashboard-sync/"
+	branchPrefix = "dashboard-terraform-sync/"
 )
 
 func main() {

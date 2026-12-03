@@ -1,6 +1,6 @@
 ---
 # Policy for: .github/workflows/dashboard-sync.yml in DataDog/terraform-provider-datadog
-# Lets the open-pr job push dashboard-sync/* branches and open draft PRs, one
+# Lets the open-pr job push dashboard-terraform-sync/* branches and open draft PRs, one
 # per widget.
 # That job never runs Claude and never builds the patched code. contents: write
 # covers every branch, so master's branch protection is what stops a direct push.

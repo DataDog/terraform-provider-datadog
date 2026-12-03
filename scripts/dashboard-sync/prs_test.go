@@ -48,9 +48,9 @@ var otherFields = []FieldSpec{
 		got[pr.ID] = pr.Kind + " " + strings.Join(pr.Widgets, ",") + " " + pr.Branch + ": " + pr.Title
 	}
 	want := map[string]string{
-		"alpha":        "script alpha,zeta dashboard-sync/alpha: [datadog_dashboard_v2] Add `new` to the alpha and zeta widgets",
-		"beta":         "script beta dashboard-sync/beta: [datadog_dashboard_v2] Add `c` to the beta widget",
-		"design-gamma": "design gamma dashboard-sync/design-gamma: [datadog_dashboard_v2] Add the gamma widget",
+		"alpha":        "script alpha,zeta dashboard-terraform-sync/alpha: [datadog_dashboard_v2] Add `new` to the alpha and zeta widgets",
+		"beta":         "script beta dashboard-terraform-sync/beta: [datadog_dashboard_v2] Add `c` to the beta widget",
+		"design-gamma": "design gamma dashboard-terraform-sync/design-gamma: [datadog_dashboard_v2] Add the gamma widget",
 	}
 	if len(got) != len(want) {
 		t.Errorf("got %d PRs, want %d: %v", len(got), len(want), got)
