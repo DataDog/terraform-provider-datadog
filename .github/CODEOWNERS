@@ -273,6 +273,20 @@ datadog/**/action_connection_*                   @DataDog/action-platform
 datadog/**/models_reference_table*                @DataDog/redapl-experiences
 
 datadog/fwprovider/cloud_auth_mapping*           @DataDog/delegated-auth-login @DataDog/credential-management
+datadog/**/*datadog_integration_anthropic_usage_and_costs_account* @DataDog/api-reliability
+examples/**/datadog_integration_anthropic_usage_and_costs_account* @DataDog/api-reliability
+datadog/**/*datadog_integration_chatgpt_enterprise_account* @DataDog/api-reliability
+examples/**/datadog_integration_chatgpt_enterprise_account* @DataDog/api-reliability
+datadog/**/*datadog_integration_claude_compliance_account* @DataDog/api-reliability
+examples/**/datadog_integration_claude_compliance_account* @DataDog/api-reliability
+datadog/**/*datadog_integration_coreweave_cloud_account* @DataDog/api-reliability
+examples/**/datadog_integration_coreweave_cloud_account* @DataDog/api-reliability
+datadog/**/*datadog_integration_github_costs_account* @DataDog/api-reliability
+examples/**/datadog_integration_github_costs_account* @DataDog/api-reliability
+datadog/**/*datadog_integration_nebius_cloud_account* @DataDog/api-reliability
+examples/**/datadog_integration_nebius_cloud_account* @DataDog/api-reliability
+datadog/**/*datadog_integration_openai_codex_account* @DataDog/api-reliability
+examples/**/datadog_integration_openai_codex_account* @DataDog/api-reliability
 
 # Resource-specific sweepers
 datadog/tests/api_key_sweep_test.go               @DataDog/credential-management
