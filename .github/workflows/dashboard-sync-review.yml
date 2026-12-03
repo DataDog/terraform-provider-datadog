@@ -37,6 +37,10 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: true
       - name: Collect facts
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -52,6 +56,23 @@ jobs:
               outside_allowed: ($f | map(select(test("^(datadog/dashboardmapping/|datadog/tests/|docs/resources/(dashboard|dashboard_v2|powerpack_v2)\\.md$)") | not)))
             }' > facts/risk-facts.json
           cat facts/risk-facts.json
+      - name: Diff the Terraform schema
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # Dump the FieldSpec tree on the head and on the base. The base may
+          # predate the dump code, so copy it in when it's missing.
+          go run ./scripts/dashboard-sync/spectree > facts/schema-head.json
+          git worktree add --detach ../base "$BASE_SHA"
+          [ -f ../base/datadog/dashboardmapping/spec_tree.go ] || cp datadog/dashboardmapping/spec_tree.go ../base/datadog/dashboardmapping/
+          mkdir -p ../base/scripts/dashboard-sync/spectree
+          [ -f ../base/scripts/dashboard-sync/spectree/main.go ] || cp scripts/dashboard-sync/spectree/main.go ../base/scripts/dashboard-sync/spectree/
+          (cd ../base && go run ./scripts/dashboard-sync/spectree) > facts/schema-base.json || echo "::warning::Couldn't dump the base schema."
+          python3 scripts/schema_diff.py --base facts/schema-base.json --head facts/schema-head.json \
+            --base-sha "$BASE_SHA" --head-sha "$(git rev-parse HEAD)" --changed-files facts/files.txt \
+            --json facts/schema-diff.json --markdown facts/schema-diff.md
+          jq --slurpfile d facts/schema-diff.json '. + {schema_min_level: $d[0].min_level}' facts/risk-facts.json > facts/tmp.json
+          mv facts/tmp.json facts/risk-facts.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: facts
@@ -90,6 +111,9 @@ jobs:
           prompt: |
             Follow .github/dashboard-sync/prompts/review.md.
             The diff is facts/pr.diff and the script's facts are facts/risk-facts.json.
+            facts/schema-diff.json lists every Terraform schema change the PR makes;
+            add your notes to those changes, and list in "hcl_changes" the paths you
+            found, which must match that list.
             The changed files are checked out in the working directory.
             Reply with the JSON object only.
       - name: Read the verdict
@@ -139,6 +163,16 @@ jobs:
           if [ "$(jq '.engine_changed' facts/risk-facts.json)" = true ]; then
             label=needs-review; notes="${notes}- Engine code changed (engine.go or schema_gen.go). The review doesn't cover it."$'\n'
           fi
+          if [ "$(jq -r '.schema_min_level // "needs-review"' facts/risk-facts.json)" != low ]; then
+            label=needs-review
+          fi
+          if [ -f facts/schema-diff.json ] && [ "$(jq 'has("hcl_changes")' verdict/review.json)" = true ]; then
+            want=$(jq -c '[.changes[].path] | sort' facts/schema-diff.json)
+            got=$(jq -c '[.hcl_changes[]] | sort' verdict/review.json)
+            if [ "$want" != "$got" ]; then
+              label=needs-review; notes="${notes}- The review agent's list of schema changes doesn't match the scripted one."$'\n'
+            fi
+          fi
           if [ "$(jq '.outside_allowed | length' facts/risk-facts.json)" != 0 ]; then
             label=needs-review; notes="${notes}- Files outside the allowed paths: $(jq -r '.outside_allowed | join(", ")' facts/risk-facts.json)"$'\n'
           fi
@@ -146,6 +180,9 @@ jobs:
             echo '<!-- dashboard-sync-review -->'
             echo "## Dashboard sync review: \`ai-review/$label\`"
             echo
+            # The schema diagram goes first, so reviewers see what Terraform
+            # users will notice before the agent's notes.
+            if [ -f facts/schema-diff.md ]; then cat facts/schema-diff.md; echo; fi
             printf '%s' "$notes"
             echo
             jq -r '.summary // ""' verdict/review.json

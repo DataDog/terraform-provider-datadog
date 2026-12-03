@@ -67,6 +67,24 @@ files are on the branch the automation reads.
 
 Both options still need a person to record cassettes, approve and merge.
 
+## Schema diagram in the review
+
+The review comment starts with the Terraform schema changes the PR makes,
+drawn from the FieldSpec declarations with no AI:
+
+1. `go run ./scripts/dashboard-sync/spectree` dumps `SpecTree()` (in
+   `datadog/dashboardmapping/spec_tree.go`): one record per HCL path.
+2. The review workflow dumps the PR's base and head. When the base predates the
+   dump code, it copies the code in first.
+3. `scripts/schema_diff.py` compares the dumps, labels each change Breaking,
+   Check, Additive or Docs, shows a change shared by several widgets once, and
+   writes a Mermaid diagram plus a table (`schema-diff.md`) and a summary
+   (`schema-diff.json`).
+
+Any Breaking or Check change, or a change to `engine.go`, `schema_gen.go` or
+the hand-written resource code, sets the review to `ai-review/needs-review`.
+Above 40 diagram nodes, only the table is shown.
+
 ## Try the script locally
 
 ```
