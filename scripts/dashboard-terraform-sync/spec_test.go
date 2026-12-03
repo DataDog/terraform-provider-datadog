@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -10,9 +11,9 @@ import (
 
 const tinySpec = "components:\n  schemas:\n    Widget:\n      type: object\n"
 
-// When the default URL fails, the spec comes from the pinned module and the
-// report names that file.
-func TestLoadSpecFallsBackToPinnedModule(t *testing.T) {
+// When the default URL fails, the fallbacks run in order and the first one
+// that works supplies the spec; the report names its file.
+func TestLoadSpecUsesFirstWorkingFallback(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "down", http.StatusServiceUnavailable)
 	}))
@@ -21,30 +22,36 @@ func TestLoadSpecFallsBackToPinnedModule(t *testing.T) {
 	if err := os.WriteFile(path, []byte(tinySpec), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	oldURL, oldModule := defaultSpecURL, moduleSpec
-	defer func() { defaultSpecURL, moduleSpec = oldURL, oldModule }()
+	oldURL, oldFallbacks := defaultSpecURL, specFallbacks
+	defer func() { defaultSpecURL, specFallbacks = oldURL, oldFallbacks }()
 	defaultSpecURL = srv.URL
-	moduleSpec = func() (string, string, error) { return path, "v2.1.0", nil }
+	usedSecond := false
+	specFallbacks = []func() (string, string, error){
+		func() (string, string, error) { return "", "", errors.New("git blocked") },
+		func() (string, string, error) { usedSecond = true; return path, "test module", nil },
+	}
 
 	doc, used, err := loadSpec(defaultSpecURL)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if doc.schemas["Widget"] == nil {
-		t.Errorf("spec not read from the module copy")
+	if !usedSecond || doc.schemas["Widget"] == nil {
+		t.Errorf("spec not read from the second fallback")
 	}
 	if used != path {
-		t.Errorf("report source = %q, want the module copy %q", used, path)
+		t.Errorf("report source = %q, want %q", used, path)
 	}
 }
 
 // A spec given with -spec never falls back, so a bad path fails loudly.
 func TestLoadSpecExplicitSourceDoesNotFallBack(t *testing.T) {
-	oldModule := moduleSpec
-	defer func() { moduleSpec = oldModule }()
-	moduleSpec = func() (string, string, error) {
-		t.Fatal("fallback used for an explicit -spec")
-		return "", "", nil
+	oldFallbacks := specFallbacks
+	defer func() { specFallbacks = oldFallbacks }()
+	specFallbacks = []func() (string, string, error){
+		func() (string, string, error) {
+			t.Fatal("fallback used for an explicit -spec")
+			return "", "", nil
+		},
 	}
 	if _, _, err := loadSpec(filepath.Join(t.TempDir(), "missing.yaml")); err == nil {
 		t.Error("want an error for a missing -spec file")
