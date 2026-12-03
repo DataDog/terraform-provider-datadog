@@ -2,7 +2,7 @@ name: Dashboard sync review
 
 # Reviews dashboard sync PRs that change datadog/dashboardmapping/: branches
 # named dashboard-sync/* (option A) or dd/dashboard-sync/* (option B), or PRs
-# labeled dashboard-sync. Proof of concept; see .github/dashboard-sync/README.md.
+# labeled dashboard-terraform-sync. Proof of concept; see .github/dashboard-sync/README.md.
 #
 # GitHub runs this file from the PR's base branch, so it also covers PRs into a
 # branch that has it, before it reaches master.
@@ -36,7 +36,7 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository &&
       (startsWith(github.head_ref, 'dashboard-sync/') ||
        startsWith(github.head_ref, 'dd/dashboard-sync/') ||
-       contains(github.event.pull_request.labels.*.name, 'dashboard-sync'))
+       contains(github.event.pull_request.labels.*.name, 'dashboard-terraform-sync'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

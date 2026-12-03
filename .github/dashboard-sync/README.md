@@ -82,7 +82,7 @@ files are on the branch the sessions start from.
 | Who the PR is from | The dd-octo-sts GitHub App | The workflow owner's GitHub account |
 | Who can approve | Any code owner | Any code owner except the owner |
 | One PR per widget | One job per PR, from the script's list | One session per PR; the workflow needs the list up front |
-| Schema diagram and review | Review workflow: diagram at the top of the description and one comment, updated on every push | The same, once the session adds the `dashboard-sync` label |
+| Schema diagram and review | Review workflow: diagram at the top of the description and one comment, updated on every push | The same, once the PR has the `dashboard-terraform-sync` label |
 | Rest of the description | The script's report | The session's final message, which the prompt makes the script's report |
 | Tests for script-written fields | None; the review flags DTF-006 | The session writes one unit test per PR |
 | Schedule | `cron` in the workflow; runs only from `master` | A schedule on the published workflow |

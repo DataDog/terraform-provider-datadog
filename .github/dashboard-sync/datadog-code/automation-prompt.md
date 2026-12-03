@@ -27,10 +27,10 @@ one session per PR and names the PR in the session's prompt, for example
    `make docs`. Fix failures in this run's changes only.
 6. Commit, and set the PR title and labels:
    - Title: the PR's `title` in `/tmp/gaps.json`, as it is.
-   - Labels: `dashboard-sync` and `changelog/improvement`.
+   - Labels: `dashboard-terraform-sync` and `changelog/improvement`.
 
    The repository is public, so this session can't push. The workflow opens
-   the draft PR when you finish. The `dashboard-sync` label makes the review
+   the draft PR when you finish. The `dashboard-terraform-sync` label makes the review
    workflow write the schema diagram at the top of the description and post
    its review, so don't review the change yourself.
 7. Make your final message the PR description and nothing else: the contents

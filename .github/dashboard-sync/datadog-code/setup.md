@@ -28,7 +28,7 @@ Automation in Datadog starts the sessions and opens their PRs instead.
 - The PR gets the session's title and labels. Its description is the
   session's final message: the script's report. With Body left empty,
   Datadog Code writes only its own footer.
-- The `dashboard-sync` label makes the review workflow write the schema
+- The `dashboard-terraform-sync` label makes the review workflow write the schema
   diagram at the top of the description and post its review.
 
 ## Limits as of December 2026
