@@ -524,4 +524,45 @@ var _ = Describe("BuildDataSourceView formatted, enum and set collections", func
 			return true
 		})
 	})
+
+	It("imports validator packages when a singular data source attribute renders enum collection validators", func() {
+		op := incidentTypeOperation()
+		attributes := op.ResponseSchema.Properties["data"].Properties["attributes"]
+		attributes.Properties["operations"] = arrSchema(stringEnum("IncidentOperation", "read", "write"))
+		art, err := model.BuildArtifact(op)
+		Expect(err).NotTo(HaveOccurred())
+
+		var markOptional func(attrs []*model.Attribute) bool
+		markOptional = func(attrs []*model.Attribute) bool {
+			for _, attr := range attrs {
+				if strings.HasSuffix(attr.Path, "operations") {
+					attr.Optional = true
+					return true
+				}
+				if markOptional(attr.Children) {
+					return true
+				}
+			}
+			return false
+		}
+		Expect(markOptional(art.Schema.Attributes)).To(BeTrue())
+
+		view, err := BuildDataSourceView(art)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(view.UsesValidators).To(BeTrue())
+		Expect(view.UsesStringValidators).To(BeTrue())
+		Expect(view.ValidatorPackages).To(Equal([]string{"listvalidator"}))
+
+		src, err := RenderDataSource(view)
+		Expect(err).NotTo(HaveOccurred())
+		_, err = format.Source(src)
+		Expect(err).NotTo(HaveOccurred(), "rendered output must already be gofmt-canonical Go:\n%s", src)
+		expectSource(string(src),
+			`"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"`,
+			`"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"`,
+			`"github.com/hashicorp/terraform-plugin-framework/schema/validator"`,
+			`Validators: []validator.List{`,
+			`listvalidator.ValueStringsAre(stringvalidator.OneOf("read", "write"))`,
+		)
+	})
 })

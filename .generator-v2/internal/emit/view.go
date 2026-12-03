@@ -65,6 +65,13 @@ type DataSourceView struct {
 	// state mapping formats with time.RFC3339Nano.
 	UsesTime bool
 
+	// UsesValidators, UsesStringValidators, and ValidatorPackages add the
+	// validator imports when a singular data source attribute renders
+	// Validators (e.g. a collection validator's ValueStringsAre(OneOf(...))).
+	UsesValidators       bool
+	UsesStringValidators bool
+	ValidatorPackages    []string
+
 	// ByID and Searchable select how a singular data source resolves its one
 	// record, driving the Read body and the "id" attribute: ByID only → by-id
 	// lookup (id Required); Searchable only → search (id Computed); both → id
