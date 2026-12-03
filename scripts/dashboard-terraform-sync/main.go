@@ -24,6 +24,8 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"os/exec"
+	"path/filepath"
 	"slices"
 	"sort"
 	"strconv"
@@ -34,7 +36,16 @@ import (
 	dm "github.com/terraform-providers/terraform-provider-datadog/datadog/dashboardmapping"
 )
 
-const defaultSpecURL = "https://raw.githubusercontent.com/DataDog/datadog-api-client-go/master/.generator/schemas/v1/openapi.yaml"
+// defaultSpecURL is the public v1 spec on the API client's master branch. When
+// it can't be downloaded (Bits Code sessions can't reach
+// raw.githubusercontent.com), the script reads the same file from the API
+// client version pinned in go.mod. Vars so tests can swap them.
+var (
+	defaultSpecURL = "https://raw.githubusercontent.com/DataDog/datadog-api-client-go/master/.generator/schemas/v1/openapi.yaml"
+	moduleSpec     = pinnedModuleSpec
+)
+
+const apiClientModule = "github.com/DataDog/datadog-api-client-go/v2"
 
 // Gap kinds. The script writes the first three, Claude handles the next four,
 // a person handles needs-person, and notes need no action.
@@ -123,7 +134,7 @@ func main() {
 	srcDir := flag.String("src", "datadog/dashboardmapping", "FieldSpec source directory")
 	flag.Parse()
 
-	doc, err := loadSpec(*specSrc)
+	doc, specUsed, err := loadSpec(*specSrc)
 	if err != nil {
 		log.Fatalf("load spec: %v", err)
 	}
@@ -140,7 +151,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("index %s: %v", *srcDir, err)
 	}
-	rep := &Report{Spec: *specSrc, Gaps: w.gaps, PRs: planPRs(w.gaps, ix), Counts: map[string]int{}, Skipped: w.skipped}
+	rep := &Report{Spec: specUsed, Gaps: w.gaps, PRs: planPRs(w.gaps, ix), Counts: map[string]int{}, Skipped: w.skipped}
 	if *prID != "" {
 		pr := findPR(rep.PRs, *prID)
 		if pr == nil {
@@ -185,7 +196,44 @@ type specDoc struct {
 	schemas map[string]interface{}
 }
 
-func loadSpec(src string) (*specDoc, error) {
+// loadSpec reads the spec from src. If src is the default URL and the download
+// fails, it falls back to the pinned module's copy. It returns the URL or file
+// it read, which the report names; the module path includes its version.
+func loadSpec(src string) (*specDoc, string, error) {
+	doc, err := readSpec(src)
+	if err == nil || src != defaultSpecURL {
+		return doc, src, err
+	}
+	path, version, ferr := moduleSpec()
+	if ferr != nil {
+		return nil, src, fmt.Errorf("%w (and no fallback: %v)", err, ferr)
+	}
+	log.Printf("could not download the spec (%v); using %s %s from go.mod instead", err, apiClientModule, version)
+	doc, ferr = readSpec(path)
+	if ferr != nil {
+		return nil, src, fmt.Errorf("%w (and the fallback failed: %v)", err, ferr)
+	}
+	return doc, path, nil
+}
+
+// pinnedModuleSpec returns the spec file inside the API client module that
+// go.mod pins, downloading the module through the Go proxy if needed.
+func pinnedModuleSpec() (path, version string, err error) {
+	out, err := exec.Command("go", "mod", "download", "-json", apiClientModule).Output()
+	if err != nil {
+		return "", "", fmt.Errorf("go mod download %s: %w", apiClientModule, err)
+	}
+	var mod struct{ Dir, Version string }
+	if err := json.Unmarshal(out, &mod); err != nil {
+		return "", "", err
+	}
+	if mod.Dir == "" {
+		return "", "", fmt.Errorf("go mod download %s: no Dir in output", apiClientModule)
+	}
+	return filepath.Join(mod.Dir, ".generator", "schemas", "v1", "openapi.yaml"), mod.Version, nil
+}
+
+func readSpec(src string) (*specDoc, error) {
 	var data []byte
 	if strings.HasPrefix(src, "https://") || strings.HasPrefix(src, "http://") {
 		resp, err := http.Get(src)
