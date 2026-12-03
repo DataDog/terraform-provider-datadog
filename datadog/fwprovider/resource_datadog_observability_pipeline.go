@@ -131,6 +131,7 @@ type sourceModel struct {
 	OpentelemetrySource         []*observability_pipeline.OpentelemetrySourceModel         `tfsdk:"opentelemetry"`
 	WebsocketSource             []*observability_pipeline.WebsocketSourceModel             `tfsdk:"websocket"`
 	PrometheusRemoteWriteSource []*observability_pipeline.PrometheusRemoteWriteSourceModel `tfsdk:"prometheus_remote_write"`
+	CrowdStrikeFdrSource        []*observability_pipeline.CrowdStrikeFdrSourceModel        `tfsdk:"crowdstrike_fdr"`
 }
 
 type logstashSourceModel struct {
@@ -478,6 +479,7 @@ type datadogLogsDestinationModel struct {
 
 type datadogLogsDestinationRouteModel struct {
 	RouteId   types.String                                `tfsdk:"route_id"`
+	Name      types.String                                `tfsdk:"name"`
 	Include   types.String                                `tfsdk:"include"`
 	Site      types.String                                `tfsdk:"site"`
 	ApiKeyKey types.String                                `tfsdk:"api_key_key"`
@@ -1255,6 +1257,7 @@ func (r *observabilityPipelineResource) Schema(_ context.Context, _ resource.Sch
 									"opentelemetry":           observability_pipeline.OpentelemetrySourceSchema(),
 									"websocket":               observability_pipeline.WebsocketSourceSchema(),
 									"prometheus_remote_write": observability_pipeline.PrometheusRemoteWriteSourceSchema(),
+									"crowdstrike_fdr":         observability_pipeline.CrowdStrikeFdrSourceSchema(),
 								},
 							},
 						},
@@ -2285,6 +2288,10 @@ func (r *observabilityPipelineResource) Schema(_ context.Context, _ resource.Sch
 																Required:    true,
 																Description: "Unique identifier for this route within the destination.",
 															},
+															"name": schema.StringAttribute{
+																Optional:    true,
+																Description: "A human-readable name for this route.",
+															},
 															"include": schema.StringAttribute{
 																Required:    true,
 																Description: "A Datadog search query that determines which logs are forwarded using this route.",
@@ -3202,6 +3209,9 @@ func expandPipeline(ctx context.Context, state *observabilityPipelineModel) (*da
 		for _, p := range sourceBlock.PrometheusRemoteWriteSource {
 			config.Sources = append(config.Sources, observability_pipeline.ExpandPrometheusRemoteWriteSource(p, sourceId))
 		}
+		for _, c := range sourceBlock.CrowdStrikeFdrSource {
+			config.Sources = append(config.Sources, observability_pipeline.ExpandCrowdStrikeFdrSource(c, sourceId))
+		}
 	}
 
 	// Processors - iterate through processor groups
@@ -3419,6 +3429,10 @@ func flattenPipeline(ctx context.Context, state *observabilityPipelineModel, res
 		} else if p := observability_pipeline.FlattenPrometheusRemoteWriteSource(src.ObservabilityPipelinePrometheusRemoteWriteSource); p != nil {
 			sourceBlock.Id = types.StringValue(src.ObservabilityPipelinePrometheusRemoteWriteSource.GetId())
 			sourceBlock.PrometheusRemoteWriteSource = append(sourceBlock.PrometheusRemoteWriteSource, p)
+			outCfg.Sources = append(outCfg.Sources, sourceBlock)
+		} else if c := observability_pipeline.FlattenCrowdStrikeFdrSource(src.ObservabilityPipelineCrowdStrikeFdrSource); c != nil {
+			sourceBlock.Id = types.StringValue(src.ObservabilityPipelineCrowdStrikeFdrSource.GetId())
+			sourceBlock.CrowdStrikeFdrSource = append(sourceBlock.CrowdStrikeFdrSource, c)
 			outCfg.Sources = append(outCfg.Sources, sourceBlock)
 		}
 	}
@@ -5515,6 +5529,10 @@ func flattenDatadogLogsDestination(ctx context.Context, src *datadogV2.Observabi
 			routeModel := datadogLogsDestinationRouteModel{}
 
 			routeModel.RouteId = types.StringValue(route.GetRouteId())
+			routeModel.Name = types.StringNull()
+			if value, ok := route.GetNameOk(); ok {
+				routeModel.Name = types.StringValue(*value)
+			}
 			routeModel.Include = types.StringValue(route.GetInclude())
 			routeModel.Site = types.StringValue(route.GetSite())
 			routeModel.ApiKeyKey = types.StringValue(route.GetApiKeyKey())
@@ -5544,6 +5562,9 @@ func expandDatadogLogsDestination(ctx context.Context, dest *destinationModel, s
 		for _, route := range src.Routes {
 			apiRoute := datadogV2.ObservabilityPipelineDatadogLogsDestinationRoute{}
 			apiRoute.SetRouteId(route.RouteId.ValueString())
+			if !route.Name.IsNull() && !route.Name.IsUnknown() {
+				apiRoute.SetName(route.Name.ValueString())
+			}
 			apiRoute.SetInclude(route.Include.ValueString())
 			apiRoute.SetSite(route.Site.ValueString())
 			apiRoute.SetApiKeyKey(route.ApiKeyKey.ValueString())

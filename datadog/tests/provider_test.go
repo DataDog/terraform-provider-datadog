@@ -74,6 +74,7 @@ var testFiles2EndpointTags = map[string]string{
 	"tests/data_source_datadog_integration_aws_iam_permissions_test":                     "integration-aws",
 	"tests/data_source_datadog_integration_aws_iam_permissions_standard_test":            "integration-aws",
 	"tests/data_source_datadog_integration_aws_iam_permissions_resource_collection_test": "integration-aws",
+	"tests/data_source_datadog_integration_slack_channels_test":                          "integration-slack-channel",
 	"tests/data_source_datadog_ip_ranges_test":                                           "ip-ranges",
 	"tests/data_source_datadog_logs_archives_order_test":                                 "logs-archive",
 	"tests/data_source_datadog_logs_indexes_order_test":                                  "logs-index",
@@ -125,6 +126,13 @@ var testFiles2EndpointTags = map[string]string{
 	"tests/import_datadog_monitor_test":                                                  "monitors",
 	"tests/import_datadog_user_test":                                                     "users",
 	"tests/provider_test":                                                                "terraform",
+	"tests/resource_datadog_ai_gateway_governance_test":                                  "ai-gateway",
+	"tests/resource_datadog_ai_gateway_rate_limit_test":                                  "ai-gateway",
+	"tests/resource_datadog_ai_gateway_data_capture_override_test":                       "ai-gateway",
+	"tests/resource_datadog_ai_gateway_model_group_test":                                 "ai-gateway",
+	"tests/resource_datadog_ai_gateway_policy_test":                                      "ai-gateway",
+	"tests/resource_datadog_ai_gateway_routing_rule_test":                                "ai-gateway",
+	"tests/resource_datadog_ai_gateway_budget_test":                                      "ai-gateway",
 	"tests/resource_datadog_api_key_test":                                                "api_keys",
 	"tests/resource_datadog_apm_retention_filter_test":                                   "apm_retention_filter",
 	"tests/resource_datadog_apm_retention_filter_order_test":                             "apm_retention_filter_order",
@@ -140,12 +148,12 @@ var testFiles2EndpointTags = map[string]string{
 	"tests/resource_datadog_child_organization_test":                                     "organization",
 	"tests/resource_datadog_cloud_configuration_rule_test":                               "security-monitoring",
 	"tests/resource_datadog_cloud_inventory_sync_config_test":                            "cloud-inventory",
-	"tests/resource_datadog_cloud_workload_security_agent_rule_test":                     "cloud_workload_security",
 	"tests/resource_datadog_action_connection_test":                                      "action_connection",
 	"tests/resource_datadog_action_execution_policy_test":                                "execution_policy",
 	"tests/resource_datadog_agentless_scanning_aws_scan_options_test":                    "agentless-scanning",
 	"tests/resource_datadog_agentless_scanning_azure_scan_options_test":                  "agentless-scanning",
 	"tests/resource_datadog_agentless_scanning_gcp_scan_options_test":                    "agentless-scanning",
+	"tests/resource_datadog_ai_gateway_provider_test":                                    "ai-gateway",
 	"tests/resource_datadog_csm_threats_agent_rule_test":                                 "cloud-workload-security",
 	"tests/resource_datadog_csm_threats_policy_test":                                     "cloud-workload-security",
 	"tests/resource_datadog_dashboard_alert_graph_test":                                  "dashboards",
@@ -181,6 +189,7 @@ var testFiles2EndpointTags = map[string]string{
 	"tests/resource_datadog_dashboard_style_test":                                        "dashboards",
 	"tests/resource_datadog_dashboard_sunburst_test":                                     "dashboards",
 	"tests/resource_datadog_dashboard_tab_test":                                          "dashboards",
+	"tests/resource_datadog_dashboard_default_timeframe_test":                            "dashboards",
 	"tests/resource_datadog_dashboard_test":                                              "dashboards",
 	"tests/resource_datadog_dashboard_time_spans_test":                                   "dashboards",
 	"tests/resource_datadog_dashboard_timeseries_test":                                   "dashboards",
@@ -373,6 +382,7 @@ var testFiles2EndpointTags = map[string]string{
 	"tests/data_source_datadog_team_notification_rules_test":                             "team",
 	"tests/resource_datadog_timeboard_test":                                              "dashboards",
 	"tests/resource_datadog_user_test":                                                   "users",
+	"tests/resource_datadog_usage_quota_test":                                            "usage-quotas",
 	"tests/resource_datadog_user_role_test":                                              "roles",
 	"tests/resource_datadog_webhook_custom_variable_test":                                "webhook_custom_variable",
 	"tests/resource_datadog_webhook_oauth2_client_credentials_test":                      "webhook_oauth2_client_credentials",
@@ -405,6 +415,7 @@ var testFiles2EndpointTags = map[string]string{
 	"tests/resource_datadog_status_page_test":                                            "status-page",
 	"tests/resource_datadog_status_page_component_test":                                  "status-page",
 	"tests/resource_datadog_status_page_degradation_template_test":                       "status-page",
+	"tests/resource_datadog_status_page_email_access_policy_test":                        "status-page",
 	"tests/resource_datadog_status_page_maintenance_template_test":                       "status-page",
 }
 
@@ -450,6 +461,14 @@ func isRecording() bool {
 
 func isReplaying() bool {
 	return os.Getenv("RECORD") == "false"
+}
+
+// skipUnlessReplaying skips tests whose live API calls need org state that the test org does not have.
+func skipUnlessReplaying(t *testing.T, reason string) {
+	t.Helper()
+	if !isReplaying() {
+		t.Skipf("replay-only test (RECORD=false): %s", reason)
+	}
 }
 
 func isDebug() bool {
