@@ -1,16 +1,16 @@
 # Dashboard spec sync
 
 When the public Datadog API spec adds a dashboard field, enum value or widget,
-the Terraform provider should follow. `.github/workflows/dashboard_openapi_sync.yml`
+the Terraform provider should follow. `.github/workflows/dashboard-terraform-sync.yml`
 does that every weekday and opens small draft PRs for a person to review.
 
 ## Pieces
 
 | Piece | Path | Uses AI? |
 | --- | --- | --- |
-| Gap finder and writer | `scripts/dashboard-sync/` | No |
-| Paths to skip, with reasons | `scripts/dashboard-sync/known_differences.yaml` | No |
-| Token policy for opening PRs | `.github/chainguard/self.dashboard-sync.open-pr.sts.yaml` | No |
+| Gap finder and writer | `scripts/dashboard-terraform-sync/` | No |
+| Paths to skip, with reasons | `scripts/dashboard-terraform-sync/known_differences.yaml` | No |
+| Token policy for opening PRs | `.github/chainguard/self.dashboard-terraform-sync.open-pr.sts.yaml` | No |
 
 The script compares the dashboard part of the spec (`WidgetDefinition` in the
 v1 spec of `datadog-api-client-go`) with what the FieldSpec engine maps. It
@@ -32,7 +32,7 @@ JSON report:
   yet; they're listed in the run summary.
 
 Each PR has an id (the widget, or `design-<widget>-<path>`), a branch
-(`dashboard-sync/<id>`) and a title, such as
+(`dashboard-terraform-sync/<id>`) and a title, such as
 ``[datadog_dashboard_v2] Add `palette` to the scatterplot widget``. Titles start
 with `[datadog_dashboard_v2]`, which also covers `datadog_dashboard`: both
 resources run on the same engine. With `-pr <id>`, the script applies and
@@ -59,10 +59,10 @@ Before it can run:
 ## Try the script locally
 
 ```
-go run ./scripts/dashboard-sync                          # report only, with the PR list
-go run ./scripts/dashboard-sync -apply                   # also writes every simple change
-go run ./scripts/dashboard-sync -pr scatterplot -apply   # writes one PR's changes
-go run ./scripts/dashboard-sync -spec path/to/openapi.yaml -apply -json gaps.json -report report.md
+go run ./scripts/dashboard-terraform-sync                          # report only, with the PR list
+go run ./scripts/dashboard-terraform-sync -apply                   # also writes every simple change
+go run ./scripts/dashboard-terraform-sync -pr scatterplot -apply   # writes one PR's changes
+go run ./scripts/dashboard-terraform-sync -spec path/to/openapi.yaml -apply -json gaps.json -report report.md
 ```
 
 ## Not done yet

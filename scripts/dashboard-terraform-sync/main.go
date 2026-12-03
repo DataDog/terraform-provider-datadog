@@ -1,4 +1,4 @@
-// Command dashboard-sync compares the dashboard widget schemas in the Datadog
+// Command dashboard-terraform-sync compares the dashboard widget schemas in the Datadog
 // v1 OpenAPI spec with the FieldSpec engine in datadog/dashboardmapping.
 //
 // It sorts every gap by kind. With -apply it writes the simple ones itself:
@@ -13,7 +13,7 @@
 //
 // Usage:
 //
-//	go run ./scripts/dashboard-sync [-spec <path or URL>] [-pr <id>] [-apply] [-json gaps.json] [-report report.md]
+//	go run ./scripts/dashboard-terraform-sync [-spec <path or URL>] [-pr <id>] [-apply] [-json gaps.json] [-report report.md]
 package main
 
 import (
@@ -110,7 +110,7 @@ const (
 	// The title prefix also covers datadog_dashboard: both resources run on
 	// the same engine.
 	titlePrefix  = "[datadog_dashboard_v2] "
-	branchPrefix = "dashboard-sync/"
+	branchPrefix = "dashboard-terraform-sync/"
 )
 
 func main() {
@@ -119,7 +119,7 @@ func main() {
 	prID := flag.String("pr", "", "limit -apply, -json and -report to one PR from the prs list")
 	jsonOut := flag.String("json", "", "write the gap list as JSON to this file")
 	reportOut := flag.String("report", "", "write a Markdown summary (the PR description) to this file")
-	knownPath := flag.String("known", "scripts/dashboard-sync/known_differences.yaml", "JSON paths to skip, with the reason")
+	knownPath := flag.String("known", "scripts/dashboard-terraform-sync/known_differences.yaml", "JSON paths to skip, with the reason")
 	srcDir := flag.String("src", "datadog/dashboardmapping", "FieldSpec source directory")
 	flag.Parse()
 

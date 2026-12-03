@@ -1,7 +1,7 @@
 name: Dashboard spec sync
 
 # Weekday job that keeps the dashboard resources in step with the public API
-# spec. See .github/dashboard-sync/README.md.
+# spec. See .github/dashboard-terraform-sync/README.md.
 #
 # Each run opens small draft PRs, one per widget, for the changes the script
 # writes. No AI: gaps that need a design choice are only listed in the run
@@ -10,7 +10,7 @@ name: Dashboard spec sync
 # a run never overwrites commits a person added, such as cassettes.
 #
 # Security model. Each job gets only what it needs:
-#   find     No AI, no secrets. Runs scripts/dashboard-sync to list the PRs,
+#   find     No AI, no secrets. Runs scripts/dashboard-terraform-sync to list the PRs,
 #            and reads the open PRs with the read-only GITHUB_TOKEN.
 #   verify   One job per PR. No secrets. Writes the widget's changes, then
 #            regenerates docs and runs tests.
@@ -31,7 +31,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: dashboard-sync
+  group: dashboard-terraform-sync
   cancel-in-progress: false
 
 env:
@@ -61,7 +61,7 @@ jobs:
         run: |
           mkdir -p out
           curl -sSfL "$SPEC_URL" -o out/openapi.yaml
-          go run ./scripts/dashboard-sync -spec out/openapi.yaml -json out/gaps.json -report out/report.md
+          go run ./scripts/dashboard-terraform-sync -spec out/openapi.yaml -json out/gaps.json -report out/report.md
           # Open the widget PRs whose branch has no open PR yet. Design PRs
           # need a person, so they stay in the report only.
           gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 500 --json headRefName \
@@ -115,7 +115,7 @@ jobs:
           PR_ID: ${{ matrix.pr.id }}
         run: |
           mkdir -p final
-          go run ./scripts/dashboard-sync -spec out/openapi.yaml -pr "$PR_ID" -apply -report final/report.md
+          go run ./scripts/dashboard-terraform-sync -spec out/openapi.yaml -pr "$PR_ID" -apply -report final/report.md
       - name: Regenerate docs
         run: make docs
       - name: Test
@@ -173,7 +173,7 @@ jobs:
         uses: DataDog/dd-octo-sts-action@96a25462dbcb10ebf0bfd6e2ccc917d2ab235b9a # v1.0.4
         with:
           scope: DataDog/terraform-provider-datadog
-          policy: self.dashboard-sync.open-pr
+          policy: self.dashboard-terraform-sync.open-pr
           pool_name: dd-api-reliability
       - name: Push the branch and open a draft PR
         if: steps.check.outputs.open == 'true'
@@ -185,7 +185,7 @@ jobs:
           git switch -c "$BRANCH"
           git apply final/final.patch
           git add -A -- datadog docs
-          git -c user.name="dashboard-sync" -c user.email="dashboard-sync@users.noreply.github.com" \
+          git -c user.name="dashboard-terraform-sync" -c user.email="dashboard-terraform-sync@users.noreply.github.com" \
             commit -m "$TITLE"
           # find skipped branches with an open PR, so --force only replaces a
           # branch whose PR was closed. If master requires signed commits,
