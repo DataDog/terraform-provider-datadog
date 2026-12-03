@@ -11,7 +11,7 @@
 ## What happens on each run
 
 - The session runs the script, Claude for at most one design-choice gap, the
-  checks and the review, all in Datadog's sandbox.
+  checks, the schema diagram and the review, all in Datadog's sandbox.
 - It can't push, because the repository is public. The owner opens the
   session's recap and clicks Create PR.
 - The PR opens as a draft under the owner's GitHub account, so someone else
@@ -24,5 +24,5 @@
 - PRs open under the automation owner's account. If the owner leaves, the
   automation stops.
 - A service account can't start the session.
-- The session can't comment on the PR, so the review goes in the PR
-  description, and a new commit doesn't get a new review.
+- The session can't comment on the PR, so the schema diagram and the review go
+  in the PR description, and a new commit doesn't get new ones.
