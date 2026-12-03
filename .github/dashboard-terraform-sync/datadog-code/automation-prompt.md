@@ -17,7 +17,8 @@ one session per PR and names the PR in the session's prompt, for example
    "No dashboard gaps for <id> today."
 3. If the PR's kind is `design`, follow
    `.github/dashboard-terraform-sync/prompts/design-choice.md` for its one gap, with
-   `/tmp/gaps.json` as the gap report. Download the spec it names to
+   `/tmp/gaps.json` as the gap report. Copy the spec it names (a URL, or a
+   local file when the download failed) to
    `/tmp/openapi.yaml` first. Write your summary to `/tmp/design-summary.md`.
 4. If the PR's kind is `script`, add tests for each field the script added
    (DTF-006):
