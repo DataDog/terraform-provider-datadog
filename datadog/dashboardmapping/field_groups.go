@@ -1838,6 +1838,21 @@ var listStreamQueryFields = []FieldSpec{
 		Description: "The facet and order to sort the data, for example: `{\"column\": \"time\", \"order\": \"desc\"}`.",
 		Children:    listStreamSortFields,
 	},
+	{HCLKey: "assignee_uuids", Type: TypeStringList, OmitEmpty: true,
+		Description: "Filter by assignee UUIDs. Usable only with `issue_stream`."},
+	{HCLKey: "persona", Type: TypeString, OmitEmpty: true,
+		ValidValues: []string{"all", "browser", "mobile", "backend"},
+		Description: "Persona filter for the `issue_stream` data source."},
+	{HCLKey: "states", Type: TypeStringList, OmitEmpty: true,
+		ValidValues: []string{"OPEN", "IGNORED", "ACKNOWLEDGED", "RESOLVED"},
+		Description: "Filter by issue states. Usable only with `issue_stream`."},
+	{HCLKey: "suspected_causes", Type: TypeStringList, OmitEmpty: true,
+		Description: "Filter by suspected causes. Usable only with `issue_stream`."},
+	{HCLKey: "team_handles", Type: TypeStringList, OmitEmpty: true,
+		Description: "Filter by team handles. Usable only with `issue_stream`."},
+	{HCLKey: "version", Type: TypeString, OmitEmpty: true,
+		ValidValues: []string{"sequential_query"},
+		Description: "Version of the query for the logs transaction stream widget. When omitted, v1 query behavior is preserved. Set to `sequential_query` to use v2 behavior. **This feature is in Preview.**"},
 }
 
 // listStreamRequestFields corresponds to OpenAPI
