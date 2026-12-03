@@ -64,7 +64,8 @@ schedule, or offers "Run workflow", for workflows on the default branch.
 A Workflow Automation in Datadog starts one Datadog Code session per PR. Each
 session follows `.github/dashboard-sync/datadog-code/automation-prompt.md` in
 Datadog's sandbox. A session can't push to a public repository, so the
-workflow's Create pull request step opens the draft PR, as the workflow owner.
+workflow's Create pull request step opens the draft PR, as the workflow owner,
+with the session's final message as the description.
 Setup steps are in `.github/dashboard-sync/datadog-code/setup.md`.
 
 Before it can run: someone creates the workflow, and the script and prompt
@@ -82,7 +83,8 @@ files are on the branch the sessions start from.
 | Who can approve | Any code owner | Any code owner except the owner |
 | One PR per widget | One job per PR, from the script's list | One session per PR; the workflow needs the list up front |
 | Schema diagram and review | Review workflow: diagram at the top of the description and one comment, updated on every push | The same, once the session adds the `dashboard-sync` label |
-| Rest of the description | The script's report | Datadog Code's footer, which links to Datadog pages |
+| Rest of the description | The script's report | The session's final message, which the prompt makes the script's report |
+| Tests for script-written fields | None; the review flags DTF-006 | The session writes one unit test per PR |
 | Schedule | `cron` in the workflow; runs only from `master` | A schedule on the published workflow |
 | If the owner leaves | Keeps running | Stops until someone recreates it |
 | Model billing | The repository's Anthropic key | Datadog Code |
@@ -112,9 +114,9 @@ the hand-written resource code, sets the review to `ai-review/needs-review`.
 Above 40 diagram nodes, only the table is shown.
 
 GitHub runs the review workflow from the PR's base branch, so it also covers
-PRs into a branch that has it, before it reaches `master`. Option B needs it
-for the diagram: the Create pull request step drops the session's
-description.
+PRs into a branch that has it, before it reaches `master`. In option B, the
+session's final message becomes the description, and the review workflow adds
+the diagram on top, so the diagram never passes through the AI.
 
 ## Try the script locally
 

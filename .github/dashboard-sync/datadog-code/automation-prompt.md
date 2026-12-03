@@ -19,15 +19,20 @@ one session per PR and names the PR in the session's prompt, for example
    `.github/dashboard-sync/prompts/design-choice.md` for its one gap, with
    `/tmp/gaps.json` as the gap report. Download the spec it names to
    `/tmp/openapi.yaml` first. Write your summary to `/tmp/design-summary.md`.
-4. Run `go build ./...`, `go test ./datadog/dashboardmapping/...` and
+4. If the PR's kind is `script`, add a unit test in `datadog/dashboardmapping/`
+   that builds and flattens a config using each field the script added
+   (DTF-006). One table-driven test for the PR is enough. A person records the
+   cassettes.
+5. Run `go build ./...`, `go test ./datadog/dashboardmapping/...` and
    `make docs`. Fix failures in this run's changes only.
-5. Commit, and prepare the PR:
+6. Commit, and set the PR title and labels:
    - Title: the PR's `title` in `/tmp/gaps.json`, as it is.
    - Labels: `dashboard-sync` and `changelog/improvement`.
-   - Description: `/tmp/report.md`, then `/tmp/design-summary.md` if it
-     exists.
 
    The repository is public, so this session can't push. The workflow opens
    the draft PR when you finish. The `dashboard-sync` label makes the review
    workflow write the schema diagram at the top of the description and post
    its review, so don't review the change yourself.
+7. Make your final message the PR description and nothing else: the contents
+   of `/tmp/report.md`, then `/tmp/design-summary.md` if it exists. The
+   workflow uses your final message as the PR description.
