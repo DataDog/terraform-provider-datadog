@@ -6,14 +6,14 @@ interactions:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
-        content_length: 465
+        content_length: 622
         transfer_encoding: []
         trailer: {}
         host: api.datadoghq.com
         remote_addr: ""
         request_uri: ""
         body: |
-            {"id":"","layout_type":"ordered","notify_list":[],"tags":[],"template_variable_presets":[],"template_variables":[],"title":"tf-TestAccDatadogDashboardV2DistributionHistogram_import-local-1778266524","widgets":[{"definition":{"requests":[{"query":{"data_source":"metrics","name":"query1","query":"avg:container.cpu.usage.dist{*}"},"request_type":"histogram","style":{"palette":"cool"}}],"show_legend":false,"title":"CPU Usage Distribution","type":"distribution"}}]}
+            {"id":"","layout_type":"ordered","notify_list":[],"tags":[],"template_variable_presets":[],"template_variables":[],"title":"tf-TestAccDatadogDashboardV2DistributionHistogram_import-local-1796312931","widgets":[{"definition":{"custom_links":[{"label":"Runbook","link":"https://example.com/runbook"},{"is_hidden":true,"link":"https://app.datadoghq.com/logs","override_label":"logs"}],"requests":[{"query":{"data_source":"metrics","name":"query1","query":"avg:container.cpu.usage.dist{*}"},"request_type":"histogram","style":{"palette":"cool"}}],"show_legend":false,"title":"CPU Usage Distribution","type":"distribution"}}]}
         form: {}
         headers:
             Content-Type:
@@ -29,13 +29,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: '{"id":"zvf-sjw-chn","title":"tf-TestAccDatadogDashboardV2DistributionHistogram_import-local-1778266524","description":null,"author_handle":"frog@datadoghq.com","author_name":"frog","layout_type":"ordered","url":"/dashboard/zvf-sjw-chn/tf-testaccdatadogdashboardv2distributionhistogramimport-local-1778266524","template_variables":[],"widgets":[{"definition":{"requests":[{"query":{"data_source":"metrics","name":"query1","query":"avg:container.cpu.usage.dist{*}"},"request_type":"histogram","style":{"palette":"cool"}}],"show_legend":false,"title":"CPU Usage Distribution","type":"distribution"},"id":4731746145467520}],"notify_list":[],"created_at":"2026-05-08T18:55:26.978184+00:00","modified_at":"2026-05-08T18:55:26.978184+00:00","template_variable_presets":[],"tags":[]}'
+        body: '{"id":"2b7-kxf-nst","title":"tf-TestAccDatadogDashboardV2DistributionHistogram_import-local-1796312931","description":null,"author_handle":"cedric.vanrompay@datadoghq.com","author_name":"Cédric Van Rompay","layout_type":"ordered","url":"/dashboard/2b7-kxf-nst/tf-testaccdatadogdashboardv2distributionhistogramimport-local-1796312931","template_variables":[],"widgets":[{"definition":{"custom_links":[{"label":"Runbook","link":"https://example.com/runbook"},{"is_hidden":true,"link":"https://app.datadoghq.com/logs","override_label":"logs"}],"requests":[{"query":{"data_source":"metrics","name":"query1","query":"avg:container.cpu.usage.dist{*}"},"request_type":"histogram","style":{"palette":"cool"}}],"show_legend":false,"title":"CPU Usage Distribution","type":"distribution"},"id":1422475300053287}],"notify_list":[],"created_at":"2026-12-03T15:48:57.676350+00:00","modified_at":"2026-12-03T15:48:57.676350+00:00","template_variable_presets":[],"tags":[]}'
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 220.629333ms
+        duration: 422.919533ms
     - id: 1
       request:
         proto: HTTP/1.1
@@ -52,7 +52,7 @@ interactions:
         headers:
             Content-Type:
                 - application/json
-        url: https://api.datadoghq.com/api/v1/dashboard/zvf-sjw-chn
+        url: https://api.datadoghq.com/api/v1/dashboard/2b7-kxf-nst
         method: GET
       response:
         proto: HTTP/1.1
@@ -63,13 +63,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: '{"id":"zvf-sjw-chn","title":"tf-TestAccDatadogDashboardV2DistributionHistogram_import-local-1778266524","description":null,"author_handle":"frog@datadoghq.com","author_name":"frog","layout_type":"ordered","url":"/dashboard/zvf-sjw-chn/tf-testaccdatadogdashboardv2distributionhistogramimport-local-1778266524","template_variables":[],"widgets":[{"definition":{"requests":[{"query":{"data_source":"metrics","name":"query1","query":"avg:container.cpu.usage.dist{*}"},"request_type":"histogram","style":{"palette":"cool"}}],"show_legend":false,"title":"CPU Usage Distribution","type":"distribution"},"id":4731746145467520}],"notify_list":[],"created_at":"2026-05-08T18:55:26.978184+00:00","modified_at":"2026-05-08T18:55:26.978184+00:00","template_variable_presets":[],"tags":[]}'
+        body: '{"id":"2b7-kxf-nst","title":"tf-TestAccDatadogDashboardV2DistributionHistogram_import-local-1796312931","description":null,"author_handle":"cedric.vanrompay@datadoghq.com","author_name":"Cédric Van Rompay","layout_type":"ordered","url":"/dashboard/2b7-kxf-nst/tf-testaccdatadogdashboardv2distributionhistogramimport-local-1796312931","template_variables":[],"widgets":[{"definition":{"custom_links":[{"label":"Runbook","link":"https://example.com/runbook"},{"is_hidden":true,"link":"https://app.datadoghq.com/logs","override_label":"logs"}],"requests":[{"query":{"data_source":"metrics","name":"query1","query":"avg:container.cpu.usage.dist{*}"},"request_type":"histogram","style":{"palette":"cool"}}],"show_legend":false,"title":"CPU Usage Distribution","type":"distribution"},"id":1422475300053287}],"notify_list":[],"created_at":"2026-12-03T15:48:57.676350+00:00","modified_at":"2026-12-03T15:48:57.676350+00:00","template_variable_presets":[],"tags":[]}'
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 183.571208ms
+        duration: 91.202447ms
     - id: 2
       request:
         proto: HTTP/1.1
@@ -86,7 +86,7 @@ interactions:
         headers:
             Content-Type:
                 - application/json
-        url: https://api.datadoghq.com/api/v1/dashboard/zvf-sjw-chn
+        url: https://api.datadoghq.com/api/v1/dashboard/2b7-kxf-nst
         method: GET
       response:
         proto: HTTP/1.1
@@ -97,13 +97,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: '{"id":"zvf-sjw-chn","title":"tf-TestAccDatadogDashboardV2DistributionHistogram_import-local-1778266524","description":null,"author_handle":"frog@datadoghq.com","author_name":"frog","layout_type":"ordered","url":"/dashboard/zvf-sjw-chn/tf-testaccdatadogdashboardv2distributionhistogramimport-local-1778266524","template_variables":[],"widgets":[{"definition":{"requests":[{"query":{"data_source":"metrics","name":"query1","query":"avg:container.cpu.usage.dist{*}"},"request_type":"histogram","style":{"palette":"cool"}}],"show_legend":false,"title":"CPU Usage Distribution","type":"distribution"},"id":4731746145467520}],"notify_list":[],"created_at":"2026-05-08T18:55:26.978184+00:00","modified_at":"2026-05-08T18:55:26.978184+00:00","template_variable_presets":[],"tags":[]}'
+        body: '{"id":"2b7-kxf-nst","title":"tf-TestAccDatadogDashboardV2DistributionHistogram_import-local-1796312931","description":null,"author_handle":"cedric.vanrompay@datadoghq.com","author_name":"Cédric Van Rompay","layout_type":"ordered","url":"/dashboard/2b7-kxf-nst/tf-testaccdatadogdashboardv2distributionhistogramimport-local-1796312931","template_variables":[],"widgets":[{"definition":{"custom_links":[{"label":"Runbook","link":"https://example.com/runbook"},{"is_hidden":true,"link":"https://app.datadoghq.com/logs","override_label":"logs"}],"requests":[{"query":{"data_source":"metrics","name":"query1","query":"avg:container.cpu.usage.dist{*}"},"request_type":"histogram","style":{"palette":"cool"}}],"show_legend":false,"title":"CPU Usage Distribution","type":"distribution"},"id":1422475300053287}],"notify_list":[],"created_at":"2026-12-03T15:48:57.676350+00:00","modified_at":"2026-12-03T15:48:57.676350+00:00","template_variable_presets":[],"tags":[]}'
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 107.32075ms
+        duration: 83.86417ms
     - id: 3
       request:
         proto: HTTP/1.1
@@ -120,7 +120,7 @@ interactions:
         headers:
             Content-Type:
                 - application/json
-        url: https://api.datadoghq.com/api/v1/dashboard/zvf-sjw-chn
+        url: https://api.datadoghq.com/api/v1/dashboard/2b7-kxf-nst
         method: GET
       response:
         proto: HTTP/1.1
@@ -131,13 +131,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: '{"id":"zvf-sjw-chn","title":"tf-TestAccDatadogDashboardV2DistributionHistogram_import-local-1778266524","description":null,"author_handle":"frog@datadoghq.com","author_name":"frog","layout_type":"ordered","url":"/dashboard/zvf-sjw-chn/tf-testaccdatadogdashboardv2distributionhistogramimport-local-1778266524","template_variables":[],"widgets":[{"definition":{"requests":[{"query":{"data_source":"metrics","name":"query1","query":"avg:container.cpu.usage.dist{*}"},"request_type":"histogram","style":{"palette":"cool"}}],"show_legend":false,"title":"CPU Usage Distribution","type":"distribution"},"id":4731746145467520}],"notify_list":[],"created_at":"2026-05-08T18:55:26.978184+00:00","modified_at":"2026-05-08T18:55:26.978184+00:00","template_variable_presets":[],"tags":[]}'
+        body: '{"id":"2b7-kxf-nst","title":"tf-TestAccDatadogDashboardV2DistributionHistogram_import-local-1796312931","description":null,"author_handle":"cedric.vanrompay@datadoghq.com","author_name":"Cédric Van Rompay","layout_type":"ordered","url":"/dashboard/2b7-kxf-nst/tf-testaccdatadogdashboardv2distributionhistogramimport-local-1796312931","template_variables":[],"widgets":[{"definition":{"custom_links":[{"label":"Runbook","link":"https://example.com/runbook"},{"is_hidden":true,"link":"https://app.datadoghq.com/logs","override_label":"logs"}],"requests":[{"query":{"data_source":"metrics","name":"query1","query":"avg:container.cpu.usage.dist{*}"},"request_type":"histogram","style":{"palette":"cool"}}],"show_legend":false,"title":"CPU Usage Distribution","type":"distribution"},"id":1422475300053287}],"notify_list":[],"created_at":"2026-12-03T15:48:57.676350+00:00","modified_at":"2026-12-03T15:48:57.676350+00:00","template_variable_presets":[],"tags":[]}'
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 181.291042ms
+        duration: 66.667482ms
     - id: 4
       request:
         proto: HTTP/1.1
@@ -154,7 +154,7 @@ interactions:
         headers:
             Content-Type:
                 - application/json
-        url: https://api.datadoghq.com/api/v1/dashboard/zvf-sjw-chn
+        url: https://api.datadoghq.com/api/v1/dashboard/2b7-kxf-nst
         method: DELETE
       response:
         proto: HTTP/1.1
@@ -165,13 +165,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: '{"deleted_dashboard_id":"zvf-sjw-chn"}'
+        body: '{"deleted_dashboard_id":"2b7-kxf-nst"}'
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 602.668333ms
+        duration: 608.823435ms
     - id: 5
       request:
         proto: HTTP/1.1
@@ -188,7 +188,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v1/dashboard/zvf-sjw-chn
+        url: https://api.datadoghq.com/api/v1/dashboard/2b7-kxf-nst
         method: GET
       response:
         proto: HTTP/1.1
@@ -199,10 +199,10 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: '{"errors":["Dashboard with ID zvf-sjw-chn not found"]}'
+        body: '{"errors":["Dashboard with ID 2b7-kxf-nst not found"]}'
         headers:
             Content-Type:
                 - application/json
         status: 404 Not Found
         code: 404
-        duration: 106.324958ms
+        duration: 58.30392ms
