@@ -2657,6 +2657,9 @@ func buildPrimitiveCollectionField(a *model.Attribute, role *model.Schema, tfNam
 		convertType = "map[string]" + conv.Native
 	}
 	base := leafVar(tfName)
+	if trimmed := strings.TrimPrefix(childState, "state."); strings.Contains(trimmed, ".") {
+		base = leafVar(strings.ReplaceAll(trimmed, ".", "_"))
+	}
 	convertVar := base + "Elements"
 	collection := &RequestCollectionView{
 		Kind:        "primitive",

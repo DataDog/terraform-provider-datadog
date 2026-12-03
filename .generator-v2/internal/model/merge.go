@@ -537,7 +537,7 @@ func (m *resourceMerger) mergeCollection(kind SchemaKind, create, update, read *
 		return nil, err
 	}
 	var unique bool
-	if kind == SchemaKindArray {
+	if kind == SchemaKindArray && items.Kind != SchemaKindObject && items.Kind != SchemaKindOneOf {
 		unique = m.uniqueItems(create, update, read, path)
 	}
 	return m.stampCommon(&Schema{

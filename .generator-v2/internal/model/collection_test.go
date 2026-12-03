@@ -134,5 +134,31 @@ var _ = Describe("formatted, enum and set collections", func() {
 				HaveField("Message", ContainSubstring("disagree on uniqueItems")),
 			)))
 		})
+
+		It("does not emit a uniqueItems diagnostic when object or union arrays disagree", func() {
+			objGroup := func() *ResolvedGroup {
+				arr := func(unique bool) *Schema {
+					return &Schema{
+						Kind:        SchemaKindArray,
+						UniqueItems: unique,
+						Items: &Schema{
+							Kind:       SchemaKindObject,
+							Properties: map[string]*Schema{"name": {Kind: SchemaKindPrimitive, Type: "string"}},
+						},
+					}
+				}
+				return &ResolvedGroup{
+					Create: &Operation{OperationId: "CreateThing", RequestSchema: jsonAPIBody("ThingCreateRequest", map[string]*Schema{"items": arr(true)}, nil)},
+					Update: &Operation{OperationId: "UpdateThing", RequestSchema: jsonAPIBody("ThingUpdateRequest", map[string]*Schema{"items": arr(true)}, nil)},
+					Read:   &Operation{OperationId: "GetThing", ResponseSchema: jsonAPIBody("ThingResponse", map[string]*Schema{"items": arr(false)}, nil)},
+				}
+			}
+			merged, diags, err := MergeResourceSchema(objGroup())
+			Expect(err).NotTo(HaveOccurred())
+			Expect(attributesOf(merged)["items"].UniqueItems).To(BeFalse())
+			for _, d := range diags {
+				Expect(d.Message).NotTo(ContainSubstring("uniqueItems"))
+			}
+		})
 	})
 })

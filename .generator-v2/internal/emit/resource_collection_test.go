@@ -2,7 +2,10 @@ package emit
 
 import (
 	"errors"
+	"go/ast"
 	"go/format"
+	"go/parser"
+	"go/token"
 	"strings"
 
 	. "github.com/onsi/ginkgo/v2"
@@ -458,5 +461,67 @@ var _ = Describe("BuildDataSourceView formatted, enum and set collections", func
 			`mapEnumsValue := string(mapEnumsElement)`,
 			`types.MapValueFrom(ctx, types.StringType, mapEnumsElements)`,
 		)
+	})
+
+	It("scopes required primitive collection temporaries so same-named nested collections do not collide", func() {
+		op := widgetResourceOperation()
+		enumSchema := stringEnum("WidgetOp", "read", "write")
+		for _, body := range []*model.Schema{
+			op.ResolvedGroup.Create.RequestSchema,
+			op.ResolvedGroup.Update.RequestSchema,
+			op.ResolvedGroup.Read.ResponseSchema,
+		} {
+			attrs := operationAttributes(body)
+			attrs.Required = append(attrs.Required, "operations", "settings")
+			attrs.Properties["operations"] = arrSchema(model.CloneSchema(enumSchema))
+			attrs.Properties["settings"] = &model.Schema{
+				Kind:     model.SchemaKindObject,
+				RefName:  "WidgetSettings",
+				Required: []string{"operations"},
+				Properties: map[string]*model.Schema{
+					"operations": arrSchema(model.CloneSchema(enumSchema)),
+				},
+			}
+		}
+
+		art, err := model.BuildArtifact(op)
+		Expect(err).NotTo(HaveOccurred())
+		view, err := BuildResourceView(art)
+		Expect(err).NotTo(HaveOccurred())
+		src, err := RenderResource(view)
+		Expect(err).NotTo(HaveOccurred())
+
+		fset := token.NewFileSet()
+		file, err := parser.ParseFile(fset, "resource.go", src, 0)
+		Expect(err).NotTo(HaveOccurred())
+
+		ast.Inspect(file, func(n ast.Node) bool {
+			block, ok := n.(*ast.BlockStmt)
+			if !ok {
+				return true
+			}
+			seen := map[string]bool{}
+			for _, stmt := range block.List {
+				decl, ok := stmt.(*ast.DeclStmt)
+				if !ok {
+					continue
+				}
+				gen, ok := decl.Decl.(*ast.GenDecl)
+				if !ok {
+					continue
+				}
+				for _, spec := range gen.Specs {
+					vs, ok := spec.(*ast.ValueSpec)
+					if !ok {
+						continue
+					}
+					for _, name := range vs.Names {
+						Expect(seen[name.Name]).To(BeFalse(), "duplicate variable %q in same Go block scope:\n%s", name.Name, string(src))
+						seen[name.Name] = true
+					}
+				}
+			}
+			return true
+		})
 	})
 })
