@@ -11,6 +11,15 @@ resource "datadog_dashboard_v2" "distribution_histogram_dashboard" {
     widget {
         distribution_definition {
             title = "CPU Usage Distribution"
+            custom_link {
+                label = "Runbook"
+                link  = "https://example.com/runbook"
+            }
+            custom_link {
+                link           = "https://app.datadoghq.com/logs"
+                is_hidden      = true
+                override_label = "logs"
+            }
             request {
                 request_type = "histogram"
                 histogram_query {
@@ -32,6 +41,12 @@ resource "datadog_dashboard_v2" "distribution_histogram_dashboard" {
 var datadogDashboardDistributionHistogramAsserts = []string{
 	"title = {{uniq}}",
 	"widget.0.distribution_definition.0.title = CPU Usage Distribution",
+	"widget.0.distribution_definition.0.custom_link.# = 2",
+	"widget.0.distribution_definition.0.custom_link.0.label = Runbook",
+	"widget.0.distribution_definition.0.custom_link.0.link = https://example.com/runbook",
+	"widget.0.distribution_definition.0.custom_link.1.link = https://app.datadoghq.com/logs",
+	"widget.0.distribution_definition.0.custom_link.1.is_hidden = true",
+	"widget.0.distribution_definition.0.custom_link.1.override_label = logs",
 	"widget.0.distribution_definition.0.request.0.request_type = histogram",
 	"widget.0.distribution_definition.0.request.0.histogram_query.0.metric_query.0.data_source = metrics",
 	"widget.0.distribution_definition.0.request.0.histogram_query.0.metric_query.0.name = query1",
