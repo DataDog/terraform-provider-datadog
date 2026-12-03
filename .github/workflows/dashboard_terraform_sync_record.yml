@@ -1,0 +1,148 @@
+name: Dashboard sync - record cassettes
+
+# Records cassettes for a dashboard sync PR when someone adds the
+# `ci/record-cassettes` label. Only same-repo PRs that also carry the
+# `dashboard-terraform-sync` label qualify. Adding a label needs triage access,
+# so a person decides when the PR's code runs with test-org keys, the same way
+# `ci/integrations` gates test_integration.yml.
+#
+# It records only the acceptance tests the PR adds or changes, replays them to
+# check the new cassettes, commits the cassettes to the PR branch, then removes
+# the label so it can be added again to re-record.
+#
+# Needs:
+#   - this file listed in the dd-sts `terraform-provider-datadog` policy
+#     (dd-source: domains/seceng/sit/apps/apis/dd-sts/config/policies/us1.ddbuild.io/terraform-provider-datadog.yaml);
+#   - the dd-octo-sts policy .github/chainguard/self.dashboard-terraform-sync.record.sts.yaml.
+
+permissions:
+  contents: read
+
+on: # yamllint disable-line rule:truthy
+  pull_request:
+    types:
+      - labeled
+
+concurrency:
+  group: ${{ github.head_ref }}-dashboard-terraform-sync-record
+  cancel-in-progress: true
+
+env:
+  TERRAFORM_VERSION: "1.13.1"
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    # full_name and not head.repo.fork: head.repo is null for a deleted fork,
+    # and the expression null == false evaluates to true.
+    if: >-
+      github.event.label.name == 'ci/record-cassettes'
+      && contains(github.event.pull_request.labels.*.name, 'dashboard-terraform-sync')
+      && github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+      id-token: write # dd-sts for test-org keys, dd-octo-sts for the push
+    steps:
+      - name: Checkout the PR branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Find the tests the PR adds or changes
+        id: tests
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          # New test functions, plus the functions git names in the hunk header
+          # of each changed block (the enclosing func in Go files).
+          git diff -U0 "$BASE_SHA"...HEAD -- 'datadog/tests/*_test.go' \
+            | grep -oE '^(\+func |@@ .* @@ func )TestAcc[A-Za-z0-9_]+' \
+            | grep -oE 'TestAcc[A-Za-z0-9_]+' | sort -u > tests.txt || true
+          cat tests.txt
+          if [ ! -s tests.txt ]; then
+            echo "::notice::The PR adds or changes no acceptance test. Nothing to record."
+            echo "regex=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "regex=^($(paste -sd'|' tests.txt))\$" >> "$GITHUB_OUTPUT"
+      - name: Mint Datadog credentials
+        if: steps.tests.outputs.regex != ''
+        id: dd-sts
+        uses: DataDog/dd-sts-action@7d2d231c02fd54a3da912e582ff87cb995d1fd30 # v1.0.4
+        with:
+          policy: terraform-provider-datadog
+      - name: Install Go
+        if: steps.tests.outputs.regex != ''
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Install terraform
+        if: steps.tests.outputs.regex != ''
+        run: |
+          set -euo pipefail
+          VERSION="${{ env.TERRAFORM_VERSION }}"
+          ZIP="terraform_${VERSION}_linux_amd64.zip"
+          mkdir -p ~/.cache/terraform
+          cd ~/.cache/terraform
+          wget -q "https://releases.hashicorp.com/terraform/${VERSION}/${ZIP}" -O "${ZIP}"
+          wget -q "https://releases.hashicorp.com/terraform/${VERSION}/terraform_${VERSION}_SHA256SUMS" -O SHA256SUMS
+          grep "  ${ZIP}\$" SHA256SUMS | sha256sum -c -
+          unzip -o "${ZIP}"
+      - name: Record cassettes
+        if: steps.tests.outputs.regex != ''
+        run: go test ./datadog/tests/ -v -timeout 60m -run "${{ steps.tests.outputs.regex }}"
+        env:
+          RECORD: "true"
+          TF_ACC: "1"
+          DD_TEST_CLIENT_API_KEY: ${{ steps.dd-sts.outputs.api_key }}
+          DD_TEST_CLIENT_APP_KEY: ${{ steps.dd-sts.outputs.app_key }}
+          DD_HTTP_CLIENT_RETRY_ENABLED: "true"
+          TF_ACC_TERRAFORM_PATH: "/home/runner/.cache/terraform/terraform"
+          TF_ACC_TEMP_DIR: "/tmp"
+      - name: Replay the new cassettes
+        if: steps.tests.outputs.regex != ''
+        run: go test ./datadog/tests/ -v -timeout 30m -run "${{ steps.tests.outputs.regex }}"
+        env:
+          RECORD: "false"
+          TF_ACC: "1"
+          TF_ACC_TERRAFORM_PATH: "/home/runner/.cache/terraform/terraform"
+          TF_ACC_TEMP_DIR: "/tmp"
+      - name: Check only cassettes changed
+        if: steps.tests.outputs.regex != ''
+        id: changes
+        run: |
+          git status --porcelain
+          if git status --porcelain | grep -v -E '^.. datadog/tests/cassettes/'; then
+            echo "::error::Recording changed files outside datadog/tests/cassettes/."
+            exit 1
+          fi
+          if [ -n "$(git status --porcelain)" ]; then echo "push=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Get a write token
+        id: token
+        uses: DataDog/dd-octo-sts-action@96a25462dbcb10ebf0bfd6e2ccc917d2ab235b9a # v1.0.4
+        with:
+          scope: DataDog/terraform-provider-datadog
+          policy: self.dashboard-terraform-sync.record
+          pool_name: dd-api-reliability
+      # A push made with this token, unlike GITHUB_TOKEN, starts the PR's
+      # checks again, so the replay CI runs on the new cassettes.
+      - name: Commit and push the cassettes
+        if: steps.changes.outputs.push == 'true'
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set -euo pipefail
+          git add -- datadog/tests/cassettes
+          git -c user.name="dashboard-sync" -c user.email="dashboard-sync@users.noreply.github.com" \
+            commit -m "Record cassettes for $(wc -l < tests.txt) test(s)"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${BRANCH}"
+      - name: Remove the label
+        if: always() && steps.token.outputs.token != ''
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --remove-label ci/record-cassettes
