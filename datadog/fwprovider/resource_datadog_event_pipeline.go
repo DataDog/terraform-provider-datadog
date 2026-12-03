@@ -66,8 +66,14 @@ func (r *eventPipelineResource) Metadata(_ context.Context, _ resource.MetadataR
 func (r *eventPipelineResource) Schema(_ context.Context, _ resource.SchemaRequest, response *resource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		Description: "Provides a Datadog event pipeline resource, which processes events that match its filter with an ordered list of processors. " +
-			"Requires an application key with the `events_write_pipelines` and `events_write_processors` scopes. " +
-			"VRL processors and nested pipelines are not supported.",
+			"Creating or updating a pipeline requires an application key with the `events_write_pipelines` and `events_write_processors` scopes; deleting one requires `events_write_pipelines`. " +
+			"Supported processor types: grok parser, attribute remapper, category processor, aggregation key processor, arithmetic processor, date remapper, " +
+			"lookup processor (manual table or reference table), service remapper, status remapper and string builder processor. " +
+			"VRL processors and nested pipelines are not supported in this version. " +
+			"Datadog-managed integration pipelines are read-only and can't be managed with this resource. " +
+			"All of an organization's event pipelines are stored together, so the provider sends event pipeline and pipeline order writes one at a time; " +
+			"applies with many pipelines take longer than with other resources, but don't conflict with each other. " +
+			"In grok rules and string builder templates, write `%{` as `%%{` in HCL, since `%{` starts a Terraform template directive.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Description: "The ID of the event pipeline.",
