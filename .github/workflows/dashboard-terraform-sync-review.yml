@@ -163,6 +163,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
         run: |
+          # verdict/ is missing when the review job failed, for example
+          # without ANTHROPIC_API_KEY; the diagram is still posted.
+          mkdir -p verdict
           [ -f verdict/review.json ] || echo '{"label":"needs-review","summary":"The review did not run."}' > verdict/review.json
           label=$(jq -r '.label' verdict/review.json)
           notes=""
