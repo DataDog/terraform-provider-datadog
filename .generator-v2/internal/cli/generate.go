@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -132,6 +133,7 @@ func newGenerateCmd(flags *globalFlags) *cobra.Command {
 
 				var registrations []emit.GeneratedRegistration
 				var resourceRegistrations []emit.GeneratedRegistration
+				var codeownersArtifacts []emit.CodeownersArtifact
 				for _, op := range spec.Operations {
 					if op.Tracking == nil {
 						runReport.SkippedOperations = append(runReport.SkippedOperations, model.SkippedOperation{
@@ -169,6 +171,10 @@ func newGenerateCmd(flags *globalFlags) *cobra.Command {
 						runReport.Artifacts = append(runReport.Artifacts, entry)
 						if reg != nil {
 							resourceRegistrations = append(resourceRegistrations, *reg)
+							codeownersArtifacts = append(codeownersArtifacts, emit.CodeownersArtifact{
+								Name: op.Tracking.ArtifactName,
+								Kind: op.Tracking.ArtifactKind,
+							})
 						}
 						continue
 					}
@@ -185,6 +191,10 @@ func newGenerateCmd(flags *globalFlags) *cobra.Command {
 					}
 					if reg != nil {
 						registrations = append(registrations, *reg)
+						codeownersArtifacts = append(codeownersArtifacts, emit.CodeownersArtifact{
+							Name: op.Tracking.ArtifactName,
+							Kind: op.Tracking.ArtifactKind,
+						})
 					}
 				}
 
@@ -204,6 +214,11 @@ func newGenerateCmd(flags *globalFlags) *cobra.Command {
 					unstableChanged, deferredErr = wireUnstableOperations(
 						outputRoot, check, slices.Concat(registrations, resourceRegistrations))
 					wiringChanged = wiringChanged || unstableChanged
+				}
+				if deferredErr == nil {
+					var codeownersChanged bool
+					codeownersChanged, deferredErr = wireCodeowners(outputRoot, codeownersArtifacts, check)
+					wiringChanged = wiringChanged || codeownersChanged
 				}
 
 				// Retire generated data sources whose annotation is gone. Runs after
@@ -396,7 +411,7 @@ func generateResourceArtifact(op *model.Operation, outputRoot string, check bool
 	}
 	bindingDiagnostics, err := bindOperations(roleOps, sdkBindings)
 	if err != nil {
-		return failEntry(entry, err), nil
+		return failEntry(entry, explicitIDBindingError(op, err)), nil
 	}
 	entry.Diagnostics = append(entry.Diagnostics, bindingDiagnostics...)
 
@@ -437,6 +452,28 @@ func generateResourceArtifact(op *model.Operation, outputRoot string, check bool
 	}
 	entry.Diagnostics = append(entry.Diagnostics, unstableOperationDiagnostics(artifact)...)
 	return entry, reg
+}
+
+// explicitIDBindingError supplies lifecycle context when the selected path
+// parameter fails SDK derivation before the model can validate its ID binding.
+// Errors on other parameters retain their original, independent meaning.
+func explicitIDBindingError(op *model.Operation, err error) error {
+	var parameterErr *sdkbinding.ParameterError
+	if op.Tracking.IdParameter == "" || !errors.As(err, &parameterErr) ||
+		parameterErr.Location != "path" || parameterErr.Parameter != op.Tracking.IdParameter {
+		return err
+	}
+	for _, role := range []model.GroupRole{model.GroupRoleCreate, model.GroupRoleRead, model.GroupRoleUpdate, model.GroupRoleDelete} {
+		endpoint := op.ResolvedGroup.Op(role)
+		if endpoint != nil && endpoint.OperationId == parameterErr.OperationId {
+			return &model.IDParameterError{
+				Artifact: op.Tracking.ArtifactName, Role: role,
+				OperationId: endpoint.OperationId, Parameter: parameterErr.Parameter,
+				Reason: "cannot derive SDK binding for the selected path parameter: " + parameterErr.Cause.Error(),
+			}
+		}
+	}
+	return err
 }
 
 // bindOperations resolves the SDK bindings for each operation in ops and
@@ -697,6 +734,20 @@ func warnUnknownTags(cmd *cobra.Command, ops []*model.Operation, tags map[string
 
 // parseInclude converts the --include value into a name set. A nil map means
 // "include all".
+
+func wireCodeowners(outputRoot string, artifacts []emit.CodeownersArtifact, check bool) (bool, error) {
+	if len(artifacts) == 0 {
+		return false, nil
+	}
+	path := filepath.Join(outputRoot, "..", "..", ".github", "CODEOWNERS")
+	if _, err := os.Stat(path); errors.Is(err, os.ErrNotExist) {
+		return false, nil
+	} else if err != nil {
+		return false, err
+	}
+	status, err := emit.SyncCodeowners(path, artifacts, check)
+	return wouldChange(status), err
+}
 
 func parseInclude(s string) map[string]bool {
 	if s == "" {
