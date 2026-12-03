@@ -19,10 +19,19 @@ one session per PR and names the PR in the session's prompt, for example
    `.github/dashboard-sync/prompts/design-choice.md` for its one gap, with
    `/tmp/gaps.json` as the gap report. Download the spec it names to
    `/tmp/openapi.yaml` first. Write your summary to `/tmp/design-summary.md`.
-4. If the PR's kind is `script`, add a unit test in `datadog/dashboardmapping/`
-   that builds and flattens a config using each field the script added
-   (DTF-006). One table-driven test for the PR is enough. A person records the
-   cassettes.
+4. If the PR's kind is `script`, add tests for each field the script added
+   (DTF-006):
+   - A unit test in `datadog/dashboardmapping/` that builds and flattens a
+     config using the field. One table-driven test for the PR is enough.
+   - An acceptance test that sets the field. Add it to the widget's existing
+     test in `datadog/tests/`, for example the config and asserts behind
+     `TestAccDatadogDashboardScatterplot`, or add a new `TestAcc` function
+     next to it when the widget has none. Set a value that isn't the default,
+     and add an assert for it.
+
+   Don't record cassettes: you have no test-org keys. The
+   `ci/record-cassettes` label records them in CI after the PR opens. Until
+   then, the changed acceptance test fails in replay, which is expected.
 5. Run `go build ./...`, `go test ./datadog/dashboardmapping/...` and
    `make docs`. Fix failures in this run's changes only.
 6. Commit, and set the PR title and labels:
