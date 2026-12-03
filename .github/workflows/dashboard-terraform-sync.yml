@@ -25,247 +25,249 @@ name: Dashboard spec sync
 # prompt-injected Claude could read anything that reaches it.
 
 on:
-  schedule:
-    - cron: "0 7 * * 1-5"
-  workflow_dispatch:
-    inputs:
-      spec_ref:
-        description: "datadog-api-client-go branch or commit to read the spec from"
-        default: master
+    schedule:
+        - cron: "0 7 * * 1-5"
+    workflow_dispatch:
+        inputs:
+            spec_ref:
+                description: "datadog-api-client-go branch or commit to read the spec from"
+                default: master
 
 permissions:
-  contents: read
+    contents: read
 
 concurrency:
-  group: dashboard-terraform-sync
-  cancel-in-progress: false
-
-env:
-  SPEC_URL: https://raw.githubusercontent.com/DataDog/datadog-api-client-go/${{ inputs.spec_ref || 'master' }}/.generator/schemas/v1/openapi.yaml
+    group: dashboard-terraform-sync
+    cancel-in-progress: false
 
 jobs:
-  find:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      prs: ${{ steps.plan.outputs.prs }}
-      count: ${{ steps.plan.outputs.count }}
-      design: ${{ steps.plan.outputs.design }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
-        with:
-          go-version-file: go.mod
-          cache: true
-      - name: Find gaps and list the PRs to open
-        id: plan
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p out
-          curl -sSfL "$SPEC_URL" -o out/openapi.yaml
-          go run ./scripts/dashboard-terraform-sync -spec out/openapi.yaml -json out/gaps.json -report out/report.md
-          # Skip PRs that are already open. Keep every widget PR, and the
-          # first design PR: one gap that needs a design choice per run.
-          gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 500 --json headRefName \
-            --jq '[.[].headRefName]' > out/open-branches.json
-          jq -c --slurpfile open out/open-branches.json '
-            [.prs[] | select(.branch | IN($open[0][]) | not)]
-            | map(select(.kind == "script")) + (map(select(.kind == "design")) | .[:1])' \
-            out/gaps.json > out/plan.json
-          {
-            echo "prs=$(cat out/plan.json)"
-            echo "count=$(jq length out/plan.json)"
-            echo "design=$(jq -r 'map(select(.kind == "design"))[0].id // ""' out/plan.json)"
-          } >> "$GITHUB_OUTPUT"
-          {
-            cat out/report.md
-            echo "### This run opens"
-            echo
-            jq -r '.[] | "- `\(.branch)`: \(.title)"' out/plan.json
-          } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: find
-          path: out/
+    find:
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            pull-requests: read
+        outputs:
+            prs: ${{ steps.plan.outputs.prs }}
+            count: ${{ steps.plan.outputs.count }}
+            design: ${{ steps.plan.outputs.design }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+              with:
+                  go-version-file: go.mod
+                  cache: true
+            - name: Find gaps and list the PRs to open
+              id: plan
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  SPEC_REF: ${{ inputs.spec_ref || 'master' }}
+              run: |
+                  set -euo pipefail
+                  mkdir -p out
+                  gh api "repos/DataDog/datadog-api-client-go/commits/$SPEC_REF" > out/spec-source.json
+                  CLIENT_SHA=$(jq -er '.sha' out/spec-source.json)
+                  curl -sSfL "https://raw.githubusercontent.com/DataDog/datadog-api-client-go/$CLIENT_SHA/.generator/schemas/v1/openapi.yaml" -o out/openapi.yaml
+                  go run ./scripts/dashboard-terraform-sync -spec out/openapi.yaml -json out/gaps.json -report out/report.md
+                  # Skip PRs that are already open. Keep every widget PR, and the
+                  # first design PR: one gap that needs a design choice per run.
+                  gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 500 --json headRefName \
+                    --jq '[.[].headRefName]' > out/open-branches.json
+                  jq -c --slurpfile open out/open-branches.json '
+                    [.prs[] | select(.branch | IN($open[0][]) | not)]
+                    | map(select(.kind == "script")) + (map(select(.kind == "design")) | .[:1])' \
+                    out/gaps.json > out/plan.json
+                  {
+                    echo "prs=$(cat out/plan.json)"
+                    echo "count=$(jq length out/plan.json)"
+                    echo "design=$(jq -r 'map(select(.kind == "design"))[0].id // ""' out/plan.json)"
+                  } >> "$GITHUB_OUTPUT"
+                  {
+                    cat out/report.md
+                    echo "### This run opens"
+                    echo
+                    jq -r '.[] | "- `\(.branch)`: \(.title)"' out/plan.json
+                  } >> "$GITHUB_STEP_SUMMARY"
+            - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+              with:
+                  name: find
+                  path: out/
 
-  design:
-    needs: find
-    if: needs.find.outputs.design != ''
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
-        with:
-          go-version-file: go.mod
-          cache: true
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: find
-          path: out
-      - name: Narrow the gap report to the chosen gap
-        env:
-          PR_ID: ${{ needs.find.outputs.design }}
-        run: go run ./scripts/dashboard-terraform-sync -spec out/openapi.yaml -pr "$PR_ID" -json out/design-gap.json -report out/design-report.md
-      - name: Claude handles the design-choice gap
-        uses: anthropics/claude-code-action@61a9c274fa7110a66dfafc1bbbced03833eb25fe # v1.0.269
-        env:
-          # Keep the API key out of the commands Claude runs.
-          CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
-        with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          github_token: ${{ github.token }}
-          # Turns on the action's subprocess sandbox. Not a real user login.
-          allowed_non_write_users: "__force_sandbox_dummy__"
-          claude_args: |
-            --model claude-opus-5-5
-            --max-turns 80
-            --tools "Read,Glob,Grep,Edit,Write,Bash"
-            --allowedTools "Read,Glob,Grep,Edit,Write,Bash(go build:*),Bash(go test:*),Bash(gofmt:*)"
-            --permission-mode dontAsk
-          prompt: |
-            Follow .github/dashboard-terraform-sync/prompts/design-choice.md.
-            The gap report is out/design-gap.json and the spec is out/openapi.yaml.
-            Write your summary for the PR description to out/design-summary.md.
-      - name: Save the patch
-        run: |
-          mkdir -p design
-          git add -A -- . ':(exclude)out' ':(exclude)design'
-          git diff --cached > design/design.patch
-          cp out/design-report.md design/report.md
-          if [ -f out/design-summary.md ]; then
-            { echo; echo '### Design choices (Claude)'; echo; cat out/design-summary.md; } >> design/report.md
-          fi
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: design
-          path: design/
+    design:
+        needs: find
+        if: needs.find.outputs.design != ''
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+              with:
+                  go-version-file: go.mod
+                  cache: true
+            - uses: hashicorp/setup-terraform@633666f66e0061ca3b725c73b2ec20cd13a8fdd1
+              with:
+                  terraform_version: "1.13.1"
+                  terraform_wrapper: false
+            - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+              with:
+                  name: find
+                  path: out
+            - name: Narrow the gap report to the chosen gap
+              env:
+                  PR_ID: ${{ needs.find.outputs.design }}
+              run: go run ./scripts/dashboard-terraform-sync -spec out/openapi.yaml -pr "$PR_ID" -json out/design-gap.json -report out/design-report.md
+            - name: Prepare the updated sync skill
+              id: skill
+              run: >-
+                  python3 scripts/dashboard-terraform-sync/skill_handoff.py prepare --spec out/openapi.yaml --gap-report out/design-gap.json --source out/spec-source.json --out out/skill
 
-  verify:
-    needs: [find, design]
-    # Runs even when the design job fails, so widget PRs don't wait on Claude.
-    if: ${{ !cancelled() && needs.find.result == 'success' && needs.find.outputs.count != '0' }}
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      max-parallel: 4
-      matrix:
-        pr: ${{ fromJSON(needs.find.outputs.prs) }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
-        with:
-          go-version-file: go.mod
-          cache: true
-      - uses: hashicorp/setup-terraform@633666f66e0061ca3b725c73b2ec20cd13a8fdd1
-        with:
-          terraform_version: "1.13.1"
-          terraform_wrapper: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: find
-          path: out
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        if: matrix.pr.kind == 'design'
-        with:
-          name: design
-          path: design
-      - name: Make the changes
-        env:
-          PR_ID: ${{ matrix.pr.id }}
-          PR_KIND: ${{ matrix.pr.kind }}
-        run: |
-          mkdir -p final
-          if [ "$PR_KIND" = design ]; then
-            if [ -s design/design.patch ]; then git apply design/design.patch; fi
-            cp design/report.md final/report.md
-          else
-            go run ./scripts/dashboard-terraform-sync -spec out/openapi.yaml -pr "$PR_ID" -apply -report final/report.md
-          fi
-      - name: Regenerate docs
-        run: make docs
-      - name: Test
-        run: |
-          go build ./...
-          go test ./datadog/dashboardmapping/...
-          go test ./datadog -run 'TestDashboardV2|TestPowerpackV2' -count=1
-      - name: Save the final patch
-        run: |
-          git add -A -- . ':(exclude)out' ':(exclude)design' ':(exclude)final'
-          git diff --cached > final/final.patch
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: final-${{ matrix.pr.id }}
-          path: final/
+            - name: Claude handles the design-choice gap
+              uses: anthropics/claude-code-action@61a9c274fa7110a66dfafc1bbbced03833eb25fe # v1.0.269
+              env:
+                  # Keep the API key out of the commands Claude runs.
+                  CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
+              with:
+                  anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+                  github_token: ${{ github.token }}
+                  # Turns on the action's subprocess sandbox. Not a real user login.
+                  allowed_non_write_users: "__force_sandbox_dummy__"
+                  claude_args: |
+                      --model claude-opus-5-5
+                      --max-turns 80
+                      --add-dir out/skill/runtime
+                      --tools "Skill,Read,Glob,Grep,Edit,Write,Bash"
+                      --allowedTools "Skill(dashboard-terraform-openapi-sync *),Read,Glob,Grep,Edit,Write,Bash(go build *),Bash(go vet *),Bash(gofmt *),Bash(make test *),Bash(make fmtcheck),Bash(make vet),Bash(make errcheck),Bash(make docs),Bash(make check-docs)"
+                      --permission-mode dontAsk
+                  prompt: ${{ steps.skill.outputs.prompt }}
+            - name: Collect the skill result and patch
+              run: python3 scripts/dashboard-terraform-sync/skill_handoff.py collect --out out/skill --destination design
+            - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+              with:
+                  name: design
+                  path: design/
 
-  open-pr:
-    needs: [find, verify]
-    # Runs for every PR. One whose verify job failed has no artifact and stops
-    # at the first check.
-    if: ${{ !cancelled() && needs.find.result == 'success' && needs.find.outputs.count != '0' }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write # dd-octo-sts
-    strategy:
-      fail-fast: false
-      matrix:
-        pr: ${{ fromJSON(needs.find.outputs.prs) }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        continue-on-error: true
-        with:
-          name: final-${{ matrix.pr.id }}
-          path: final
-      - name: Check there's a change
-        id: check
-        run: |
-          if [ -s final/final.patch ]; then echo "open=true" >> "$GITHUB_OUTPUT"; else echo "Nothing to open."; fi
-      - name: Check the patch only touches allowed paths
-        if: steps.check.outputs.open == 'true'
-        run: |
-          git apply --numstat final/final.patch | cut -f3 > files.txt
-          cat files.txt
-          if grep -v -E '^(datadog/dashboardmapping/|datadog/tests/|docs/resources/(dashboard|dashboard_v2|powerpack_v2)\.md$)' files.txt; then
-            echo "::error::The patch changes files outside the allowed paths."
-            exit 1
-          fi
-      - name: Get a write token
-        if: steps.check.outputs.open == 'true'
-        id: token
-        uses: DataDog/dd-octo-sts-action@96a25462dbcb10ebf0bfd6e2ccc917d2ab235b9a # v1.0.4
-        with:
-          scope: DataDog/terraform-provider-datadog
-          policy: self.dashboard-terraform-sync.open-pr
-          pool_name: dd-api-reliability
-      - name: Push the branch and open a draft PR
-        if: steps.check.outputs.open == 'true'
-        env:
-          GH_TOKEN: ${{ steps.token.outputs.token }}
-          BRANCH: ${{ matrix.pr.branch }}
-          TITLE: ${{ matrix.pr.title }}
-        run: |
-          git switch -c "$BRANCH"
-          git apply final/final.patch
-          git add -A -- datadog docs
-          git -c user.name="dashboard-terraform-sync" -c user.email="dashboard-terraform-sync@users.noreply.github.com" \
-            commit -m "$TITLE"
-          # find skipped branches with an open PR, so --force only replaces a
-          # branch whose PR was closed. If master requires signed commits,
-          # push through the GitHub API instead, so the app signs the commit.
-          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$BRANCH"
-          gh pr create --repo "$GITHUB_REPOSITORY" --draft --base master --head "$BRANCH" \
-            --title "$TITLE" --body-file final/report.md
+    verify:
+        needs: [find, design]
+        # Runs even when the design job fails, so widget PRs don't wait on Claude.
+        if: ${{ !cancelled() && needs.find.result == 'success' && needs.find.outputs.count != '0' }}
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            max-parallel: 4
+            matrix:
+                pr: ${{ fromJSON(needs.find.outputs.prs) }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+              with:
+                  go-version-file: go.mod
+                  cache: true
+            - uses: hashicorp/setup-terraform@633666f66e0061ca3b725c73b2ec20cd13a8fdd1
+              with:
+                  terraform_version: "1.13.1"
+                  terraform_wrapper: false
+            - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+              with:
+                  name: find
+                  path: out
+            - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+              if: matrix.pr.kind == 'design'
+              with:
+                  name: design
+                  path: design
+            - name: Make the changes
+              env:
+                  PR_ID: ${{ matrix.pr.id }}
+                  PR_KIND: ${{ matrix.pr.kind }}
+              run: |
+                  mkdir -p final
+                  if [ "$PR_KIND" = design ]; then
+                    test -s design/design.patch
+                    git apply design/design.patch
+                    cp design/report.md final/report.md
+                  else
+                    go run ./scripts/dashboard-terraform-sync -spec out/openapi.yaml -pr "$PR_ID" -apply -report final/report.md
+                  fi
+            - name: Regenerate docs
+              run: make docs
+            - name: Test
+              run: |
+                  go build ./...
+                  make test UNIT_PKGS=./datadog/dashboardmapping
+                  make test UNIT_PKGS=./datadog TESTARGS="-run 'TestDashboardV2|TestPowerpackV2' -count=1"
+            - name: Save the final patch
+              run: |
+                  git add -A -- . ':(exclude)out' ':(exclude)design' ':(exclude)final'
+                  git diff --cached > final/final.patch
+            - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+              with:
+                  name: final-${{ matrix.pr.id }}
+                  path: final/
+
+    open-pr:
+        needs: [find, verify]
+        # Runs for every PR. One whose verify job failed has no artifact and stops
+        # at the first check.
+        if: ${{ !cancelled() && needs.find.result == 'success' && needs.find.outputs.count != '0' }}
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            id-token: write # dd-octo-sts
+        strategy:
+            fail-fast: false
+            matrix:
+                pr: ${{ fromJSON(needs.find.outputs.prs) }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+              continue-on-error: true
+              with:
+                  name: final-${{ matrix.pr.id }}
+                  path: final
+            - name: Check there's a change
+              id: check
+              run: |
+                  if [ -s final/final.patch ]; then echo "open=true" >> "$GITHUB_OUTPUT"; else echo "Nothing to open."; fi
+            - name: Check the patch only touches allowed paths
+              if: steps.check.outputs.open == 'true'
+              run: |
+                  git apply --numstat final/final.patch | cut -f3 > files.txt
+                  cat files.txt
+                  if grep -v -E '^(datadog/dashboardmapping/|datadog/tests/|docs/resources/(dashboard|dashboard_v2|powerpack_v2)\.md$)' files.txt; then
+                    echo "::error::The patch changes files outside the allowed paths."
+                    exit 1
+                  fi
+            - name: Get a write token
+              if: steps.check.outputs.open == 'true'
+              id: token
+              uses: DataDog/dd-octo-sts-action@96a25462dbcb10ebf0bfd6e2ccc917d2ab235b9a # v1.0.4
+              with:
+                  scope: DataDog/terraform-provider-datadog
+                  policy: self.dashboard-terraform-sync.open-pr
+                  pool_name: dd-api-reliability
+            - name: Push the branch and open a draft PR
+              if: steps.check.outputs.open == 'true'
+              env:
+                  GH_TOKEN: ${{ steps.token.outputs.token }}
+                  BRANCH: ${{ matrix.pr.branch }}
+                  TITLE: ${{ matrix.pr.title }}
+              run: |
+                  git switch -c "$BRANCH"
+                  git apply final/final.patch
+                  git add -A -- datadog docs
+                  git -c user.name="dashboard-terraform-sync" -c user.email="dashboard-terraform-sync@users.noreply.github.com" \
+                    commit -m "$TITLE"
+                  # find skipped branches with an open PR, so --force only replaces a
+                  # branch whose PR was closed. If master requires signed commits,
+                  # push through the GitHub API instead, so the app signs the commit.
+                  git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$BRANCH"
+                  gh pr create --repo "$GITHUB_REPOSITORY" --draft --base master --head "$BRANCH" \
+                    --title "$TITLE" --body-file final/report.md

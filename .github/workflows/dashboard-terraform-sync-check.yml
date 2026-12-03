@@ -1,0 +1,60 @@
+name: Dashboard Terraform sync checks
+
+on:
+    pull_request:
+        paths:
+            - ".github/workflows/dashboard-terraform-sync*.yml"
+            - ".github/dashboard-terraform-sync/**"
+            - "scripts/dashboard-terraform-sync/**"
+            - "scripts/test_dashboard_sync_skill.py"
+            - "datadog/dashboardmapping/**"
+            - "go.mod"
+            - "go.sum"
+
+permissions:
+    contents: read
+
+concurrency:
+    group: dashboard-terraform-sync-check-${{ github.event.pull_request.number }}
+    cancel-in-progress: true
+
+jobs:
+    detector:
+        name: Detector and skill handoff
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+              with:
+                  go-version-file: go.mod
+                  cache: true
+            - name: Test the detector
+              run: make test UNIT_PKGS=./scripts/dashboard-terraform-sync
+            - name: Test the skill handoff with synthetic fixtures
+              run: python3 -m unittest discover -s scripts -p 'test_dashboard_sync_skill.py' -v
+            - name: Compare with the pinned public spec
+              env:
+                  CLIENT_SHA: 4adb1143224a14be48241d2481d29e07f4d6def8
+              run: |
+                  set -euo pipefail
+                  mkdir -p out
+                  curl --fail --silent --show-error --location --retry 3 \
+                    "https://raw.githubusercontent.com/DataDog/datadog-api-client-go/$CLIENT_SHA/.generator/schemas/v1/openapi.yaml" \
+                    --output out/openapi.yaml
+                  go run ./scripts/dashboard-terraform-sync \
+                    -spec out/openapi.yaml -json out/gaps.json -report out/report.md
+                  printf 'Public client commit: `%s`\n\n' "$CLIENT_SHA" >> "$GITHUB_STEP_SUMMARY"
+                  cat out/report.md >> "$GITHUB_STEP_SUMMARY"
+                  git diff --exit-code
+            - name: Upload the detector report
+              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+              with:
+                  name: dashboard-terraform-sync-report
+                  path: |
+                      out/gaps.json
+                      out/report.md
+                  if-no-files-found: error
+                  retention-days: 7
