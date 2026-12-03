@@ -223,7 +223,7 @@ jobs:
           fi
           if [ -z "$(git status --porcelain)" ]; then echo "No cassette changed."; exit 0; fi
           git add -- datadog/tests/cassettes
-          git -c user.name="dashboard-sync" -c user.email="dashboard-sync@users.noreply.github.com" \
+          git -c user.name="dashboard-terraform-sync" -c user.email="dashboard-terraform-sync@users.noreply.github.com" \
             commit -m "Record cassettes for $(wc -l < /tmp/tests.txt) test(s)"
           # A GITHUB_TOKEN push doesn't start the PR's checks again: re-run them by hand.
           git push origin "HEAD:${BRANCH}"
