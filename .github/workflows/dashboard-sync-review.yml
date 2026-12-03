@@ -1,15 +1,20 @@
 name: Dashboard sync review
 
-# Reviews dashboard sync PRs: branches named dashboard-sync/*, or PRs labeled
-# dashboard-sync, that change datadog/dashboardmapping/. Proof of concept; see
-# .github/dashboard-sync/README.md.
+# Reviews dashboard sync PRs that change datadog/dashboardmapping/: branches
+# named dashboard-sync/* (option A) or dd/dashboard-sync/* (option B), or PRs
+# labeled dashboard-sync. Proof of concept; see .github/dashboard-sync/README.md.
+#
+# GitHub runs this file from the PR's base branch, so it also covers PRs into a
+# branch that has it, before it reaches master.
 #
 # Security model. Treat the PR's files and diff as untrusted input.
-#   facts   No AI, no secrets. Lists the changed files and flags risky ones.
+#   facts   No AI, no secrets. Lists the changed files, flags risky ones and
+#           diffs the Terraform schema.
 #   review  Claude with read-only tools (Read, Glob, Grep) and the Anthropic
 #           key only. Its only output is a JSON verdict.
-#   post    Never runs Claude. Posts one comment and sets the label with the
-#           workflow GITHUB_TOKEN. Scripted checks can only make the label
+#   post    Never runs Claude. With the workflow GITHUB_TOKEN, writes the
+#           schema diagram at the top of the PR description, posts one comment
+#           and sets the label. Scripted checks can only make the label
 #           stricter, never looser.
 
 on:
@@ -30,6 +35,7 @@ jobs:
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository &&
       (startsWith(github.head_ref, 'dashboard-sync/') ||
+       startsWith(github.head_ref, 'dd/dashboard-sync/') ||
        contains(github.event.pull_request.labels.*.name, 'dashboard-sync'))
     runs-on: ubuntu-latest
     steps:
@@ -152,7 +158,7 @@ jobs:
         with:
           name: verdict
           path: verdict
-      - name: Post the comment and set the label
+      - name: Write the diagram, post the comment and set the label
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
@@ -180,15 +186,31 @@ jobs:
             echo '<!-- dashboard-sync-review -->'
             echo "## Dashboard sync review: \`ai-review/$label\`"
             echo
-            # The schema diagram goes first, so reviewers see what Terraform
-            # users will notice before the agent's notes.
-            if [ -f facts/schema-diff.md ]; then cat facts/schema-diff.md; echo; fi
+            if [ -f facts/schema-diff.md ]; then
+              echo "The Terraform schema diagram is at the top of the PR description."
+              echo
+            fi
             printf '%s' "$notes"
             echo
             jq -r '.summary // ""' verdict/review.json
             echo
             jq -r '(.reasons // [])[] | "- **\(.rule // "check")** `\(.where // "")`: \(.why // "")"' verdict/review.json
           } | sed -e 's/@/@\xe2\x80\x8b/g' > comment.md   # neutralize @mentions
+          # The schema diagram goes at the top of the PR description, so
+          # reviewers see what Terraform users will notice first. Each run
+          # replaces the diagram from the run before.
+          if [ -f facts/schema-diff.md ]; then
+            {
+              echo '<!-- dashboard-sync-diagram:start -->'
+              cat facts/schema-diff.md
+              echo '<!-- dashboard-sync-diagram:end -->'
+            } | sed -e 's/@/@\xe2\x80\x8b/g' > diagram.md
+            gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json body --jq '.body // ""' \
+              | sed -e '/<!-- dashboard-sync-diagram:start -->/,/<!-- dashboard-sync-diagram:end -->/d' \
+              | sed -e '/./,$!d' > rest.md   # drop the blank lines the old diagram left
+            { cat diagram.md; echo; cat rest.md; } > body.md
+            gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --body-file body.md
+          fi
           existing=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
             --jq '[.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- dashboard-sync-review -->")))] | last | .id // empty')
           if [ -n "$existing" ]; then
