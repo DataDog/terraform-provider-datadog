@@ -72,6 +72,65 @@ func SDKEnumFromValueConstructor(goType string) (string, bool) {
 	return "New" + goType + "FromValue", true
 }
 
+// IsSDKStringEnum reports whether goType is a named SDK enum whose validating
+// constructor takes a plain string, so it can receive Terraform's string id
+// unchanged. An enum over another scalar, or over a formatted string the SDK
+// spells as uuid.UUID or time.Time, has a constructor taking that type instead.
+func IsSDKStringEnum(goType string, s *Schema) bool {
+	if s == nil || len(s.Enum) == 0 || !IsBareSDKTypeName(goType) {
+		return false
+	}
+	scalar, ok := SDKScalarGoType(s)
+	return ok && scalar == "string"
+}
+
+// IDConversion says how an SDK argument of one Go type is recovered from
+// Terraform's id, which is always a string. SDKIDConversion is the only table of
+// supported types: the model reads it to accept an id binding and the emitter
+// reads it to spell the conversion, so the two cannot disagree.
+type IDConversion struct {
+	// Parse is the parse call as a format string over the id's string
+	// expression, e.g. "uuid.Parse(%s)". Empty means either the string is used
+	// as is or, with EnumConstructor set, the constructor recovers the value.
+	Parse string
+	// Cast wraps the parsed value in a conversion to the Go type, for types
+	// narrower than what strconv returns.
+	Cast bool
+	// EnumConstructor names the SDK's validating constructor for a string enum,
+	// unqualified; the emitter adds the SDK package. It returns a pointer.
+	EnumConstructor string
+}
+
+// SDKIDConversion returns the conversion from Terraform's string id to an SDK
+// argument of goType. stringEnum is IsSDKStringEnum for that argument. The
+// second result is false for a type the generator cannot bind to the id.
+func SDKIDConversion(goType string, stringEnum bool) (IDConversion, bool) {
+	switch goType {
+	case "string":
+		return IDConversion{}, true
+	case "uuid.UUID":
+		return IDConversion{Parse: "uuid.Parse(%s)"}, true
+	case "int64":
+		return IDConversion{Parse: "strconv.ParseInt(%s, 10, 64)"}, true
+	// Narrower types parse at their own bit size, so an out-of-range id fails
+	// with a range error instead of wrapping onto a different resource.
+	case "int":
+		return IDConversion{Parse: "strconv.ParseInt(%s, 10, 0)", Cast: true}, true
+	case "int32":
+		return IDConversion{Parse: "strconv.ParseInt(%s, 10, 32)", Cast: true}, true
+	case "float64":
+		return IDConversion{Parse: "strconv.ParseFloat(%s, 64)"}, true
+	case "float32":
+		return IDConversion{Parse: "strconv.ParseFloat(%s, 32)", Cast: true}, true
+	case "bool":
+		return IDConversion{Parse: "strconv.ParseBool(%s)"}, true
+	}
+	if constructor, ok := SDKEnumFromValueConstructor(goType); ok && stringEnum {
+		return IDConversion{EnumConstructor: constructor}, true
+	}
+	return IDConversion{}, false
+}
+
 // IsBareSDKTypeName reports whether goType names a component rather than being a
 // composite spelling. The punctuation set covers every composite the binder
 // produces: [] slice, * pointer, {} interface or struct literal, . qualifier.
