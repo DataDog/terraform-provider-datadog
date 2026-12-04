@@ -2,6 +2,7 @@ package parser
 
 import (
 	"errors"
+	"os"
 	"path/filepath"
 	"reflect"
 
@@ -1269,5 +1270,123 @@ var _ = Describe("NormalizeSchemas scalar defaults", func() {
 		Expect(got.HasDefault).To(BeTrue())
 		Expect(got.Default.Value).To(BeNil())
 		Expect(got.Default.Problem).To(ContainSubstring("want integer"))
+	})
+})
+
+var _ = Describe("x-terraform-clear-value", func() {
+	It("parses string, int, empty map, and empty array clear values", func() {
+		specYAML := `openapi: 3.0.3
+info:
+  title: ClearValue
+  version: 1.0.0
+tags:
+  - name: Items
+    x-datadog-tf-generator:
+      item:
+        datasource_singular:
+          group:
+            read: UpdateItem
+paths:
+  /items:
+    post:
+      tags:
+        - Items
+      operationId: UpdateItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                scope_id:
+                  type: string
+                  nullable: true
+                  x-terraform-clear-value: ""
+                quota:
+                  type: integer
+                  format: int64
+                  nullable: true
+                  x-terraform-clear-value: 0
+                tags:
+                  type: object
+                  nullable: true
+                  additionalProperties:
+                    type: string
+                  x-terraform-clear-value: {}
+                windows:
+                  type: array
+                  nullable: true
+                  items:
+                    type: string
+                  x-terraform-clear-value: []
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+`
+		path := filepath.Join(GinkgoT().TempDir(), "spec.yaml")
+		Expect(os.WriteFile(path, []byte(specYAML), 0o600)).To(Succeed())
+		spec, err := LoadSpec(path)
+		Expect(err).To(Succeed())
+		props := opByID(spec, "UpdateItem").RequestSchema.Properties
+		Expect(props["scope_id"].ClearValue).To(Equal(&model.ClearValueSpec{Kind: model.ClearValueString, String: ""}))
+		Expect(props["quota"].ClearValue).To(Equal(&model.ClearValueSpec{Kind: model.ClearValueInt, Int: 0}))
+		Expect(props["tags"].ClearValue).To(Equal(&model.ClearValueSpec{Kind: model.ClearValueEmptyMap}))
+		Expect(props["windows"].ClearValue).To(Equal(&model.ClearValueSpec{Kind: model.ClearValueEmptyArray}))
+	})
+
+	It("propagates x-terraform-clear-value from an allOf wrapper schema", func() {
+		specYAML := `openapi: 3.0.3
+info:
+  title: AllOfClear
+  version: 1.0.0
+tags:
+  - name: Items
+    x-datadog-tf-generator:
+      item:
+        datasource_singular:
+          group:
+            read: UpdateItem
+components:
+  schemas:
+    ScopeId:
+      type: string
+paths:
+  /items:
+    post:
+      tags:
+        - Items
+      operationId: UpdateItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                scope_id:
+                  allOf:
+                    - $ref: "#/components/schemas/ScopeId"
+                  x-terraform-clear-value: ""
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+`
+		path := filepath.Join(GinkgoT().TempDir(), "spec.yaml")
+		Expect(os.WriteFile(path, []byte(specYAML), 0o600)).To(Succeed())
+		spec, err := LoadSpec(path)
+		Expect(err).To(Succeed())
+		Expect(opByID(spec, "UpdateItem").RequestSchema.Properties["scope_id"].ClearValue).To(Equal(&model.ClearValueSpec{
+			Kind:   model.ClearValueString,
+			String: "",
+		}))
 	})
 })

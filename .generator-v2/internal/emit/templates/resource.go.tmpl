@@ -21,6 +21,9 @@ import (
 {{- if .UsesTime }}
 	"time"
 {{- end }}
+{{- if .UsesRegexp }}
+	"regexp"
+{{- end }}
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/{{ .SDKPackage }}"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -224,6 +227,13 @@ func (r *{{ .GoName }}Resource) Update(ctx context.Context, request resource.Upd
 {{- else }}
 	var state {{ .RootModel }}
 {{ template "decodePlan" . }}
+{{- if .Update.HasClearValues }}
+	var prior {{ .RootModel }}
+	response.Diagnostics.Append(request.State.Get(ctx, &prior)...)
+	if response.Diagnostics.HasError() {
+		return
+	}
+{{- end }}
 {{- if .CallerAssignedID }}
 	response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("id"), &state.ID)...)
 	if response.Diagnostics.HasError() {
@@ -432,7 +442,9 @@ response omitted from reaching final Create state. */}}
 {{- else }}
 	if {{ .NullCheck }} {
 {{ template "requestFieldBody" . }}
-	}
+	}{{- if .ClearExpr }} else if {{ .PriorCheck }} {
+		{{ .Target }}.Set{{ .GoField }}({{ .ClearExpr }})
+	}{{- end }}
 {{- end }}
 {{- end -}}
 
