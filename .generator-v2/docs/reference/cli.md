@@ -50,7 +50,7 @@ Generate Terraform artifacts from the OpenAPI spec.
 |---|---|---|---|
 | `--check` | `bool` | `false` | Read-only mode: exit 3 if any file would change |
 | `--docs-root` | `string` | `docs/data-sources` | Root directory for data-source docs pages (used when retiring) |
-| `--emit-tests` | `bool` | `false` | Also emit a generated acceptance-test scaffold for each data source |
+| `--emit-tests` | `bool` | `false` | **Currently disabled.** Accepted but inert: no acceptance-test scaffolds are generated |
 | `--examples-output-root` | `string` | `examples/data-sources` | Root directory for generated data-source examples |
 | `--hooks-root` | `string` | `datadog/fwprovider/hooks` | **Inert.** Accepted; hook discovery is not yet implemented. |
 | `--include` | `string` | _empty_ | Comma-separated artifact names to generate (empty = all) |
