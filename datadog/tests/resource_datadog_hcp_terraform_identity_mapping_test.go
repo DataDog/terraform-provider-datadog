@@ -93,7 +93,7 @@ resource "datadog_service_account" "test" {
   # The API requires a nonempty permission set contained in the caller's.
   roles = [data.datadog_role.read_only.id]
 }
-`, workspace+"@datadoghq.com")
+`, fmt.Sprintf("tf-hcp-wif-sa-%d@datadoghq.com", clockFromContext(ctx).Now().Unix()))
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
