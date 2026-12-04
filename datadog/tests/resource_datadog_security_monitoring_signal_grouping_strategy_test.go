@@ -29,11 +29,11 @@ func TestAccSecurityMonitoringSignalGroupingStrategy_Basic(t *testing.T) {
 		CheckDestroy:             testAccCheckSignalGroupingStrategyDestroy(providers.frameworkProvider),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccSignalGroupingStrategyConfig(name, "first"),
+				Config: testAccSignalGroupingStrategyConfig(name, " first "),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr(resourceName, "name", name),
-					resource.TestCheckResourceAttr(resourceName, "description", "first"),
-					resource.TestCheckResourceAttr(resourceName, "spec.related_lookback", "86400"),
+					resource.TestCheckResourceAttr(resourceName, "description", " first "),
+					resource.TestCheckResourceAttrSet(resourceName, "spec.related_lookback"),
 					resource.TestCheckResourceAttr(resourceName, "spec.key_parts.#", "2"),
 					resource.TestCheckResourceAttrSet(resourceName, "version"),
 				),
@@ -95,6 +95,13 @@ func TestAccSecurityMonitoringSignalGroupingStrategyConfiguration_Basic(t *testi
 				),
 			},
 			{
+				Config: testAccSignalGroupingStrategyConfigurationConfig(21600),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate)},
+				},
+				Check: resource.TestCheckResourceAttr(resourceName, "values", `{"lookback":21600}`),
+			},
+			{
 				Config:      testAccSignalGroupingStrategyConfigurationConfig(1234),
 				ExpectError: regexp.MustCompile(`400 Bad Request`),
 			},
@@ -110,7 +117,6 @@ resource "datadog_security_monitoring_signal_grouping_strategy" "test" {
   spec = {
     triggering_query = "@workflow.rule.type:log_detection"
     related_query    = "*"
-    related_lookback = 86400
     condition        = "user AND ip"
     key_parts = [
       { name = "user", source_attributes = ["@usr.id"] },
