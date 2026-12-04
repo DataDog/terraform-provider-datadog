@@ -70,6 +70,7 @@ type DataSourceView struct {
 	// Validators (e.g. a collection validator's ValueStringsAre(OneOf(...))).
 	UsesValidators       bool
 	UsesStringValidators bool
+	UsesCustomValidators bool
 	ValidatorPackages    []string
 
 	// ByID and Searchable select how a singular data source resolves its one
@@ -622,6 +623,7 @@ type ResourceView struct {
 	UsesFmt              bool
 	UsesValidators       bool
 	UsesStringValidators bool
+	UsesCustomValidators bool
 	UsesObjectValidators bool
 	// ValidatorPackages are the collection validator subpackages an element
 	// enum's ValueStringsAre needs, e.g. ["listvalidator", "setvalidator"].

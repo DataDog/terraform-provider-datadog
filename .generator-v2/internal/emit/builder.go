@@ -396,8 +396,9 @@ func BuildDataSourceView(a *model.Artifact) (DataSourceView, error) {
 		UsesUUID:             readUUID || searchUUID || filterUUID,
 		UsesStrconv:          readStrconv || searchStrconv || filterStrconv || b.stateUsesStrconv,
 		UsesTime:             b.stateUsesTime,
-		UsesValidators:       b.usesStringValidators || b.usesObjectValidators,
+		UsesValidators:       b.usesStringValidators || b.usesObjectValidators || b.usesCustomValidators,
 		UsesStringValidators: b.usesStringValidators,
+		UsesCustomValidators: b.usesCustomValidators,
 		ValidatorPackages:    sortedKeys(b.validatorPkgs),
 		ByID:        byID,
 		Searchable:  searchable,
@@ -796,6 +797,9 @@ type dataSourceBuilder struct {
 	// usesStringValidators records that some scalar attribute rendered a string
 	// validator, for the template's import block.
 	usesStringValidators bool
+	// usesCustomValidators records that an attribute rendered a validator from
+	// datadog/internal/validators, for the template's import block.
+	usesCustomValidators bool
 	// validatorPkgs records the collection validator subpackages
 	// (listvalidator, setvalidator, mapvalidator) an element enum's
 	// ValueStringsAre needs; the inner OneOf still records stringvalidator.
@@ -867,17 +871,21 @@ func (b *dataSourceBuilder) validatorViews(a *model.Attribute) (names []string, 
 	}
 	names = make([]string, len(a.Validators))
 	for i, v := range a.Validators {
-		names[i] = v.Name + "(" + strings.Join(v.Args, ", ") + ")"
+		call := v.Name + "(" + strings.Join(v.Args, ", ") + ")"
+		names[i] = call
 		if pkg, _, _ := strings.Cut(v.Name, "."); pkg != "stringvalidator" {
 			if b.validatorPkgs == nil {
 				b.validatorPkgs = make(map[string]struct{})
 			}
 			b.validatorPkgs[pkg] = struct{}{}
 		}
+		if strings.Contains(call, "stringvalidator.") {
+			b.usesStringValidators = true
+		}
+		if strings.Contains(call, "validators.") {
+			b.usesCustomValidators = true
+		}
 	}
-	// Every validator is either a string one or a collection's
-	// ValueStringsAre(stringvalidator.OneOf(...)), so both import it.
-	b.usesStringValidators = true
 	return names, model.FrameworkTypeName(a.GoType)
 }
 
@@ -2180,8 +2188,9 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 		// request-only union never reaches oneOfRenders, since the state walk
 		// filters by response, hence the second term.
 		UsesFmt:                 len(b.oneOfRenders) > 0 || requestImps.fmt,
-		UsesValidators:          b.usesStringValidators || b.usesObjectValidators,
+		UsesValidators:          b.usesStringValidators || b.usesObjectValidators || b.usesCustomValidators,
 		UsesStringValidators:    b.usesStringValidators,
+		UsesCustomValidators:    b.usesCustomValidators,
 		UsesObjectValidators:    b.usesObjectValidators,
 		UsesPlanModifiers:       len(planModifierPkgs) > 0 || b.usesCustomPlanModifiers,
 		UsesCustomPlanModifiers: b.usesCustomPlanModifiers,

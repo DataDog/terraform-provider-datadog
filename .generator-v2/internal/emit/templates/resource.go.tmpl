@@ -61,6 +61,9 @@ import (
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/planmodifiers"
 {{- end }}
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/utils"
+{{- if .UsesCustomValidators }}
+	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/validators"
+{{- end }}
 )
 
 var (
