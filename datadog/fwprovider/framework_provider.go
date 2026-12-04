@@ -133,6 +133,8 @@ var Resources = []func() resource.Resource{
 	NewUserRoleResource,
 	NewSecurityMonitoringSuppressionResource,
 	NewSecurityMonitoringCriticalAssetResource,
+	NewSecurityMonitoringSignalGroupingStrategyResource,
+	NewSecurityMonitoringSignalGroupingStrategyConfigurationResource,
 	NewServiceAccountResource,
 	NewWebhookResource,
 	NewWebhookCustomVariableResource,
@@ -828,6 +830,13 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 	ddClientConfig.SetUnstableOperationEnabled("v2.GetOpenAPI", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteOpenAPI", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.ListAWSLogsServices", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.CreateSignalGroupingStrategy", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.GetSignalGroupingStrategy", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateSignalGroupingStrategy", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteSignalGroupingStrategy", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.GetSignalGroupingStrategyConfiguration", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateSignalGroupingStrategyConfiguration", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteSignalGroupingStrategyConfiguration", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.GetDataset", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.CreateDataset", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateDataset", true)
