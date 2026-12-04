@@ -18,7 +18,12 @@ resource "datadog_dashboard" "list_stream_dashboard" {
 			request {
 				response_format = "event_list"
 				query {
-					data_source = "rum_issue_stream"
+					data_source = "issue_stream"
+					assignee_uuids = ["00000000-0000-0000-0000-000000000001"]
+					persona = "backend"
+					states = ["OPEN", "ACKNOWLEDGED"]
+					suspected_causes = ["deployment"]
+					team_handles = ["backend"]
 				}
 				columns {
 					field = "details"
@@ -28,9 +33,13 @@ resource "datadog_dashboard" "list_stream_dashboard" {
 			request {
 				response_format = "event_list"
 				query {
-					data_source = "apm_issue_stream"
+					data_source = "logs_transaction_stream"
 					query_string = "env: prod"
 					indexes = ["timestamp", "message"]
+					version = "sequential_query"
+					group_by {
+						facet = "@request_id"
+					}
 				}
 				columns {
 					field = "details"
@@ -53,14 +62,22 @@ var datadogDashboardListStreamAsserts = []string{
 	"layout_type = free",
 	"title = {{uniq}}",
 	"widget.0.list_stream_definition.0.request.0.response_format = event_list",
-	"widget.0.list_stream_definition.0.request.0.query.0.data_source = rum_issue_stream",
+	"widget.0.list_stream_definition.0.request.0.query.0.data_source = issue_stream",
+	"widget.0.list_stream_definition.0.request.0.query.0.assignee_uuids.0 = 00000000-0000-0000-0000-000000000001",
+	"widget.0.list_stream_definition.0.request.0.query.0.persona = backend",
+	"widget.0.list_stream_definition.0.request.0.query.0.states.0 = OPEN",
+	"widget.0.list_stream_definition.0.request.0.query.0.states.1 = ACKNOWLEDGED",
+	"widget.0.list_stream_definition.0.request.0.query.0.suspected_causes.0 = deployment",
+	"widget.0.list_stream_definition.0.request.0.query.0.team_handles.0 = backend",
 	"widget.0.list_stream_definition.0.request.0.columns.0.field = details",
 	"widget.0.list_stream_definition.0.request.0.columns.0.width = auto",
 	"widget.0.list_stream_definition.0.request.1.response_format = event_list",
-	"widget.0.list_stream_definition.0.request.1.query.0.data_source = apm_issue_stream",
+	"widget.0.list_stream_definition.0.request.1.query.0.data_source = logs_transaction_stream",
 	"widget.0.list_stream_definition.0.request.1.query.0.query_string = env: prod",
 	"widget.0.list_stream_definition.0.request.1.query.0.indexes.0 = timestamp",
 	"widget.0.list_stream_definition.0.request.1.query.0.indexes.1 = message",
+	"widget.0.list_stream_definition.0.request.1.query.0.version = sequential_query",
+	"widget.0.list_stream_definition.0.request.1.query.0.group_by.0.facet = @request_id",
 	"widget.0.list_stream_definition.0.request.1.columns.0.field = details",
 	"widget.0.list_stream_definition.0.request.1.columns.0.width = auto",
 	"widget.0.widget_layout.0.height = 43",
