@@ -70,14 +70,39 @@ var _ = Describe("formatted, enum and set collections", func() {
 		Entry("a binary string", arrSchema(formattedSchema("string", "binary")), "", "binary"),
 		Entry("an int8 integer", mapSchema(formattedSchema("integer", "int8")), "", "int8"),
 		Entry("a boolean format", arrSchema(formattedSchema("boolean", "flag")), "", "flag"),
-		Entry("an int32 inside a nested list", arrSchema(arrSchema(formattedSchema("integer", "int32"))), "ids[][]", "int32"),
 		Entry("a uuid inside a map of lists", mapSchema(arrSchema(formattedSchema("string", "uuid"))), "ids{}[]", "uuid"),
 	)
 
-	It("keeps identity formats inside a nested collection", func() {
-		attr, err := (&treeBuilder{kind: responseTree}).attribute(arrSchema(arrSchema(formattedSchema("integer", "int64"))), "ids", false)
-		Expect(err).NotTo(HaveOccurred())
-		Expect(attr.ElementType).To(Equal("types.ListType{ElemType: types.Int64Type}"))
+	It("rejects int32 and float inside a nested collection on a configurable resource attribute", func() {
+		for _, format := range []struct{ typ, fmt string }{{"integer", "int32"}, {"number", "float"}} {
+			s := arrSchema(arrSchema(formattedSchema(format.typ, format.fmt)))
+			s.Provenance = &SchemaProvenance{InRequest: true, InResponse: true}
+			_, err := (&treeBuilder{kind: resourceTree}).attribute(s, "ids", true)
+			Expect(err).To(HaveOccurred(), format.fmt)
+			var attrErr *AttributeError
+			Expect(errors.As(err, &attrErr)).To(BeTrue())
+			Expect(attrErr.ElementPath).To(Equal("ids[][]"))
+			Expect(err.Error()).To(ContainSubstring(`format "` + format.fmt + `"`))
+		}
+	})
+
+	It("keeps identity, int32 and float formats inside a nested collection on data sources and response-only attributes", func() {
+		for _, s := range []*Schema{
+			arrSchema(arrSchema(formattedSchema("integer", "int64"))),
+			arrSchema(arrSchema(formattedSchema("integer", "int32"))),
+			arrSchema(arrSchema(formattedSchema("number", "float"))),
+		} {
+			dsAttr, err := (&treeBuilder{kind: responseTree}).attribute(s, "ids", false)
+			Expect(err).NotTo(HaveOccurred())
+			Expect(dsAttr.ElementType).NotTo(BeEmpty())
+
+			ro := CloneSchema(s)
+			ro.ReadOnly = true
+			ro.Provenance = &SchemaProvenance{InResponse: true}
+			roAttr, err := (&treeBuilder{kind: resourceTree}).attribute(ro, "ids", false)
+			Expect(err).NotTo(HaveOccurred())
+			Expect(roAttr.ElementType).NotTo(BeEmpty())
+		}
 	})
 
 	It("rejects an enum nested two collections deep and a non-string enum element", func() {

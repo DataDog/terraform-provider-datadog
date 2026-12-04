@@ -266,7 +266,8 @@ func (b *treeBuilder) attribute(s *Schema, path string, required bool) (*Attribu
 			attr.Children, attr.OneOf = variants, envelope
 		default:
 			var err error
-			attr.ElementType, attr.ElementFormat, attr.ElementIsEnum, err = elementInfo(s.Items)
+			allowReflective := b.kind == responseTree || !(attr.Required || attr.Optional)
+			attr.ElementType, attr.ElementFormat, attr.ElementIsEnum, err = elementInfo(s.Items, allowReflective)
 			if err != nil {
 				return nil, collectionAttributeError(path, "[]", err)
 			}
@@ -290,7 +291,8 @@ func (b *treeBuilder) attribute(s *Schema, path string, required bool) (*Attribu
 			attr.Children, attr.OneOf = variants, envelope
 		default:
 			var err error
-			attr.ElementType, attr.ElementFormat, attr.ElementIsEnum, err = elementInfo(s.Items)
+			allowReflective := b.kind == responseTree || !(attr.Required || attr.Optional)
+			attr.ElementType, attr.ElementFormat, attr.ElementIsEnum, err = elementInfo(s.Items, allowReflective)
 			if err != nil {
 				return nil, collectionAttributeError(path, "{}", err)
 			}
@@ -363,12 +365,12 @@ func isStringEnum(s *Schema) bool {
 // elementInfo derives a collection's element triple: the attr.Type expression,
 // plus the element's own Format and enum-ness, which that expression would
 // otherwise lose (a date-time or enum string maps to plain types.StringType).
-func elementInfo(items *Schema) (elementType, format string, isEnum bool, err error) {
+func elementInfo(items *Schema, allowReflectiveFormats bool) (elementType, format string, isEnum bool, err error) {
 	elementType, err = ElementType(items)
 	if err != nil {
 		return "", "", false, err
 	}
-	if err := checkElementShape(items); err != nil {
+	if err := checkElementShape(items, allowReflectiveFormats); err != nil {
 		return "", "", false, err
 	}
 	return elementType, items.Format, isStringEnum(items), nil
@@ -378,18 +380,19 @@ func elementInfo(items *Schema) (elementType, format string, isEnum bool, err er
 // or enum the generated code cannot convert between its Terraform value and the
 // SDK's Go type. A direct element may carry any format in
 // CollectionElementFormatSupported, or be a string enum; a nested chain
-// (list of lists, map of lists, ...) is converted by reflection alone, so only
-// its terminal's identity formats — those whose Go type equals the framework's
-// native one — are accepted there. A failure names the format and, through the
-// element path, where it sits.
-func checkElementShape(items *Schema) error {
+// (list of lists, map of lists, ...) is converted by reflection alone, so on
+// configurable resource attributes only identity formats are accepted there,
+// while data sources and response-only attributes also accept formats that
+// ListValueFrom/SetValueFrom/MapValueFrom convert by reflection (int32, float).
+// A failure names the format and, through the element path, where it sits.
+func checkElementShape(items *Schema, allowReflectiveFormats bool) error {
 	switch items.Kind {
 	case SchemaKindArray, SchemaKindMap:
 		marker := "[]"
 		if items.Kind == SchemaKindMap {
 			marker = "{}"
 		}
-		if err := checkNestedTerminal(items.Items); err != nil {
+		if err := checkNestedTerminal(items.Items, allowReflectiveFormats); err != nil {
 			return prependElementPath(marker, err)
 		}
 		return nil
@@ -409,7 +412,7 @@ func checkElementShape(items *Schema) error {
 
 // checkNestedTerminal walks a nested collection chain to its primitive terminal
 // and rejects a format or enum that would need an explicit element conversion.
-func checkNestedTerminal(s *Schema) error {
+func checkNestedTerminal(s *Schema, allowReflectiveFormats bool) error {
 	if s == nil {
 		return nil
 	}
@@ -419,18 +422,29 @@ func checkNestedTerminal(s *Schema) error {
 		if s.Kind == SchemaKindMap {
 			marker = "{}"
 		}
-		if err := checkNestedTerminal(s.Items); err != nil {
+		if err := checkNestedTerminal(s.Items, allowReflectiveFormats); err != nil {
 			return prependElementPath(marker, err)
 		}
 	case SchemaKindPrimitive:
 		if len(s.Enum) > 0 {
 			return fmt.Errorf("model: an enum element inside a nested collection is not supported")
 		}
-		if !collectionElementIdentityFormat(s.Type, s.Format) {
+		ok := collectionElementIdentityFormat(s.Type, s.Format)
+		if allowReflectiveFormats {
+			ok = collectionElementReflectiveFormat(s.Type, s.Format)
+		}
+		if !ok {
 			return fmt.Errorf("model: nested collection element format %q (type %q) is not supported", s.Format, s.Type)
 		}
 	}
 	return nil
+}
+
+func collectionElementReflectiveFormat(typ, format string) bool {
+	if collectionElementIdentityFormat(typ, format) {
+		return true
+	}
+	return (typ == "integer" && format == "int32") || (typ == "number" && format == "float")
 }
 
 // CollectionElementFormatSupported reports whether a primitive collection
