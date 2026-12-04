@@ -417,6 +417,12 @@ var testFiles2EndpointTags = map[string]string{
 	"tests/resource_datadog_status_page_degradation_template_test":                       "status-page",
 	"tests/resource_datadog_status_page_email_access_policy_test":                        "status-page",
 	"tests/resource_datadog_status_page_maintenance_template_test":                       "status-page",
+	"tests/data_source_datadog_oidc_intake_mappings_test":                                "cloud-authentication",
+	"tests/data_source_datadog_oidc_intake_mapping_test":                                 "cloud-authentication",
+	"tests/data_source_datadog_oidc_identity_mappings_test":                              "cloud-authentication",
+	"tests/data_source_datadog_oidc_identity_mapping_test":                               "cloud-authentication",
+	"tests/data_source_datadog_oidc_providers_test":                                      "cloud-authentication",
+	"tests/data_source_datadog_oidc_provider_test":                                       "cloud-authentication",
 }
 
 // getEndpointTagValue traverses callstack frames to find the test function that invoked this call;
