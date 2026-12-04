@@ -52,6 +52,18 @@ type edit struct {
 	text string
 }
 
+// location is where the script writes one gap: text appended to a literal.
+type location struct {
+	file string
+	lit  *ast.CompositeLit
+	text string
+	key  string // the literal's file and offset: gaps with the same key edit the same list
+}
+
+func (ix *sourceIndex) at(file string, lit *ast.CompositeLit, text string) *location {
+	return &location{file: file, lit: lit, text: text, key: fmt.Sprintf("%s:%d", file, ix.offset(lit.Lbrace))}
+}
+
 func indexSource(dir string) (*sourceIndex, error) {
 	ix := &sourceIndex{fset: token.NewFileSet(), src: map[string][]byte{}, widgets: map[string]*group{},
 		shared: map[string][]string{}, schemas: map[string][]string{}, vars: map[string]*group{},
@@ -160,17 +172,17 @@ func indexSource(dir string) (*sourceIndex, error) {
 	return ix, nil
 }
 
-// plan records the edit for one simple gap and marks it applied.
-func (ix *sourceIndex) plan(g *Gap) {
+// locate finds where the script would write one simple gap and stores it in
+// g.loc. When the script can't place the gap, g.loc stays nil and
+// g.Placement says why.
+func (ix *sourceIndex) locate(g *Gap) {
 	switch g.Kind {
 	case kindSimpleField:
 		grp, how := ix.placeField(g)
 		g.Placement = how
-		if grp == nil {
-			return
+		if grp != nil {
+			g.loc = ix.at(grp.file, grp.lit, g.fieldText)
 		}
-		ix.appendElement(grp.file, grp.lit, g.fieldText)
-		g.Applied = true
 	case kindEnumValue:
 		var matches []*fieldLit
 		for _, fl := range ix.fields {
@@ -182,8 +194,7 @@ func (ix *sourceIndex) plan(g *Gap) {
 			g.Placement = fmt.Sprintf("found %d matching ValidValues lists", len(matches))
 			return
 		}
-		ix.appendElement(matches[0].file, matches[0].values, quoteList(g.Values)+",")
-		g.Applied, g.Placement = true, "exact"
+		g.loc, g.Placement = ix.at(matches[0].file, matches[0].values, quoteList(g.Values)+","), "exact"
 	case kindSharedBlock:
 		vars := ix.shared[g.reuseHCLKey]
 		if len(vars) != 1 {
@@ -195,10 +206,15 @@ func (ix *sourceIndex) plan(g *Gap) {
 		if grp == nil {
 			return
 		}
-		ix.appendElement(grp.file, grp.lit, vars[0]+",")
-		g.Applied = true
+		g.loc = ix.at(grp.file, grp.lit, vars[0]+",")
 		g.Flags = append(g.Flags, "reuses "+vars[0]+"; check the widget supports it in the UI")
 	}
+}
+
+// apply records the edit for a located gap and marks it applied.
+func (ix *sourceIndex) apply(g *Gap) {
+	ix.appendElement(g.loc.file, g.loc.lit, g.loc.text)
+	g.Applied = true
 }
 
 // placeField finds the []FieldSpec literal a new field belongs in.

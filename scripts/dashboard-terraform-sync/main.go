@@ -1,4 +1,4 @@
-// Command dashboard-sync compares the dashboard widget schemas in the Datadog
+// Command dashboard-terraform-sync compares the dashboard widget schemas in the Datadog
 // v1 OpenAPI spec with the FieldSpec engine in datadog/dashboardmapping.
 //
 // It sorts every gap by kind. With -apply it writes the simple ones itself:
@@ -7,9 +7,13 @@
 // lists everything else for Claude (design choices) or for a person (breaking
 // or unclear changes). It never calls an LLM.
 //
+// It also splits the work into small PRs, listed under "prs" in the JSON
+// report: one per widget for the changes it writes, and one per gap that needs
+// a design choice. With -pr, it applies and reports only that PR.
+//
 // Usage:
 //
-//	go run ./scripts/dashboard-sync [-spec <path or URL>] [-apply] [-json gaps.json] [-report report.md]
+//	go run ./scripts/dashboard-terraform-sync [-spec <path or URL>] [-pr <id>] [-apply] [-json gaps.json] [-report report.md]
 package main
 
 import (
@@ -20,6 +24,9 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -29,7 +36,21 @@ import (
 	dm "github.com/terraform-providers/terraform-provider-datadog/datadog/dashboardmapping"
 )
 
-const defaultSpecURL = "https://raw.githubusercontent.com/DataDog/datadog-api-client-go/master/.generator/schemas/v1/openapi.yaml"
+// defaultSpecURL is the public v1 spec on the API client's master branch. When
+// it can't be downloaded (Bits Code sessions can't reach
+// raw.githubusercontent.com), the script tries specFallbacks in order: the same
+// file from a git clone of master, then from the API client version pinned in
+// go.mod. Vars so tests can swap them.
+var (
+	defaultSpecURL = "https://raw.githubusercontent.com/DataDog/datadog-api-client-go/master/.generator/schemas/v1/openapi.yaml"
+	specFallbacks  = []func() (path, from string, err error){gitMasterSpec, pinnedModuleSpec}
+)
+
+const (
+	apiClientModule = "github.com/DataDog/datadog-api-client-go/v2"
+	apiClientRepo   = "https://github.com/DataDog/datadog-api-client-go"
+	specPathInRepo  = ".generator/schemas/v1/openapi.yaml"
+)
 
 // Gap kinds. The script writes the first three, Claude handles the next four,
 // a person handles needs-person, and notes need no action.
@@ -59,36 +80,66 @@ type Gap struct {
 	Flags     []string `json:"flags,omitempty"`
 	Applied   bool     `json:"applied"`
 	Placement string   `json:"placement,omitempty"`
+	PR        string   `json:"pr,omitempty"` // id of the PR that handles the gap
 
-	fieldText   string   // simple fields: the FieldSpec literal to insert
-	parentKeys  []string // HCL keys next to the missing field, used to find its source
-	widgetHCL   string   // widget definition block, e.g. "scatterplot_definition"
-	widgetLevel bool     // the field belongs directly to the widget definition
-	fieldHCLKey string   // enum gaps: the field whose ValidValues change
-	oldValues   []string // enum gaps: the current ValidValues
-	propSchema  string   // nested gaps: the schema of the missing block
-	jsonKey     string   // nested gaps: the missing JSON key
-	reuseHCLKey string   // shared blocks: HCL key of the FieldSpec to reuse
+	loc         *location // simple gaps: where the script writes it; nil when it can't
+	dup         bool      // the same edit as another widget's gap, so it's written once
+	fieldText   string    // simple fields: the FieldSpec literal to insert
+	parentKeys  []string  // HCL keys next to the missing field, used to find its source
+	widgetHCL   string    // widget definition block, e.g. "scatterplot_definition"
+	widgetLevel bool      // the field belongs directly to the widget definition
+	fieldHCLKey string    // enum gaps: the field whose ValidValues change
+	oldValues   []string  // enum gaps: the current ValidValues
+	propSchema  string    // nested gaps: the schema of the missing block
+	jsonKey     string    // nested gaps: the missing JSON key
+	reuseHCLKey string    // shared blocks: HCL key of the FieldSpec to reuse
 }
 
 // Report is what -json writes. The runners read it to decide what to do next.
+// With -pr, Gaps and PRs hold only that PR.
 type Report struct {
 	Spec    string         `json:"spec"`
+	PR      string         `json:"pr,omitempty"`
 	Gaps    []*Gap         `json:"gaps"`
+	PRs     []*PR          `json:"prs"`
 	Counts  map[string]int `json:"counts"`
 	Skipped map[string]int `json:"skipped"`
 }
 
+// PR is one draft PR's worth of work. The script's changes go in one PR per
+// widget, except that widgets whose changes edit the same FieldSpec list share
+// a PR, so two PRs never edit the same lines. Each gap that needs a design
+// choice, or that the script can't place, gets a PR of its own.
+type PR struct {
+	ID      string   `json:"id"`
+	Kind    string   `json:"kind"` // "script" or "design"
+	Widgets []string `json:"widgets"`
+	Path    string   `json:"path,omitempty"` // design PRs: the gap's JSON path
+	Branch  string   `json:"branch"`
+	Title   string   `json:"title"`
+	Gaps    int      `json:"gaps"`
+
+	gaps []*Gap
+}
+
+const (
+	// The title prefix also covers datadog_dashboard: both resources run on
+	// the same engine.
+	titlePrefix  = "[datadog_dashboard_v2] "
+	branchPrefix = "dashboard-terraform-sync/"
+)
+
 func main() {
 	specSrc := flag.String("spec", defaultSpecURL, "path or URL of the v1 OpenAPI spec")
 	apply := flag.Bool("apply", false, "write the simple gaps into the FieldSpec source")
+	prID := flag.String("pr", "", "limit -apply, -json and -report to one PR from the prs list")
 	jsonOut := flag.String("json", "", "write the gap list as JSON to this file")
 	reportOut := flag.String("report", "", "write a Markdown summary (the PR description) to this file")
-	knownPath := flag.String("known", "scripts/dashboard-sync/known_differences.yaml", "JSON paths to skip, with the reason")
+	knownPath := flag.String("known", "scripts/dashboard-terraform-sync/known_differences.yaml", "JSON paths to skip, with the reason")
 	srcDir := flag.String("src", "datadog/dashboardmapping", "FieldSpec source directory")
 	flag.Parse()
 
-	doc, err := loadSpec(*specSrc)
+	doc, specUsed, err := loadSpec(*specSrc)
 	if err != nil {
 		log.Fatalf("load spec: %v", err)
 	}
@@ -101,23 +152,26 @@ func main() {
 	w.compareWidgets()
 	w.findSharedBlocks()
 
+	ix, err := indexSource(*srcDir)
+	if err != nil {
+		log.Fatalf("index %s: %v", *srcDir, err)
+	}
+	rep := &Report{Spec: specUsed, Gaps: w.gaps, PRs: planPRs(w.gaps, ix), Counts: map[string]int{}, Skipped: w.skipped}
+	if *prID != "" {
+		pr := findPR(rep.PRs, *prID)
+		if pr == nil {
+			log.Fatalf("no PR with id %q; run without -pr for the list", *prID)
+		}
+		rep.PR, rep.PRs, rep.Gaps = pr.ID, []*PR{pr}, pr.gaps
+	}
+
 	if *apply {
-		ix, err := indexSource(*srcDir)
-		if err != nil {
-			log.Fatalf("index %s: %v", *srcDir, err)
-		}
-		for _, g := range w.gaps {
-			if scriptKinds[g.Kind] {
-				ix.plan(g)
-			}
-		}
-		if err := ix.write(); err != nil {
+		if err := applyGaps(ix, rep.Gaps); err != nil {
 			log.Fatalf("write source: %v", err)
 		}
 	}
 
-	rep := &Report{Spec: *specSrc, Gaps: w.gaps, Counts: map[string]int{}, Skipped: w.skipped}
-	for _, g := range w.gaps {
+	for _, g := range rep.Gaps {
 		rep.Counts[g.Kind]++
 		if g.Applied {
 			rep.Counts["applied"]++
@@ -147,7 +201,70 @@ type specDoc struct {
 	schemas map[string]interface{}
 }
 
-func loadSpec(src string) (*specDoc, error) {
+// loadSpec reads the spec from src. If src is the default URL and the download
+// fails, it tries specFallbacks in order. It returns the URL or file it read,
+// which the report names.
+func loadSpec(src string) (*specDoc, string, error) {
+	doc, err := readSpec(src)
+	if err == nil || src != defaultSpecURL {
+		return doc, src, err
+	}
+	errs := []string{err.Error()}
+	for _, fallback := range specFallbacks {
+		path, from, ferr := fallback()
+		if ferr == nil {
+			doc, ferr = readSpec(path)
+		}
+		if ferr != nil {
+			errs = append(errs, ferr.Error())
+			continue
+		}
+		log.Printf("could not download the spec (%v); using %s instead", err, from)
+		return doc, path, nil
+	}
+	return nil, src, fmt.Errorf("no spec source worked: %s", strings.Join(errs, "; "))
+}
+
+// gitMasterSpec reads the spec from a shallow, blobless clone of the API
+// client's master branch: only the spec file's content is fetched.
+func gitMasterSpec() (path, from string, err error) {
+	dir, err := os.MkdirTemp("", "datadog-api-client-go-")
+	if err != nil {
+		return "", "", err
+	}
+	if out, err := exec.Command("git", "clone", "--quiet", "--depth", "1", "--filter=blob:none", "--no-checkout", apiClientRepo, dir).CombinedOutput(); err != nil {
+		return "", "", fmt.Errorf("git clone %s: %v: %s", apiClientRepo, err, strings.TrimSpace(string(out)))
+	}
+	data, err := exec.Command("git", "-C", dir, "show", "HEAD:"+specPathInRepo).Output()
+	if err != nil {
+		return "", "", fmt.Errorf("git show %s: %v", specPathInRepo, err)
+	}
+	sha, _ := exec.Command("git", "-C", dir, "rev-parse", "--short", "HEAD").Output()
+	path = filepath.Join(dir, "openapi.yaml")
+	if err := os.WriteFile(path, data, 0o644); err != nil {
+		return "", "", err
+	}
+	return path, fmt.Sprintf("%s master (%s), cloned with git", apiClientRepo, strings.TrimSpace(string(sha))), nil
+}
+
+// pinnedModuleSpec returns the spec file inside the API client module that
+// go.mod pins, downloading the module through the Go proxy if needed.
+func pinnedModuleSpec() (path, from string, err error) {
+	out, err := exec.Command("go", "mod", "download", "-json", apiClientModule).Output()
+	if err != nil {
+		return "", "", fmt.Errorf("go mod download %s: %w", apiClientModule, err)
+	}
+	var mod struct{ Dir, Version string }
+	if err := json.Unmarshal(out, &mod); err != nil {
+		return "", "", err
+	}
+	if mod.Dir == "" {
+		return "", "", fmt.Errorf("go mod download %s: no Dir in output", apiClientModule)
+	}
+	return filepath.Join(mod.Dir, filepath.FromSlash(specPathInRepo)), fmt.Sprintf("%s %s from go.mod", apiClientModule, mod.Version), nil
+}
+
+func readSpec(src string) (*specDoc, error) {
 	var data []byte
 	if strings.HasPrefix(src, "https://") || strings.HasPrefix(src, "http://") {
 		resp, err := http.Get(src)
@@ -671,6 +788,227 @@ func hclKeys(fields []dm.FieldSpec) []string {
 }
 
 // ---------------------------------------------------------------------------
+// PRs
+// ---------------------------------------------------------------------------
+
+// planPRs splits the gaps into PRs and records each gap's PR id. It first
+// locates every simple gap in the source, to find the widgets whose changes
+// edit the same FieldSpec list.
+func planPRs(gaps []*Gap, ix *sourceIndex) []*PR {
+	parent := map[string]string{} // widget -> a widget in the same PR; the root names the PR
+	var root func(string) string
+	root = func(w string) string {
+		p, ok := parent[w]
+		if !ok || p == w {
+			parent[w] = w
+			return w
+		}
+		r := root(p)
+		parent[w] = r
+		return r
+	}
+	join := func(a, b string) {
+		ra, rb := root(a), root(b)
+		if rb < ra {
+			ra, rb = rb, ra
+		}
+		parent[rb] = ra // the alphabetically first widget names the PR
+	}
+
+	firstAt := map[string]*Gap{} // list -> first gap that edits it
+	sameEdit := map[string]*Gap{}
+	for _, g := range gaps {
+		if !scriptKinds[g.Kind] {
+			continue
+		}
+		ix.locate(g)
+		if g.loc == nil {
+			continue
+		}
+		root(g.Widget)
+		if first := firstAt[g.loc.key]; first != nil {
+			join(first.Widget, g.Widget)
+		} else {
+			firstAt[g.loc.key] = g
+		}
+		// Widgets that share a list report the same missing field once each.
+		if first := sameEdit[g.loc.key+"|"+g.loc.text]; first != nil {
+			g.dup = true
+			g.Placement = "same edit as for " + first.Widget + "; written once"
+		} else {
+			sameEdit[g.loc.key+"|"+g.loc.text] = g
+		}
+	}
+
+	var prs []*PR
+	byID := map[string]*PR{}
+	for _, g := range gaps {
+		if !scriptKinds[g.Kind] || g.loc == nil {
+			continue
+		}
+		id := slug(root(g.Widget))
+		pr := byID[id]
+		if pr == nil {
+			pr = &PR{ID: id, Kind: "script", Branch: branchPrefix + id}
+			byID[id] = pr
+			prs = append(prs, pr)
+		}
+		pr.add(g)
+	}
+	sort.Slice(prs, func(i, j int) bool { return prs[i].ID < prs[j].ID })
+	for _, pr := range prs {
+		pr.Title = scriptTitle(pr)
+	}
+
+	for _, g := range gaps {
+		if !claudeKinds[g.Kind] && !(scriptKinds[g.Kind] && g.loc == nil) {
+			continue
+		}
+		base := "design-" + slug(g.Widget)
+		if g.Path != "" {
+			base += "-" + slug(g.Path)
+		}
+		id := base
+		for n := 2; byID[id] != nil; n++ {
+			id = fmt.Sprintf("%s-%d", base, n)
+		}
+		pr := &PR{ID: id, Kind: "design", Path: g.Path, Branch: branchPrefix + id, Title: designTitle(g)}
+		byID[id] = pr
+		pr.add(g)
+		prs = append(prs, pr)
+	}
+	return prs
+}
+
+// applyGaps writes the gaps the script located, once per edit.
+func applyGaps(ix *sourceIndex, gaps []*Gap) error {
+	for _, g := range gaps {
+		switch {
+		case g.loc == nil:
+		case g.dup:
+			g.Applied = true // written for the other widget's gap
+		default:
+			ix.apply(g)
+		}
+	}
+	return ix.write()
+}
+
+func (pr *PR) add(g *Gap) {
+	g.PR = pr.ID
+	pr.gaps = append(pr.gaps, g)
+	pr.Gaps = len(pr.gaps)
+	if !slices.Contains(pr.Widgets, g.Widget) {
+		pr.Widgets = append(pr.Widgets, g.Widget)
+		sort.Strings(pr.Widgets)
+	}
+}
+
+func findPR(prs []*PR, id string) *PR {
+	for _, pr := range prs {
+		if pr.ID == id {
+			return pr
+		}
+	}
+	return nil
+}
+
+// scriptTitle names a script PR the way the provider's changelog does, for
+// example "[datadog_dashboard_v2] Add `palette` to the scatterplot widget".
+func scriptTitle(pr *PR) string {
+	var fields, enums []string
+	for _, g := range pr.gaps {
+		switch g.Kind {
+		case kindEnumValue:
+			enums = appendNew(enums, g.fieldHCLKey)
+		case kindSharedBlock:
+			fields = appendNew(fields, g.reuseHCLKey)
+		default:
+			fields = appendNew(fields, g.jsonKey)
+		}
+	}
+	var what string
+	switch {
+	case len(enums) == 0 && len(fields) <= 3:
+		what = codeList(fields)
+	case len(enums) == 0:
+		what = fmt.Sprintf("%d fields", len(fields))
+	case len(fields) == 0 && len(enums) == 1:
+		what = "new " + codeList(enums) + " values"
+	case len(fields) == 0:
+		what = "new enum values"
+	default:
+		what = "new fields and enum values"
+	}
+	return titlePrefix + "Add " + what + " to " + widgetPhrase(pr.Widgets)
+}
+
+// designTitle names the PR for one gap that needs a design choice.
+func designTitle(g *Gap) string {
+	if g.Kind == kindNewWidget {
+		return titlePrefix + "Add the " + strings.ReplaceAll(g.Widget, "_", " ") + " widget"
+	}
+	return titlePrefix + "Add `" + g.Path + "` to " + widgetPhrase([]string{g.Widget})
+}
+
+// widgetPhrase reads "the scatterplot widget", "the list stream and wildcard
+// widgets", or "3 widgets".
+func widgetPhrase(widgets []string) string {
+	names := make([]string, len(widgets))
+	for i, w := range widgets {
+		names[i] = strings.ReplaceAll(w, "_", " ")
+	}
+	switch len(names) {
+	case 1:
+		return "the " + names[0] + " widget"
+	case 2:
+		return "the " + names[0] + " and " + names[1] + " widgets"
+	}
+	return fmt.Sprintf("%d widgets", len(names))
+}
+
+// codeList reads "`a`", "`a` and `b`", or "`a`, `b` and `c`".
+func codeList(items []string) string {
+	q := make([]string, len(items))
+	for i, s := range items {
+		q[i] = "`" + s + "`"
+	}
+	if len(q) < 2 {
+		return strings.Join(q, "")
+	}
+	return strings.Join(q[:len(q)-1], ", ") + " and " + q[len(q)-1]
+}
+
+// slug keeps lowercase letters, digits and underscores, so PR ids are safe in
+// branch names, artifact names and shell arguments.
+func slug(s string) string {
+	var b strings.Builder
+	for _, r := range strings.ToLower(s) {
+		if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') || r == '_' {
+			b.WriteRune(r)
+		} else {
+			b.WriteByte('-')
+		}
+	}
+	return strings.Trim(b.String(), "-")
+}
+
+// plural reads "1 change" or "2 changes".
+func plural(n int, noun string) string {
+	if n == 1 {
+		return "1 " + noun
+	}
+	return fmt.Sprintf("%d %ss", n, noun)
+}
+
+func appendNew(list []string, s string) []string {
+	if slices.Contains(list, s) {
+		return list
+	}
+	return append(list, s)
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 
@@ -678,14 +1016,31 @@ func markdown(rep *Report, applied bool) string {
 	var b strings.Builder
 	b.WriteString("## Dashboard spec sync\n\n")
 	fmt.Fprintf(&b, "Spec: `%s`\n\n", rep.Spec)
+	placed := func(g *Gap) bool { return scriptKinds[g.Kind] && g.loc != nil }
+	unplaced := func(g *Gap) bool { return scriptKinds[g.Kind] && g.loc == nil }
 	written := countIf(rep.Gaps, func(g *Gap) bool { return g.Applied })
-	scriptable := countIf(rep.Gaps, func(g *Gap) bool { return scriptKinds[g.Kind] })
-	claude := countIf(rep.Gaps, func(g *Gap) bool { return claudeKinds[g.Kind] || (applied && scriptKinds[g.Kind] && !g.Applied) })
+	scriptable := countIf(rep.Gaps, placed)
+	claude := countIf(rep.Gaps, func(g *Gap) bool { return claudeKinds[g.Kind] || unplaced(g) })
 	person := countIf(rep.Gaps, func(g *Gap) bool { return g.Kind == kindNeedsPerson })
-	if applied {
-		fmt.Fprintf(&b, "The script (no AI) wrote %d changes. %d gaps need a design choice and %d need a person.\n\n", written, claude, person)
-	} else {
-		fmt.Fprintf(&b, "The script can write %d changes with `-apply`. %d gaps need a design choice and %d need a person.\n\n", scriptable, claude, person)
+	switch {
+	case rep.PR != "" && rep.PRs[0].Kind == "design":
+		fmt.Fprintf(&b, "One gap in %s needs a design choice. Claude handles it in this PR.\n\n", widgetPhrase(rep.PRs[0].Widgets))
+	case rep.PR != "" && applied:
+		fmt.Fprintf(&b, "The script (no AI) wrote %s for %s.\n\n", plural(written, "change"), widgetPhrase(rep.PRs[0].Widgets))
+	case rep.PR != "":
+		fmt.Fprintf(&b, "The script can write %s for %s with `-apply`.\n\n", plural(scriptable, "change"), widgetPhrase(rep.PRs[0].Widgets))
+	case applied:
+		fmt.Fprintf(&b, "The script (no AI) wrote %s. Gaps that need a design choice: %d. Gaps that need a person: %d.\n\n", plural(written, "change"), claude, person)
+	default:
+		fmt.Fprintf(&b, "The script can write %s with `-apply`. Gaps that need a design choice: %d. Gaps that need a person: %d.\n\n", plural(scriptable, "change"), claude, person)
+	}
+
+	if rep.PR == "" && len(rep.PRs) > 0 {
+		fmt.Fprintf(&b, "### PRs (%d)\n\nOne per widget for the script's changes, and one per gap that needs a design choice.\n\n| PR | Title | Gaps |\n| --- | --- | --- |\n", len(rep.PRs))
+		for _, pr := range rep.PRs {
+			fmt.Fprintf(&b, "| `%s` | %s | %d |\n", pr.ID, strings.TrimPrefix(pr.Title, titlePrefix), pr.Gaps)
+		}
+		b.WriteString("\n")
 	}
 
 	section := func(title string, keep func(*Gap) bool) {
@@ -711,15 +1066,15 @@ func markdown(rep *Report, applied bool) string {
 	}
 	if applied {
 		section("Written by the script", func(g *Gap) bool { return g.Applied })
-		section("Simple, but the script couldn't place it", func(g *Gap) bool { return scriptKinds[g.Kind] && !g.Applied })
 	} else {
-		section("The script can write these", func(g *Gap) bool { return scriptKinds[g.Kind] })
+		section("The script can write these", placed)
 	}
+	section("Simple, but the script couldn't place it", unplaced)
 	section("Needs a design choice (Claude)", func(g *Gap) bool { return claudeKinds[g.Kind] })
 	section("Needs a person", func(g *Gap) bool { return g.Kind == kindNeedsPerson })
 	section("No action", func(g *Gap) bool { return g.Kind == kindNote })
 
-	if len(rep.Skipped) > 0 {
+	if rep.PR == "" && len(rep.Skipped) > 0 {
 		var parts []string
 		for _, k := range sortedKeys(rep.Skipped) {
 			parts = append(parts, fmt.Sprintf("%d %s", rep.Skipped[k], k))
