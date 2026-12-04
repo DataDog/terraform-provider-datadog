@@ -272,6 +272,7 @@ func (b *treeBuilder) attribute(s *Schema, path string, required bool) (*Attribu
 				return nil, collectionAttributeError(path, "[]", err)
 			}
 			b.applyElementEnum(attr, s.Items)
+			b.applyElementFormatValidators(attr, s.Items)
 		}
 
 	case SchemaKindMap:
@@ -297,6 +298,7 @@ func (b *treeBuilder) attribute(s *Schema, path string, required bool) (*Attribu
 				return nil, collectionAttributeError(path, "{}", err)
 			}
 			b.applyElementEnum(attr, s.Items)
+			b.applyElementFormatValidators(attr, s.Items)
 		}
 	}
 
@@ -325,6 +327,34 @@ func (b *treeBuilder) applyElementEnum(attr *Attribute, items *Schema) {
 		Name: pkg + ".ValueStringsAre",
 		Args: []string{"stringvalidator.OneOf(" + strings.Join(args, ", ") + ")"},
 	})
+}
+
+// applyElementFormatValidators attaches per-element validators to configurable
+// collections whose elements are canonicalized or narrowed in state (uuid,
+// date-time, float), preventing plan-vs-apply inconsistency and float32
+// overflow.
+func (b *treeBuilder) applyElementFormatValidators(attr *Attribute, items *Schema) {
+	if b.kind == responseTree || !(attr.Required || attr.Optional) || items == nil || items.Kind != SchemaKindPrimitive {
+		return
+	}
+	pkg := strings.ToLower(FrameworkTypeName(attr.GoType)) + "validator"
+	switch {
+	case items.Type == "string" && items.Format == "uuid":
+		attr.Validators = append(attr.Validators, ValidatorSpec{
+			Name: pkg + ".ValueStringsAre",
+			Args: []string{"validators.CanonicalUUIDValidator()"},
+		})
+	case items.Type == "string" && items.Format == "date-time":
+		attr.Validators = append(attr.Validators, ValidatorSpec{
+			Name: pkg + ".ValueStringsAre",
+			Args: []string{"validators.CanonicalRFC3339Validator()"},
+		})
+	case items.Type == "number" && items.Format == "float":
+		attr.Validators = append(attr.Validators, ValidatorSpec{
+			Name: pkg + ".ValueFloat64sAre",
+			Args: []string{"validators.Float32RoundTripValidator()"},
+		})
+	}
 }
 
 // resourceDefaultEligible limits native defaults to configurable primitive

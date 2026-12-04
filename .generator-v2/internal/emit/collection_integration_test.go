@@ -748,6 +748,80 @@ func TestCollectionSchemasAndValidation(t *testing.T) {
 			}
 		})
 	}
+
+	for _, tc := range []struct {
+		name     string
+		field    string
+		elemType tftypes.Type
+		isSet    bool
+		val      any
+		wantPath *tftypes.AttributePath
+	}{
+		{
+			name:     "non-canonical uppercase uuid in list",
+			field:    "list_uuid",
+			elemType: tftypes.String,
+			val:      "550E8400-E29B-41D4-A716-446655440000",
+			wantPath: tftypes.NewAttributePath().WithAttributeName("list_uuid").WithElementKeyInt(0),
+		},
+		{
+			name:     "non-canonical RFC3339 timestamp in list",
+			field:    "list_time",
+			elemType: tftypes.String,
+			val:      "2025-01-02T03:04:05.000Z",
+			wantPath: tftypes.NewAttributePath().WithAttributeName("list_time").WithElementKeyInt(0),
+		},
+		{
+			name:     "precision-losing float32 in list",
+			field:    "list_float",
+			elemType: tftypes.Number,
+			val:      0.123456789,
+			wantPath: tftypes.NewAttributePath().WithAttributeName("list_float").WithElementKeyInt(0),
+		},
+		{
+			name:     "overflowing float32 in set",
+			field:    "set_float",
+			elemType: tftypes.Number,
+			isSet:    true,
+			val:      1e300,
+			wantPath: tftypes.NewAttributePath().WithAttributeName("set_float"),
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			vals := map[string]tftypes.Value{}
+			for name, attrType := range objType.AttributeTypes {
+				vals[name] = tftypes.NewValue(attrType, nil)
+			}
+			vals["name"] = tftypes.NewValue(tftypes.String, "probe")
+			vals["required_ops"] = tftypes.NewValue(tftypes.List{ElementType: tftypes.String}, []tftypes.Value{tftypes.NewValue(tftypes.String, "read")})
+			if tc.isSet {
+				vals[tc.field] = tftypes.NewValue(tftypes.Set{ElementType: tc.elemType}, []tftypes.Value{tftypes.NewValue(tc.elemType, tc.val)})
+			} else {
+				vals[tc.field] = tftypes.NewValue(tftypes.List{ElementType: tc.elemType}, []tftypes.Value{tftypes.NewValue(tc.elemType, tc.val)})
+			}
+			cfg, err := tfprotov6.NewDynamicValue(objType, tftypes.NewValue(objType, vals))
+			if err != nil {
+				t.Fatalf("NewDynamicValue: %v", err)
+			}
+			resp, err := server.ValidateResourceConfig(ctx, &tfprotov6.ValidateResourceConfigRequest{
+				TypeName: "collection_widget",
+				Config:   &cfg,
+			})
+			if err != nil {
+				t.Fatalf("ValidateResourceConfig error: %v", err)
+			}
+			var found bool
+			for _, d := range resp.Diagnostics {
+				if d.Severity == tfprotov6.DiagnosticSeverityError && d.Attribute != nil &&
+					(d.Attribute.Equal(tc.wantPath) || (tc.isSet && len(d.Attribute.Steps()) > 0 && d.Attribute.Steps()[0] == tftypes.AttributeName(tc.field))) {
+					found = true
+				}
+			}
+			if !found {
+				t.Fatalf("expected validation error on %s, got %#v", tc.wantPath, resp.Diagnostics)
+			}
+		})
+	}
 }
 
 func nullResourceModel() resourceDatadogCollectionWidget_Model {

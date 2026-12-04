@@ -39,9 +39,13 @@ import (
 {{- if .UsesUUID }}
 	"github.com/google/uuid"
 {{- end }}
+{{ if or .Searchable (not .ByID) .UsesCustomValidators }}
 {{- if or .Searchable (not .ByID) }}
-
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/utils"
+{{- end }}
+{{- if .UsesCustomValidators }}
+	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/validators"
+{{- end }}
 {{- end }}
 )
 
