@@ -287,6 +287,8 @@ datadog/**/*datadog_integration_nebius_cloud_account* @DataDog/api-reliability
 examples/**/datadog_integration_nebius_cloud_account* @DataDog/api-reliability
 datadog/**/*datadog_integration_openai_codex_account* @DataDog/api-reliability
 examples/**/datadog_integration_openai_codex_account* @DataDog/api-reliability
+datadog/**/*datadog_oidc_provider*                 @DataDog/api-reliability
+examples/**/datadog_oidc_provider*                 @DataDog/api-reliability
 
 # Resource-specific sweepers
 datadog/tests/api_key_sweep_test.go               @DataDog/credential-management
