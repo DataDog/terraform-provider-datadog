@@ -179,6 +179,10 @@ Attributes: map[string]schema.Attribute{
 {{- range .State.Assignments }}
 	if {{ .Var }}, ok := {{ .GetterOk }}; ok && {{ .Var }} != nil {
 		{{ .LHS }} = {{ .RHS }}
+{{- if .NullExpr }}
+	} else if ok {
+		{{ .LHS }} = {{ .NullExpr }}
+{{- end }}
 	}
 {{- end }}
 {{- range .State.Lists }}
@@ -227,6 +231,10 @@ if {{ .Var }}, ok := {{ .GetterOk }}; ok && {{ .Var }} != nil{{ if .PreserveConf
 {{- range .Scalars }}
 		if {{ .Var }}, ok := {{ .GetterOk }}; ok && {{ .Var }} != nil {
 			{{ .LHS }} = {{ .RHS }}
+{{- if .NullExpr }}
+		} else if ok {
+			{{ .LHS }} = {{ .NullExpr }}
+{{- end }}
 		}
 {{- end }}
 {{- range .Lists }}
@@ -248,6 +256,10 @@ if {{ .Var }}, ok := {{ .GetterOk }}; ok && {{ .Var }} != nil{{ if .PreserveConf
 {{- range .Scalars }}
 	if {{ .Var }}, ok := {{ .GetterOk }}; ok && {{ .Var }} != nil {
 		{{ .LHS }} = {{ .RHS }}
+{{- if .NullExpr }}
+	} else if ok {
+		{{ .LHS }} = {{ .NullExpr }}
+{{- end }}
 	}
 {{- end }}
 {{- range .Lists }}
@@ -312,6 +324,10 @@ if {{ .SDKVar }} := {{ $.Receiver }}.{{ .SDKField }}; {{ .SDKVar }} != nil {
 {{- range .Scalars }}
 	if {{ .Var }}, ok := {{ .GetterOk }}; ok && {{ .Var }} != nil {
 		{{ .LHS }} = {{ .RHS }}
+{{- if .NullExpr }}
+	} else if ok {
+		{{ .LHS }} = {{ .NullExpr }}
+{{- end }}
 	}
 {{- end }}
 {{- range .Lists }}
