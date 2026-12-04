@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
+	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/customtypes"
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/utils"
 )
 
@@ -23,11 +24,11 @@ var (
 )
 
 type signalGroupingStrategyModel struct {
-	Id          types.String             `tfsdk:"id"`
-	Name        types.String             `tfsdk:"name"`
-	Description types.String             `tfsdk:"description"`
-	Spec        *signalGroupingSpecModel `tfsdk:"spec"`
-	Version     types.Int64              `tfsdk:"version"`
+	Id          types.String                     `tfsdk:"id"`
+	Name        customtypes.TrimSpaceStringValue `tfsdk:"name"`
+	Description customtypes.TrimSpaceStringValue `tfsdk:"description"`
+	Spec        *signalGroupingSpecModel         `tfsdk:"spec"`
+	Version     types.Int64                      `tfsdk:"version"`
 }
 
 type signalGroupingSpecModel struct {
@@ -69,12 +70,14 @@ func (r *securityMonitoringSignalGroupingStrategyResource) Schema(_ context.Cont
 			"id": utils.ResourceIDAttribute(),
 			"name": schema.StringAttribute{
 				Required:    true,
+				CustomType:  customtypes.TrimSpaceStringType{},
 				Description: "The name of the strategy. Must be unique in the org.",
 			},
 			"description": schema.StringAttribute{
 				Optional:    true,
 				Computed:    true,
 				Default:     stringdefault.StaticString(""),
+				CustomType:  customtypes.TrimSpaceStringType{},
 				Description: "A description of the strategy.",
 			},
 			"version": schema.Int64Attribute{
@@ -261,8 +264,8 @@ func buildSignalGroupingSpec(m signalGroupingSpecModel) datadogV2.SignalGrouping
 func updateSignalGroupingStrategyState(state *signalGroupingStrategyModel, data *datadogV2.SignalGroupingStrategyData) {
 	attributes := data.Attributes
 	state.Id = types.StringValue(data.Id)
-	state.Name = types.StringValue(attributes.Name)
-	state.Description = types.StringValue(attributes.Description)
+	state.Name = customtypes.TrimSpaceStringValue{StringValue: types.StringValue(attributes.Name)}
+	state.Description = customtypes.TrimSpaceStringValue{StringValue: types.StringValue(attributes.Description)}
 	state.Version = types.Int64Value(int64(attributes.GetVersion()))
 	spec, ok := attributes.GetSpecOk()
 	if !ok {
