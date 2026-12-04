@@ -11,7 +11,8 @@ ddoc:
 Terraform provider without writing the provider code yourself.
 
 You declare a Terraform family on an API tag in `datadog-api-spec`. Generation produces the provider
-code, an example, and an acceptance-test scaffold. A provider maintainer, possibly
+code and an example. It can also produce an acceptance-test scaffold, but that is
+currently disabled (`--emit-tests` is accepted but inert). A provider maintainer, possibly
 you, then finishes the test and merges it.
 
 Before annotating, confirm your endpoint is in scope: [reference/scope.md](../reference/scope.md).
