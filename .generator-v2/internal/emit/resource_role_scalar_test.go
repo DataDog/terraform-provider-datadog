@@ -81,7 +81,7 @@ var _ = Describe("BuildResourceView per-operation scalar conversion and clear va
 
 		scopeAttr := attrByPath(schemaTree(view), "scope_id")
 		Expect(scopeAttr.TFType).To(Equal("schema.StringAttribute"))
-		Expect(scopeAttr.Validators).To(ContainElement(ContainSubstring("stringvalidator.RegexMatches(regexp.MustCompile(")))
+		Expect(scopeAttr.Validators).To(ContainElement(ContainSubstring(`regexp.MustCompile("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")`)))
 
 		source := string(mustRenderResource(view))
 		updateStart := strings.Index(source, "func (r *datadogWidgetResource) Update(")

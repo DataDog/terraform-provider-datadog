@@ -239,8 +239,8 @@ func (b *treeBuilder) attribute(s *Schema, path string, required bool) (*Attribu
 		attr.Validators = []ValidatorSpec{{
 			Name: "stringvalidator.RegexMatches",
 			Args: []string{
-				`regexp.MustCompile("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")`,
-				`"must be a valid UUID"`,
+				`regexp.MustCompile("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")`,
+				`"must be a valid lowercase UUID"`,
 			},
 		}}
 	}
