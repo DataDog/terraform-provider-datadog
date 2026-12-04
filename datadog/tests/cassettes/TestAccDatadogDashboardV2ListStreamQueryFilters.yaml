@@ -1,0 +1,208 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 939
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"description":"Created using the Datadog provider in Terraform","id":"","layout_type":"ordered","notify_list":[],"tags":[],"template_variable_presets":[],"template_variables":[],"title":"tf-TestAccDatadogDashboardV2ListStreamQueryFilters-local-1796390926","widgets":[{"definition":{"requests":[{"columns":[{"field":"details","width":"auto"}],"query":{"assignee_uuids":["00000000-0000-0000-0000-000000000001"],"data_source":"issue_stream","persona":"backend","query_string":"env:prod","states":["OPEN","ACKNOWLEDGED"],"suspected_causes":["code_exception"],"team_handles":["dashboards-team"]},"response_format":"event_list"}],"title":"Backend issues","type":"list_stream"}},{"definition":{"requests":[{"columns":[{"field":"timestamp","width":"auto"}],"query":{"data_source":"logs_transaction_stream","query_string":"service:web","version":"sequential_query"},"response_format":"event_list"}],"title":"Transactions","type":"list_stream"}}]}
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/dashboard
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"jzp-cna-m9n","title":"tf-TestAccDatadogDashboardV2ListStreamQueryFilters-local-1796390926","description":"Created using the Datadog provider in Terraform","author_handle":"cedric.vanrompay@datadoghq.com","author_name":"Cédric Van Rompay","layout_type":"ordered","url":"/dashboard/jzp-cna-m9n/tf-testaccdatadogdashboardv2liststreamqueryfilters-local-1796390926","template_variables":[],"widgets":[{"definition":{"requests":[{"columns":[{"field":"details","width":"auto"}],"query":{"assignee_uuids":["00000000-0000-0000-0000-000000000001"],"data_source":"issue_stream","persona":"backend","query_string":"env:prod","states":["OPEN","ACKNOWLEDGED"],"suspected_causes":["code_exception"],"team_handles":["dashboards-team"]},"response_format":"event_list"}],"title":"Backend issues","type":"list_stream"},"id":7707353570143601},{"definition":{"requests":[{"columns":[{"field":"timestamp","width":"auto"}],"query":{"data_source":"logs_transaction_stream","query_string":"service:web","version":"sequential_query"},"response_format":"event_list"}],"title":"Transactions","type":"list_stream"},"id":3604848051039024}],"notify_list":[],"created_at":"2026-12-04T13:28:50.042809+00:00","modified_at":"2026-12-04T13:28:50.042809+00:00","template_variable_presets":[],"tags":[]}'
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 356.792122ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/dashboard/jzp-cna-m9n
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"jzp-cna-m9n","title":"tf-TestAccDatadogDashboardV2ListStreamQueryFilters-local-1796390926","description":"Created using the Datadog provider in Terraform","author_handle":"cedric.vanrompay@datadoghq.com","author_name":"Cédric Van Rompay","layout_type":"ordered","url":"/dashboard/jzp-cna-m9n/tf-testaccdatadogdashboardv2liststreamqueryfilters-local-1796390926","template_variables":[],"widgets":[{"definition":{"requests":[{"columns":[{"field":"details","width":"auto"}],"query":{"assignee_uuids":["00000000-0000-0000-0000-000000000001"],"data_source":"issue_stream","persona":"backend","query_string":"env:prod","states":["OPEN","ACKNOWLEDGED"],"suspected_causes":["code_exception"],"team_handles":["dashboards-team"]},"response_format":"event_list"}],"title":"Backend issues","type":"list_stream"},"id":7707353570143601},{"definition":{"requests":[{"columns":[{"field":"timestamp","width":"auto"}],"query":{"data_source":"logs_transaction_stream","query_string":"service:web","version":"sequential_query"},"response_format":"event_list"}],"title":"Transactions","type":"list_stream"},"id":3604848051039024}],"notify_list":[],"created_at":"2026-12-04T13:28:50.042809+00:00","modified_at":"2026-12-04T13:28:50.042809+00:00","template_variable_presets":[],"tags":[]}'
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 58.344814ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/dashboard/jzp-cna-m9n
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"jzp-cna-m9n","title":"tf-TestAccDatadogDashboardV2ListStreamQueryFilters-local-1796390926","description":"Created using the Datadog provider in Terraform","author_handle":"cedric.vanrompay@datadoghq.com","author_name":"Cédric Van Rompay","layout_type":"ordered","url":"/dashboard/jzp-cna-m9n/tf-testaccdatadogdashboardv2liststreamqueryfilters-local-1796390926","template_variables":[],"widgets":[{"definition":{"requests":[{"columns":[{"field":"details","width":"auto"}],"query":{"assignee_uuids":["00000000-0000-0000-0000-000000000001"],"data_source":"issue_stream","persona":"backend","query_string":"env:prod","states":["OPEN","ACKNOWLEDGED"],"suspected_causes":["code_exception"],"team_handles":["dashboards-team"]},"response_format":"event_list"}],"title":"Backend issues","type":"list_stream"},"id":7707353570143601},{"definition":{"requests":[{"columns":[{"field":"timestamp","width":"auto"}],"query":{"data_source":"logs_transaction_stream","query_string":"service:web","version":"sequential_query"},"response_format":"event_list"}],"title":"Transactions","type":"list_stream"},"id":3604848051039024}],"notify_list":[],"created_at":"2026-12-04T13:28:50.042809+00:00","modified_at":"2026-12-04T13:28:50.042809+00:00","template_variable_presets":[],"tags":[]}'
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 62.459475ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/dashboard/jzp-cna-m9n
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"jzp-cna-m9n","title":"tf-TestAccDatadogDashboardV2ListStreamQueryFilters-local-1796390926","description":"Created using the Datadog provider in Terraform","author_handle":"cedric.vanrompay@datadoghq.com","author_name":"Cédric Van Rompay","layout_type":"ordered","url":"/dashboard/jzp-cna-m9n/tf-testaccdatadogdashboardv2liststreamqueryfilters-local-1796390926","template_variables":[],"widgets":[{"definition":{"requests":[{"columns":[{"field":"details","width":"auto"}],"query":{"assignee_uuids":["00000000-0000-0000-0000-000000000001"],"data_source":"issue_stream","persona":"backend","query_string":"env:prod","states":["OPEN","ACKNOWLEDGED"],"suspected_causes":["code_exception"],"team_handles":["dashboards-team"]},"response_format":"event_list"}],"title":"Backend issues","type":"list_stream"},"id":7707353570143601},{"definition":{"requests":[{"columns":[{"field":"timestamp","width":"auto"}],"query":{"data_source":"logs_transaction_stream","query_string":"service:web","version":"sequential_query"},"response_format":"event_list"}],"title":"Transactions","type":"list_stream"},"id":3604848051039024}],"notify_list":[],"created_at":"2026-12-04T13:28:50.042809+00:00","modified_at":"2026-12-04T13:28:50.042809+00:00","template_variable_presets":[],"tags":[]}'
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 67.107136ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/dashboard/jzp-cna-m9n
+        method: DELETE
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"deleted_dashboard_id":"jzp-cna-m9n"}'
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 367.134048ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/dashboard/jzp-cna-m9n
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"errors":["Dashboard with ID jzp-cna-m9n not found"]}'
+        headers:
+            Content-Type:
+                - application/json
+        status: 404 Not Found
+        code: 404
+        duration: 43.409925ms
