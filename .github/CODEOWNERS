@@ -265,6 +265,8 @@ datadog/**/*fleet_schedule*                       @DataDog/fleet-automation
 examples/**/datadog_fleet_schedule*               @DataDog/fleet-automation
 datadog/**/*github_oidc*                          @DataDog/delegated-auth-login @DataDog/credential-management
 examples/**/datadog_github_oidc*                  @DataDog/delegated-auth-login @DataDog/credential-management
+datadog/**/*hcp_terraform*                        @DataDog/delegated-auth-login @DataDog/credential-management
+examples/**/datadog_hcp_terraform*                @DataDog/delegated-auth-login @DataDog/credential-management
 datadog/**/*observability_pipeline*               @DataDog/observability-pipelines
 examples/**/datadog_observability_pipeline*       @DataDog/observability-pipelines
 datadog/**/*security_monitoring_suppression*      @DataDog/cloud-siem
@@ -328,6 +330,7 @@ docs/resources/github_oidc_identity_mapping.md            @DataDog/delegated-aut
 docs/resources/github_oidc_intake_mapping.md              @DataDog/delegated-auth-login @DataDog/credential-management
 docs/resources/aws_wif_identity_mapping.md              @DataDog/delegated-auth-login @DataDog/credential-management
 docs/resources/aws_wif_intake_mapping.md                @DataDog/delegated-auth-login @DataDog/credential-management
+docs/resources/hcp_terraform_identity_mapping.md        @DataDog/delegated-auth-login @DataDog/credential-management
 
 # Usage quota resources, tests, documentation, and examples
 **/*usage_quota*                                         @DataDog/billing-hub
