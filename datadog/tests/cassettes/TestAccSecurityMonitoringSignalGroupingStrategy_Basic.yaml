@@ -1,0 +1,437 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 421
+        transfer_encoding: []
+        trailer: {}
+        host: 127.0.0.1:8099
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"description":"first","name":"tf-TestAccSecurityMonitoringSignalGroupingStrategy_Basic-local-1796423343","spec":{"condition":"user AND ip","key_parts":[{"name":"user","source_attributes":["@usr.id"]},{"name":"ip","source_attributes":["@network.client.ip"]}],"related":{"lookback":86400,"query":"*"},"triggering":{"query":"@workflow.rule.type:log_detection"}}},"type":"signal_grouping_strategies"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/signal_grouping/strategies
+        method: POST
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 1113
+        uncompressed: false
+        body: '{"data":{"id":"c7d81395-a824-4691-a7f9-6f3d3a42f609","type":"signal_grouping_strategies","attributes":{"created_at":"2026-12-04T22:29:04.426688Z","created_by":"ee221899-73aa-46a7-9b82-838cb0c48d3f","definition":{"matching_expression":"@workflow.rule.type:log_detection","key_parts":[{"name":"user","source_attributes":["@usr.id"]},{"name":"ip","source_attributes":["@network.client.ip"]}],"query_template":"(*) ((@usr.id:${user}) AND (@network.client.ip:${ip}))","lookback":86400},"description":"first","long_description":"","name":"tf-TestAccSecurityMonitoringSignalGroupingStrategy_Basic-local-1796423343","spec":{"triggering":{"query":"@workflow.rule.type:log_detection"},"key_parts":[{"name":"user","source_attributes":["@usr.id"]},{"name":"ip","source_attributes":["@network.client.ip"]}],"related":{"query":"*","lookback":86400},"condition":"user AND ip"},"strategy_type":"user_defined","updated_at":"2026-12-04T22:29:04.426688Z","updated_by":"ee221899-73aa-46a7-9b82-838cb0c48d3f","version":1},"links":{"self":"/api/v2/security_monitoring/signal_grouping/strategies/c7d81395-a824-4691-a7f9-6f3d3a42f609"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 201 Created
+        code: 201
+        duration: 391.573209ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: 127.0.0.1:8099
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/signal_grouping/strategies/c7d81395-a824-4691-a7f9-6f3d3a42f609
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 1113
+        uncompressed: false
+        body: '{"data":{"id":"c7d81395-a824-4691-a7f9-6f3d3a42f609","type":"signal_grouping_strategies","attributes":{"created_at":"2026-12-04T22:29:04.426688Z","created_by":"ee221899-73aa-46a7-9b82-838cb0c48d3f","definition":{"matching_expression":"@workflow.rule.type:log_detection","key_parts":[{"name":"user","source_attributes":["@usr.id"]},{"name":"ip","source_attributes":["@network.client.ip"]}],"query_template":"(*) ((@usr.id:${user}) AND (@network.client.ip:${ip}))","lookback":86400},"description":"first","long_description":"","name":"tf-TestAccSecurityMonitoringSignalGroupingStrategy_Basic-local-1796423343","spec":{"triggering":{"query":"@workflow.rule.type:log_detection"},"key_parts":[{"name":"user","source_attributes":["@usr.id"]},{"name":"ip","source_attributes":["@network.client.ip"]}],"related":{"query":"*","lookback":86400},"condition":"user AND ip"},"strategy_type":"user_defined","updated_at":"2026-12-04T22:29:04.426688Z","updated_by":"ee221899-73aa-46a7-9b82-838cb0c48d3f","version":1},"links":{"self":"/api/v2/security_monitoring/signal_grouping/strategies/c7d81395-a824-4691-a7f9-6f3d3a42f609"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 367.007709ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: 127.0.0.1:8099
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/signal_grouping/strategies/c7d81395-a824-4691-a7f9-6f3d3a42f609
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 1113
+        uncompressed: false
+        body: '{"data":{"id":"c7d81395-a824-4691-a7f9-6f3d3a42f609","type":"signal_grouping_strategies","attributes":{"created_at":"2026-12-04T22:29:04.426688Z","created_by":"ee221899-73aa-46a7-9b82-838cb0c48d3f","definition":{"matching_expression":"@workflow.rule.type:log_detection","key_parts":[{"name":"user","source_attributes":["@usr.id"]},{"name":"ip","source_attributes":["@network.client.ip"]}],"query_template":"(*) ((@usr.id:${user}) AND (@network.client.ip:${ip}))","lookback":86400},"description":"first","long_description":"","name":"tf-TestAccSecurityMonitoringSignalGroupingStrategy_Basic-local-1796423343","spec":{"triggering":{"query":"@workflow.rule.type:log_detection"},"key_parts":[{"name":"user","source_attributes":["@usr.id"]},{"name":"ip","source_attributes":["@network.client.ip"]}],"related":{"query":"*","lookback":86400},"condition":"user AND ip"},"strategy_type":"user_defined","updated_at":"2026-12-04T22:29:04.426688Z","updated_by":"ee221899-73aa-46a7-9b82-838cb0c48d3f","version":1},"links":{"self":"/api/v2/security_monitoring/signal_grouping/strategies/c7d81395-a824-4691-a7f9-6f3d3a42f609"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 360.48275ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 478
+        transfer_encoding: []
+        trailer: {}
+        host: 127.0.0.1:8099
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"description":"second","name":"tf-TestAccSecurityMonitoringSignalGroupingStrategy_Basic-local-1796423343","spec":{"condition":"user AND ip","key_parts":[{"name":"user","source_attributes":["@usr.id"]},{"name":"ip","source_attributes":["@network.client.ip"]}],"related":{"lookback":86400,"query":"*"},"triggering":{"query":"@workflow.rule.type:log_detection"}},"version":1},"id":"c7d81395-a824-4691-a7f9-6f3d3a42f609","type":"signal_grouping_strategies"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/signal_grouping/strategies/c7d81395-a824-4691-a7f9-6f3d3a42f609
+        method: PATCH
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 1114
+        uncompressed: false
+        body: '{"data":{"id":"c7d81395-a824-4691-a7f9-6f3d3a42f609","type":"signal_grouping_strategies","attributes":{"created_at":"2026-12-04T22:29:04.426688Z","created_by":"ee221899-73aa-46a7-9b82-838cb0c48d3f","definition":{"matching_expression":"@workflow.rule.type:log_detection","key_parts":[{"name":"user","source_attributes":["@usr.id"]},{"name":"ip","source_attributes":["@network.client.ip"]}],"query_template":"(*) ((@usr.id:${user}) AND (@network.client.ip:${ip}))","lookback":86400},"description":"second","long_description":"","name":"tf-TestAccSecurityMonitoringSignalGroupingStrategy_Basic-local-1796423343","spec":{"triggering":{"query":"@workflow.rule.type:log_detection"},"key_parts":[{"name":"user","source_attributes":["@usr.id"]},{"name":"ip","source_attributes":["@network.client.ip"]}],"related":{"query":"*","lookback":86400},"condition":"user AND ip"},"strategy_type":"user_defined","updated_at":"2026-12-04T22:29:07.167595Z","updated_by":"ee221899-73aa-46a7-9b82-838cb0c48d3f","version":2},"links":{"self":"/api/v2/security_monitoring/signal_grouping/strategies/c7d81395-a824-4691-a7f9-6f3d3a42f609"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 383.374334ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: 127.0.0.1:8099
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/signal_grouping/strategies/c7d81395-a824-4691-a7f9-6f3d3a42f609
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 1114
+        uncompressed: false
+        body: '{"data":{"id":"c7d81395-a824-4691-a7f9-6f3d3a42f609","type":"signal_grouping_strategies","attributes":{"created_at":"2026-12-04T22:29:04.426688Z","created_by":"ee221899-73aa-46a7-9b82-838cb0c48d3f","definition":{"matching_expression":"@workflow.rule.type:log_detection","key_parts":[{"name":"user","source_attributes":["@usr.id"]},{"name":"ip","source_attributes":["@network.client.ip"]}],"query_template":"(*) ((@usr.id:${user}) AND (@network.client.ip:${ip}))","lookback":86400},"description":"second","long_description":"","name":"tf-TestAccSecurityMonitoringSignalGroupingStrategy_Basic-local-1796423343","spec":{"triggering":{"query":"@workflow.rule.type:log_detection"},"key_parts":[{"name":"user","source_attributes":["@usr.id"]},{"name":"ip","source_attributes":["@network.client.ip"]}],"related":{"query":"*","lookback":86400},"condition":"user AND ip"},"strategy_type":"user_defined","updated_at":"2026-12-04T22:29:07.167595Z","updated_by":"ee221899-73aa-46a7-9b82-838cb0c48d3f","version":2},"links":{"self":"/api/v2/security_monitoring/signal_grouping/strategies/c7d81395-a824-4691-a7f9-6f3d3a42f609"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 360.896375ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: 127.0.0.1:8099
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/signal_grouping/strategies/c7d81395-a824-4691-a7f9-6f3d3a42f609
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 1114
+        uncompressed: false
+        body: '{"data":{"id":"c7d81395-a824-4691-a7f9-6f3d3a42f609","type":"signal_grouping_strategies","attributes":{"created_at":"2026-12-04T22:29:04.426688Z","created_by":"ee221899-73aa-46a7-9b82-838cb0c48d3f","definition":{"matching_expression":"@workflow.rule.type:log_detection","key_parts":[{"name":"user","source_attributes":["@usr.id"]},{"name":"ip","source_attributes":["@network.client.ip"]}],"query_template":"(*) ((@usr.id:${user}) AND (@network.client.ip:${ip}))","lookback":86400},"description":"second","long_description":"","name":"tf-TestAccSecurityMonitoringSignalGroupingStrategy_Basic-local-1796423343","spec":{"triggering":{"query":"@workflow.rule.type:log_detection"},"key_parts":[{"name":"user","source_attributes":["@usr.id"]},{"name":"ip","source_attributes":["@network.client.ip"]}],"related":{"query":"*","lookback":86400},"condition":"user AND ip"},"strategy_type":"user_defined","updated_at":"2026-12-04T22:29:07.167595Z","updated_by":"ee221899-73aa-46a7-9b82-838cb0c48d3f","version":2},"links":{"self":"/api/v2/security_monitoring/signal_grouping/strategies/c7d81395-a824-4691-a7f9-6f3d3a42f609"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 358.473334ms
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: 127.0.0.1:8099
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/signal_grouping/strategies/c7d81395-a824-4691-a7f9-6f3d3a42f609
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 1114
+        uncompressed: false
+        body: '{"data":{"id":"c7d81395-a824-4691-a7f9-6f3d3a42f609","type":"signal_grouping_strategies","attributes":{"created_at":"2026-12-04T22:29:04.426688Z","created_by":"ee221899-73aa-46a7-9b82-838cb0c48d3f","definition":{"matching_expression":"@workflow.rule.type:log_detection","key_parts":[{"name":"user","source_attributes":["@usr.id"]},{"name":"ip","source_attributes":["@network.client.ip"]}],"query_template":"(*) ((@usr.id:${user}) AND (@network.client.ip:${ip}))","lookback":86400},"description":"second","long_description":"","name":"tf-TestAccSecurityMonitoringSignalGroupingStrategy_Basic-local-1796423343","spec":{"triggering":{"query":"@workflow.rule.type:log_detection"},"key_parts":[{"name":"user","source_attributes":["@usr.id"]},{"name":"ip","source_attributes":["@network.client.ip"]}],"related":{"query":"*","lookback":86400},"condition":"user AND ip"},"strategy_type":"user_defined","updated_at":"2026-12-04T22:29:07.167595Z","updated_by":"ee221899-73aa-46a7-9b82-838cb0c48d3f","version":2},"links":{"self":"/api/v2/security_monitoring/signal_grouping/strategies/c7d81395-a824-4691-a7f9-6f3d3a42f609"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 379.42075ms
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: 127.0.0.1:8099
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/security_monitoring/signal_grouping/strategies/c7d81395-a824-4691-a7f9-6f3d3a42f609?version=2
+        method: DELETE
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 377.142041ms
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: 127.0.0.1:8099
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/signal_grouping/strategies/c7d81395-a824-4691-a7f9-6f3d3a42f609
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 117
+        uncompressed: false
+        body: '{"errors":[{"status":"404","code":"strategy_not_found","title":"Strategy not found","detail":"Strategy not found."}]}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 404 Not Found
+        code: 404
+        duration: 364.251291ms
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 422
+        transfer_encoding: []
+        trailer: {}
+        host: 127.0.0.1:8099
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"description":"second","name":"tf-TestAccSecurityMonitoringSignalGroupingStrategy_Basic-local-1796423343","spec":{"condition":"user AND ip","key_parts":[{"name":"user","source_attributes":["@usr.id"]},{"name":"ip","source_attributes":["@network.client.ip"]}],"related":{"lookback":86400,"query":"*"},"triggering":{"query":"@workflow.rule.type:log_detection"}}},"type":"signal_grouping_strategies"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/signal_grouping/strategies
+        method: POST
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 1112
+        uncompressed: false
+        body: '{"data":{"id":"5a50d41d-f7ff-4995-920f-3cbe91f0641f","type":"signal_grouping_strategies","attributes":{"created_at":"2026-12-04T22:29:11.57356Z","created_by":"ee221899-73aa-46a7-9b82-838cb0c48d3f","definition":{"matching_expression":"@workflow.rule.type:log_detection","key_parts":[{"name":"user","source_attributes":["@usr.id"]},{"name":"ip","source_attributes":["@network.client.ip"]}],"query_template":"(*) ((@usr.id:${user}) AND (@network.client.ip:${ip}))","lookback":86400},"description":"second","long_description":"","name":"tf-TestAccSecurityMonitoringSignalGroupingStrategy_Basic-local-1796423343","spec":{"triggering":{"query":"@workflow.rule.type:log_detection"},"key_parts":[{"name":"user","source_attributes":["@usr.id"]},{"name":"ip","source_attributes":["@network.client.ip"]}],"related":{"query":"*","lookback":86400},"condition":"user AND ip"},"strategy_type":"user_defined","updated_at":"2026-12-04T22:29:11.57356Z","updated_by":"ee221899-73aa-46a7-9b82-838cb0c48d3f","version":1},"links":{"self":"/api/v2/security_monitoring/signal_grouping/strategies/5a50d41d-f7ff-4995-920f-3cbe91f0641f"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 201 Created
+        code: 201
+        duration: 385.484708ms
+    - id: 10
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: 127.0.0.1:8099
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/signal_grouping/strategies/5a50d41d-f7ff-4995-920f-3cbe91f0641f
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 1112
+        uncompressed: false
+        body: '{"data":{"id":"5a50d41d-f7ff-4995-920f-3cbe91f0641f","type":"signal_grouping_strategies","attributes":{"created_at":"2026-12-04T22:29:11.57356Z","created_by":"ee221899-73aa-46a7-9b82-838cb0c48d3f","definition":{"matching_expression":"@workflow.rule.type:log_detection","key_parts":[{"name":"user","source_attributes":["@usr.id"]},{"name":"ip","source_attributes":["@network.client.ip"]}],"query_template":"(*) ((@usr.id:${user}) AND (@network.client.ip:${ip}))","lookback":86400},"description":"second","long_description":"","name":"tf-TestAccSecurityMonitoringSignalGroupingStrategy_Basic-local-1796423343","spec":{"triggering":{"query":"@workflow.rule.type:log_detection"},"key_parts":[{"name":"user","source_attributes":["@usr.id"]},{"name":"ip","source_attributes":["@network.client.ip"]}],"related":{"query":"*","lookback":86400},"condition":"user AND ip"},"strategy_type":"user_defined","updated_at":"2026-12-04T22:29:11.57356Z","updated_by":"ee221899-73aa-46a7-9b82-838cb0c48d3f","version":1},"links":{"self":"/api/v2/security_monitoring/signal_grouping/strategies/5a50d41d-f7ff-4995-920f-3cbe91f0641f"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 369.804792ms
+    - id: 11
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: 127.0.0.1:8099
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/security_monitoring/signal_grouping/strategies/5a50d41d-f7ff-4995-920f-3cbe91f0641f?version=1
+        method: DELETE
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 377.099833ms
+    - id: 12
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: 127.0.0.1:8099
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/signal_grouping/strategies/5a50d41d-f7ff-4995-920f-3cbe91f0641f
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 117
+        uncompressed: false
+        body: '{"errors":[{"status":"404","code":"strategy_not_found","title":"Strategy not found","detail":"Strategy not found."}]}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 404 Not Found
+        code: 404
+        duration: 364.456209ms
