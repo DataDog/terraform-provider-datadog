@@ -120,6 +120,24 @@ PRs into a branch that has it, before it reaches `master`. In option B, the
 session's final message becomes the description, and the review workflow adds
 the diagram on top, so the diagram never passes through the AI.
 
+## How the review calls Claude
+
+No model key is stored in the repository. Two reviewers can run:
+
+- **Review workflow (GitHub Actions).** It triggers on `pull_request_target`,
+  so a PR can't change the workflow that gets the credential, and it skips
+  forks. The review job swaps its GitHub OIDC token for a one-hour Datadog key
+  through dd-sts (policy `terraform-provider-datadog-ai-gateway`, scope
+  `ai_gateway_usage`), then runs `claude-code-action` against the Frontier AI
+  Gateway (`ANTHROPIC_BASE_URL=https://ai-gateway.datadoghq.com/ai`). The
+  gateway adds the real Anthropic key. Until the policy is merged in
+  dd-source, the review job fails and the post job writes the diagram and the
+  scripted notes with no label.
+- **Option B's Datadog workflow.** After it opens a draft PR, a second Bits
+  Code session reviews it with `prompts/review.md` from the base branch, then
+  the workflow posts its verdict as a comment and adds the `ai-review/*` label.
+  This one needs no GitHub credential for the model.
+
 ## Try the script locally
 
 ```
