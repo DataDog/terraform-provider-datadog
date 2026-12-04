@@ -161,6 +161,21 @@ paths:
                 items:
                   type: integer
                   format: int64
+  /unique-allof-array:
+    post:
+      operationId: CreateUniqueAllOfArray
+      requestBody:
+        content:
+          application/json:
+            schema:
+              uniqueItems: true
+              allOf:
+                - type: array
+                  items:
+                    type: string
+      responses:
+        '204':
+          description: no content
 tags:
 - name: Terraform
   x-datadog-tf-generator:
@@ -241,3 +256,10 @@ tags:
           create: CreateUniqueArray
           read: CreateUniqueArray
           delete: CreateUniqueArray
+    unique_allof_r:
+      resource:
+        artifact_name: unique_allof_r
+        group:
+          create: CreateUniqueAllOfArray
+          read: CreateUniqueAllOfArray
+          delete: CreateUniqueAllOfArray

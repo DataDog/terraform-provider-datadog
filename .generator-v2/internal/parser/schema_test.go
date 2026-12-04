@@ -159,6 +159,12 @@ var _ = Describe("NormalizeSchemas unsupported classification", func() {
 		Expect(op.ResponseSchema.UniqueItems).To(BeFalse())
 		Expect(opByID(spec, "CreateArrayOfArray").RequestSchema.UniqueItems).To(BeFalse())
 	})
+
+	It("preserves outer uniqueItems on a single-branch allOf array", func() {
+		op := opByID(spec, "CreateUniqueAllOfArray")
+		Expect(op.RequestSchema.Kind).To(Equal(model.SchemaKindArray))
+		Expect(op.RequestSchema.UniqueItems).To(BeTrue())
+	})
 })
 
 // -------------------------------------------------------------------

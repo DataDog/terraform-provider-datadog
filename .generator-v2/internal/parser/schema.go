@@ -1224,6 +1224,9 @@ func (n *schemaNormalizer) normalizeAllOf(s *base.Schema, depth int, ctx schemaC
 		if reason := applyAllOfScalarConstraints(out, s, branches[0].index); reason != "" {
 			return unsupported(reason), nil
 		}
+		if out.Kind == model.SchemaKindArray && s.UniqueItems != nil && *s.UniqueItems {
+			out.UniqueItems = true
+		}
 		if len(s.Required) > 0 {
 			if out.Kind != model.SchemaKindObject {
 				return unsupported(fmt.Sprintf("allOf declares outer required fields for branch %d schema kind %q", branches[0].index, out.Kind)), nil
