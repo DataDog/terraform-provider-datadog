@@ -3258,6 +3258,7 @@ Required:
 
 Optional:
 
+- `custom_link` (Block List) A nested block describing a custom link. Multiple `custom_link` blocks are allowed using the structure below. (see [below for nested schema](#nestedblock--widget--distribution_definition--custom_link))
 - `description` (String) The description of the widget.
 - `hide_incomplete_cost_data` (Boolean) Hide any portion of the widget's timeframe that is incomplete due to cost data not being available.
 - `legend_size` (String) The size of the legend displayed in the widget.
@@ -3271,6 +3272,17 @@ Optional:
 - `title_size` (String) The size of the widget's title (defaults to 16).
 - `xaxis` (Block List, Max: 1) A nested block describing the X-Axis Controls. Exactly one nested block is allowed using the structure below. (see [below for nested schema](#nestedblock--widget--distribution_definition--xaxis))
 - `yaxis` (Block List, Max: 1) A nested block describing the Y-Axis Controls. Exactly one nested block is allowed using the structure below. (see [below for nested schema](#nestedblock--widget--distribution_definition--yaxis))
+
+<a id="nestedblock--widget--distribution_definition--custom_link"></a>
+### Nested Schema for `widget.distribution_definition.custom_link`
+
+Optional:
+
+- `is_hidden` (Boolean) The flag for toggling context menu link visibility.
+- `label` (String) The label for the custom link URL. Keep the label short and descriptive. Use metrics and tags as variables.
+- `link` (String) The URL of the custom link. URL must include `http` or `https`. A relative URL must start with `/`.
+- `override_label` (String) The label ID that refers to a context menu link. Can be `logs`, `hosts`, `traces`, `profiles`, `processes`, `containers`, or `rum`.
+
 
 <a id="nestedblock--widget--distribution_definition--marker"></a>
 ### Nested Schema for `widget.distribution_definition.marker`
@@ -9104,6 +9116,7 @@ Required:
 
 Optional:
 
+- `custom_link` (Block List) A nested block describing a custom link. Multiple `custom_link` blocks are allowed using the structure below. (see [below for nested schema](#nestedblock--widget--group_definition--widget--distribution_definition--custom_link))
 - `description` (String) The description of the widget.
 - `hide_incomplete_cost_data` (Boolean) Hide any portion of the widget's timeframe that is incomplete due to cost data not being available.
 - `legend_size` (String) The size of the legend displayed in the widget.
@@ -9117,6 +9130,17 @@ Optional:
 - `title_size` (String) The size of the widget's title (defaults to 16).
 - `xaxis` (Block List, Max: 1) A nested block describing the X-Axis Controls. Exactly one nested block is allowed using the structure below. (see [below for nested schema](#nestedblock--widget--group_definition--widget--distribution_definition--xaxis))
 - `yaxis` (Block List, Max: 1) A nested block describing the Y-Axis Controls. Exactly one nested block is allowed using the structure below. (see [below for nested schema](#nestedblock--widget--group_definition--widget--distribution_definition--yaxis))
+
+<a id="nestedblock--widget--group_definition--widget--distribution_definition--custom_link"></a>
+### Nested Schema for `widget.group_definition.widget.distribution_definition.custom_link`
+
+Optional:
+
+- `is_hidden` (Boolean) The flag for toggling context menu link visibility.
+- `label` (String) The label for the custom link URL. Keep the label short and descriptive. Use metrics and tags as variables.
+- `link` (String) The URL of the custom link. URL must include `http` or `https`. A relative URL must start with `/`.
+- `override_label` (String) The label ID that refers to a context menu link. Can be `logs`, `hosts`, `traces`, `profiles`, `processes`, `containers`, or `rum`.
+
 
 <a id="nestedblock--widget--group_definition--widget--distribution_definition--marker"></a>
 ### Nested Schema for `widget.group_definition.widget.distribution_definition.marker`
