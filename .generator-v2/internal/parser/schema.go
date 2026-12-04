@@ -682,6 +682,7 @@ func (n *schemaNormalizer) normalizeSchema(s *base.Schema, depth int, ctx schema
 
 	case model.SchemaKindArray:
 		// Array: a single element schema, carried in out.Items.
+		out.UniqueItems = s.UniqueItems != nil && *s.UniqueItems
 		if s.Items != nil && s.Items.IsA() {
 			item, err := n.normalizeProxyAt(s.Items.A, depth, schemaContext{
 				path:     model.ChildPath(ctx.path, "[]"),
@@ -1222,6 +1223,9 @@ func (n *schemaNormalizer) normalizeAllOf(s *base.Schema, depth int, ctx schemaC
 		}
 		if reason := applyAllOfScalarConstraints(out, s, branches[0].index); reason != "" {
 			return unsupported(reason), nil
+		}
+		if out.Kind == model.SchemaKindArray && s.UniqueItems != nil && *s.UniqueItems {
+			out.UniqueItems = true
 		}
 		if len(s.Required) > 0 {
 			if out.Kind != model.SchemaKindObject {

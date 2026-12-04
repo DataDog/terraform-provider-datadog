@@ -435,6 +435,9 @@ type Schema struct {
 	Required []string
 	// Items is populated for arrays only.
 	Items *Schema
+	// UniqueItems records an array's `uniqueItems: true`. A primitive-element
+	// array declaring it becomes a Terraform set; any other array stays a list.
+	UniqueItems bool
 	// OneOf is populated when Kind is SchemaKindOneOf, carrying the envelope
 	// identity, its non-null alternatives and their SDK binding metadata.
 	OneOf *OneOfSpec
@@ -653,6 +656,11 @@ type Attribute struct {
 	// map to "types.StringType"). Empty/false for anything else.
 	ElementFormat string
 	ElementIsEnum bool
+	// ElementRequestRefName is the request-side component name of a
+	// collection's enum element, the SDK type a request must convert each
+	// configured string into when the role's own schema is unknown. Empty for
+	// a non-enum element or an inline one.
+	ElementRequestRefName string
 	// Format is the OpenAPI format (e.g. "date-time"). It distinguishes SDK
 	// getters whose Go return type differs from the bare scalar: a date-time
 	// string getter returns time.Time, not string.

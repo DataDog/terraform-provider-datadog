@@ -244,7 +244,7 @@ var _ = Describe("BuildResourceView request mapping", func() {
 		Expect(found).To(BeTrue())
 	})
 
-	It("fails a request-settable array whose element has a format, naming the element path", func() {
+	It("parses a request-settable array of date-time elements before the setter", func() {
 		op := widgetResourceOperation()
 		attributes := op.RequestSchema.Properties["data"].Properties["attributes"]
 		attributes.Properties["tags"] = arrSchema(&model.Schema{Kind: model.SchemaKindPrimitive, Type: "string", Format: "date-time"})
@@ -252,18 +252,14 @@ var _ = Describe("BuildResourceView request mapping", func() {
 		art, err := model.BuildArtifact(op)
 		Expect(err).NotTo(HaveOccurred())
 
-		_, err = BuildResourceView(art)
-		Expect(err).To(HaveOccurred())
-		var unsupported *UnsupportedEmitError
-		Expect(errors.As(err, &unsupported)).To(BeTrue())
-		found := false
-		for _, n := range unsupported.Nodes {
-			if strings.Contains(n.Path, "tags[]") {
-				Expect(n.Reason).To(ContainSubstring("date-time"))
-				found = true
-			}
-		}
-		Expect(found).To(BeTrue())
+		view, err := BuildResourceView(art)
+		Expect(err).NotTo(HaveOccurred())
+		tags := requestFieldByGoField(view.Create.Envelope.Fields, "Tags")
+		Expect(tags.Collection.ConvertType).To(Equal("[]string"))
+		Expect(tags.Collection.Element).NotTo(BeNil())
+		Expect(tags.Collection.Element.SDKType).To(Equal("time.Time"))
+		Expect(tags.Collection.Element.ParseCall).To(Equal("time.Parse(time.RFC3339, tagsElement)"))
+		Expect(view.UsesTime).To(BeTrue())
 	})
 
 	It("builds a primitive list, a primitive map and a list of objects, and renders valid Go", func() {

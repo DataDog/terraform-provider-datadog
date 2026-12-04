@@ -73,6 +73,8 @@ func MergeNormalizedSchemas(variant, common *Schema) *Schema {
 		variant.Required = sortedUniqueStrings(append(variant.Required, common.Required...))
 	case SchemaKindArray, SchemaKindMap:
 		variant.Items = MergeNormalizedSchemas(variant.Items, common.Items)
+		// An intersection keeps every constraint either side declares.
+		variant.UniqueItems = variant.UniqueItems || common.UniqueItems
 	case SchemaKindPrimitive:
 		if variant.Type != "" && common.Type != "" && variant.Type != common.Type {
 			return &Schema{
@@ -534,10 +536,39 @@ func (m *resourceMerger) mergeCollection(kind SchemaKind, create, update, read *
 	if err != nil {
 		return nil, err
 	}
+	var unique bool
+	if kind == SchemaKindArray && items.Kind != SchemaKindObject && items.Kind != SchemaKindOneOf {
+		unique = m.uniqueItems(create, update, read, path)
+	}
 	return m.stampCommon(&Schema{
-		Kind:  kind,
-		Items: items,
+		Kind:        kind,
+		Items:       items,
+		UniqueItems: unique,
 	}, create, update, read, createRequired, updateRequired, path), nil
+}
+
+// uniqueItems reports whether every present body declares the array
+// `uniqueItems: true`. A set is only sound when each side agrees: a request
+// may promise uniqueness the response does not, and a response with duplicate
+// members cannot be stored in a Terraform set. A disagreement keeps the list
+// and records one info diagnostic naming the path.
+func (m *resourceMerger) uniqueItems(create, update, read *Schema, path string) bool {
+	present := presentSchemas(create, update, read)
+	unique, declared := true, false
+	for _, s := range present {
+		unique = unique && s.UniqueItems
+		declared = declared || s.UniqueItems
+	}
+	if declared && !unique {
+		m.diagnostics = append(m.diagnostics, Diagnostic{
+			Severity: SeverityInfo,
+			Message: fmt.Sprintf(
+				"resource schema merge: the create/update/read bodies disagree on uniqueItems at %q — emitting a list; declare uniqueItems: true on every body to emit a set",
+				path,
+			),
+		})
+	}
+	return unique && len(present) > 0
 }
 
 func (m *resourceMerger) mergePrimitive(create, update, read *Schema, createRequired, updateRequired bool, path string) (*Schema, error) {
