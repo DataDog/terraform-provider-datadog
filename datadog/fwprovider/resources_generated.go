@@ -23,5 +23,6 @@ var generatedResources = []func() resource.Resource{
 	NewDatadogIntegrationSnowflakeAccountResource,
 	NewDatadogIntegrationTwilioAccountResource,
 	NewDatadogOidcIdentityMappingResource,
+	NewDatadogOidcIntakeMappingResource,
 	NewDatadogOidcProviderResource,
 }
