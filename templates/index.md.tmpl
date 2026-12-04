@@ -41,6 +41,49 @@ values remain supported but are not required. Workload Identity Federation must
 be enabled for the Datadog organization, and its identity or intake mapping must
 match the AWS identity resolved by the credential chain.
 
+## GitHub Actions Workload Identity Federation
+
+In a GitHub Actions job, the provider can authenticate with the job's GitHub
+OIDC token, so no Datadog credential needs to be stored as a repository secret:
+
+```terraform
+provider "datadog" {
+  org_uuid            = var.datadog_org_uuid
+  cloud_provider_type = "github"
+}
+```
+
+The job needs the `id-token: write` permission, which lets it request OIDC
+tokens:
+
+```yaml
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform init && terraform apply -auto-approve
+```
+
+Instead of the provider block, you can set the `DD_ORG_UUID` and
+`DD_CLOUD_PROVIDER_TYPE` environment variables in the job.
+
+The provider requests a GitHub OIDC token with the audience `datadog/<org_uuid>`
+and exchanges it for a Datadog access token. When that token expires, the
+provider requests a new GitHub OIDC token and exchanges it again, so long-running
+applies stay authenticated.
+
+In Datadog, Workload Identity Federation must be enabled for the organization,
+and a GitHub identity mapping must match the job's token claims, such as its
+repository, branch, or environment. Manage these mappings with the
+[`datadog_github_oidc_identity_mapping`](resources/github_oidc_identity_mapping.md)
+resource. Create the first mapping with API and application keys: a provider
+that authenticates through federation can't create the mapping it depends on.
+
 ## Terraform Dynamic Provider Credentials
 
 For HCP Terraform, the provider discovers Terraform-issued workload identity tokens and exchanges them through Datadog Workload Identity Federation when authentication is not explicitly configured in the provider block. Use `workload_identity_token_tag` to select a distinct token for each provider configuration. Configure the WIF persona mapping and workspace audience as described in the [Dynamic Provider Credentials guide](guides/dynamic_provider_credentials.md).

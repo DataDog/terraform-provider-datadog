@@ -27,6 +27,7 @@ import (
 
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/cloudauth"
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/fwutils"
+	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/githubauth"
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/pupauth"
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/terraformauth"
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/utils"
@@ -394,7 +395,7 @@ func (p *FrameworkProvider) Schema(_ context.Context, _ provider.SchemaRequest, 
 			},
 			"cloud_provider_type": schema.StringAttribute{
 				Optional:    true,
-				Description: "Specifies the cloud provider used for cloud-provider-based authentication, enabling keyless access without API or app keys. Only [`aws`] is supported. This can also be set using the `DD_CLOUD_PROVIDER_TYPE` environment variable. This feature is in Preview. If you'd like to enable it for your organization, contact [support](https://docs.datadoghq.com/help/).",
+				Description: "Specifies the cloud provider used for cloud-provider-based authentication, enabling keyless access without API or app keys. Valid values are [`aws`, `github`]; `github` authenticates from a GitHub Actions job. This can also be set using the `DD_CLOUD_PROVIDER_TYPE` environment variable. This feature is in Preview. If you'd like to enable it for your organization, contact [support](https://docs.datadoghq.com/help/).",
 			},
 			"cloud_provider_region": schema.StringAttribute{
 				Optional:    true,
@@ -402,7 +403,7 @@ func (p *FrameworkProvider) Schema(_ context.Context, _ provider.SchemaRequest, 
 			},
 			"org_uuid": schema.StringAttribute{
 				Optional:    true,
-				Description: "The organization UUID; required for AWS WIF and for `use_pup`. Optional for Terraform Dynamic Provider Credentials, but when configured it must match the organization UUID in the token audience. This can also be set using the `DD_ORG_UUID` environment variable. See the [Datadog API documentation](https://docs.datadoghq.com/api/v1/organizations/) for more information.",
+				Description: "The organization UUID; required for AWS WIF, GitHub Actions WIF, and `use_pup`. Optional for Terraform Dynamic Provider Credentials, but when configured it must match the organization UUID in the token audience. This can also be set using the `DD_ORG_UUID` environment variable. See the [Datadog API documentation](https://docs.datadoghq.com/api/v1/organizations/) for more information.",
 			},
 			"aws_access_key_id": schema.StringAttribute{
 				Optional:    true,
@@ -731,7 +732,7 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 
 	if validate && workloadIdentityConfig == nil && pupConfig == nil {
 		if cloudProviderType == "" && bearerToken == "" && (config.ApiKey.ValueString() == "" || config.AppKey.ValueString() == "") {
-			diags.AddError("credentials are required unless validate = false: configure api_key and app_key, bearer_token, use_pup, AWS WIF, or Terraform Dynamic Provider Credentials", "")
+			diags.AddError("credentials are required unless validate = false: configure api_key and app_key, bearer_token, use_pup, AWS or GitHub Actions WIF, or Terraform Dynamic Provider Credentials", "")
 			return diags
 		} else if cloudProviderType != "" && orgUUID == "" {
 			diags.AddError("orgUUID must be set when using cloud provider auth unless validate = false", "")
@@ -783,6 +784,11 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 					datadog.AWSSessionTokenName:    awsSessionToken,
 				},
 			)
+		case githubauth.Provider:
+			if err := githubauth.ValidateEnvironment(); err != nil {
+				diags.AddError("Unable to configure GitHub Actions delegated authentication", err.Error())
+				return diags
+			}
 		default:
 			diags.AddError("cloud_provider_type must be set to a valid value unless validate = false", "")
 			return diags
@@ -813,8 +819,9 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 	// Set once here: resource Configure runs concurrently and DefaultHeader is an unsynchronized map.
 	ddClientConfig.AddDefaultHeader("X-Datadog-Workflow-Automation-Source", "terraform")
 	// The SDK debug logger does not redact ContextDelegatedToken credentials.
-	// Suppress raw HTTP dumps for WIT and pup authentication until SDK redaction supports it.
-	ddClientConfig.Debug = logging.IsDebugOrHigher() && workloadIdentityConfig == nil && pupConfig == nil
+	// Suppress raw HTTP dumps for WIT, GitHub Actions and pup authentication until SDK redaction supports it.
+	ddClientConfig.Debug = logging.IsDebugOrHigher() && workloadIdentityConfig == nil && pupConfig == nil &&
+		cloudProviderType != githubauth.Provider
 
 	ddClientConfig.SetUnstableOperationEnabled("v2.CreateRUMOperation", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.GetRUMOperation", true)
@@ -1158,6 +1165,8 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 				ProviderAuth: provider,
 				Provider:     datadog.ProviderAWS,
 			}
+		case githubauth.Provider:
+			ddClientConfig.DelegatedTokenConfig = githubauth.GetDelegatedTokenConfig(orgUUID, datadogHTTPClient)
 		}
 	}
 	datadogClient := datadog.NewAPIClient(ddClientConfig)
