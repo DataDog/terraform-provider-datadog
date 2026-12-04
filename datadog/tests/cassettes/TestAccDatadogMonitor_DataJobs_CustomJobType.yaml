@@ -6,14 +6,14 @@ interactions:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
-        content_length: 573
+        content_length: 574
         transfer_encoding: []
         trailer: {}
         host: api.datadoghq.com
         remote_addr: ""
         request_uri: ""
         body: |
-            {"draft_status":"published","message":"Custom data-jobs alert","name":"tf-TestAccDatadogMonitor_DataJobs_CustomJobType-local-1779111356","options":{"include_tags":true,"new_host_delay":300,"no_data_timeframe":10,"notify_no_data":false,"require_full_window":true,"thresholds":{"critical":0},"variables":[{"job_type":"custom.ol.my_pipeline","jobs_query":"service:my-service","name":"run_query","query_dialect":"metric"}]},"priority":null,"query":"formula(\"failed_runs(run_query)\").by(job_name).last(1h) \u003e 0","restricted_roles":null,"tags":[],"type":"data-jobs alert"}
+            {"draft_status":"published","message":"Custom data-jobs alert","name":"tf-TestAccDatadogMonitor_DataJobs_CustomJobType-local-1796241748","options":{"include_tags":true,"new_host_delay":300,"no_data_timeframe":10,"notify_no_data":false,"require_full_window":false,"thresholds":{"critical":0},"variables":[{"job_type":"custom.ol.my_pipeline","jobs_query":"service:my-service","name":"run_query","query_dialect":"metric"}]},"priority":null,"query":"formula(\"failed_runs(run_query)\").by(job_name).last(1h) \u003e 0","restricted_roles":null,"tags":[],"type":"data-jobs alert"}
         form: {}
         headers:
             Accept:
@@ -37,20 +37,20 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 151.506292ms
+        duration: 128.391583ms
     - id: 1
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
-        content_length: 573
+        content_length: 574
         transfer_encoding: []
         trailer: {}
         host: api.datadoghq.com
         remote_addr: ""
         request_uri: ""
         body: |
-            {"draft_status":"published","message":"Custom data-jobs alert","name":"tf-TestAccDatadogMonitor_DataJobs_CustomJobType-local-1779111356","options":{"include_tags":true,"new_host_delay":300,"no_data_timeframe":10,"notify_no_data":false,"require_full_window":true,"thresholds":{"critical":0},"variables":[{"job_type":"custom.ol.my_pipeline","jobs_query":"service:my-service","name":"run_query","query_dialect":"metric"}]},"priority":null,"query":"formula(\"failed_runs(run_query)\").by(job_name).last(1h) \u003e 0","restricted_roles":null,"tags":[],"type":"data-jobs alert"}
+            {"draft_status":"published","message":"Custom data-jobs alert","name":"tf-TestAccDatadogMonitor_DataJobs_CustomJobType-local-1796241748","options":{"include_tags":true,"new_host_delay":300,"no_data_timeframe":10,"notify_no_data":false,"require_full_window":false,"thresholds":{"critical":0},"variables":[{"job_type":"custom.ol.my_pipeline","jobs_query":"service:my-service","name":"run_query","query_dialect":"metric"}]},"priority":null,"query":"formula(\"failed_runs(run_query)\").by(job_name).last(1h) \u003e 0","restricted_roles":null,"tags":[],"type":"data-jobs alert"}
         form: {}
         headers:
             Accept:
@@ -74,20 +74,20 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 168.341792ms
+        duration: 50.485875ms
     - id: 2
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
-        content_length: 550
+        content_length: 551
         transfer_encoding: []
         trailer: {}
         host: api.datadoghq.com
         remote_addr: ""
         request_uri: ""
         body: |
-            {"draft_status":"published","message":"Custom data-jobs alert","name":"tf-TestAccDatadogMonitor_DataJobs_CustomJobType-local-1779111356","options":{"include_tags":true,"new_host_delay":300,"notify_no_data":false,"require_full_window":true,"thresholds":{"critical":0},"variables":[{"job_type":"custom.ol.my_pipeline","jobs_query":"service:my-service","name":"run_query","query_dialect":"metric"}]},"priority":null,"query":"formula(\"failed_runs(run_query)\").by(job_name).last(1h) \u003e 0","restricted_roles":null,"tags":[],"type":"data-jobs alert"}
+            {"draft_status":"published","message":"Custom data-jobs alert","name":"tf-TestAccDatadogMonitor_DataJobs_CustomJobType-local-1796241748","options":{"include_tags":true,"new_host_delay":300,"notify_no_data":false,"require_full_window":false,"thresholds":{"critical":0},"variables":[{"job_type":"custom.ol.my_pipeline","jobs_query":"service:my-service","name":"run_query","query_dialect":"metric"}]},"priority":null,"query":"formula(\"failed_runs(run_query)\").by(job_name).last(1h) \u003e 0","restricted_roles":null,"tags":[],"type":"data-jobs alert"}
         form: {}
         headers:
             Accept:
@@ -106,33 +106,33 @@ interactions:
         content_length: -1
         uncompressed: true
         body: |
-            {"id":284316123,"org_id":321813,"type":"data-jobs alert","name":"tf-TestAccDatadogMonitor_DataJobs_CustomJobType-local-1779111356","message":"Custom data-jobs alert","tags":[],"query":"formula(\"failed_runs(run_query)\").by(job_name).last(1h) > 0","options":{"include_tags":true,"new_host_delay":300,"notify_no_data":false,"require_full_window":true,"thresholds":{"critical":0.0},"variables":[{"job_type":"custom.ol.my_pipeline","jobs_query":"service:my-service","name":"run_query","query_dialect":"metric"}],"notify_audit":false,"silenced":{}},"multi":true,"created_at":1779111360000,"created":"2026-05-18T13:36:00.444957+00:00","modified":"2026-05-18T13:36:00.444957+00:00","deleted":null,"priority":null,"restricted_roles":null,"restriction_policy":null,"draft_status":"published","assets":[],"overall_state_modified":null,"overall_state":"No Data","creator":{"name":"Pawe\u0142 Leszczy\u0144ski","handle":"pawel.leszczynski@datadoghq.com","email":"pawel.leszczynski@datadoghq.com","id":67862179}}
+            {"id":350816400,"org_id":321813,"type":"data-jobs alert","name":"tf-TestAccDatadogMonitor_DataJobs_CustomJobType-local-1796241748","message":"Custom data-jobs alert","tags":[],"query":"formula(\"failed_runs(run_query)\").by(job_name).last(1h) > 0","options":{"include_tags":true,"new_host_delay":300,"notify_no_data":false,"require_full_window":false,"thresholds":{"critical":0.0},"variables":[{"job_type":"custom.ol.my_pipeline","jobs_query":"service:my-service","name":"run_query","query_dialect":"metric"}],"notify_audit":false,"silenced":{}},"multi":true,"created_at":1796241750000,"created":"2026-12-02T20:02:30.766666+00:00","modified":"2026-12-02T20:02:30.766666+00:00","deleted":null,"priority":null,"restricted_roles":null,"restriction_policy":null,"draft_status":"published","assets":[],"overall_state_modified":null,"overall_state":"No Data","creator":{"name":"Esteban Aleman","handle":"esteban.aleman@datadoghq.com","email":"esteban.aleman@datadoghq.com","id":70916387}}
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 260.788625ms
+        duration: 168.674875ms
     - id: 3
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
-        content_length: 573
+        content_length: 574
         transfer_encoding: []
         trailer: {}
         host: api.datadoghq.com
         remote_addr: ""
         request_uri: ""
         body: |
-            {"draft_status":"published","message":"Custom data-jobs alert","name":"tf-TestAccDatadogMonitor_DataJobs_CustomJobType-local-1779111356","options":{"include_tags":true,"new_host_delay":300,"no_data_timeframe":10,"notify_no_data":false,"require_full_window":true,"thresholds":{"critical":0},"variables":[{"job_type":"custom.ol.my_pipeline","jobs_query":"service:my-service","name":"run_query","query_dialect":"metric"}]},"priority":null,"query":"formula(\"failed_runs(run_query)\").by(job_name).last(1h) \u003e 0","restricted_roles":null,"tags":[],"type":"data-jobs alert"}
+            {"draft_status":"published","message":"Custom data-jobs alert","name":"tf-TestAccDatadogMonitor_DataJobs_CustomJobType-local-1796241748","options":{"include_tags":true,"new_host_delay":300,"no_data_timeframe":10,"notify_no_data":false,"require_full_window":false,"thresholds":{"critical":0},"variables":[{"job_type":"custom.ol.my_pipeline","jobs_query":"service:my-service","name":"run_query","query_dialect":"metric"}]},"priority":null,"query":"formula(\"failed_runs(run_query)\").by(job_name).last(1h) \u003e 0","restricted_roles":null,"tags":[],"type":"data-jobs alert"}
         form: {}
         headers:
             Accept:
                 - application/json
             Content-Type:
                 - application/json
-        url: https://api.datadoghq.com/api/v1/monitor/284316123/validate
+        url: https://api.datadoghq.com/api/v1/monitor/350816400/validate
         method: POST
       response:
         proto: HTTP/1.1
@@ -149,7 +149,7 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 184.899334ms
+        duration: 164.552958ms
     - id: 4
       request:
         proto: HTTP/1.1
@@ -166,7 +166,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v1/monitor/284316123?with_assets=true
+        url: https://api.datadoghq.com/api/v1/monitor/350816400?with_assets=true
         method: GET
       response:
         proto: HTTP/1.1
@@ -178,33 +178,33 @@ interactions:
         content_length: -1
         uncompressed: true
         body: |
-            {"id":284316123,"org_id":321813,"type":"data-jobs alert","name":"tf-TestAccDatadogMonitor_DataJobs_CustomJobType-local-1779111356","message":"Custom data-jobs alert","tags":[],"query":"formula(\"failed_runs(run_query)\").by(job_name).last(1h) > 0","options":{"include_tags":true,"new_host_delay":300,"notify_no_data":false,"require_full_window":true,"thresholds":{"critical":0.0},"variables":[{"job_type":"custom.ol.my_pipeline","jobs_query":"service:my-service","name":"run_query","query_dialect":"metric"}],"notify_audit":false,"silenced":{}},"multi":true,"created_at":1779111360000,"created":"2026-05-18T13:36:00.444957+00:00","modified":"2026-05-18T13:36:00.444957+00:00","deleted":null,"priority":null,"restricted_roles":null,"draft_status":"published","assets":[],"overall_state_modified":null,"overall_state":"No Data","creator":{"name":"Pawe\u0142 Leszczy\u0144ski","email":"pawel.leszczynski@datadoghq.com","handle":"pawel.leszczynski@datadoghq.com","id":67862179}}
+            {"id":350816400,"org_id":321813,"type":"data-jobs alert","name":"tf-TestAccDatadogMonitor_DataJobs_CustomJobType-local-1796241748","message":"Custom data-jobs alert","tags":[],"query":"formula(\"failed_runs(run_query)\").by(job_name).last(1h) > 0","options":{"include_tags":true,"new_host_delay":300,"notify_no_data":false,"require_full_window":false,"thresholds":{"critical":0.0},"variables":[{"job_type":"custom.ol.my_pipeline","jobs_query":"service:my-service","name":"run_query","query_dialect":"metric"}],"notify_audit":false,"silenced":{}},"multi":true,"created_at":1796241750000,"created":"2026-12-02T20:02:30.766666+00:00","modified":"2026-12-02T20:02:30.766666+00:00","deleted":null,"priority":null,"restricted_roles":null,"draft_status":"published","assets":[],"overall_state_modified":null,"overall_state":"No Data","creator":{"name":"Esteban Aleman","email":"esteban.aleman@datadoghq.com","handle":"esteban.aleman@datadoghq.com","id":70916387}}
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 199.053334ms
+        duration: 58.194708ms
     - id: 5
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
-        content_length: 573
+        content_length: 574
         transfer_encoding: []
         trailer: {}
         host: api.datadoghq.com
         remote_addr: ""
         request_uri: ""
         body: |
-            {"draft_status":"published","message":"Custom data-jobs alert","name":"tf-TestAccDatadogMonitor_DataJobs_CustomJobType-local-1779111356","options":{"include_tags":true,"new_host_delay":300,"no_data_timeframe":10,"notify_no_data":false,"require_full_window":true,"thresholds":{"critical":0},"variables":[{"job_type":"custom.ol.my_pipeline","jobs_query":"service:my-service","name":"run_query","query_dialect":"metric"}]},"priority":null,"query":"formula(\"failed_runs(run_query)\").by(job_name).last(1h) \u003e 0","restricted_roles":null,"tags":[],"type":"data-jobs alert"}
+            {"draft_status":"published","message":"Custom data-jobs alert","name":"tf-TestAccDatadogMonitor_DataJobs_CustomJobType-local-1796241748","options":{"include_tags":true,"new_host_delay":300,"no_data_timeframe":10,"notify_no_data":false,"require_full_window":false,"thresholds":{"critical":0},"variables":[{"job_type":"custom.ol.my_pipeline","jobs_query":"service:my-service","name":"run_query","query_dialect":"metric"}]},"priority":null,"query":"formula(\"failed_runs(run_query)\").by(job_name).last(1h) \u003e 0","restricted_roles":null,"tags":[],"type":"data-jobs alert"}
         form: {}
         headers:
             Accept:
                 - application/json
             Content-Type:
                 - application/json
-        url: https://api.datadoghq.com/api/v1/monitor/284316123/validate
+        url: https://api.datadoghq.com/api/v1/monitor/350816400/validate
         method: POST
       response:
         proto: HTTP/1.1
@@ -221,7 +221,7 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 178.505542ms
+        duration: 47.474959ms
     - id: 6
       request:
         proto: HTTP/1.1
@@ -238,7 +238,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v1/monitor/284316123
+        url: https://api.datadoghq.com/api/v1/monitor/350816400
         method: DELETE
       response:
         proto: HTTP/1.1
@@ -250,13 +250,13 @@ interactions:
         content_length: -1
         uncompressed: true
         body: |
-            {"deleted_monitor_id":284316123}
+            {"deleted_monitor_id":350816400}
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 259.469417ms
+        duration: 372.1195ms
     - id: 7
       request:
         proto: HTTP/1.1
@@ -273,7 +273,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v1/monitor/284316123
+        url: https://api.datadoghq.com/api/v1/monitor/350816400
         method: GET
       response:
         proto: HTTP/1.1
@@ -290,4 +290,4 @@ interactions:
                 - application/json
         status: 404 Not Found
         code: 404
-        duration: 171.936625ms
+        duration: 49.434583ms
