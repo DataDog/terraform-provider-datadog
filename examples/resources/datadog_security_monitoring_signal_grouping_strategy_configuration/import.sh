@@ -1,0 +1,1 @@
+terraform import datadog_security_monitoring_signal_grouping_strategy_configuration.repeated_detection "repeated_detection"
