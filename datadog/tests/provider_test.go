@@ -314,6 +314,7 @@ var testFiles2EndpointTags = map[string]string{
 	"tests/resource_datadog_on_call_user_notification_channel_test":                      "on-call",
 	"tests/resource_datadog_on_call_user_notification_rule_test":                         "on-call",
 	"tests/resource_datadog_organization_settings_test":                                  "organization",
+	"tests/resource_datadog_org_config_test":                                             "org_config",
 	"tests/resource_datadog_org_connection_test":                                         "org_connection",
 	"tests/resource_datadog_org_group_test":                                              "org_group",
 	"tests/resource_datadog_org_group_membership_test":                                   "org_group_membership",
