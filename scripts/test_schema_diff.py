@@ -12,12 +12,13 @@ from schema_diff import (
     CHECK,
     DOCS,
     compare,
-    escape,
     group,
     main,
     min_level,
     notes_for,
     render,
+    spec,
+    tree,
 )
 
 W = "widget.scatterplot_definition"
@@ -76,6 +77,7 @@ class TestRules(unittest.TestCase):
             ({"ForceNew": "true"}, BREAKING),
             ({"SomethingNew": "true"}, CHECK),
             ({"Description": "bbb"}, DOCS),
+            ({"Description": "bbb", "Doc": "New text."}, DOCS),
         ]
         for attrs, level in cases:
             with self.subTest(attrs=attrs):
@@ -99,19 +101,55 @@ class TestGroupingAndRendering(unittest.TestCase):
         head = {W: {}, W + ".x": field(OmitEmpty=None), W + ".new": field()}
         self.assertEqual([c["level"] for c in group(compare(base, head))], [BREAKING, CHECK, ADDITIVE])
 
-    def test_escape(self):
-        self.assertEqual(escape('a "b" [c] <d>'), "a #quot;b#quot; #91;c#93; #lt;d#gt;")
+    def test_doc_text_is_not_compared(self):
+        # A base dumped by older code has no Doc attribute.
+        self.assertEqual(compare({W + ".x": field()}, {W + ".x": field(Doc="What x is for.")}), [])
+        self.assertNotIn("Doc", spec(field(Doc="What x is for.")))
 
-    def test_node_limit_drops_the_diagram(self):
-        head = {W + ".f%02d" % i: field() for i in range(45)}
-        md = render(group(compare({W: {}}, dict(head, **{W: {}}))), [])
-        self.assertNotIn("```mermaid", md)
+    def test_tree_shows_existing_fields_and_groups_by_data_source(self):
+        q = "widget.list_stream_definition.request.query"
+        w = "widget.wildcard_definition.request.liststream_request.query"
+        base = {q + ".data_source": field(Doc="Source to query. More text."), w + ".data_source": field()}
+        new = {
+            "persona": field(Doc="Persona filter for the `issue_stream` data source.", ValidValues='["all","mobile"]'),
+            "states": field(Type="string_list", Doc="Filter by issue states. Usable only with `issue_stream`."),
+            "version": field(Doc="Version of the query."),
+        }
+        head = dict(base)
+        for block in (q, w):
+            head.update({block + "." + k: v for k, v in new.items()})
+        text = tree(group(compare(base, head)), head)
+        self.assertIn("list_stream_definition › request › query", text)
+        self.assertIn("├── data_source", text)
+        self.assertIn("Source to query", text)
+        self.assertNotIn("More text", text)
+        self.assertIn("new: only with `issue_stream`", text)
+        self.assertIn("+ persona", text)
+        self.assertIn("all | mobile", text)
+        self.assertIn("└── + states", text)
+        self.assertIn("Same change in: wildcard_definition › request › liststream_request › query", text)
+        self.assertEqual(text.count("+ version"), 1)
+
+    def test_tree_flags_check_changes(self):
+        text = tree(group(compare({W + ".x": field()}, {W + ".x": field(OmitEmpty=None)})), {W + ".x": field()})
+        self.assertIn("~ x", text)
+        self.assertIn("⚠ OmitEmpty", text)
+
+    def test_line_limit_drops_the_tree(self):
+        # Each widget gets a differently named field, so no two blocks merge.
+        blocks = {"widget.w%02d_definition" % i: {} for i in range(40)}
+        head = dict(blocks, **{b + ".f%d" % i: field() for i, b in enumerate(blocks)})
+        md = render(group(compare(blocks, head)), [], head=head)
+        self.assertNotIn("```text", md)
         self.assertIn("only the table is shown", md)
 
-    def test_small_change_has_a_diagram(self):
-        md = render(group(compare({W: {}}, {W: {}, W + ".palette": field()})), [], "1a2b3c4d", "5d6e7f80")
-        self.assertIn("```mermaid", md)
-        self.assertIn("+ palette", md)
+    def test_small_change_has_a_tree(self):
+        head = {W: {}, W + ".xaxis": field(Doc="X axis."), W + ".palette": field(Doc="Color palette.")}
+        md = render(group(compare({W: {}, W + ".xaxis": field()}, head)), [], "1a2b3c4d", "5d6e7f80", head)
+        self.assertIn("```text", md)
+        self.assertIn("└── + palette", md)
+        self.assertIn("Color palette", md)
+        self.assertIn("├── xaxis", md)
         self.assertIn("Base 1a2b3c4, head 5d6e7f8", md)
 
     def test_engine_change_forces_review(self):

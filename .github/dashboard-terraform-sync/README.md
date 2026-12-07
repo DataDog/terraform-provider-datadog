@@ -82,7 +82,7 @@ files are on the branch the sessions start from.
 | Who the PR is from | The dd-octo-sts GitHub App | The workflow owner's GitHub account |
 | Who can approve | Any code owner | Any code owner except the owner |
 | One PR per widget | One job per PR, from the script's list | One session per PR; the workflow needs the list up front |
-| Schema diagram and review | Review workflow: diagram at the top of the description and one comment, updated on every push | The same, once the PR has the `dashboard-terraform-sync` label |
+| Schema tree and review | Review workflow: tree at the top of the description and one comment, updated on every push | The same, once the PR has the `dashboard-terraform-sync` label |
 | Rest of the description | The script's report | The session's final message, which the prompt makes the script's report |
 | Tests for script-written fields | None; the review flags DTF-006 | The session writes a unit test and an acceptance test per PR |
 | Schedule | `cron` in the workflow; runs only from `master` | A schedule on the published workflow |
@@ -94,31 +94,39 @@ Both options still need a person to approve and merge. Cassettes are recorded in
 CI when a PR gets the `ci/record-cassettes` label (demo: DataDog/terraform-provider-datadog#4716;
 later: #4715).
 
-## Schema diagram in the review
+## Schema tree in the review
 
 The review workflow writes the Terraform schema changes the PR makes at the
 top of the PR description, drawn from the FieldSpec declarations with no AI:
 
 1. `go run ./scripts/dashboard-terraform-sync/spectree` dumps `SpecTree()` (in
-   `datadog/dashboardmapping/spec_tree.go`): one record per HCL path.
+   `datadog/dashboardmapping/spec_tree.go`): one record per HCL path, with
+   the field's description text.
 2. The review workflow dumps the PR's base and head. When the base predates the
    dump code, it copies the code in first.
 3. `scripts/schema_diff.py` compares the dumps, labels each change Breaking,
-   Check, Additive or Docs, shows a change shared by several widgets once, and
-   writes a Mermaid diagram plus a table (`schema-diff.md`) and a summary
+   Check, Additive or Docs, and writes `schema-diff.md` and a summary
    (`schema-diff.json`).
 
-Each push replaces the diagram. The agent's notes and the label go in one PR
+`schema-diff.md` has one text tree per changed block. The tree lists the
+block's existing fields with what each is for, then the new or changed ones,
+grouped by the data source their description ties them to (for example "only
+with `issue_stream`"). Blocks that get the same change, because they share a
+FieldSpec list or the change is in several widgets, are drawn once with the
+others listed. Breaking and Check changes are marked in the tree and listed
+under it, and the full table is in a collapsed section.
+
+Each push replaces the tree. The agent's notes and the label go in one PR
 comment.
 
 Any Breaking or Check change, or a change to `engine.go`, `schema_gen.go` or
 the hand-written resource code, sets the review to `ai-review/needs-review`.
-Above 40 diagram nodes, only the table is shown.
+Above 150 tree lines, only the table is shown.
 
 GitHub runs the review workflow from the PR's base branch, so it also covers
 PRs into a branch that has it, before it reaches `master`. In option B, the
 session's final message becomes the description, and the review workflow adds
-the diagram on top, so the diagram never passes through the AI.
+the tree on top, so the tree never passes through the AI.
 
 ## How the review calls Claude
 
@@ -131,7 +139,7 @@ No model key is stored in the repository. Two reviewers can run:
   `ai_gateway_usage`), then runs `claude-code-action` against the Frontier AI
   Gateway (`ANTHROPIC_BASE_URL=https://ai-gateway.datadoghq.com/ai`). The
   gateway adds the real Anthropic key. Until the policy is merged in
-  dd-source, the review job fails and the post job writes the diagram and the
+  dd-source, the review job fails and the post job writes the tree and the
   scripted notes with no label.
 - **Option B's Datadog workflow.** After it opens a draft PR, a second Bits
   Code session reviews it with `prompts/review.md` from the base branch, then

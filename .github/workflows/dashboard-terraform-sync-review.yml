@@ -14,7 +14,7 @@ name: Dashboard sync review
 # terraform-provider-datadog-ai-gateway, scope ai_gateway_usage) and calls
 # Claude through the Frontier AI Gateway, which adds the real Anthropic key.
 # Until that policy exists, the review job fails and the post job still writes
-# the diagram, without a label.
+# the schema tree, without a label.
 #
 # Security model. Treat the PR's files and diff as untrusted input.
 #   facts   No AI, no secrets. Lists the changed files, flags risky ones and
@@ -24,7 +24,7 @@ name: Dashboard sync review
 #           only. The trusted base branch is the working directory; the PR's
 #           files are in pr/. Its only output is a JSON verdict.
 #   post    Never runs Claude. With the workflow GITHUB_TOKEN, writes the
-#           schema diagram at the top of the PR description, posts one comment
+#           schema tree at the top of the PR description, posts one comment
 #           and sets the label. Scripted checks can only make the label
 #           stricter, never looser.
 
@@ -195,13 +195,13 @@ jobs:
         with:
           name: verdict
           path: verdict
-      - name: Write the diagram, post the comment and set the label
+      - name: Write the schema tree, post the comment and set the label
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
         run: |
           # verdict/ is missing when the review job failed, for example
-          # before the gateway policy exists. The diagram and the scripted
+          # before the gateway policy exists. The schema tree and the scripted
           # notes are still posted, but no label: the Datadog workflow's
           # review session may have set one, and a missing review shouldn't
           # replace it.
@@ -238,7 +238,7 @@ jobs:
             fi
             echo
             if [ -f facts/schema-diff.md ]; then
-              echo "The Terraform schema diagram is at the top of the PR description."
+              echo "The Terraform schema tree is at the top of the PR description."
               echo
             fi
             printf '%s' "$notes"
@@ -247,9 +247,9 @@ jobs:
             echo
             jq -r '(.reasons // [])[] | "- **\(.rule // "check")** `\(.where // "")`: \(.why // "")"' verdict/review.json
           } | sed -e 's/@/@\xe2\x80\x8b/g' > comment.md   # neutralize @mentions
-          # The schema diagram goes at the top of the PR description, so
+          # The schema tree goes at the top of the PR description, so
           # reviewers see what Terraform users will notice first. Each run
-          # replaces the diagram from the run before.
+          # replaces the tree from the run before.
           if [ -f facts/schema-diff.md ]; then
             {
               echo '<!-- dashboard-terraform-sync-diagram:start -->'
@@ -258,7 +258,7 @@ jobs:
             } | sed -e 's/@/@\xe2\x80\x8b/g' > diagram.md
             gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json body --jq '.body // ""' \
               | sed -e '/<!-- dashboard-terraform-sync-diagram:start -->/,/<!-- dashboard-terraform-sync-diagram:end -->/d' \
-              | sed -e '/./,$!d' > rest.md   # drop the blank lines the old diagram left
+              | sed -e '/./,$!d' > rest.md   # drop the blank lines the old tree left
             { cat diagram.md; echo; cat rest.md; } > body.md
             gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --body-file body.md
           fi
