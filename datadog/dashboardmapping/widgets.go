@@ -892,6 +892,7 @@ var DistributionWidgetSpec = WidgetSpec{
 		{HCLKey: "marker", JSONKey: "markers", Type: TypeBlockList, OmitEmpty: true,
 			Description: "A nested block describing the marker to use when displaying the widget. The structure of this block is described below. Multiple `marker` blocks are allowed within a given `distribution_definition` block.",
 			Children:    widgetMarkerFields},
+		widgetCustomLinkField,
 	},
 }
 
