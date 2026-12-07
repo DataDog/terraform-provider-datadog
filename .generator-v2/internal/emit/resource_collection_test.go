@@ -525,6 +525,71 @@ var _ = Describe("BuildDataSourceView formatted, enum and set collections", func
 		})
 	})
 
+	It("does not emit unused validators import for enum literals containing validators. and disambiguates foo_bar vs foo.bar", func() {
+		op := widgetResourceOperation()
+		enumSchema := stringEnum("WidgetOp", "ok", "foo.validators.bar")
+		for _, body := range []*model.Schema{
+			op.ResolvedGroup.Create.RequestSchema,
+			op.ResolvedGroup.Update.RequestSchema,
+			op.ResolvedGroup.Read.ResponseSchema,
+		} {
+			attrs := operationAttributes(body)
+			attrs.Required = append(attrs.Required, "foo_bar", "foo")
+			attrs.Properties["foo_bar"] = arrSchema(model.CloneSchema(enumSchema))
+			attrs.Properties["foo"] = &model.Schema{
+				Kind:     model.SchemaKindObject,
+				RefName:  "WidgetFoo",
+				Required: []string{"bar"},
+				Properties: map[string]*model.Schema{
+					"bar": arrSchema(model.CloneSchema(enumSchema)),
+				},
+			}
+		}
+
+		art, err := model.BuildArtifact(op)
+		Expect(err).NotTo(HaveOccurred())
+		view, err := BuildResourceView(art)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(view.UsesCustomValidators).To(BeFalse())
+		src, err := RenderResource(view)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(string(src)).NotTo(ContainSubstring("datadog/internal/validators"))
+		_, err = format.Source(src)
+		Expect(err).NotTo(HaveOccurred())
+
+		fset := token.NewFileSet()
+		file, err := parser.ParseFile(fset, "resource.go", src, 0)
+		Expect(err).NotTo(HaveOccurred())
+		ast.Inspect(file, func(n ast.Node) bool {
+			block, ok := n.(*ast.BlockStmt)
+			if !ok {
+				return true
+			}
+			seen := map[string]bool{}
+			for _, stmt := range block.List {
+				decl, ok := stmt.(*ast.DeclStmt)
+				if !ok {
+					continue
+				}
+				gen, ok := decl.Decl.(*ast.GenDecl)
+				if !ok {
+					continue
+				}
+				for _, spec := range gen.Specs {
+					vs, ok := spec.(*ast.ValueSpec)
+					if !ok {
+						continue
+					}
+					for _, name := range vs.Names {
+						Expect(seen[name.Name]).To(BeFalse(), "duplicate variable %q in same Go block scope", name.Name)
+						seen[name.Name] = true
+					}
+				}
+			}
+			return true
+		})
+	})
+
 	It("imports validator packages when a singular data source attribute renders enum collection validators", func() {
 		op := incidentTypeOperation()
 		attributes := op.ResponseSchema.Properties["data"].Properties["attributes"]

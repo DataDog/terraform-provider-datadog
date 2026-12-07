@@ -2,6 +2,7 @@ package validators
 
 import (
 	"context"
+	"math"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -42,6 +43,7 @@ func TestCanonicalRFC3339Validator(t *testing.T) {
 		{types.StringValue("2025-01-02T03:04:05Z"), false},
 		{types.StringValue("2025-01-02T03:04:05.123Z"), false},
 		{types.StringValue("2025-01-02T03:04:05.000Z"), true},
+		{types.StringValue("2025-01-02T03:04:05+02:00"), true},
 		{types.StringValue("not-a-time"), true},
 	} {
 		resp := &validator.StringResponse{}
@@ -69,6 +71,29 @@ func TestFloat32RoundTripValidator(t *testing.T) {
 	} {
 		resp := &validator.Float64Response{}
 		v.ValidateFloat64(ctx, validator.Float64Request{Path: path.Root("ratio"), ConfigValue: tc.val}, resp)
+		if resp.Diagnostics.HasError() != tc.wantErr {
+			t.Fatalf("val=%v: got HasError=%v, want %v (%v)", tc.val, resp.Diagnostics.HasError(), tc.wantErr, resp.Diagnostics)
+		}
+	}
+}
+
+func TestInt32RangeValidator(t *testing.T) {
+	ctx := context.Background()
+	v := Int32RangeValidator()
+	for _, tc := range []struct {
+		val     types.Int64
+		wantErr bool
+	}{
+		{types.Int64Null(), false},
+		{types.Int64Unknown(), false},
+		{types.Int64Value(0), false},
+		{types.Int64Value(math.MinInt32), false},
+		{types.Int64Value(math.MaxInt32), false},
+		{types.Int64Value(math.MaxInt32 + 1), true},
+		{types.Int64Value(math.MinInt32 - 1), true},
+	} {
+		resp := &validator.Int64Response{}
+		v.ValidateInt64(ctx, validator.Int64Request{Path: path.Root("id"), ConfigValue: tc.val}, resp)
 		if resp.Diagnostics.HasError() != tc.wantErr {
 			t.Fatalf("val=%v: got HasError=%v, want %v (%v)", tc.val, resp.Diagnostics.HasError(), tc.wantErr, resp.Diagnostics)
 		}

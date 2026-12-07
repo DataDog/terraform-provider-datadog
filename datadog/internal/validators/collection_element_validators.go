@@ -15,6 +15,7 @@ var (
 	_ validator.String  = canonicalUUIDValidator{}
 	_ validator.String  = canonicalRFC3339Validator{}
 	_ validator.Float64 = float32RoundTripValidator{}
+	_ validator.Int64   = int32RangeValidator{}
 )
 
 // CanonicalUUIDValidator validates that a string is a valid UUID in canonical
@@ -78,11 +79,11 @@ func (v canonicalRFC3339Validator) ValidateString(_ context.Context, req validat
 		resp.Diagnostics.AddAttributeError(req.Path, "Invalid RFC 3339 timestamp", err.Error())
 		return
 	}
-	if canonical := parsed.Format(time.RFC3339Nano); canonical != raw {
+	if canonical := parsed.UTC().Format(time.RFC3339Nano); canonical != raw {
 		resp.Diagnostics.AddAttributeError(
 			req.Path,
 			"Non-canonical RFC 3339 timestamp",
-			fmt.Sprintf("Expected canonical RFC 3339 timestamp %q, got %q.", canonical, raw),
+			fmt.Sprintf("Expected canonical UTC RFC 3339 timestamp %q, got %q.", canonical, raw),
 		)
 	}
 }
@@ -124,6 +125,36 @@ func (v float32RoundTripValidator) ValidateFloat64(_ context.Context, req valida
 			req.Path,
 			"Float32 precision loss",
 			fmt.Sprintf("Value %g loses precision as a 32-bit float (nearest 32-bit value is %g).", raw, roundTripped),
+		)
+	}
+}
+
+// Int32RangeValidator validates that an int64 value fits in a signed 32-bit
+// integer ([math.MinInt32, math.MaxInt32]) without truncation or wraparound.
+func Int32RangeValidator() validator.Int64 {
+	return int32RangeValidator{}
+}
+
+type int32RangeValidator struct{}
+
+func (v int32RangeValidator) Description(_ context.Context) string {
+	return fmt.Sprintf("value must be between %d and %d", math.MinInt32, math.MaxInt32)
+}
+
+func (v int32RangeValidator) MarkdownDescription(ctx context.Context) string {
+	return v.Description(ctx)
+}
+
+func (v int32RangeValidator) ValidateInt64(_ context.Context, req validator.Int64Request, resp *validator.Int64Response) {
+	if req.ConfigValue.IsNull() || req.ConfigValue.IsUnknown() {
+		return
+	}
+	raw := req.ConfigValue.ValueInt64()
+	if raw < math.MinInt32 || raw > math.MaxInt32 {
+		resp.Diagnostics.AddAttributeError(
+			req.Path,
+			"Int32 overflow",
+			fmt.Sprintf("Value %d must be between %d and %d.", raw, math.MinInt32, math.MaxInt32),
 		)
 	}
 }

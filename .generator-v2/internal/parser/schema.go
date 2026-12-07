@@ -1020,6 +1020,19 @@ func (n *schemaNormalizer) mergeOneOfSiblings(
 	if !ok {
 		return variant, nil
 	}
+	// An array oneOf sibling carrying uniqueItems without outer items is a
+	// constraint carrier, not a standalone array. Propagate uniqueItems onto
+	// array alternatives without normalizing a bodiless array into Unsupported.
+	if commonRaw.Items == nil && commonRaw.UniqueItems != nil && *commonRaw.UniqueItems &&
+		len(commonRaw.AllOf) == 0 && (commonRaw.Properties == nil || orderedmap.Len(commonRaw.Properties) == 0) &&
+		len(commonRaw.Required) == 0 && commonRaw.AdditionalProperties == nil &&
+		len(commonRaw.Enum) == 0 && commonRaw.Format == "" &&
+		(len(commonRaw.Type) == 0 || (len(commonRaw.Type) == 1 && commonRaw.Type[0] == "array")) {
+		if variant != nil && variant.Kind == model.SchemaKindArray {
+			variant.UniqueItems = true
+		}
+		return variant, nil
+	}
 	common, err := n.normalizeSchema(commonRaw, depth, ctx)
 	if err != nil {
 		return nil, err
@@ -1067,7 +1080,8 @@ func oneOfSiblingSchema(s *base.Schema) (*base.Schema, bool) {
 		common.Items != nil ||
 		common.AdditionalProperties != nil ||
 		len(common.Enum) > 0 ||
-		common.Format != ""
+		common.Format != "" ||
+		(common.UniqueItems != nil && *common.UniqueItems)
 	return &common, hasConstraints
 }
 

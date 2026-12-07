@@ -786,6 +786,13 @@ func TestCollectionSchemasAndValidation(t *testing.T) {
 			val:      1e300,
 			wantPath: tftypes.NewAttributePath().WithAttributeName("set_float"),
 		},
+		{
+			name:     "overflowing int32 in list",
+			field:    "list_int32",
+			elemType: tftypes.Number,
+			val:      2147483648,
+			wantPath: tftypes.NewAttributePath().WithAttributeName("list_int32").WithElementKeyInt(0),
+		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			vals := map[string]tftypes.Value{}

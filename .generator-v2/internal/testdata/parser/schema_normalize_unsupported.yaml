@@ -176,6 +176,21 @@ paths:
       responses:
         '204':
           description: no content
+  /unique-oneof-array:
+    post:
+      operationId: CreateUniqueOneOfArray
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              uniqueItems: true
+              oneOf:
+                - $ref: '#/components/schemas/StringList'
+                - $ref: '#/components/schemas/IntList'
+      responses:
+        '204':
+          description: no content
 tags:
 - name: Terraform
   x-datadog-tf-generator:
@@ -263,3 +278,20 @@ tags:
           create: CreateUniqueAllOfArray
           read: CreateUniqueAllOfArray
           delete: CreateUniqueAllOfArray
+    unique_oneof_r:
+      resource:
+        artifact_name: unique_oneof_r
+        group:
+          create: CreateUniqueOneOfArray
+          read: CreateUniqueOneOfArray
+          delete: CreateUniqueOneOfArray
+components:
+  schemas:
+    StringList:
+      type: array
+      items:
+        type: string
+    IntList:
+      type: array
+      items:
+        type: integer

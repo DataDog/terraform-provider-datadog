@@ -354,6 +354,11 @@ func (b *treeBuilder) applyElementFormatValidators(attr *Attribute, items *Schem
 			Name: pkg + ".ValueFloat64sAre",
 			Args: []string{"validators.Float32RoundTripValidator()"},
 		})
+	case items.Type == "integer" && items.Format == "int32":
+		attr.Validators = append(attr.Validators, ValidatorSpec{
+			Name: pkg + ".ValueInt64sAre",
+			Args: []string{"validators.Int32RangeValidator()"},
+		})
 	}
 }
 

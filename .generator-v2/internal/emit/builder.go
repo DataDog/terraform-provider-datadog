@@ -385,14 +385,14 @@ func BuildDataSourceView(a *model.Artifact) (DataSourceView, error) {
 	}
 
 	return DataSourceView{
-		Cardinality: Singular,
-		TypeName:    a.Name,
-		GoName:      goName,
-		RootModel:   rootStruct,
-		Description: a.Description,
-		SDKPackage:  primary.GoPackage,
-		APIStruct:   primary.GoApiStruct,
-		APIAccessor: defaultAPIAccessor(primary),
+		Cardinality:          Singular,
+		TypeName:             a.Name,
+		GoName:               goName,
+		RootModel:            rootStruct,
+		Description:          a.Description,
+		SDKPackage:           primary.GoPackage,
+		APIStruct:            primary.GoApiStruct,
+		APIAccessor:          defaultAPIAccessor(primary),
 		UsesUUID:             readUUID || searchUUID || filterUUID,
 		UsesStrconv:          readStrconv || searchStrconv || filterStrconv || b.stateUsesStrconv,
 		UsesTime:             b.stateUsesTime,
@@ -400,12 +400,12 @@ func BuildDataSourceView(a *model.Artifact) (DataSourceView, error) {
 		UsesStringValidators: b.usesStringValidators,
 		UsesCustomValidators: b.usesCustomValidators,
 		ValidatorPackages:    sortedKeys(b.validatorPkgs),
-		ByID:        byID,
-		Searchable:  searchable,
-		Read:        readView,
-		Search:      searchView,
-		Models:      models,
-		Schema:      SchemaView{Attributes: append(inputAttrs, recordAttrs...), Blocks: recordBlocks},
+		ByID:                 byID,
+		Searchable:           searchable,
+		Read:                 readView,
+		Search:               searchView,
+		Models:               models,
+		Schema:               SchemaView{Attributes: append(inputAttrs, recordAttrs...), Blocks: recordBlocks},
 		State: StateView{
 			ParamName:   paramName,
 			ParamType:   paramType,
@@ -871,19 +871,23 @@ func (b *dataSourceBuilder) validatorViews(a *model.Attribute) (names []string, 
 	}
 	names = make([]string, len(a.Validators))
 	for i, v := range a.Validators {
-		call := v.Name + "(" + strings.Join(v.Args, ", ") + ")"
-		names[i] = call
+		names[i] = v.Name + "(" + strings.Join(v.Args, ", ") + ")"
 		if pkg, _, _ := strings.Cut(v.Name, "."); pkg != "stringvalidator" {
 			if b.validatorPkgs == nil {
 				b.validatorPkgs = make(map[string]struct{})
 			}
 			b.validatorPkgs[pkg] = struct{}{}
 		}
-		if strings.Contains(call, "stringvalidator.") {
+		if strings.HasPrefix(v.Name, "stringvalidator.") {
 			b.usesStringValidators = true
 		}
-		if strings.Contains(call, "validators.") {
-			b.usesCustomValidators = true
+		for _, arg := range v.Args {
+			if strings.HasPrefix(arg, "stringvalidator.") {
+				b.usesStringValidators = true
+			}
+			if strings.HasPrefix(arg, "validators.") {
+				b.usesCustomValidators = true
+			}
 		}
 	}
 	return names, model.FrameworkTypeName(a.GoType)
@@ -2670,7 +2674,7 @@ func buildPrimitiveCollectionField(a *model.Attribute, role *model.Schema, tfNam
 	}
 	base := leafVar(tfName)
 	if trimmed := strings.TrimPrefix(childState, "state."); strings.Contains(trimmed, ".") {
-		base = leafVar(strings.ReplaceAll(trimmed, ".", "_"))
+		base = leafVar(strings.ReplaceAll(trimmed, ".", "_Nested_"))
 	}
 	convertVar := base + "Elements"
 	collection := &RequestCollectionView{
