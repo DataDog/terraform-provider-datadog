@@ -167,9 +167,8 @@ func TestAccCSMThreatsAgentRule_CreateAndUpdate(t *testing.T) {
 
 // Create an agent rule with kill and network_filter actions, then update both actions
 func TestAccCSMThreatsAgentRule_KillAndNetworkFilter(t *testing.T) {
-	skipUnlessReplaying(t, "the public agent rule endpoint rejects kill and network_filter with 400 \"not authorized to add actions\"")
-	if _, err := os.Stat(fmt.Sprintf("cassettes/%s.yaml", t.Name())); os.IsNotExist(err) {
-		t.Skip("no cassette: recording is blocked until the public API accepts kill and network_filter")
+	if _, err := os.Stat(fmt.Sprintf("cassettes/%s.yaml", t.Name())); isReplaying() && os.IsNotExist(err) {
+		t.Skip("no cassette yet: record it with RECORD=true")
 	}
 	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
 
