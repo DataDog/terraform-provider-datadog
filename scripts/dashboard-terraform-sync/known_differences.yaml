@@ -3,6 +3,7 @@
 # leaves it out on purpose. Remove an entry when that stops being true.
 scatterplot.requests.table: buildScatterplotTableJSON maps it from the scatterplot_table block
 heatmap.requests.query: histogram requests, mapped by the histogram_request block
+distribution.requests.query: histogram requests, mapped by the histogram_query block
 group.widgets: the engine builds nested widgets itself
 split_group.source_widget_definition: the engine builds it from source_widget_definition
 # Line settings don't apply to these widgets. The provider leaves them out on
