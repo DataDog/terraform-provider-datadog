@@ -5,7 +5,15 @@ one session per PR and names the PR in the session's prompt, for example
 "Follow .github/dashboard-terraform-sync/datadog-code/automation-prompt.md for PR
 `scatterplot`." The steps live here, so they get reviewed like code.
 
-1. Start from `master`. Run this, with the PR id from your prompt:
+1. Start from `master`. Before changing anything, dump the Terraform schema
+   as it is now:
+
+   ```
+   git rev-parse HEAD > /tmp/base-sha
+   go run ./scripts/dashboard-terraform-sync/spectree > /tmp/schema-base.json
+   ```
+
+   Then run this, with the PR id from your prompt:
 
    ```
    go run ./scripts/dashboard-terraform-sync -pr <id> -apply -json /tmp/gaps.json -report /tmp/report.md
@@ -40,9 +48,27 @@ one session per PR and names the PR in the session's prompt, for example
    - Labels: `dashboard-terraform-sync` and `changelog/improvement`.
 
    The repository is public, so this session can't push. The workflow opens
-   the draft PR when you finish. The `dashboard-terraform-sync` label makes the review
-   workflow write the schema tree at the top of the description and post
-   its review, so don't review the change yourself.
-7. Make your final message the PR description and nothing else: the contents
-   of `/tmp/report.md`, then `/tmp/design-summary.md` if it exists. The
-   workflow uses your final message as the PR description.
+   the draft PR when you finish, and a separate session reviews it, so don't
+   review the change yourself.
+7. Write the schema tree for the PR description. It's made by a script, not
+   by you, so reviewers can trust it:
+
+   ```
+   go run ./scripts/dashboard-terraform-sync/spectree > /tmp/schema-head.json
+   python3 scripts/schema_diff.py --base /tmp/schema-base.json --head /tmp/schema-head.json \
+     --base-sha "$(cat /tmp/base-sha)" --head-sha "$(git rev-parse HEAD)" \
+     --json /tmp/schema-diff.json --markdown /tmp/schema-diff.md
+   ```
+
+   If either command fails, write one line saying so to `/tmp/schema-diff.md`
+   instead, with the error, and carry on.
+8. Make your final message the PR description and nothing else, in this
+   order, without changing any of it:
+   1. the line `<!-- dashboard-terraform-sync-diagram:start -->`, the contents
+      of `/tmp/schema-diff.md`, then the line
+      `<!-- dashboard-terraform-sync-diagram:end -->`;
+   2. the contents of `/tmp/report.md`;
+   3. the contents of `/tmp/design-summary.md`, if it exists.
+
+   The workflow uses your final message as the PR description. The markers
+   let the review workflow replace the tree if the PR changes later.
