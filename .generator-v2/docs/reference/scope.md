@@ -141,10 +141,11 @@ Update), each request builder uses its own operation's schema format. Configurab
 `format: uuid` string attributes also validate UUID syntax at plan time before
 any request is sent.
 
-Update request properties annotated with `x-terraform-clear-value` (`""`, `0`,
-`{}`, or `[]`) send that clear value on Update when a previously set field is
-removed from configuration, while fields that were never set (and post-create
-initialization) omit it.
+Top-level Update request properties annotated with `x-terraform-clear-value` (`""`,
+`0`, `{}`, or `[]`) send that clear value on Update when a previously set field
+is removed from configuration, while fields that were never set (and post-create
+initialization) omit it. Nested `x-terraform-clear-value` properties are
+rejected with a diagnostic at their schema path.
 
 **Supported:**
 

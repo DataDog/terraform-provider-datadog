@@ -1101,6 +1101,7 @@ type allOfAnnotations struct {
 	readOnly          bool
 	nullable          bool
 	writeOnlySecret   bool
+	clearValue        *model.ClearValueSpec
 	// defaults are the raw `default` nodes contributed by the outer schema and
 	// by absorbed branches, in declaration order. They stay raw because an
 	// annotation-only branch normalizes to Unsupported, so a default can only
@@ -1115,6 +1116,7 @@ func (n *schemaNormalizer) outerAnnotations(s *base.Schema) allOfAnnotations {
 		readOnly:         schemaReadOnly(s),
 		nullable:         schemaAllowsNull(s),
 		writeOnlySecret:  schemaWriteOnly(s),
+		clearValue:       clearValueExtension(s),
 	}
 	if s.Default != nil {
 		a.defaults = append(a.defaults, s.Default)
@@ -1135,6 +1137,9 @@ func (a *allOfAnnotations) absorb(branch *model.Schema, rawDefault *yaml.Node) {
 	a.readOnly = a.readOnly || branch.ReadOnly
 	a.nullable = a.nullable || branch.Nullable
 	a.writeOnlySecret = a.writeOnlySecret || branch.WriteOnlySecret
+	if a.clearValue == nil && branch.ClearValue != nil {
+		a.clearValue = branch.ClearValue
+	}
 	if rawDefault != nil {
 		a.defaults = append(a.defaults, rawDefault)
 	}
@@ -1146,6 +1151,9 @@ func (a allOfAnnotations) applyTo(out *model.Schema) {
 	out.ReadOnly = out.ReadOnly || a.readOnly
 	out.Nullable = out.Nullable || a.nullable
 	out.WriteOnlySecret = out.WriteOnlySecret || a.writeOnlySecret
+	if out.ClearValue == nil && a.clearValue != nil {
+		out.ClearValue = a.clearValue
+	}
 	// Each contributed default is decoded against the carrier's now-final type
 	// and folded into whatever the carrier already has; any contribution at all
 	// is a declaration, including one that decodes to no usable value.

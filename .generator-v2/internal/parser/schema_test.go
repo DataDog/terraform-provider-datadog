@@ -1406,4 +1406,58 @@ paths:
 			String: "",
 		}))
 	})
+
+	It("propagates x-terraform-clear-value from $ref siblings and annotation-only allOf branches", func() {
+		specYAML := `openapi: 3.0.3
+info:
+  title: RefSiblingClear
+  version: 1.0.0
+tags:
+  - name: Items
+    x-datadog-tf-generator:
+      item:
+        datasource_singular:
+          group:
+            read: UpdateItem
+components:
+  schemas:
+    ScopeId:
+      type: string
+paths:
+  /items:
+    post:
+      tags:
+        - Items
+      operationId: UpdateItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ref_sibling:
+                  $ref: "#/components/schemas/ScopeId"
+                  x-terraform-clear-value: ""
+                allof_branch:
+                  allOf:
+                    - $ref: "#/components/schemas/ScopeId"
+                    - nullable: true
+                      x-terraform-clear-value: ""
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+`
+		path := filepath.Join(GinkgoT().TempDir(), "spec.yaml")
+		Expect(os.WriteFile(path, []byte(specYAML), 0o600)).To(Succeed())
+		spec, err := LoadSpec(path)
+		Expect(err).To(Succeed())
+		props := opByID(spec, "UpdateItem").RequestSchema.Properties
+		Expect(props["ref_sibling"].ClearValue).To(Equal(&model.ClearValueSpec{Kind: model.ClearValueString, String: ""}))
+		Expect(props["allof_branch"].ClearValue).To(Equal(&model.ClearValueSpec{Kind: model.ClearValueString, String: ""}))
+	})
 })

@@ -872,7 +872,11 @@ func (b *treeBuilder) resourcePlanModifiers(a *Attribute, s *Schema, provenance 
 	}
 	var modifiers []PlanModifierSpec
 	if useStateForUnknown {
-		modifiers = append(modifiers, PlanModifierSpec{Name: PlanModifierPackage(a.GoType) + ".UseStateForUnknown"})
+		if provenance.UpdateClear {
+			modifiers = append(modifiers, PlanModifierSpec{Name: "planmodifiers.Clearable" + FrameworkTypeName(a.GoType)})
+		} else {
+			modifiers = append(modifiers, PlanModifierSpec{Name: PlanModifierPackage(a.GoType) + ".UseStateForUnknown"})
+		}
 	}
 	if requiresReplace {
 		modifier := RequiresReplaceSpec(a.GoType)

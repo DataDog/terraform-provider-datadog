@@ -2100,11 +2100,17 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 			}
 		}
 		requestImps = requestImps.or(updateImps)
+		hasClear := hasClearValues(updateFields)
+		var updateNormalize []UnknownNormalizationView
+		if hasClear {
+			updateNormalize = buildUnknownNormalizations(env.leaves, "state")
+		}
 		updateView = CRUDCallView{
 			Method: lc.Update.GoMethod, GoRequestType: lc.Update.GoRequestType,
 			GoResponseType: lc.Update.GoResponseType, Arguments: updateArgs,
-			HasClearValues: hasClearValues(updateFields),
-			Envelope:       buildRequestEnvelope(a.Name, "Update", primary.GoPackage, lc.Update, updateFields, &b.unsupported),
+			HasClearValues:    hasClear,
+			NormalizeUnknowns: updateNormalize,
+			Envelope:          buildRequestEnvelope(a.Name, "Update", primary.GoPackage, lc.Update, updateFields, &b.unsupported),
 			WriteOnlySecrets: writeOnlySecretsForFields(
 				b.writeOnlySecrets, updateFields, "GetSecretForUpdate(ctx, &request.Config, &request)"),
 		}
@@ -2495,7 +2501,7 @@ func buildRequestFields(attrs []*model.Attribute, role *model.Schema, stateExpr,
 				*unsupported = append(*unsupported, UnsupportedNode{Path: elementPath(a), Reason: reason})
 				continue
 			}
-			applyUpdateClear(&rf, a, rolePropSchema, childState, lifecycle, sdkPackage)
+			applyUpdateClear(&rf, a, rolePropSchema, childState, lifecycle, sdkPackage, unsupported)
 			fields = append(fields, rf)
 			imports = imports.or(collectionImports)
 			continue
@@ -2505,7 +2511,7 @@ func buildRequestFields(attrs []*model.Attribute, role *model.Schema, stateExpr,
 			if !ok {
 				continue
 			}
-			applyUpdateClear(&rf, a, rolePropSchema, childState, lifecycle, sdkPackage)
+			applyUpdateClear(&rf, a, rolePropSchema, childState, lifecycle, sdkPackage, unsupported)
 			fields = append(fields, rf)
 			imports = imports.or(element)
 			continue
@@ -2527,7 +2533,7 @@ func buildRequestFields(attrs []*model.Attribute, role *model.Schema, stateExpr,
 		if !a.Required {
 			rf.NullCheck = notNullOrUnknown(childState)
 		}
-		applyUpdateClear(&rf, a, rolePropSchema, childState, lifecycle, sdkPackage)
+		applyUpdateClear(&rf, a, rolePropSchema, childState, lifecycle, sdkPackage, unsupported)
 		fields = append(fields, rf)
 		u, _, t := parseCallImports(parseCall)
 		imports.uuid = imports.uuid || u
@@ -3083,7 +3089,7 @@ func roleRequestRefName(a *model.Attribute, role *model.Schema) string {
 	return a.RequestModelRefName
 }
 
-func applyUpdateClear(rf *RequestFieldView, a *model.Attribute, role *model.Schema, childState, lifecycle, sdkPackage string) {
+func applyUpdateClear(rf *RequestFieldView, a *model.Attribute, role *model.Schema, childState, lifecycle, sdkPackage string, unsupported *[]UnsupportedNode) {
 	if lifecycle != "update" || a.Required || role == nil || role.ClearValue == nil {
 		return
 	}
@@ -3092,9 +3098,10 @@ func applyUpdateClear(rf *RequestFieldView, a *model.Attribute, role *model.Sche
 		return
 	}
 	if !strings.HasPrefix(childState, "state.") || strings.Contains(strings.TrimPrefix(childState, "state."), ".") {
-		// Only root-level fields have a direct "prior.<Field>" check without
-		// intermediate nil-pointer guards; nested clearable fields can be added
-		// if needed.
+		*unsupported = append(*unsupported, UnsupportedNode{
+			Path:   a.Path,
+			Reason: "x-terraform-clear-value is only supported on top-level Update request attributes",
+		})
 		return
 	}
 	priorField := "prior." + strings.TrimPrefix(childState, "state.")

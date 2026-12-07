@@ -550,6 +550,9 @@ type SchemaProvenance struct {
 	RequestRequired bool
 	// InResponse is true when the node is present in the Read response body.
 	InResponse bool
+	// UpdateClear is true when the Update request schema declares
+	// x-terraform-clear-value at this node.
+	UpdateClear bool
 }
 
 // OneOfSpec is the normalized representation of an OpenAPI oneOf. The envelope

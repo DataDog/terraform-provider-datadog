@@ -75,6 +75,7 @@ var _ = Describe("BuildResourceView per-operation scalar conversion and clear va
 		Expect(err).NotTo(HaveOccurred())
 
 		Expect(view.UsesRegexp).To(BeTrue())
+		Expect(view.UsesCustomPlanModifiers).To(BeTrue())
 		Expect(view.Update.HasClearValues).To(BeTrue())
 		Expect(view.Initialize).NotTo(BeNil())
 		Expect(view.Initialize.Call.HasClearValues).To(BeFalse())
@@ -82,6 +83,8 @@ var _ = Describe("BuildResourceView per-operation scalar conversion and clear va
 		scopeAttr := attrByPath(schemaTree(view), "scope_id")
 		Expect(scopeAttr.TFType).To(Equal("schema.StringAttribute"))
 		Expect(scopeAttr.Validators).To(ContainElement(ContainSubstring(`regexp.MustCompile("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")`)))
+		Expect(scopeAttr.PlanModifiers).To(ContainElement("planmodifiers.ClearableString"))
+		Expect(scopeAttr.PlanModifiers).NotTo(ContainElement("stringplanmodifier.UseStateForUnknown"))
 
 		source := string(mustRenderResource(view))
 		updateStart := strings.Index(source, "func (r *datadogWidgetResource) Update(")
