@@ -1,6 +1,6 @@
 # Design-choice gaps: instructions for Claude
 
-You're adding one dashboard feature that `scripts/dashboard-sync` couldn't add
+You're adding one dashboard feature that `scripts/dashboard-terraform-sync` couldn't add
 by itself. A person reviews your change before it merges.
 
 ## Input
@@ -35,7 +35,8 @@ Follow the FieldSpec section of `AGENTS.md`. In short:
   FieldSpec works. (DTF-005)
 - Add a unit test in `datadog/dashboardmapping/` that builds and flattens a
   config using the new field. Add or extend an acceptance test config that sets
-  it. (DTF-006) A person records the cassette.
+  it. (DTF-006) Don't record the cassette: the `ci/record-cassettes` label
+  records it in CI after the PR opens.
 
 ## Before you finish
 
