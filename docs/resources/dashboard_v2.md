@@ -5007,9 +5007,11 @@ Optional:
 Optional:
 
 - `formula` (Block List) List of formulas that operate on queries. (see [below for nested schema](#nestedblock--widget--geomap_definition--request--formula))
+- `list_stream_query` (Block List, Max: 1) Updated list stream widget. (see [below for nested schema](#nestedblock--widget--geomap_definition--request--list_stream_query))
 - `log_query` (Block List, Max: 1, Deprecated) The query to use for this widget. **Deprecated.** Use queries and formulas instead. (see [below for nested schema](#nestedblock--widget--geomap_definition--request--log_query))
 - `q` (String, Deprecated) The metric query to use for this widget. **Deprecated.** Use queries and formulas instead.
 - `query` (Block List) List of queries that can be returned directly or used in formulas. (see [below for nested schema](#nestedblock--widget--geomap_definition--request--query))
+- `response_format` (String) Timeseries, scalar, or event list response. Event list response formats are supported by Geomap widgets. Valid values are `timeseries`, `scalar`, `event_list`.
 - `rum_query` (Block List, Max: 1, Deprecated) The query to use for this widget. **Deprecated.** Use queries and formulas instead. (see [below for nested schema](#nestedblock--widget--geomap_definition--request--rum_query))
 
 <a id="nestedblock--widget--geomap_definition--request--formula"></a>
@@ -5119,6 +5121,45 @@ Optional:
 
 - `palette` (String) The color palette used to display the formula. A guide to the available color palettes can be found at https://docs.datadoghq.com/dashboards/guide/widget_colors.
 - `palette_index` (Number) Index specifying which color to use within the palette.
+
+
+
+<a id="nestedblock--widget--geomap_definition--request--list_stream_query"></a>
+### Nested Schema for `widget.geomap_definition.request.list_stream_query`
+
+Required:
+
+- `data_source` (String) Source from which to query items to display in the stream. Valid values are `logs_stream`, `audit_stream`, `ci_pipeline_stream`, `ci_test_stream`, `rum_issue_stream`, `apm_issue_stream`, `trace_stream`, `logs_issue_stream`, `logs_pattern_stream`, `logs_transaction_stream`, `event_stream`, `rum_stream`, `llm_observability_stream`, `issue_stream`, `security_runtime_stream`, `security_signals_stream`, `incidents_stream`, `case_stream`.
+
+Optional:
+
+- `clustering_pattern_field_path` (String) Specifies the field for logs pattern clustering. Can only be used with `logs_pattern_stream`.
+- `event_size` (String) Size of events displayed in widget. Required if `data_source` is `event_stream`. Valid values are `s`, `l`.
+- `group_by` (Block List) Group by configuration for the List Stream widget. Group by can only be used with `logs_pattern_stream` (up to 4 items) or `logs_transaction_stream` (one group by item is required) list stream source. (see [below for nested schema](#nestedblock--widget--geomap_definition--request--list_stream_query--group_by))
+- `indexes` (List of String) List of indexes.
+- `query_string` (String) Widget query.
+- `sort` (Block List, Max: 1) The facet and order to sort the data, for example: `{"column": "time", "order": "desc"}`. (see [below for nested schema](#nestedblock--widget--geomap_definition--request--list_stream_query--sort))
+- `storage` (String) Storage location (private beta).
+
+<a id="nestedblock--widget--geomap_definition--request--list_stream_query--group_by"></a>
+### Nested Schema for `widget.geomap_definition.request.list_stream_query.group_by`
+
+Required:
+
+- `facet` (String) Facet name
+
+
+<a id="nestedblock--widget--geomap_definition--request--list_stream_query--sort"></a>
+### Nested Schema for `widget.geomap_definition.request.list_stream_query.sort`
+
+Required:
+
+- `column` (String) The facet path for the column.
+- `order` (String) Widget sorting methods. Valid values are `asc`, `desc`.
+
+Optional:
+
+- `description` (String, Deprecated) This field has no effect and is not sent to the Datadog API. **Deprecated.** This field has no effect and will be removed in a future release.
 
 
 
@@ -10853,9 +10894,11 @@ Optional:
 Optional:
 
 - `formula` (Block List) List of formulas that operate on queries. (see [below for nested schema](#nestedblock--widget--group_definition--widget--geomap_definition--request--formula))
+- `list_stream_query` (Block List, Max: 1) Updated list stream widget. (see [below for nested schema](#nestedblock--widget--group_definition--widget--geomap_definition--request--list_stream_query))
 - `log_query` (Block List, Max: 1, Deprecated) The query to use for this widget. **Deprecated.** Use queries and formulas instead. (see [below for nested schema](#nestedblock--widget--group_definition--widget--geomap_definition--request--log_query))
 - `q` (String, Deprecated) The metric query to use for this widget. **Deprecated.** Use queries and formulas instead.
 - `query` (Block List) List of queries that can be returned directly or used in formulas. (see [below for nested schema](#nestedblock--widget--group_definition--widget--geomap_definition--request--query))
+- `response_format` (String) Timeseries, scalar, or event list response. Event list response formats are supported by Geomap widgets. Valid values are `timeseries`, `scalar`, `event_list`.
 - `rum_query` (Block List, Max: 1, Deprecated) The query to use for this widget. **Deprecated.** Use queries and formulas instead. (see [below for nested schema](#nestedblock--widget--group_definition--widget--geomap_definition--request--rum_query))
 
 <a id="nestedblock--widget--group_definition--widget--geomap_definition--request--formula"></a>
@@ -10965,6 +11008,45 @@ Optional:
 
 - `palette` (String) The color palette used to display the formula. A guide to the available color palettes can be found at https://docs.datadoghq.com/dashboards/guide/widget_colors.
 - `palette_index` (Number) Index specifying which color to use within the palette.
+
+
+
+<a id="nestedblock--widget--group_definition--widget--geomap_definition--request--list_stream_query"></a>
+### Nested Schema for `widget.group_definition.widget.geomap_definition.request.list_stream_query`
+
+Required:
+
+- `data_source` (String) Source from which to query items to display in the stream. Valid values are `logs_stream`, `audit_stream`, `ci_pipeline_stream`, `ci_test_stream`, `rum_issue_stream`, `apm_issue_stream`, `trace_stream`, `logs_issue_stream`, `logs_pattern_stream`, `logs_transaction_stream`, `event_stream`, `rum_stream`, `llm_observability_stream`, `issue_stream`, `security_runtime_stream`, `security_signals_stream`, `incidents_stream`, `case_stream`.
+
+Optional:
+
+- `clustering_pattern_field_path` (String) Specifies the field for logs pattern clustering. Can only be used with `logs_pattern_stream`.
+- `event_size` (String) Size of events displayed in widget. Required if `data_source` is `event_stream`. Valid values are `s`, `l`.
+- `group_by` (Block List) Group by configuration for the List Stream widget. Group by can only be used with `logs_pattern_stream` (up to 4 items) or `logs_transaction_stream` (one group by item is required) list stream source. (see [below for nested schema](#nestedblock--widget--group_definition--widget--geomap_definition--request--list_stream_query--group_by))
+- `indexes` (List of String) List of indexes.
+- `query_string` (String) Widget query.
+- `sort` (Block List, Max: 1) The facet and order to sort the data, for example: `{"column": "time", "order": "desc"}`. (see [below for nested schema](#nestedblock--widget--group_definition--widget--geomap_definition--request--list_stream_query--sort))
+- `storage` (String) Storage location (private beta).
+
+<a id="nestedblock--widget--group_definition--widget--geomap_definition--request--list_stream_query--group_by"></a>
+### Nested Schema for `widget.group_definition.widget.geomap_definition.request.list_stream_query.group_by`
+
+Required:
+
+- `facet` (String) Facet name
+
+
+<a id="nestedblock--widget--group_definition--widget--geomap_definition--request--list_stream_query--sort"></a>
+### Nested Schema for `widget.group_definition.widget.geomap_definition.request.list_stream_query.sort`
+
+Required:
+
+- `column` (String) The facet path for the column.
+- `order` (String) Widget sorting methods. Valid values are `asc`, `desc`.
+
+Optional:
+
+- `description` (String, Deprecated) This field has no effect and is not sent to the Datadog API. **Deprecated.** This field has no effect and will be removed in a future release.
 
 
 
@@ -47358,9 +47440,11 @@ Optional:
 Optional:
 
 - `formula` (Block List) List of formulas that operate on queries. (see [below for nested schema](#nestedblock--widget--split_graph_definition--source_widget_definition--geomap_definition--request--formula))
+- `list_stream_query` (Block List, Max: 1) Updated list stream widget. (see [below for nested schema](#nestedblock--widget--split_graph_definition--source_widget_definition--geomap_definition--request--list_stream_query))
 - `log_query` (Block List, Max: 1, Deprecated) The query to use for this widget. **Deprecated.** Use queries and formulas instead. (see [below for nested schema](#nestedblock--widget--split_graph_definition--source_widget_definition--geomap_definition--request--log_query))
 - `q` (String, Deprecated) The metric query to use for this widget. **Deprecated.** Use queries and formulas instead.
 - `query` (Block List) List of queries that can be returned directly or used in formulas. (see [below for nested schema](#nestedblock--widget--split_graph_definition--source_widget_definition--geomap_definition--request--query))
+- `response_format` (String) Timeseries, scalar, or event list response. Event list response formats are supported by Geomap widgets. Valid values are `timeseries`, `scalar`, `event_list`.
 - `rum_query` (Block List, Max: 1, Deprecated) The query to use for this widget. **Deprecated.** Use queries and formulas instead. (see [below for nested schema](#nestedblock--widget--split_graph_definition--source_widget_definition--geomap_definition--request--rum_query))
 
 <a id="nestedblock--widget--split_graph_definition--source_widget_definition--geomap_definition--request--formula"></a>
@@ -47470,6 +47554,45 @@ Optional:
 
 - `palette` (String) The color palette used to display the formula. A guide to the available color palettes can be found at https://docs.datadoghq.com/dashboards/guide/widget_colors.
 - `palette_index` (Number) Index specifying which color to use within the palette.
+
+
+
+<a id="nestedblock--widget--split_graph_definition--source_widget_definition--geomap_definition--request--list_stream_query"></a>
+### Nested Schema for `widget.split_graph_definition.source_widget_definition.geomap_definition.request.list_stream_query`
+
+Required:
+
+- `data_source` (String) Source from which to query items to display in the stream. Valid values are `logs_stream`, `audit_stream`, `ci_pipeline_stream`, `ci_test_stream`, `rum_issue_stream`, `apm_issue_stream`, `trace_stream`, `logs_issue_stream`, `logs_pattern_stream`, `logs_transaction_stream`, `event_stream`, `rum_stream`, `llm_observability_stream`, `issue_stream`, `security_runtime_stream`, `security_signals_stream`, `incidents_stream`, `case_stream`.
+
+Optional:
+
+- `clustering_pattern_field_path` (String) Specifies the field for logs pattern clustering. Can only be used with `logs_pattern_stream`.
+- `event_size` (String) Size of events displayed in widget. Required if `data_source` is `event_stream`. Valid values are `s`, `l`.
+- `group_by` (Block List) Group by configuration for the List Stream widget. Group by can only be used with `logs_pattern_stream` (up to 4 items) or `logs_transaction_stream` (one group by item is required) list stream source. (see [below for nested schema](#nestedblock--widget--split_graph_definition--source_widget_definition--geomap_definition--request--list_stream_query--group_by))
+- `indexes` (List of String) List of indexes.
+- `query_string` (String) Widget query.
+- `sort` (Block List, Max: 1) The facet and order to sort the data, for example: `{"column": "time", "order": "desc"}`. (see [below for nested schema](#nestedblock--widget--split_graph_definition--source_widget_definition--geomap_definition--request--list_stream_query--sort))
+- `storage` (String) Storage location (private beta).
+
+<a id="nestedblock--widget--split_graph_definition--source_widget_definition--geomap_definition--request--list_stream_query--group_by"></a>
+### Nested Schema for `widget.split_graph_definition.source_widget_definition.geomap_definition.request.list_stream_query.group_by`
+
+Required:
+
+- `facet` (String) Facet name
+
+
+<a id="nestedblock--widget--split_graph_definition--source_widget_definition--geomap_definition--request--list_stream_query--sort"></a>
+### Nested Schema for `widget.split_graph_definition.source_widget_definition.geomap_definition.request.list_stream_query.sort`
+
+Required:
+
+- `column` (String) The facet path for the column.
+- `order` (String) Widget sorting methods. Valid values are `asc`, `desc`.
+
+Optional:
+
+- `description` (String, Deprecated) This field has no effect and is not sent to the Datadog API. **Deprecated.** This field has no effect and will be removed in a future release.
 
 
 

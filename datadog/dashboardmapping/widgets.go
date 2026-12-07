@@ -1206,7 +1206,7 @@ var SunburstWidgetSpec = WidgetSpec{
 	},
 }
 
-// GeomapWidgetSpec corresponds to OpenAPI GeomapWidgetDefinition.
+// geomapWidgetRequestFields corresponds to OpenAPI GeomapWidgetRequest.
 var geomapWidgetRequestFields = []FieldSpec{
 	{HCLKey: "q", Type: TypeString, OmitEmpty: true,
 		Deprecated:    "Use queries and formulas instead.",
@@ -1220,6 +1220,15 @@ var geomapWidgetRequestFields = []FieldSpec{
 		Deprecated:  "Use queries and formulas instead.",
 		Description: "The query to use for this widget.",
 		Children:    logQueryDefinitionFields},
+	// Keep query for the existing formula syntax; the API's singular query is a ListStreamQuery.
+	{HCLKey: "list_stream_query", JSONKey: "query", Type: TypeBlock, OmitEmpty: true,
+		ConflictsWith: []string{"q", "log_query", "rum_query", "query", "formula"},
+		Description:   "Updated list stream widget.",
+		Children:      listStreamQueryFields},
+	{HCLKey: "response_format", Type: TypeString, OmitEmpty: true,
+		ConflictsWith: []string{"query", "formula"},
+		Description:   "Timeseries, scalar, or event list response. Event list response formats are supported by Geomap widgets.",
+		ValidValues:   []string{"timeseries", "scalar", "event_list"}},
 	// FormulaAndFunction query/formula fields
 	{HCLKey: "query", Type: TypeBlockList, OmitEmpty: true,
 		Description: "List of queries that can be returned directly or used in formulas.",
@@ -1229,6 +1238,7 @@ var geomapWidgetRequestFields = []FieldSpec{
 		Children:    widgetFormulaFields},
 }
 
+// GeomapWidgetSpec corresponds to OpenAPI GeomapWidgetDefinition.
 var GeomapWidgetSpec = WidgetSpec{
 	HCLKey:      "geomap_definition",
 	JSONType:    "geomap",
