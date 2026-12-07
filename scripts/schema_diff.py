@@ -8,7 +8,9 @@ The script matches records by path, labels each change Additive, Check,
 Breaking or Docs, groups identical changes across widgets, and writes:
 
   * a JSON summary (`--json`) with the changes and the minimum review level;
-  * a Markdown section (`--markdown`) with a Mermaid diagram and a table.
+  * a Markdown section (`--markdown`) with a text tree of each changed block,
+    showing the new fields next to the existing ones and what each is for,
+    and the full table in a collapsed section.
 
 It never calls an LLM, and the same two dumps always give the same output.
 
@@ -19,6 +21,7 @@ Usage:
 
 import argparse
 import json
+import re
 import sys
 
 ADDITIVE = "Additive"
@@ -28,7 +31,8 @@ DOCS = "Docs"
 ORDER = {BREAKING: 0, CHECK: 1, ADDITIVE: 2, DOCS: 3}
 MARK = {BREAKING: "!", CHECK: "~", ADDITIVE: "+", DOCS: "·"}
 
-MAX_NODES = 40
+MAX_TREE_LINES = 150
+MAX_SIBLINGS = 6  # existing fields listed with their description; the rest by name
 MAX_CHARS = 60000  # GitHub's comment limit is 65,536; leave room for the rest
 
 # Attributes whose change alters the payload or plan for existing configs.
@@ -38,7 +42,11 @@ CHECK_ATTRS = {"Deprecated", "Computed", "SchemaOnly", "IgnoreChanges"}
 # Attributes whose change breaks state, the API payload or forces replacement.
 BREAKING_ATTRS = {"Type", "JSONKey", "JSONPath", "UseSet", "JSONType"}
 
-# Files whose changes the diagram can't show.
+# Attributes that only describe a field. Doc is the description text, which
+# the tree shows; the Description hash is what the diff compares.
+TEXT_ATTRS = {"Doc"}
+
+# Files whose changes the tree can't show.
 ENGINE_FILES = ("datadog/dashboardmapping/engine.go", "datadog/dashboardmapping/schema_gen.go")
 HAND_WRITTEN_FILES = ("datadog/resource_datadog_dashboard_v2.go", "datadog/resource_datadog_powerpack_v2.go")
 
@@ -46,6 +54,11 @@ HAND_WRITTEN_FILES = ("datadog/resource_datadog_dashboard_v2.go", "datadog/resou
 def load(path):
     with open(path) as f:
         return {r["path"]: r.get("attrs", {}) for r in json.load(f)}
+
+
+def spec(attrs):
+    """The attributes the rules compare: everything but the description text."""
+    return {k: v for k, v in attrs.items() if k not in TEXT_ATTRS}
 
 
 def is_true(attrs, name):
@@ -137,7 +150,7 @@ def compare(base, head):
     for path in sorted(added):
         if path.rsplit(".", 1)[0] in added:
             continue  # shown through its new parent
-        level, detail = classify_added(path, head[path], added)
+        level, detail = classify_added(path, spec(head[path]), added)
         nested = sum(1 for p in added if p.startswith(path + "."))
         if nested:
             detail += " (%d nested fields)" % nested
@@ -147,8 +160,8 @@ def compare(base, head):
             continue
         changes.append({"level": BREAKING, "path": path, "change": "removed"})
     for path in sorted(set(base) & set(head)):
-        if base[path] != head[path]:
-            level, detail = classify_changed(base[path], head[path])
+        if spec(base[path]) != spec(head[path]):
+            level, detail = classify_changed(spec(base[path]), spec(head[path]))
             changes.append({"level": level, "path": path, "change": detail})
     return changes
 
@@ -190,48 +203,130 @@ def notes_for(changed_files):
     notes = []
     engine = [f for f in changed_files if f in ENGINE_FILES]
     if engine:
-        notes.append("Engine code changed (%s). The diagram doesn't cover it." % ", ".join(sorted(engine)))
+        notes.append("Engine code changed (%s). The tree doesn't cover it." % ", ".join(sorted(engine)))
     hand = [f for f in changed_files if f in HAND_WRITTEN_FILES]
     if hand:
-        notes.append("Hand-written schema code changed (%s). The diagram doesn't cover it." % ", ".join(sorted(hand)))
+        notes.append("Hand-written schema code changed (%s). The tree doesn't cover it." % ", ".join(sorted(hand)))
     return notes
 
 
-def escape(text):
-    """Make text safe inside a quoted Mermaid label."""
-    for char, entity in (("&", "#amp;"), ('"', "#quot;"), ("<", "#lt;"), (">", "#gt;"),
-                         ("[", "#91;"), ("]", "#93;"), ("{", "#123;"), ("}", "#125;"), ("|", "#124;")):
-        text = text.replace(char, entity)
-    return text
+# Phrases in a spec description that tie a field to one value of another
+# field, such as "Usable only with `issue_stream`".
+CONDITION = re.compile(r"(?:only with|for the|[Rr]equired if `\w+` is) `([^`]+)`")
 
 
-def mermaid(changes):
-    """A left-to-right diagram: parent path node, then one node per changed field."""
-    drawn = [c for c in changes if c["level"] != DOCS]
-    lines = ["flowchart LR"]
-    parents = {}
-    for i, c in enumerate(drawn):
-        if c["widgets"] and c["path"].startswith("widget.*."):
-            rest = c["path"][len("widget.*."):]
-            parent_path, _, leaf = rest.rpartition(".")
-            parent_label = (parent_path.replace(".", " › ") or "widget") + "<br/>in %d widgets" % len(c["widgets"])
-        else:
-            parent_path, _, leaf = c["path"].rpartition(".")
-            parent_label = parent_path.replace(".", " › ")
-        if parent_label not in parents:
-            parents[parent_label] = "P%d" % len(parents)
-            lines.append('  %s["%s"]' % (parents[parent_label], escape(parent_label).replace("#lt;br/#gt;", "<br/>")))
-        label = "%s %s<br/>%s" % (MARK[c["level"]], escape(leaf), escape(c["change"]))
-        lines.append('  %s --> C%d["%s"]:::%s' % (parents[parent_label], i, label, c["level"].lower()))
-    lines += [
-        "  classDef additive fill:#e3fcef,stroke:#006644",
-        "  classDef check fill:#fffae6,stroke:#ff991f",
-        "  classDef breaking fill:#ffebe6,stroke:#bf2600",
-    ]
-    return "\n".join(lines), len(parents) + len(drawn)
+def short_doc(attrs, width=60):
+    """The first sentence of a field's description, cut to width."""
+    doc = " ".join(attrs.get("Doc", "").split())
+    doc = re.split(r"(?<=[.!?])\s", doc, 1)[0].rstrip(".")
+    return doc if len(doc) <= width else doc[:width - 1].rstrip() + "…"
 
 
-def render(changes, notes, base_sha="", head_sha=""):
+def describe(attrs, width=60, with_values=False):
+    """What a field is for: its description, or its allowed values when it has none.
+
+    with_values adds the allowed values after the description, for changed fields.
+    """
+    vals = values(attrs)
+    choices = " | ".join(vals[:6]) + (" | …" if len(vals) > 6 else "")
+    doc = short_doc(attrs, width)
+    if vals and (with_values or not doc):
+        doc = "%s: %s" % (short_doc(attrs, 40), choices) if doc else choices
+    return doc if len(doc) <= width + 20 else doc[:width + 19].rstrip() + "…"
+
+
+def condition(attrs):
+    m = CONDITION.search(attrs.get("Doc", ""))
+    return m.group(1) if m else ""
+
+
+def label(path):
+    """'list_stream_definition › request › query' for 'widget.list_stream_definition.request.query'."""
+    parts = path.split(".")
+    if parts[0] == "widget" and len(parts) > 1:
+        parts = parts[1:]
+    return " › ".join(parts)
+
+
+def concrete_paths(c):
+    if c["path"].startswith("widget.*."):
+        rest = c["path"][len("widget.*."):]
+        return ["widget.%s.%s" % (w, rest) for w in c["widgets"]]
+    return [c["path"]]
+
+
+def tree(changes, head):
+    """One text tree per changed block: its existing fields, then the changes.
+
+    Blocks that get the same changes, because they share a FieldSpec list or
+    the change is in several widgets, are drawn once with the others listed.
+    """
+    by_parent = {}
+    for c in changes:
+        if c["level"] == DOCS:
+            continue
+        for path in concrete_paths(c):
+            parent, _, leaf = path.rpartition(".")
+            by_parent.setdefault(parent, {})[leaf] = c
+    same = {}
+    for parent, fields in sorted(by_parent.items()):
+        key = tuple(sorted((leaf, c["level"], c["change"]) for leaf, c in fields.items()))
+        same.setdefault(key, []).append(parent)
+
+    blocks = []
+    for parents in same.values():
+        parent, others = parents[0], parents[1:]
+        fields = by_parent[parent]
+        siblings = sorted(p.rpartition(".")[2] for p in head if p.rpartition(".")[0] == parent)
+        existing = [s for s in siblings if s not in fields]
+        shown_existing = [] if parent == "widget" else existing[:MAX_SIBLINGS]
+        width = max(len(s) for s in shown_existing + list(fields)) + 2
+        lines = [label(parent) if parent else "(top level)", "│"]
+        if existing and parent == "widget":
+            lines += ["│  %d existing widgets" % len(existing), "│"]
+        elif existing:
+            lines.append("│  existing")
+            for s in shown_existing:
+                lines.append("├── %s%s" % (s.ljust(width + 2), describe(head.get(parent + "." + s, {}))))
+            rest = existing[MAX_SIBLINGS:]
+            if rest:
+                lines.append("├── " + ", ".join(rest))
+            lines.append("│")
+
+        groups = {}
+        for leaf, c in sorted(fields.items()):
+            attrs = head.get(parent + "." + leaf, {})
+            groups.setdefault("" if c["change"] == "removed" else condition(attrs), []).append((leaf, c, attrs))
+        items = []
+        for cond in sorted(groups, key=lambda k: (k != "", k)):
+            rows = groups[cond]
+            title = "changes" if all(c["level"] != ADDITIVE for _, c, _ in rows) else "new"
+            items.append(("│  %s: only with `%s`" % (title, cond)) if cond else "│  %s" % title)
+            for leaf, c, attrs in rows:
+                mark = "-" if c["change"] == "removed" else MARK[c["level"]]
+                text = "removed" if c["change"] == "removed" else describe(attrs, with_values=True)
+                if c["level"] in (BREAKING, CHECK):
+                    text += "   ⚠ " + c["change"]
+                items.append(("ROW", "%s %s" % (mark, leaf.ljust(width)), text))
+            items.append("│")
+        items.pop()
+        rows = [i for i in items if isinstance(i, tuple)]
+        for i in items:
+            if isinstance(i, tuple):
+                branch = "└── " if i is rows[-1] else "├── "
+                lines.append(branch + i[1] + i[2])
+            else:
+                lines.append(i)
+        if others:
+            shown = ", ".join(label(o) for o in others[:5])
+            if len(others) > 5:
+                shown += " and %d more" % (len(others) - 5)
+            lines += ["", "Same change in: " + shown]
+        blocks.append("\n".join(lines))
+    return "\n\n".join(blocks)
+
+
+def render(changes, notes, base_sha="", head_sha="", head=None):
     counts = {lvl: sum(1 for c in changes if c["level"] == lvl) for lvl in ORDER}
     out = ["### Terraform schema changes", ""]
     if not changes:
@@ -243,17 +338,25 @@ def render(changes, notes, base_sha="", head_sha=""):
         if base_sha and head_sha:
             summary += ". Base %s, head %s" % (base_sha[:7], head_sha[:7])
         out += [summary + ".", ""]
-        diagram, nodes = mermaid(changes)
-        if 0 < nodes <= MAX_NODES:
-            out += ["<details><summary>Diagram</summary>", "", "```mermaid", diagram, "```", "", "</details>", ""]
-        elif nodes > MAX_NODES:
-            out += ["The diagram has %d nodes, more than %d, so only the table is shown." % (nodes, MAX_NODES), ""]
-        out += ["| Level | Terraform path | Change |", "| --- | --- | --- |"]
+        text = tree(changes, head or {})
+        lines = text.count("\n") + 1 if text else 0
+        if 0 < lines <= MAX_TREE_LINES:
+            out += ["```text", text, "```", ""]
+        elif lines > MAX_TREE_LINES:
+            out += ["The tree has %d lines, more than %d, so only the table is shown." % (lines, MAX_TREE_LINES), ""]
+        checks = [c for c in changes if c["level"] in (BREAKING, CHECK)]
+        if checks:
+            out.append("**Check:**")
+            out += ["- %s `%s`: %s" % (c["level"], c["path"], c["change"]) for c in checks]
+            out.append("")
+        out += ["<details><summary>All changes</summary>", "",
+                "| Level | Terraform path | Change |", "| --- | --- | --- |"]
         for c in changes:
             path = c["path"]
             if len(c["widgets"]) > 1:
                 path += " (%d widgets: %s)" % (len(c["widgets"]), ", ".join(c["widgets"]))
             out.append("| %s | `%s` | %s |" % (c["level"], path, c["change"].replace("|", "\\|")))
+        out += ["", "</details>"]
     if notes:
         out.append("")
         out += notes
@@ -284,12 +387,13 @@ def main(argv=None):
         base = load(args.base)
     except (OSError, ValueError) as err:
         result = {"min_level": "needs-review", "error": "couldn't read the base dump: %s" % err, "changes": []}
-        md = "### Terraform schema changes\n\nThe base commit's schema couldn't be read, so there's no diagram.\n"
+        md = "### Terraform schema changes\n\nThe base commit's schema couldn't be read, so there's no tree.\n"
     else:
-        changes = group(compare(base, load(args.head)))
+        head = load(args.head)
+        changes = group(compare(base, head))
         result = {"min_level": min_level(changes, notes), "changes": changes, "notes": notes,
                   "counts": {lvl: sum(1 for c in changes if c["level"] == lvl) for lvl in ORDER}}
-        md = render(changes, notes, args.base_sha, args.head_sha)
+        md = render(changes, notes, args.base_sha, args.head_sha, head)
 
     with open(args.json, "w") as f:
         json.dump(result, f, indent=2)

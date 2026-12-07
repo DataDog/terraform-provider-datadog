@@ -79,7 +79,10 @@ func fieldSpecAttrs(f FieldSpec) map[string]string {
 		}
 		switch {
 		case sf.Name == "Description":
+			// The hash is what the diff compares; Doc is the text the PR
+			// description shows next to each field.
 			attrs[sf.Name] = hashText(fv.String())
+			attrs["Doc"] = fv.String()
 		case sf.Name == "Type":
 			attrs[sf.Name] = fieldTypeName(fv.Int())
 		case fv.Kind() == reflect.Pointer:
