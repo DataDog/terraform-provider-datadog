@@ -4,10 +4,12 @@ name: Dashboard sync review
 # named dashboard-terraform-sync/* (option A) or dd/dashboard-terraform-sync/* (option B), or PRs
 # labeled dashboard-terraform-sync. Proof of concept; see .github/dashboard-terraform-sync/README.md.
 #
-# It triggers on pull_request_target, so GitHub always runs this file from the
-# PR's base branch: a PR can't change the workflow that gets the model
-# credential. That also covers PRs into a branch that has it, before it reaches
-# master. Only same-repo PRs run; forks never do.
+# Demo branch only: it triggers on pull_request. GitHub runs pull_request_target
+# workflows from master only, so on this branch that trigger never fires and
+# the demo PRs got no schema tree. The PR for master
+# (Jiawen23/dashboard-sync-graph-diff) keeps pull_request_target, so a PR there
+# can't change the workflow that gets the model credential. Only same-repo PRs
+# run; forks never do.
 #
 # No model key is stored. The review job swaps its GitHub OIDC token for a
 # one-hour Datadog key through dd-sts (policy
@@ -29,7 +31,7 @@ name: Dashboard sync review
 #           stricter, never looser.
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, ready_for_review, labeled]
     paths:
       - "datadog/dashboardmapping/**"
