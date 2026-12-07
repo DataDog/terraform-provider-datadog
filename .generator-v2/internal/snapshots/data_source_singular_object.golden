@@ -137,8 +137,6 @@ func (d *datadogApmRetentionFilterDataSource) updateState(ctx context.Context, s
 	attributes := resp.Data.GetAttributes()
 	if id, ok := resp.Data.GetIdOk(); ok && id != nil {
 		state.ID = types.StringValue(*id)
-	} else if ok {
-		state.ID = types.StringNull()
 	}
 	if enabled, ok := attributes.GetEnabledOk(); ok && enabled != nil {
 		state.Enabled = types.BoolValue(*enabled)

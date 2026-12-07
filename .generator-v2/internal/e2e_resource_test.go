@@ -91,14 +91,12 @@ func TestSparseUpdatePreservesPlannedOptionalComputedValue(t *testing.T) {
 		`func (r *datadogIncidentTypeResource) updateState(`, "")
 	guardedAssignment := `if description, ok := attributes.GetDescriptionOk(); ok && description != nil {
 		state.Description = types.StringValue(*description)
-	} else if ok {
-		state.Description = types.StringNull()
 	}`
 	if !strings.Contains(updateState, guardedAssignment) {
 		t.Errorf("updateState does not guard the sparse description overlay:\n%s", updateState)
 	}
-	if count := strings.Count(updateState, `state.Description =`); count != 2 {
-		t.Errorf("updateState has %d description assignments, want guarded value and explicit-null branches:\n%s", count, updateState)
+	if count := strings.Count(updateState, `state.Description =`); count != 1 {
+		t.Errorf("updateState has %d description assignments, want only the guarded overlay:\n%s", count, updateState)
 	}
 }
 

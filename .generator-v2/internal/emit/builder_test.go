@@ -53,7 +53,7 @@ var _ = Describe("BuildDataSourceView", func() {
 		Expect(view.State.Preamble).To(Equal([]string{"attributes := resp.Data.GetAttributes()"}))
 		// Guarded assignments: an absent field stays null rather than a zero value.
 		Expect(view.State.Assignments).To(Equal([]StateAssignment{
-			{Var: "id", GetterOk: "resp.Data.GetIdOk()", LHS: "state.ID", RHS: "types.StringValue(*id)", NullExpr: "types.StringNull()"},
+			{Var: "id", GetterOk: "resp.Data.GetIdOk()", LHS: "state.ID", RHS: "types.StringValue(*id)"},
 			{Var: "description", GetterOk: "attributes.GetDescriptionOk()", LHS: "state.Description", RHS: "types.StringValue(*description)", NullExpr: "types.StringNull()"},
 			{Var: "isDefault", GetterOk: "attributes.GetIsDefaultOk()", LHS: "state.IsDefault", RHS: "types.BoolValue(*isDefault)", NullExpr: "types.BoolNull()"},
 			{Var: "name", GetterOk: "attributes.GetNameOk()", LHS: "state.Name", RHS: "types.StringValue(*name)", NullExpr: "types.StringNull()"},
@@ -90,7 +90,7 @@ var _ = Describe("BuildDataSourceView", func() {
 
 		view := mustView(op)
 		Expect(view.State.Assignments[0]).To(Equal(StateAssignment{
-			Var: "id", GetterOk: "resp.Data.GetIdOk()", LHS: "state.ID", RHS: "types.StringValue(id.String())", NullExpr: "types.StringNull()",
+			Var: "id", GetterOk: "resp.Data.GetIdOk()", LHS: "state.ID", RHS: "types.StringValue(id.String())",
 		}))
 	})
 
@@ -142,7 +142,7 @@ var _ = Describe("BuildDataSourceView", func() {
 		op.ResponseSchema.Properties["data"].Properties["id"].Enum = []string{"permanent"}
 		view := mustView(op)
 		Expect(view.State.Assignments[0]).To(Equal(StateAssignment{
-			Var: "id", GetterOk: "resp.Data.GetIdOk()", LHS: "state.ID", RHS: "types.StringValue(string(*id))", NullExpr: "types.StringNull()",
+			Var: "id", GetterOk: "resp.Data.GetIdOk()", LHS: "state.ID", RHS: "types.StringValue(string(*id))",
 		}))
 	})
 

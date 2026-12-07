@@ -563,18 +563,12 @@ func (r *datadogIncidentTypeResource) updateState(ctx context.Context, state *re
 	attributes := resp.Data.GetAttributes()
 	if id, ok := resp.Data.GetIdOk(); ok && id != nil {
 		state.ID = types.StringValue(*id)
-	} else if ok {
-		state.ID = types.StringNull()
 	}
 	if description, ok := attributes.GetDescriptionOk(); ok && description != nil {
 		state.Description = types.StringValue(*description)
-	} else if ok {
-		state.Description = types.StringNull()
 	}
 	if isDefault, ok := attributes.GetIsDefaultOk(); ok && isDefault != nil {
 		state.IsDefault = types.BoolValue(*isDefault)
-	} else if ok {
-		state.IsDefault = types.BoolNull()
 	}
 	if lastModifiedBy, ok := attributes.GetLastModifiedByOk(); ok && lastModifiedBy != nil {
 		state.LastModifiedBy = types.StringValue(*lastModifiedBy)
@@ -583,8 +577,6 @@ func (r *datadogIncidentTypeResource) updateState(ctx context.Context, state *re
 	}
 	if name, ok := attributes.GetNameOk(); ok && name != nil {
 		state.Name = types.StringValue(*name)
-	} else if ok {
-		state.Name = types.StringNull()
 	}
 	if prefix, ok := attributes.GetPrefixOk(); ok && prefix != nil {
 		state.Prefix = types.StringValue(*prefix)
@@ -598,43 +590,27 @@ func (r *datadogIncidentTypeResource) updateState(ctx context.Context, state *re
 		}
 		if allowIncidentDeletion, ok := configuration.GetAllowIncidentDeletionOk(); ok && allowIncidentDeletion != nil {
 			configurationModel.AllowIncidentDeletion = types.BoolValue(*allowIncidentDeletion)
-		} else if ok {
-			configurationModel.AllowIncidentDeletion = types.BoolNull()
 		}
 		if allowWorkflows, ok := configuration.GetAllowWorkflowsOk(); ok && allowWorkflows != nil {
 			configurationModel.AllowWorkflows = types.BoolValue(*allowWorkflows)
-		} else if ok {
-			configurationModel.AllowWorkflows = types.BoolNull()
 		}
 		if createMessage, ok := configuration.GetCreateMessageOk(); ok && createMessage != nil {
 			configurationModel.CreateMessage = types.StringValue(*createMessage)
-		} else if ok {
-			configurationModel.CreateMessage = types.StringNull()
 		}
 		if editableTimestamps, ok := configuration.GetEditableTimestampsOk(); ok && editableTimestamps != nil {
 			configurationModel.EditableTimestamps = types.BoolValue(*editableTimestamps)
-		} else if ok {
-			configurationModel.EditableTimestamps = types.BoolNull()
 		}
 		if privateIncidents, ok := configuration.GetPrivateIncidentsOk(); ok && privateIncidents != nil {
 			configurationModel.PrivateIncidents = types.BoolValue(*privateIncidents)
-		} else if ok {
-			configurationModel.PrivateIncidents = types.BoolNull()
 		}
 		if privateIncidentsByDefault, ok := configuration.GetPrivateIncidentsByDefaultOk(); ok && privateIncidentsByDefault != nil {
 			configurationModel.PrivateIncidentsByDefault = types.BoolValue(*privateIncidentsByDefault)
-		} else if ok {
-			configurationModel.PrivateIncidentsByDefault = types.BoolNull()
 		}
 		if slugSource, ok := configuration.GetSlugSourceOk(); ok && slugSource != nil {
 			configurationModel.SlugSource = types.StringValue(string(*slugSource))
-		} else if ok {
-			configurationModel.SlugSource = types.StringNull()
 		}
 		if testIncidents, ok := configuration.GetTestIncidentsOk(); ok && testIncidents != nil {
 			configurationModel.TestIncidents = types.BoolValue(*testIncidents)
-		} else if ok {
-			configurationModel.TestIncidents = types.BoolNull()
 		}
 		state.Configuration = configurationModel
 	}

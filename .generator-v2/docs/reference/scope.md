@@ -135,13 +135,17 @@ retained in state so it can be refreshed or destroyed.
 Update-only descendants inside a shared Create/Update object or collection
 remain unsupported and fail generation with their schema path.
 
-Explicit `null` values returned for nullable scalar response fields (where the
-SDK `Get<Field>Ok()` getter reports `ok == true` with a `nil` pointer) are
-mapped to Terraform `null` during `Create`, `Read`, and `Update`, clearing any
-prior non-null state on `Update`. Omitted fields (`ok == false`), non-nullable
-fields, and request-only fields are left untouched by response mapping, and
-`Update` normalizes any remaining computed `Unknown` values to `null` before
-saving state.
+An explicit `null` returned for a nullable scalar response field (the SDK
+`Get<Field>Ok()` getter reports `ok == true` with a `nil` pointer) is mapped to
+Terraform `null` for computed-only attributes, clearing any prior non-null
+value. Response mapping is shared by `Create`, `Read`, and `Update`, so this
+applies on every lifecycle call. Required and optional+computed attributes keep
+their current value on an explicit `null`, because `Create` and `Update` start
+from the plan and Terraform requires a known planned value to survive apply.
+The resource or singular data source `id` is never cleared by a response.
+Omitted scalar fields (`ok == false`), non-nullable fields, and request-only
+fields are left untouched by response mapping. `Create` and `Update` normalize
+any computed value still `Unknown` after mapping to `null` before saving state.
 
 **Supported:**
 

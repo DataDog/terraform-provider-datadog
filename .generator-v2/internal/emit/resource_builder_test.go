@@ -881,12 +881,10 @@ var _ = Describe("RenderResource", func() {
 		updateState := out[updateStateStart:]
 		guardedAssignment := `if description, ok := attributes.GetDescriptionOk(); ok && description != nil {
 		state.Description = types.StringValue(*description)
-	} else if ok {
-		state.Description = types.StringNull()
 	}`
 		Expect(updateState).To(ContainSubstring(guardedAssignment))
-		Expect(strings.Count(updateState, `state.Description =`)).To(Equal(2),
-			"only the guarded ok&&!=nil value branch and explicit-null else-if-ok branch may assign description")
+		Expect(strings.Count(updateState, `state.Description =`)).To(Equal(1),
+			"an optional+computed attribute keeps its planned value on an explicit null; any other assignment would erase it")
 	})
 
 	It("maps explicit null scalar responses to Terraform null in updateState and normalizes unknowns on Update", func() {
@@ -976,6 +974,14 @@ var _ = Describe("RenderResource", func() {
 				tagsModel.Value = types.StringNull()
 			}`))
 		Expect(updateState).NotTo(ContainSubstring(`ApplyToCurrentPeriod`))
+
+		By("keeping planned values for required, optional+computed and id attributes on an explicit null")
+		Expect(updateState).NotTo(ContainSubstring(`state.ID = types.StringNull()`),
+			"an explicit null id must not erase the resource identity")
+		Expect(updateState).NotTo(ContainSubstring(`state.Name = types.StringNull()`),
+			"a required attribute holds a known planned value Terraform requires after apply")
+		Expect(updateState).NotTo(ContainSubstring(`state.Description = types.StringNull()`),
+			"an optional+computed attribute holds a configured or UseStateForUnknown value Terraform requires after apply")
 	})
 
 	It("stubs Update with an error rather than a request builder when the group resolves no Update role", func() {

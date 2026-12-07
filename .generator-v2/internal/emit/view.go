@@ -404,7 +404,8 @@ type StateView struct {
 // GetterOk and RHS reads through it ("types.StringValue(*name)"); both are
 // empty for plural item fields, which render unguarded. NullExpr is the
 // Terraform null value ("types.StringNull()") assigned when GetterOk reports
-// an explicit null (ok && var == nil).
+// an explicit null (ok && var == nil); it is set only for computed-only
+// attributes (see explicitNullExpr) and empty otherwise.
 type StateAssignment struct {
 	LHS      string
 	RHS      string

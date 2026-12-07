@@ -118,8 +118,6 @@ func (d *datadogPowerpackDataSource) updateState(ctx context.Context, state *dat
 	attributes := data.GetAttributes()
 	if id, ok := data.GetIdOk(); ok && id != nil {
 		state.ID = types.StringValue(*id)
-	} else if ok {
-		state.ID = types.StringNull()
 	}
 	if description, ok := attributes.GetDescriptionOk(); ok && description != nil {
 		state.Description = types.StringValue(*description)
