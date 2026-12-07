@@ -12,7 +12,7 @@ on: # yamllint disable-line rule:truthy
     types: [completed]
 
 concurrency:
-  group: ${{ github.event.workflow_run.head_branch }}-pr-integration
+  group: ${{ github.event.workflow_run.event }}-${{ github.event.workflow_run.head_branch }}-pr-integration
   cancel-in-progress: true
 
 env:
@@ -22,6 +22,36 @@ env:
   CHECK_NAME: pr-integration-tests
 
 jobs:
+  # Skip downstream jobs when PR Test Selection intentionally skipped its
+  # determine-tests job (same-repo generated-branch PRs targeting master, which
+  # run on push instead). Checking the upstream job conclusion directly avoids
+  # relying on workflow_run.pull_requests, which GitHub can leave empty.
+  check-trigger:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      should_proceed: ${{ steps.check.outputs.should_proceed }}
+    steps:
+      - name: Check whether selection job ran
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WORKFLOW_EVENT: ${{ github.event.workflow_run.event }}
+          HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          if [ "${WORKFLOW_EVENT}" = "pull_request" ] && [ "${HEAD_REPO}" = "${GITHUB_REPOSITORY}" ] && [[ "${HEAD_BRANCH}" == datadog-api-spec/generated/* ]]; then
+            conclusion=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/jobs?per_page=100" \
+              --jq '[.jobs[] | select(.name == "determine-tests")] | first | .conclusion // ""')
+            if [ "${conclusion}" = "skipped" ]; then
+              echo "should_proceed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "should_proceed=true" >> "$GITHUB_OUTPUT"
+
   # GitHub attributes workflow_run-triggered runs to the default branch, so this
   # workflow's own job statuses never appear on the pull request. We therefore
   # publish an explicit check run against the PR head SHA.
@@ -35,6 +65,8 @@ jobs:
   # posted blocks the PR forever.
   report-start:
     runs-on: ubuntu-latest
+    needs: check-trigger
+    if: needs.check-trigger.outputs.should_proceed == 'true'
     permissions:
       checks: write
     outputs:
@@ -57,9 +89,22 @@ jobs:
             --jq .id)
           echo "check_run_id=${check_run_id}" >> "$GITHUB_OUTPUT"
 
+  report-api-spec-start:
+    needs: check-trigger
+    if: needs.check-trigger.outputs.should_proceed == 'true'
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/report_api_spec_integration.yml
+    with:
+      conclusion: pending
+
   pr-tests-selection:
     runs-on: ubuntu-latest
-    if: github.event.workflow_run.conclusion == 'success'
+    needs: check-trigger
+    if: >-
+      needs.check-trigger.outputs.should_proceed == 'true' &&
+      github.event.workflow_run.conclusion == 'success'
     permissions:
       contents: read
       actions: read # Required to download the selector artifact from another run
@@ -115,18 +160,22 @@ jobs:
         with:
           policy: terraform-provider-datadog
       - name: Install Go
-        uses: actions/setup-go@93397bea11091df50f3d7e59dc26a7711a8bcfbe
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: "1.23"
+          go-version-file: go.mod
           cache: true
-      # No GHA cache: the Terraform binary is small (~30MB, a few seconds to
-      # download) and a shared cache would let untrusted fork PR code poison a
-      # binary that a later trusted, credentialed run could restore and execute.
+      # No GHA cache: this job runs PR code in trusted base context, so a shared cache would let PR code replace the binary that later trusted runs restore; the download costs seconds.
       - name: Install terraform
         run: |
+          set -euo pipefail
+          VERSION="${{ env.TERRAFORM_VERSION }}"
+          ZIP="terraform_${VERSION}_linux_amd64.zip"
           mkdir -p ~/.cache/terraform
-          wget https://releases.hashicorp.com/terraform/${{ env.TERRAFORM_VERSION }}/terraform_${{ env.TERRAFORM_VERSION }}_linux_amd64.zip -O ~/.cache/terraform/terraform-${{ env.TERRAFORM_VERSION }}
-          unzip -o -d ~/.cache/terraform ~/.cache/terraform/terraform-${{ env.TERRAFORM_VERSION }}
+          cd ~/.cache/terraform
+          wget -q "https://releases.hashicorp.com/terraform/${VERSION}/${ZIP}" -O "${ZIP}"
+          wget -q "https://releases.hashicorp.com/terraform/${VERSION}/terraform_${VERSION}_SHA256SUMS" -O SHA256SUMS
+          grep "  ${ZIP}\$" SHA256SUMS | sha256sum -c -
+          unzip -o "${ZIP}"
       - name: Sweep stale test resources
         run: make sweep
         env:
@@ -140,6 +189,7 @@ jobs:
           DD_TEST_CLIENT_API_KEY: ${{ steps.dd-sts.outputs.api_key }}
           DD_TEST_CLIENT_APP_KEY: ${{ steps.dd-sts.outputs.app_key }}
           DD_HTTP_CLIENT_RETRY_ENABLED: "true"
+          DD_HTTP_CLIENT_RETRY_JITTER: "2"
           TF_ACC_TERRAFORM_PATH: "/home/runner/.cache/terraform/terraform"
           TF_ACC_TEMP_DIR: "/tmp"
           TESTACC_JSONFILE: "/tmp/testacc.json"
@@ -160,13 +210,15 @@ jobs:
   # passed or failed, nothing was affected, the selection run failed, or the
   # workflow was cancelled. Anything left in_progress would block merges.
   report-finish:
-    needs: [report-start, pr-tests-selection, integration-tests]
-    if: always()
+    needs: [check-trigger, report-start, pr-tests-selection, integration-tests]
+    if: always() && needs.check-trigger.outputs.should_proceed == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
       checks: write
       actions: read # Required to download the results artifact
+    outputs:
+      conclusion: ${{ steps.complete.outputs.conclusion }}
     steps:
       # No ref: for workflow_run this checks out the default branch, so both the
       # summarizer and the workflow driving it come from base-branch code.
@@ -200,6 +252,7 @@ jobs:
             echo "CHECK_SUMMARY_EOF"
           } >> "$GITHUB_OUTPUT"
       - name: Complete check run
+        id: complete
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
@@ -212,11 +265,6 @@ jobs:
           TESTS_SUMMARY: ${{ steps.summary.outputs.summary }}
           SELECTION_RUN_URL: ${{ github.event.workflow_run.html_url }}
         run: |
-          if [ -z "${CHECK_RUN_ID}" ]; then
-            echo "report-start did not create a check run; nothing to complete." >&2
-            exit 1
-          fi
-
           if [ "${SELECTION_CONCLUSION}" != "success" ] || [ "${SELECTION_RESULT}" != "success" ]; then
             # A cancelled selection run usually means a newer push superseded this
             # one, which will publish its own check against the newer commit.
@@ -241,8 +289,27 @@ jobs:
             summary="${TESTS_SUMMARY:-The integration test job ${TESTS_RESULT} before producing results.}"
           fi
 
+          # Preserve the test result even if updating the provider check fails.
+          echo "conclusion=${conclusion}" >> "$GITHUB_OUTPUT"
+
+          if [ -z "${CHECK_RUN_ID}" ]; then
+            echo "report-start did not create a check run; nothing to complete." >&2
+            exit 1
+          fi
+
           gh api --method PATCH "repos/${GITHUB_REPOSITORY}/check-runs/${CHECK_RUN_ID}" \
             -f status=completed \
             -f conclusion="${conclusion}" \
             -f "output[title]=${title}" \
             -f "output[summary]=${summary}"
+
+  report-api-spec-finish:
+    # Wait for pending reporting so it cannot overwrite the final status.
+    needs: [report-api-spec-start, report-finish]
+    if: always() && needs.report-finish.outputs.conclusion != ''
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/report_api_spec_integration.yml
+    with:
+      conclusion: ${{ needs.report-finish.outputs.conclusion }}

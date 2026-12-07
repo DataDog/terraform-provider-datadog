@@ -2,10 +2,12 @@ package cli
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -44,6 +46,7 @@ func newGenerateCmd(flags *globalFlags) *cobra.Command {
 	var docsRoot string
 	var reconcile bool
 	var retire string
+	var onlyTags string
 
 	cmd := &cobra.Command{
 		Use:               "generate",
@@ -55,6 +58,12 @@ func newGenerateCmd(flags *globalFlags) *cobra.Command {
 			// cannot be narrowed by --include.
 			if reconcile && include != "" {
 				return fmt.Errorf("generate: --reconcile cannot be combined with --include (orphan detection needs the complete annotation set)")
+			}
+			if onlyTags != "" && include != "" {
+				return fmt.Errorf("generate: --only-tags cannot be combined with --include")
+			}
+			if onlyTags != "" && retire != "" {
+				return fmt.Errorf("generate: --only-tags cannot be combined with --retire")
 			}
 
 			runReport := model.RunReport{
@@ -83,9 +92,20 @@ func newGenerateCmd(flags *globalFlags) *cobra.Command {
 				if err != nil {
 					return err
 				}
+				for _, warning := range spec.Warnings {
+					cmd.PrintErrln("tfgen: warning:", warning)
+				}
 				runReport.SpecHash = spec.Hash
 
 				filter := parseInclude(include)
+				tagFilter := parseInclude(onlyTags)
+				if len(tagFilter) > 0 {
+					warnUnknownTags(cmd, spec.Operations, tagFilter)
+				}
+				// Constructors of every annotated data source, selected or not: with
+				// --only-tags, an unselected artifact is not generated but is still
+				// desired, so reconcile never retires it.
+				annotated := map[string]bool{}
 
 				// Resolve the provider's helper accessors first: they take precedence
 				// over derived names, keeping cached clients and aliased spellings
@@ -113,6 +133,7 @@ func newGenerateCmd(flags *globalFlags) *cobra.Command {
 
 				var registrations []emit.GeneratedRegistration
 				var resourceRegistrations []emit.GeneratedRegistration
+				var codeownersArtifacts []emit.CodeownersArtifact
 				for _, op := range spec.Operations {
 					if op.Tracking == nil {
 						runReport.SkippedOperations = append(runReport.SkippedOperations, model.SkippedOperation{
@@ -123,17 +144,13 @@ func newGenerateCmd(flags *globalFlags) *cobra.Command {
 						})
 						continue
 					}
-					if op.Tracking.Skip {
-						runReport.SkippedOperations = append(runReport.SkippedOperations, model.SkippedOperation{
-							OperationId: op.OperationId,
-							Path:        op.Path,
-							Method:      op.Method,
-							Reason:      model.SkipReasonTrackingFieldSkip,
-						})
-						continue
+					if op.Tracking.ArtifactKind != model.ArtifactKindResource {
+						annotated[emit.DatasourceConstructor(op.Tracking.ArtifactName)] = true
 					}
-					if len(filter) > 0 && !filter[op.Tracking.ArtifactName] {
+					if (len(filter) > 0 && !filter[op.Tracking.ArtifactName]) ||
+						(len(tagFilter) > 0 && !tagFilter[op.Tracking.Tag]) {
 						runReport.Artifacts = append(runReport.Artifacts, model.ArtifactReportEntry{
+							Tag:    op.Tracking.Tag,
 							Name:   op.Tracking.ArtifactName,
 							Kind:   op.Tracking.ArtifactKind,
 							Status: model.ArtifactStatusSkipped,
@@ -141,11 +158,23 @@ func newGenerateCmd(flags *globalFlags) *cobra.Command {
 						continue
 					}
 
+					if op.GenerationError != nil {
+						runReport.Artifacts = append(runReport.Artifacts, failEntry(model.ArtifactReportEntry{
+							Tag:  op.Tracking.Tag,
+							Name: op.Tracking.ArtifactName,
+							Kind: op.Tracking.ArtifactKind,
+						}, op.GenerationError))
+						continue
+					}
 					if op.Tracking.ArtifactKind == model.ArtifactKindResource {
 						entry, reg := generateResourceArtifact(op, outputRoot, check, accessors, sdkBindings)
 						runReport.Artifacts = append(runReport.Artifacts, entry)
 						if reg != nil {
 							resourceRegistrations = append(resourceRegistrations, *reg)
+							codeownersArtifacts = append(codeownersArtifacts, emit.CodeownersArtifact{
+								Name: op.Tracking.ArtifactName,
+								Kind: op.Tracking.ArtifactKind,
+							})
 						}
 						continue
 					}
@@ -153,13 +182,19 @@ func newGenerateCmd(flags *globalFlags) *cobra.Command {
 					entry, testEntry, exampleEntry, reg := generateArtifact(op, outputRoot, testsOutputRoot, examplesOutputRoot, emitTests, check, accessors, sdkBindings)
 					runReport.Artifacts = append(runReport.Artifacts, entry)
 					if testEntry != nil {
+						testEntry.Tag = op.Tracking.Tag
 						runReport.Artifacts = append(runReport.Artifacts, *testEntry)
 					}
 					if exampleEntry != nil {
+						exampleEntry.Tag = op.Tracking.Tag
 						runReport.Artifacts = append(runReport.Artifacts, *exampleEntry)
 					}
 					if reg != nil {
 						registrations = append(registrations, *reg)
+						codeownersArtifacts = append(codeownersArtifacts, emit.CodeownersArtifact{
+							Name: op.Tracking.ArtifactName,
+							Kind: op.Tracking.ArtifactKind,
+						})
 					}
 				}
 
@@ -179,6 +214,11 @@ func newGenerateCmd(flags *globalFlags) *cobra.Command {
 					unstableChanged, deferredErr = wireUnstableOperations(
 						outputRoot, check, slices.Concat(registrations, resourceRegistrations))
 					wiringChanged = wiringChanged || unstableChanged
+				}
+				if deferredErr == nil {
+					var codeownersChanged bool
+					codeownersChanged, deferredErr = wireCodeowners(outputRoot, codeownersArtifacts, check)
+					wiringChanged = wiringChanged || codeownersChanged
 				}
 
 				// Retire generated data sources whose annotation is gone. Runs after
@@ -203,7 +243,12 @@ func newGenerateCmd(flags *globalFlags) *cobra.Command {
 						for _, reg := range registrations {
 							desired[reg.Constructor] = true
 						}
-						orphanEntries, recErr := reconcileOrphans(outputRoot, testsOutputRoot, docsRoot, examplesOutputRoot, desired, check)
+						if len(tagFilter) > 0 {
+							for ctor := range annotated {
+								desired[ctor] = true
+							}
+						}
+						orphanEntries, recErr := reconcileOrphans(outputRoot, testsOutputRoot, docsRoot, examplesOutputRoot, desired, tagFilter, check)
 						runReport.Artifacts = append(runReport.Artifacts, orphanEntries...)
 						deferredErr = recErr
 					}
@@ -252,6 +297,7 @@ func newGenerateCmd(flags *globalFlags) *cobra.Command {
 	cmd.PersistentFlags().StringVar(&examplesOutputRoot, "examples-output-root", "examples/data-sources", "Root directory for generated data-source examples")
 	cmd.PersistentFlags().StringVar(&docsRoot, "docs-root", "docs/data-sources", "Root directory for data-source docs pages (used when retiring)")
 	cmd.PersistentFlags().BoolVar(&reconcile, "reconcile", false, "Retire generated data sources no longer annotated (requires the full spec; incompatible with --include)")
+	cmd.PersistentFlags().StringVar(&onlyTags, "only-tags", "", "Comma-separated x-datadog-tf-generator tags to generate and reconcile; all other artifacts are skipped and left untouched (empty = all)")
 	cmd.PersistentFlags().StringVar(&retire, "retire", "", "Comma-separated artifact names to retire without generating (deletes files + registration)")
 
 	return cmd
@@ -262,6 +308,7 @@ func newGenerateCmd(flags *globalFlags) *cobra.Command {
 // and its registration. The registration is nil for a failed artifact.
 func generateArtifact(op *model.Operation, outputRoot, testsOutputRoot, examplesOutputRoot string, emitTests, check bool, accessors map[string]string, sdkBindings *sdkbinding.Inventory) (model.ArtifactReportEntry, *model.ArtifactReportEntry, *model.ArtifactReportEntry, *emit.GeneratedRegistration) {
 	entry := model.ArtifactReportEntry{
+		Tag:  op.Tracking.Tag,
 		Name: op.Tracking.ArtifactName,
 		Kind: op.Tracking.ArtifactKind,
 	}
@@ -298,6 +345,7 @@ func generateArtifact(op *model.Operation, outputRoot, testsOutputRoot, examples
 	if err := emit.ApplyAPIAccessor(&view, accessors); err != nil {
 		return failEntry(entry, err), nil, nil, nil
 	}
+	view.OwnerTag = op.Tracking.Tag
 	// Members the emit flattener dropped (e.g. relationships) ride along at the
 	// severity the drop warrants.
 	for _, d := range view.Dropped {
@@ -348,6 +396,7 @@ func generateArtifact(op *model.Operation, outputRoot, testsOutputRoot, examples
 // is nil for a failed artifact.
 func generateResourceArtifact(op *model.Operation, outputRoot string, check bool, accessors map[string]string, sdkBindings *sdkbinding.Inventory) (model.ArtifactReportEntry, *emit.GeneratedRegistration) {
 	entry := model.ArtifactReportEntry{
+		Tag:  op.Tracking.Tag,
 		Name: op.Tracking.ArtifactName,
 		Kind: op.Tracking.ArtifactKind,
 	}
@@ -362,7 +411,7 @@ func generateResourceArtifact(op *model.Operation, outputRoot string, check bool
 	}
 	bindingDiagnostics, err := bindOperations(roleOps, sdkBindings)
 	if err != nil {
-		return failEntry(entry, err), nil
+		return failEntry(entry, explicitIDBindingError(op, err)), nil
 	}
 	entry.Diagnostics = append(entry.Diagnostics, bindingDiagnostics...)
 
@@ -403,6 +452,28 @@ func generateResourceArtifact(op *model.Operation, outputRoot string, check bool
 	}
 	entry.Diagnostics = append(entry.Diagnostics, unstableOperationDiagnostics(artifact)...)
 	return entry, reg
+}
+
+// explicitIDBindingError supplies lifecycle context when the selected path
+// parameter fails SDK derivation before the model can validate its ID binding.
+// Errors on other parameters retain their original, independent meaning.
+func explicitIDBindingError(op *model.Operation, err error) error {
+	var parameterErr *sdkbinding.ParameterError
+	if op.Tracking.IdParameter == "" || !errors.As(err, &parameterErr) ||
+		parameterErr.Location != "path" || parameterErr.Parameter != op.Tracking.IdParameter {
+		return err
+	}
+	for _, role := range []model.GroupRole{model.GroupRoleCreate, model.GroupRoleRead, model.GroupRoleUpdate, model.GroupRoleDelete} {
+		endpoint := op.ResolvedGroup.Op(role)
+		if endpoint != nil && endpoint.OperationId == parameterErr.OperationId {
+			return &model.IDParameterError{
+				Artifact: op.Tracking.ArtifactName, Role: role,
+				OperationId: endpoint.OperationId, Parameter: parameterErr.Parameter,
+				Reason: "cannot derive SDK binding for the selected path parameter: " + parameterErr.Cause.Error(),
+			}
+		}
+	}
+	return err
 }
 
 // bindOperations resolves the SDK bindings for each operation in ops and
@@ -639,8 +710,44 @@ func failEntry(e model.ArtifactReportEntry, err error) model.ArtifactReportEntry
 	return e
 }
 
+// warnUnknownTags warns about each --only-tags value no annotated operation
+// carries. It is not an error: a tag whose last annotation was just removed is
+// a valid selection for --reconcile.
+func warnUnknownTags(cmd *cobra.Command, ops []*model.Operation, tags map[string]bool) {
+	known := map[string]bool{}
+	for _, op := range ops {
+		if op.Tracking != nil {
+			known[op.Tracking.Tag] = true
+		}
+	}
+	unknown := []string{}
+	for tag := range tags {
+		if !known[tag] {
+			unknown = append(unknown, tag)
+		}
+	}
+	slices.Sort(unknown)
+	for _, tag := range unknown {
+		cmd.PrintErrln("tfgen: warning: --only-tags value", strconv.Quote(tag), "matches no annotated operation")
+	}
+}
+
 // parseInclude converts the --include value into a name set. A nil map means
 // "include all".
+
+func wireCodeowners(outputRoot string, artifacts []emit.CodeownersArtifact, check bool) (bool, error) {
+	if len(artifacts) == 0 {
+		return false, nil
+	}
+	path := filepath.Join(outputRoot, "..", "..", ".github", "CODEOWNERS")
+	if _, err := os.Stat(path); errors.Is(err, os.ErrNotExist) {
+		return false, nil
+	} else if err != nil {
+		return false, err
+	}
+	status, err := emit.SyncCodeowners(path, artifacts, check)
+	return wouldChange(status), err
+}
 
 func parseInclude(s string) map[string]bool {
 	if s == "" {

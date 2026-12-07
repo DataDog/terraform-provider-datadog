@@ -37,6 +37,12 @@ one who discovers the rough edges, and budget time for the acceptance test.
   provider**. OpenAPI-derived binding is authoritative and generation can succeed
   before the SDK catches up, but the provider will not compile. SDK update and
   provider build are separate gates.
+- Resource Create, Read, and Update may return different response wrappers when
+  their JSON:API `data` members reference the same named object component. The
+  generated state mapper accepts that shared SDK data type. Different, inline,
+  or non-object data shapes across distinct wrappers remain unsupported.
+- Create, Read, and any supported Update require named response bodies to
+  populate resource state. Bodyless responses are supported only for Delete.
 
 ## Terraform identity
 
@@ -44,7 +50,90 @@ Only `data.id` is supported for data-source identity. The annotation schema acce
 all four `id_strategy` values, and the parser carries them, but emission rejects the
 others with `id_strategy %q is not yet supported (only data.id)`.
 
+Resource and singular data-source IDs are Terraform strings. Response `data.id`
+fields that map to integer, floating-point, or boolean values fail generation;
+ordinary numeric attributes and IDs inside plural result items retain their own
+types. Existing string, named string-enum, and UUID response mappings are retained.
+Request-body ID conversion is separate from this response restriction; it does
+not relax the existing schema-merge checks between lifecycle operations.
+
+### Explicit resource ID path binding
+
+Resource blocks may set `id_parameter` to an exact, nonempty OpenAPI path
+parameter name. `id_strategy` selects where the Terraform ID comes from
+(emission currently supports response `data.id`); `id_parameter` selects which
+path argument receives that computed ID. It does not change extraction. For
+example:
+
+```yaml
+x-datadog-tf-generator:
+  feature_flag:
+    resource:
+      id_parameter: feature_flag_id
+      group:
+        create: CreateFeatureFlag
+        read: GetFeatureFlag
+        update: UpdateFeatureFlag
+        delete: ArchiveFeatureFlag
+```
+
+Every declared Read, Update, and Delete must accept that same named path
+parameter. Its URL position does not matter: both
+`/feature-flags/{feature_flag_id}/archive` and
+`/feature-flags/{feature_flag_id}/environments/{environment_id}` bind
+`feature_flag_id` to computed `id`. Other parameters remain required inputs;
+they retain their SDK order and conversions, and import retains those parent
+components followed by the API ID. A resource without other path inputs imports
+with the API ID alone. The selected parameter contributes no separate input or
+extra import component. Omitting the annotation preserves existing positional
+inference, including for sibling artifacts sharing the same operations.
+
+Supported path conversions are Go strings, UUIDs, integers (`int`, `int32`,
+`int64`), floating-point values (`float32`, `float64`), booleans, and named SDK
+string enums with a validating constructor. UUIDs and numeric/boolean values
+are parsed from Terraform's string ID. Collections, objects, date-time values,
+and other unsupported conversions fail the artifact. Invalid selection never
+falls back to inference: a missing parameter, a competing argument named `id`,
+or a Create operation requiring the selected parameter fails with the artifact,
+lifecycle role, operation ID, and parameter name. Positional inference shares the
+ambiguity and competing-`id` checks; an inferred argument of an unsupported type
+is still reported per argument by the emitter, from the same conversion table.
+
+The annotation is resource-only. Different names per lifecycle, new extraction
+strategies, and a response-derived ID required during Create are unsupported.
+The author asserts that response `data.id` is semantically valid for this path
+parameter; the generator cannot verify that relationship. Local mock-API tests
+verify routing and conversion, and do not establish live-API behavior. Release
+both the generator and OpenAPI transformer with annotation support before adding
+it to a source spec; see the [rollout record](../decisions/0006-explicit-resource-id-parameter.md).
+
 ## Schema shapes
+
+Resource fields writable in Create but absent or `readOnly: true` in the Update
+request require replacement when changed. This is inferred from request properties;
+no field annotation is needed. Mutable siblings continue to update in place,
+and response-only fields remain computed. The rule also applies to nested
+objects and collections. Without an Update operation, all configurable inputs
+require replacement.
+
+For immutable nested objects and object lists, parent modifiers check presence
+and list structure while writable descendants check their own values. Computed
+descendants becoming unknown during planning do not force replacement when a
+mutable sibling changes.
+
+For a create-only write-only secret, replacement is triggered by changing the
+plaintext fallback or the write-only version attribute. The write-only value
+itself is never stored or compared. Update-only write-only secrets remain
+unsupported because Create cannot configure them.
+
+Known, non-null configured top-level fields accepted only by Update are initialized
+through an Update call after Create. Response-backed fields skip initialization
+only when the Create response returns the configured value. An omitted response
+field still requires initialization; request-only controls are sent when configured.
+If initialization fails, the created resource ID is
+retained in state so it can be refreshed or destroyed.
+Update-only descendants inside a shared Create/Update object or collection
+remain unsupported and fail generation with their schema path.
 
 **Supported:**
 
@@ -68,15 +157,32 @@ failure prevented the spec from loading at all.
 ## Secrets and sensitivity
 
 - An OpenAPI property marked `writeOnly: true` becomes Terraform write-only
-  handling: the generated schema replaces it with `<attr>_wo` and
-  `<attr>_wo_version`, and does **not** expose a stateful plaintext `<attr>`.
-- `x-secret: true` or `writeOnly: true` default an attribute to Terraform-sensitive.
-  An explicit `sensitive: false` on the same schema node overrides that inference.
+  handling: the generated schema replaces it with three attributes — `<attr>_wo`
+  and `<attr>_wo_version` for Terraform 1.11+, plus a stateful plaintext
+  `<attr>` as the fallback for older Terraform. The two halves are mutually
+  exclusive, and the plaintext one carries `PreferWriteOnlyAttribute`, so a
+  1.11+ user is steered to the write-only path while a pre-1.11 user can still
+  apply the resource.
+- Requiredness lands on the pair, not on either half: a secret the API requires
+  on create becomes `ExactlyOneOf(<attr>, <attr>_wo)`, and an optional one
+  becomes `ConflictsWith`. Neither attribute is ever `Required` on its own,
+  since either one alone satisfies the API — and keeping `Required` off
+  `<attr>_wo` is also what lets older Terraform plan the resource. Older
+  Terraform loads a write-only attribute's schema without complaint, but the
+  framework rejects a non-null write-only value against a pre-1.11 client while
+  accepting an unset one, so a `Required` `<attr>_wo` can be satisfied from
+  neither side: omitting it fails the required-argument check and setting it
+  fails the version check.
+- `x-secret: true` or `writeOnly: true` marks an attribute Terraform-sensitive.
+  Legacy `x-datadog-tf-generator.sensitive` overrides are ignored.
 - Sensitive and `x-secret` redact from display; they do **not** keep values out of
   Terraform state. Only write-only handling does that.
 
-Hand-written resources use the legacy three-attribute pattern via
-`datadog/internal/fwutils`. Do not copy that shape into generated resources.
+Generated and hand-written resources share the same three-attribute pattern via
+`datadog/internal/fwutils`. Generated resources pass
+`WriteOnlySecretModeDual`, which differs from hand-written
+`WriteOnlySecretModeLegacy` only in honouring `Required`: Legacy predates it and
+always forces `ExactlyOneOf`.
 
 ## What a green run does not prove
 
@@ -106,6 +212,37 @@ Two of these are listed because earlier documentation described them as working.
 
 - Generated acceptance tests are scaffolds requiring human completion. This is
   currently the main cost of adopting a generated artifact.
+- Array `minItems` is not emitted as a Terraform list-length validator. For
+  example, a required `queries` list can still pass `terraform validate` when
+  empty even if the API requires at least one query. Check API constraints as
+  part of acceptance testing; requiredness alone does not enforce list length.
 - Artifact processing in the delivery pipeline is sequential.
 - Retirement is fail-closed: a file without the tfgen marker, or one with a recorded
   cassette, is never deleted automatically.
+
+## Caller-assigned resource identity
+
+When the create request requires a writable JSON:API `data.id`, tfgen exposes
+required nonempty `name` with replacement-on-change semantics. Create sends that
+value as `data.id`; computed `id` comes from the API response. Read, update
+(including its body ID), and delete use the API ID, including when it differs
+from the configured name. Refresh preserves the configured name. Import accepts
+the API ID. With an update API, import leaves `name` unset; the first apply
+adopts the configured name through an update using the canonical ID, without
+recreating the resource. Later name changes require replacement. Without an
+update API, refresh initializes an absent name from the API ID; configure that
+canonical name to avoid replacement.
+
+The generator reserves `name` for this input and rejects collisions with an
+existing top-level attribute or path parameter. A response `data.id` is required.
+Named enums backed by a Go string use the SDK's validating constructor before
+sending the request. Anonymous enums and enums whose format maps to another Go
+type (including numeric and UUID enums) fail generation. Scalar conversions are
+shared with update-body handling.
+
+An absent or read-only create ID retains computed-only identity. Optional writable
+create IDs fail generation because assignment semantics cannot be inferred.
+Preserve the authoritative API schema instead of bypassing these diagnostics.
+Lifecycle acceptance coverage is still required before adopting a generated
+resource. The HTTP fixture tests canonical-ID routing, not the live API's
+normalization rules. See the [identity decision](../decisions/0005-separate-create-name-from-api-id.md).

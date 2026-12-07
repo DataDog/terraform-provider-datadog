@@ -65,8 +65,6 @@ func NewWorkflowAutomationResource() resource.Resource {
 func (r *workflowAutomationResource) Configure(_ context.Context, request resource.ConfigureRequest, response *resource.ConfigureResponse) {
 	providerData := request.ProviderData.(*FrameworkProvider)
 	r.Api = providerData.DatadogApiInstances.GetWorkflowAutomationApiV2()
-	// Used to identify requests made from Terraform
-	r.Api.Client.Cfg.AddDefaultHeader("X-Datadog-Workflow-Automation-Source", "terraform")
 	r.Auth = providerData.Auth
 }
 
@@ -152,13 +150,13 @@ func (r *workflowAutomationResource) ImportState(ctx context.Context, request re
 }
 
 func (r *workflowAutomationResource) ValidateConfig(ctx context.Context, request resource.ValidateConfigRequest, response *resource.ValidateConfigResponse) {
-	var config workflowAutomationResourceModel
-	response.Diagnostics.Append(request.Config.Get(ctx, &config)...)
-	if response.Diagnostics.HasError() || config.RunAs.IsNull() || config.RunAs.IsUnknown() {
+	var runAsObj types.Object
+	response.Diagnostics.Append(request.Config.GetAttribute(ctx, frameworkPath.Root("run_as"), &runAsObj)...)
+	if response.Diagnostics.HasError() || runAsObj.IsNull() || runAsObj.IsUnknown() {
 		return
 	}
 
-	runAs := workflowAutomationRunAsFromObject(config.RunAs)
+	runAs := workflowAutomationRunAsFromObject(runAsObj)
 	if runAs.Type.IsUnknown() {
 		return
 	}

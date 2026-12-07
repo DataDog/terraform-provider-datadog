@@ -25,6 +25,10 @@ type methodSignature struct {
 	// name: a tag that defeats model.SdkClassName yields a plausible name for a
 	// type the SDK never generated.
 	receiver string
+	// results are the method's return types, e.g. ["ThingResponse",
+	// "*_nethttp.Response", "error"]; a leading body type is present only when
+	// the SDK generator selected a response schema.
+	results []string
 }
 
 type argumentSignature struct {
@@ -90,6 +94,7 @@ func Load(dir string) (*Inventory, error) {
 				}
 				sig.arguments = args
 				sig.receiver = receiver
+				sig.results = resultTypes(fset, fn.Type.Results)
 				inv.methods[fn.Name.Name] = sig
 			}
 		}
@@ -101,6 +106,26 @@ type orderedParameter struct {
 	parameter model.QueryParam
 	location  string
 }
+
+// ParameterError retains the identity of a parameter whose SDK type cannot be
+// derived, allowing artifact builders to add their own lifecycle context.
+type ParameterError struct {
+	OperationId string
+	Parameter   string
+	Location    string
+	Optional    bool
+	Cause       error
+}
+
+func (e *ParameterError) Error() string {
+	optional := ""
+	if e.Optional {
+		optional = " optional"
+	}
+	return fmt.Sprintf("sdk binding: derive %s%s argument %s: %v", e.OperationId, optional, e.Parameter, e.Cause)
+}
+
+func (e *ParameterError) Unwrap() error { return e.Cause }
 
 // Bind derives op.SDKBinding from OpenAPI using the Datadog Go client
 // generator's parameter, naming and type rules. With an inventory holding the
@@ -151,7 +176,7 @@ func derive(op *model.Operation) (*model.SDKOperationBinding, error) {
 		}
 		argument, err := deriveArgument(parameter, ordered.location)
 		if err != nil {
-			return nil, fmt.Errorf("sdk binding: derive %s argument %s: %w", op.OperationId, parameter.Name, err)
+			return nil, &ParameterError{OperationId: op.OperationId, Parameter: parameter.Name, Location: ordered.location, Cause: err}
 		}
 		binding.Required = append(binding.Required, argument)
 	}
@@ -163,7 +188,7 @@ func derive(op *model.Operation) (*model.SDKOperationBinding, error) {
 		}
 		argument, err := deriveArgument(parameter, ordered.location)
 		if err != nil {
-			return nil, fmt.Errorf("sdk binding: derive %s optional argument %s: %w", op.OperationId, parameter.Name, err)
+			return nil, &ParameterError{OperationId: op.OperationId, Parameter: parameter.Name, Location: ordered.location, Optional: true, Cause: err}
 		}
 		argument.Setter = "With" + model.SdkName(parameter.Name)
 		binding.Optional = append(binding.Optional, argument)
@@ -295,6 +320,7 @@ func (i *Inventory) corroborate(op *model.Operation) []model.Diagnostic {
 			}
 		}
 	}
+	differences = append(differences, responseDifferences(op, pinned.results)...)
 	if got, want := renderArguments(derived.Required), renderArgumentSignatures(pinnedArguments); got != want {
 		differences = append(differences, fmt.Sprintf("required arguments derived [%s], pinned [%s]", got, want))
 	}
@@ -336,6 +362,23 @@ func (i *Inventory) corroborate(op *model.Operation) []model.Diagnostic {
 	}}
 }
 
+// responseDifferences checks the derived response body against the pinned
+// method's results: (body, *http.Response, error) or (*http.Response, error).
+// Any other shape is not an SDK API method and is left uncorroborated.
+func responseDifferences(op *model.Operation, results []string) []string {
+	if len(results) != 2 && len(results) != 3 {
+		return nil
+	}
+	derivedBody, pinnedBody := op.ResponseSchema != nil, len(results) == 3
+	if derivedBody != pinnedBody {
+		return []string{fmt.Sprintf("response body derived %t, pinned %t", derivedBody, pinnedBody)}
+	}
+	if pinnedBody && op.ResponseRefName != "" && op.ResponseRefName != results[0] {
+		return []string{fmt.Sprintf("response type derived %q, pinned %q", op.ResponseRefName, results[0])}
+	}
+	return nil
+}
+
 func renderArguments(arguments []model.SDKArgument) string {
 	parts := make([]string, 0, len(arguments))
 	for _, argument := range arguments {
@@ -365,6 +408,22 @@ func receiverType(fields *ast.FieldList) string {
 		return ""
 	}
 	return ident.Name
+}
+
+// resultTypes renders each result type once per value, named or not.
+func resultTypes(fset *token.FileSet, fields *ast.FieldList) []string {
+	if fields == nil {
+		return nil
+	}
+	var out []string
+	for _, field := range fields.List {
+		var rendered strings.Builder
+		_ = printer.Fprint(&rendered, fset, field.Type)
+		for range max(len(field.Names), 1) {
+			out = append(out, rendered.String())
+		}
+	}
+	return out
 }
 
 func functionArguments(fset *token.FileSet, fields *ast.FieldList) []argumentSignature {

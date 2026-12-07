@@ -2,6 +2,17 @@
 
 For setup, building, and contribution guidelines, read [DEVELOPMENT.md](./DEVELOPMENT.md) first.
 
+## Contributor skills
+
+Shared, agent-agnostic skills live in `.agents/skills/<skill-name>/SKILL.md`.
+Read the relevant skill before starting its workflow.
+
+When adding a resource or data source, use
+[add-datadog-resource](.agents/skills/add-datadog-resource/SKILL.md) first. It
+directs Datadog organization members to the generator skills in
+`ddoghq/datadog-api-spec` and external contributors to manual implementation
+using current Terraform Plugin Framework guidance.
+
 ## Critical Rules
 
 ### NEVER Use Raw Go Commands for Testing
@@ -75,8 +86,15 @@ Some docs are manually maintained and excluded from auto generation. Check `scri
 and powerpack resources. Each field is declared **once** as a `FieldSpec`, which drives
 HCL↔JSON serialization, schema registration, and docs generation.
 
-- `datadog_dashboard` / `datadog_powerpack` — **Original** SDKv2 resources (maintained for backward compatibility)
-- `datadog_dashboard_v2` / `datadog_powerpack_v2` — **FieldSpec engine** resources (all new development)
+- `datadog_dashboard` / `datadog_dashboard_v2` / `datadog_powerpack_v2` — **FieldSpec engine** resources (all new development). Since PR #4246, `datadog_dashboard` uses the v2 implementation, and `datadog_dashboard_v2` is an alias for it.
+- `datadog_powerpack` — **Original** SDKv2 resource that still uses the legacy widget builders (maintained for backward compatibility)
+
+### Legacy builders (`datadog/resource_datadog_dashboard.go`)
+
+`datadog_dashboard` no longer runs this file: create, read and update go through `datadog/resource_datadog_dashboard_v2.go`. The file still matters in two places:
+
+- `datadog_powerpack` builds its widgets with the legacy `buildDatadogWidgets`.
+- The parity unit tests in `datadog/resource_datadog_dashboard_v2_unit_test.go` build the same config with the legacy `buildDatadogDashboard` and with the v2 engine, then compare the payloads.
 
 ### Package layout
 
@@ -85,14 +103,15 @@ HCL↔JSON serialization, schema registration, and docs generation.
 | `engine.go` | `FieldSpec`/`WidgetSpec`/`FormulaRequestConfig` types, build/flatten engine, widget dispatch, post-processing hooks |
 | `field_groups.go` | Reusable `[]FieldSpec` groups (widget-scoped), named after OpenAPI `$ref` schemas |
 | `field_groups_dashboard.go` | Dashboard top-level field groups (NOT shared with widget specs) |
-| `schema_gen.go` | `FieldSpecToFWAttribute`, `FieldSpecsToFWSchema`, `WidgetSpecToFWBlock` — generate framework schema from FieldSpec |
+| `schema_gen.go` | `FieldSpecToSDKv2`, `FieldSpecsToSDKv2Schema`, `WidgetSpecToSDKv2Schema` — generate the SDKv2 schema from FieldSpec |
 | `widgets.go` | All `WidgetSpec` declarations and `allWidgetSpecs` registry |
 
 ### Key principles
 
-- Adding a field = adding one `FieldSpec` entry. Schema generation (`FieldSpecToFWAttribute`) and JSON mapping are automatic.
+- Adding a field = adding one `FieldSpec` entry. Schema generation (`FieldSpecToSDKv2`) and JSON mapping are automatic.
 - Reusable field groups in `field_groups.go` are named after their OpenAPI schema counterparts (e.g. `logQueryDefinitionFields` → `LogQueryDefinition`).
 - HCL uses **singular** block names; JSON uses **plural** keys. Set `JSONKey` to bridge the gap.
 - `OmitEmpty: true` for optional fields; cassette recordings are the ground truth.
+  Exception: the cassette matcher treats an absent key as equal to `false` or `0`, so it cannot verify bool and number fields. If the legacy `datadog_dashboard` builder always sends the value, use `OmitEmpty: false` (bools), `PreserveZero: true` (numbers where `0` is meaningful) or the legacy `Default`, and cover it in `TestDashboardV2MatchesLegacyPayloadForZeroValues`.
 - `TypeOneOf` handles discriminated `oneOf` unions — see `widgetNumberFormatFields.unit` for an example.
-- Widget specs registered in `allWidgetSpecs` get schema and state converters generated automatically — no changes to `fwprovider/resource_datadog_dashboard_v2.go` needed.
+- Widget specs registered in `allWidgetSpecs` get schema and state converters generated automatically — no changes to `datadog/resource_datadog_dashboard_v2.go` needed.
