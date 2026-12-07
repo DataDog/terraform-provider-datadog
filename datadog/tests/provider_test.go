@@ -145,6 +145,7 @@ var testFiles2EndpointTags = map[string]string{
 	"tests/resource_datadog_aws_wif_intake_mapping_test":                                 "cloud-authentication",
 	"tests/resource_datadog_github_oidc_intake_mapping_test":                             "cloud-authentication",
 	"tests/resource_datadog_github_oidc_identity_mapping_test":                           "cloud-authentication",
+	"tests/resource_datadog_hcp_terraform_identity_mapping_test":                         "cloud-authentication",
 	"tests/resource_datadog_child_organization_test":                                     "organization",
 	"tests/resource_datadog_cloud_configuration_rule_test":                               "security-monitoring",
 	"tests/resource_datadog_cloud_inventory_sync_config_test":                            "cloud-inventory",
