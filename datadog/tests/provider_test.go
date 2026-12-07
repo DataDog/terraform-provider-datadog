@@ -226,6 +226,7 @@ var testFiles2EndpointTags = map[string]string{
 	"tests/resource_datadog_dashboard_v2_product_analytics_widgets_test":                 "dashboards",
 	"tests/resource_datadog_dashboard_v2_funnel_grouped_display_test":                    "dashboards",
 	"tests/resource_datadog_dashboard_v2_sankey_audience_test":                           "dashboards",
+	"tests/resource_datadog_dashboard_v2_scatterplot_palette_test":                       "dashboards",
 	"tests/resource_datadog_dataset_test":                                                "dataset",
 	"tests/resource_datadog_datastore_test":                                              "datastores",
 	"tests/resource_datadog_datastore_item_test":                                         "datastores",
