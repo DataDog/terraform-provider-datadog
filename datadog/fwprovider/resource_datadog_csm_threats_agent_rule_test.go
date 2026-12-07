@@ -104,6 +104,24 @@ func TestCSMThreatsAgentRuleValidateActions(t *testing.T) {
 	}
 }
 
+func TestCSMThreatsAgentRuleValidateActionsRejectsMultipleNetworkFilters(t *testing.T) {
+	networkFilter := ActionModel{NetworkFilter: &NetworkFilterActionModel{Filter: types.StringValue("tcp port 4444")}}
+	kill := ActionModel{Kill: &KillActionModel{Signal: types.StringValue("SIGKILL")}}
+	r := &csmThreatsAgentRuleResource{}
+
+	diags := r.validateActions(context.Background(), []ActionModel{networkFilter, kill, networkFilter})
+	if !diags.HasError() {
+		t.Fatal("expected an error for two network_filter actions, got none")
+	}
+	if detail := diags.Errors()[0].Detail(); !strings.Contains(detail, "Only one network_filter action is allowed per rule, got 2") {
+		t.Fatalf("unexpected error: %q", detail)
+	}
+
+	if diags := r.validateActions(context.Background(), []ActionModel{networkFilter, kill}); diags.HasError() {
+		t.Fatalf("unexpected error for a single network_filter action: %v", diags)
+	}
+}
+
 func TestCSMThreatsAgentRuleKillActionRoundTrip(t *testing.T) {
 	in := &KillActionModel{
 		Signal:                    types.StringValue("SIGTERM"),

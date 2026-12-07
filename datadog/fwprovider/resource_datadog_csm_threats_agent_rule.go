@@ -302,6 +302,20 @@ func (r *csmThreatsAgentRuleResource) ImportState(ctx context.Context, request r
 func (r *csmThreatsAgentRuleResource) validateActions(_ context.Context, actions []ActionModel) diag.Diagnostics {
 	var diags diag.Diagnostics
 
+	networkFilterCount := 0
+	for _, action := range actions {
+		if action.NetworkFilter != nil {
+			networkFilterCount++
+		}
+	}
+	// The API keeps only the last network_filter action, which breaks state consistency
+	if networkFilterCount > 1 {
+		diags.AddError(
+			"Invalid Configuration",
+			fmt.Sprintf("Only one network_filter action is allowed per rule, got %d.", networkFilterCount),
+		)
+	}
+
 	for i, action := range actions {
 		// Check that exactly one action type is set
 		hasSet := action.Set != nil
