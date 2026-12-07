@@ -17,6 +17,7 @@ concurrency:
 
 env:
   TERRAFORM_VERSION: "1.13.1"
+  TERRAFORM_SHA256: "4449e2ddc0dee283f0909dd603eaf98edeebaa950f4635cea94f2caf0ffacc5a"
   # Stable check-run name. Referenced by the required_status_checks rules on the
   # protected branches, so renaming it silently stops gating merges.
   CHECK_NAME: pr-integration-tests
@@ -173,8 +174,7 @@ jobs:
           mkdir -p ~/.cache/terraform
           cd ~/.cache/terraform
           wget -q "https://releases.hashicorp.com/terraform/${VERSION}/${ZIP}" -O "${ZIP}"
-          wget -q "https://releases.hashicorp.com/terraform/${VERSION}/terraform_${VERSION}_SHA256SUMS" -O SHA256SUMS
-          grep "  ${ZIP}\$" SHA256SUMS | sha256sum -c -
+          printf '%s  %s\n' "${TERRAFORM_SHA256}" "${ZIP}" | sha256sum -c -
           unzip -o "${ZIP}"
       - name: Sweep stale test resources
         run: make sweep
