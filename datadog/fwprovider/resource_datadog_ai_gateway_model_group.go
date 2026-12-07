@@ -3,6 +3,7 @@ package fwprovider
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
@@ -24,6 +25,7 @@ import (
 var (
 	_ resource.ResourceWithConfigure   = &aiGatewayModelGroupResource{}
 	_ resource.ResourceWithImportState = &aiGatewayModelGroupResource{}
+	_ resource.ResourceWithModifyPlan  = &aiGatewayModelGroupResource{}
 )
 
 const aiGatewayDefaultModelGroupID = "default"
@@ -114,6 +116,32 @@ func (r *aiGatewayModelGroupResource) Schema(_ context.Context, _ resource.Schem
 
 func (r *aiGatewayModelGroupResource) ImportState(ctx context.Context, request resource.ImportStateRequest, response *resource.ImportStateResponse) {
 	resource.ImportStatePassthroughID(ctx, path.Root("id"), request, response)
+}
+
+func (r *aiGatewayModelGroupResource) ModifyPlan(ctx context.Context, request resource.ModifyPlanRequest, response *resource.ModifyPlanResponse) {
+	if request.State.Raw.IsNull() || request.Plan.Raw.IsNull() {
+		return
+	}
+	var state, plan aiGatewayModelGroupModel
+	response.Diagnostics.Append(request.State.Get(ctx, &state)...)
+	response.Diagnostics.Append(request.Plan.Get(ctx, &plan)...)
+	if response.Diagnostics.HasError() {
+		return
+	}
+	if d := aiGatewayDefaultModelGroupRenameDiagnostic(state, plan); d != nil {
+		response.Diagnostics.Append(d)
+	}
+}
+
+func aiGatewayDefaultModelGroupRenameDiagnostic(state, plan aiGatewayModelGroupModel) diag.Diagnostic {
+	if state.ID.ValueString() != aiGatewayDefaultModelGroupID || plan.Name.IsUnknown() || plan.Name.Equal(state.Name) {
+		return nil
+	}
+	return diag.NewAttributeErrorDiagnostic(
+		path.Root("name"),
+		"Cannot rename the default model group",
+		fmt.Sprintf("The default model group's name cannot be changed. Set name to %q.", state.Name.ValueString()),
+	)
 }
 
 func (r *aiGatewayModelGroupResource) Read(ctx context.Context, request resource.ReadRequest, response *resource.ReadResponse) {

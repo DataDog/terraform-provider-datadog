@@ -189,3 +189,26 @@ func TestUpdateAiGatewayModelGroupState(t *testing.T) {
 		})
 	}
 }
+
+func TestAiGatewayDefaultModelGroupRenameDiagnostic(t *testing.T) {
+	tests := []struct {
+		name      string
+		id        string
+		planName  types.String
+		wantError bool
+	}{
+		{"default group keeps its name", aiGatewayDefaultModelGroupID, types.StringValue("Org-wide access"), false},
+		{"default group renamed", aiGatewayDefaultModelGroupID, types.StringValue("Renamed org-wide access"), true},
+		{"default group name unknown", aiGatewayDefaultModelGroupID, types.StringUnknown(), false},
+		{"other group renamed", "7", types.StringValue("Renamed"), false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			state := aiGatewayModelGroupModel{ID: types.StringValue(tt.id), Name: types.StringValue("Org-wide access")}
+			plan := aiGatewayModelGroupModel{ID: types.StringValue(tt.id), Name: tt.planName}
+			if got := aiGatewayDefaultModelGroupRenameDiagnostic(state, plan); (got != nil) != tt.wantError {
+				t.Errorf("got %v, want error %t", got, tt.wantError)
+			}
+		})
+	}
+}
