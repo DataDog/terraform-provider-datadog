@@ -3,10 +3,12 @@ package test
 import (
 	"context"
 	"fmt"
+	"os"
 	"reflect"
 	"testing"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
+	"github.com/hashicorp/go-cleanhttp"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
@@ -60,11 +62,9 @@ func TestAccAiGatewayModelGroup(t *testing.T) {
 	})
 }
 
-// TestAccAiGatewayModelGroupDefault changes the test organization's default model group. Outside replay, cleanup
-// restores the group's original settings.
 func TestAccAiGatewayModelGroupDefault(t *testing.T) {
 	_, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
-	if !isReplaying() {
+	if !isReplaying() && os.Getenv("TF_ACC") != "" {
 		t.Cleanup(restoreAiGatewayDefaultModelGroup(t, providers.frameworkProvider))
 	}
 	config := func(options string) string {
@@ -128,10 +128,10 @@ func aiGatewayModelGroupSettingsOf(attributes datadogV2.AiGatewayModelGroupAttri
 	}
 }
 
-// restoreAiGatewayDefaultModelGroup snapshots the default model group now and returns a cleanup that puts those
-// settings back.
 func restoreAiGatewayDefaultModelGroup(t *testing.T, accProvider *fwprovider.FrameworkProvider) func() {
-	resp, _, err := getAiGatewayModelGroup(accProvider, "default")
+	// Not recorded, so the cassette only holds the test steps' calls.
+	api := datadogV2.NewAIGatewayApi(buildFrameworkDatadogClient(accProvider.Auth, cleanhttp.DefaultClient()))
+	resp, _, err := api.GetAiGatewayModelGroup(accProvider.Auth, "default")
 	if err != nil {
 		t.Fatalf("error retrieving the default AI Gateway model group: %s", err)
 	}
@@ -139,7 +139,7 @@ func restoreAiGatewayDefaultModelGroup(t *testing.T, accProvider *fwprovider.Fra
 	original := aiGatewayModelGroupSettingsOf(data.GetAttributes())
 
 	return func() {
-		resp, _, err := getAiGatewayModelGroup(accProvider, "default")
+		resp, _, err := api.GetAiGatewayModelGroup(accProvider.Auth, "default")
 		if err != nil {
 			t.Errorf("cleanup: error retrieving the default AI Gateway model group: %s", err)
 			return
@@ -163,7 +163,6 @@ func restoreAiGatewayDefaultModelGroup(t *testing.T, accProvider *fwprovider.Fra
 		attributes.SetExpectedRevision(current.GetRevision())
 		body := datadogV2.NewAiGatewayModelGroupUpdateRequest(*datadogV2.NewAiGatewayModelGroupUpdateData(*attributes, "default", datadogV2.AIGATEWAYMODELGROUPTYPE_MODEL_GROUPS))
 
-		api := datadogV2.NewAIGatewayApi(accProvider.DatadogApiInstances.HttpClient)
 		if _, _, err := api.UpdateAiGatewayModelGroup(accProvider.Auth, "default", *body); err != nil {
 			t.Errorf("cleanup: error restoring the default AI Gateway model group: %s", err)
 		}
