@@ -2538,6 +2538,14 @@ var DashboardTopLevelFields = []FieldSpec{
 		ValidValues: []string{"auto", "fixed"},
 		Description: "The reflow type of a new dashboard layout. Set this only when layout type is `ordered`. If set to `fixed`, the dashboard expects all widgets to have a layout, and if it's set to `auto`, widgets should not have layouts."},
 
+	// DashboardExperienceType enum: default | product_analytics (OpenAPI DashboardExperienceType)
+	// The API reads it only on create and leaves it out of responses to Terraform, so the
+	// configured value is kept in state. See the schema override in resource_datadog_dashboard_v2.go.
+	{HCLKey: "experience_type", Type: TypeString, OmitEmpty: true, Computed: true,
+		ForceNew:    true,
+		ValidValues: []string{"default", "product_analytics"},
+		Description: "The experience type of the dashboard. Set it to `product_analytics` to create a Product Analytics dashboard. It can only be set when the dashboard is created, so changing it replaces the dashboard. The API doesn't return it to Terraform, so it's empty after an import, and adding it to a dashboard that already exists doesn't change or replace that dashboard."},
+
 	// OmitEmpty: true — description is only emitted when explicitly set.
 	// Cassettes recorded without description have no "description" key.
 	{HCLKey: "description", Type: TypeString, OmitEmpty: true,
