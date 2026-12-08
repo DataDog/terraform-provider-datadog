@@ -212,6 +212,18 @@
               "$ref": "#/components/schemas/Variant"
             },
             "type": "array"
+          },
+          "archived_at": {
+            "description": "The timestamp at which the feature flag was archived, or null when it is active.",
+            "format": "date-time",
+            "nullable": true,
+            "readOnly": true,
+            "type": "string"
+          },
+          "json_schema": {
+            "description": "The JSON schema used to validate JSON variant values.",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -312,6 +324,11 @@
           "name": {
             "description": "The name of the feature flag.",
             "type": "string"
+          },
+          "json_schema": {
+            "description": "The JSON schema used to validate JSON variant values.",
+            "nullable": true,
+            "type": "string"
           }
         },
         "type": "object",
@@ -369,6 +386,11 @@
               "$ref": "#/components/schemas/CreateVariant"
             },
             "type": "array"
+          },
+          "json_schema": {
+            "description": "The JSON schema used to validate JSON variant values.",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [

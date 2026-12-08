@@ -54,9 +54,9 @@ var _ = Describe("BuildDataSourceView", func() {
 		// Guarded assignments: an absent field stays null rather than a zero value.
 		Expect(view.State.Assignments).To(Equal([]StateAssignment{
 			{Var: "id", GetterOk: "resp.Data.GetIdOk()", LHS: "state.ID", RHS: "types.StringValue(*id)"},
-			{Var: "description", GetterOk: "attributes.GetDescriptionOk()", LHS: "state.Description", RHS: "types.StringValue(*description)"},
-			{Var: "isDefault", GetterOk: "attributes.GetIsDefaultOk()", LHS: "state.IsDefault", RHS: "types.BoolValue(*isDefault)"},
-			{Var: "name", GetterOk: "attributes.GetNameOk()", LHS: "state.Name", RHS: "types.StringValue(*name)"},
+			{Var: "description", GetterOk: "attributes.GetDescriptionOk()", LHS: "state.Description", RHS: "types.StringValue(*description)", NullExpr: "types.StringNull()"},
+			{Var: "isDefault", GetterOk: "attributes.GetIsDefaultOk()", LHS: "state.IsDefault", RHS: "types.BoolValue(*isDefault)", NullExpr: "types.BoolNull()"},
+			{Var: "name", GetterOk: "attributes.GetNameOk()", LHS: "state.Name", RHS: "types.StringValue(*name)", NullExpr: "types.StringNull()"},
 		}))
 	})
 
@@ -961,7 +961,7 @@ var _ = Describe("BuildDataSourceView singular nested arrays", func() {
 		Expect(entries.ElemStruct).To(Equal("datadogCostBudget_EntriesModel"))
 		Expect(entries.Scalars).To(ContainElement(StateAssignment{
 			Var: "amount", GetterOk: "entriesItem.GetAmountOk()",
-			LHS: "entriesModel.Amount", RHS: "types.Float64Value(*amount)",
+			LHS: "entriesModel.Amount", RHS: "types.Float64Value(*amount)", NullExpr: "types.Float64Null()",
 		}))
 
 		Expect(entries.Lists).To(HaveLen(1))
@@ -1157,7 +1157,7 @@ var _ = Describe("BuildDataSourceView plural", func() {
 		Expect(fields["ID"]).To(Equal("types.StringValue(item.GetId().String())"))
 		Expect(fields["OwnerId"]).To(Equal("types.StringValue(item.Attributes.GetOwnerId().String())"))
 		Expect(view.State.ItemLists[0].Scalars).To(ContainElement(StateAssignment{
-			Var: "label", GetterOk: "partsItem.GetLabelOk()", LHS: "partsModel.Label", RHS: "types.StringValue(label.String())",
+			Var: "label", GetterOk: "partsItem.GetLabelOk()", LHS: "partsModel.Label", RHS: "types.StringValue(label.String())", NullExpr: "types.StringNull()",
 		}))
 	})
 
@@ -1446,7 +1446,7 @@ var _ = Describe("BuildDataSourceView plural nested arrays", func() {
 		Expect(parts.ElemStruct).To(Equal("datadogWidgets_WidgetPartsModel"))
 		Expect(parts.Scalars).To(ContainElement(StateAssignment{
 			Var: "label", GetterOk: "partsItem.GetLabelOk()",
-			LHS: "partsModel.Label", RHS: "types.StringValue(*label)",
+			LHS: "partsModel.Label", RHS: "types.StringValue(*label)", NullExpr: "types.StringNull()",
 		}))
 	})
 
@@ -1563,7 +1563,7 @@ var _ = Describe("BuildDataSourceView singular nested objects", func() {
 		Expect(filter.ElemStruct).To(Equal("datadogApmRetentionFilter_FilterModel"))
 		Expect(filter.Scalars).To(ContainElement(StateAssignment{
 			Var: "query", GetterOk: "filter.GetQueryOk()",
-			LHS: "filterModel.Query", RHS: "types.StringValue(*query)",
+			LHS: "filterModel.Query", RHS: "types.StringValue(*query)", NullExpr: "types.StringNull()",
 		}))
 
 		var metadata ListAssignment
@@ -1697,7 +1697,7 @@ var _ = Describe("BuildDataSourceView plural nested objects", func() {
 		Expect(spec.ElemStruct).To(Equal("datadogGizmos_GizmoSpecModel"))
 		Expect(spec.Scalars).To(ContainElement(StateAssignment{
 			Var: "shape", GetterOk: "spec.GetShapeOk()",
-			LHS: "specModel.Shape", RHS: "types.StringValue(*shape)",
+			LHS: "specModel.Shape", RHS: "types.StringValue(*shape)", NullExpr: "types.StringNull()",
 		}))
 	})
 

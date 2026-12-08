@@ -81,6 +81,12 @@ func TestSparseUpdatePreservesPlannedOptionalComputedValue(t *testing.T) {
 		t.Errorf("Create does not normalize a computed value omitted by a sparse response:\n%s", create)
 	}
 
+	if !strings.Contains(update, `if state.Description.IsUnknown() {
+		state.Description = types.StringNull()
+	}`) {
+		t.Errorf("Update does not normalize a computed value omitted by a sparse response:\n%s", update)
+	}
+
 	updateState := section(t, source,
 		`func (r *datadogIncidentTypeResource) updateState(`, "")
 	guardedAssignment := `if description, ok := attributes.GetDescriptionOk(); ok && description != nil {

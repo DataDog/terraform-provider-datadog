@@ -746,6 +746,9 @@ func (b *dataSourceBuilder) flattenEnvelope(topLevel []*model.Attribute, idStrat
 			GetterOk: rootExpr + ".GetIdOk()",
 			LHS:      "state.ID",
 			RHS:      guardedValue(id, "id"),
+			// No NullExpr: an explicit null id must not erase the Terraform
+			// identity (or a data source's required id input), so it is ignored
+			// like an omitted one.
 		}
 	}
 	var preamble []string
@@ -1015,6 +1018,7 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 					GetterOk: getterOk(receiver, tfName),
 					LHS:      lhsPrefix + "." + field,
 					RHS:      guardedValue(a, varName),
+					NullExpr: explicitNullExpr(a),
 				})
 			}
 
@@ -2050,6 +2054,7 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 			Envelope: buildRequestEnvelope(a.Name, "Update", primary.GoPackage, lc.Update, updateFields, &b.unsupported),
 			WriteOnlySecrets: writeOnlySecretsForFields(
 				b.writeOnlySecrets, updateFields, "GetSecretForUpdate(ctx, &request.Config, &request)"),
+			NormalizeUnknowns: buildUnknownNormalizations(env.leaves, "state"),
 		}
 		// Keyed on whether the body itself declares an id, and of what type —
 		// not on env.idAssign, which describes only the response side.
@@ -2544,6 +2549,22 @@ func buildUnknownNormalizations(attributes []*model.Attribute, stateExpr string)
 		}
 	}
 	return result
+}
+
+// explicitNullExpr returns the Terraform null that an explicit JSON null in a
+// response maps to, or "" when the attribute keeps its current value. Only
+// Computed-only attributes qualify. updateState is shared by Create, Read and
+// Update, and Create/Update start from the plan: a Required or
+// Optional+Computed attribute can hold a known planned value (configured, or
+// carried from prior state by UseStateForUnknown) that Terraform requires the
+// apply result to match, so nulling it would fail with "Provider produced
+// inconsistent result after apply". Computed-only attributes have no plan
+// modifier, so they are unknown during apply and free to become null.
+func explicitNullExpr(attribute *model.Attribute) string {
+	if !attribute.Computed || attribute.Optional || attribute.Required {
+		return ""
+	}
+	return computedNullExpr(attribute)
 }
 
 func computedNullExpr(attribute *model.Attribute) string {

@@ -121,9 +121,13 @@ func (d *datadogPowerpackDataSource) updateState(ctx context.Context, state *dat
 	}
 	if description, ok := attributes.GetDescriptionOk(); ok && description != nil {
 		state.Description = types.StringValue(*description)
+	} else if ok {
+		state.Description = types.StringNull()
 	}
 	if name, ok := attributes.GetNameOk(); ok && name != nil {
 		state.Name = types.StringValue(*name)
+	} else if ok {
+		state.Name = types.StringNull()
 	}
 	return diags
 }

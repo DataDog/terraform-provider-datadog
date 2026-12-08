@@ -1,0 +1,152 @@
+package fwprovider
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"sync"
+	"testing"
+
+	"github.com/DataDog/datadog-api-client-go/v2/api/datadog"
+	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
+	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
+	"github.com/hashicorp/terraform-plugin-framework/types"
+)
+
+// This is a local mock-API regression; it makes no live Datadog API claims.
+// archived_at is a response-only SDK NullableTime (computed-only attribute);
+// json_schema is a request+response SDK NullableString (optional+computed).
+func TestTFGenFeatureFlagExplicitNull(t *testing.T) {
+	ctx := context.Background()
+	const id = "550e8400-e29b-41d4-a716-446655440000"
+	const archived = `"2026-01-02T03:04:05Z"`
+	var mu sync.Mutex
+	// Raw JSON members appended to the response attributes; "" omits both.
+	extra := ""
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		mu.Lock()
+		defer mu.Unlock()
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprintf(w, `{"data":{"id":%q,"type":"feature-flags","attributes":{"key":"tfgen-null-probe","name":"probe","description":"probe","value_type":"BOOLEAN","variants":[{"id":"550e8400-e29b-41d4-a716-446655440001","key":"on","name":"On","value":"true"}]%s}}}`, id, extra)
+	}))
+	defer server.Close()
+	respond := func(members string) {
+		mu.Lock()
+		defer mu.Unlock()
+		extra = members
+	}
+
+	cfg := datadog.NewConfiguration()
+	cfg.Servers = datadog.ServerConfigurations{{URL: server.URL}}
+	cfg.OperationServers = nil
+	cfg.HTTPClient = server.Client()
+	r := &datadogTfgenFeatureFlagFixtureResource{Api: datadogV2.NewFeatureFlagsApi(datadog.NewAPIClient(cfg)), Auth: ctx}
+	var schemaResponse resource.SchemaResponse
+	r.Schema(ctx, resource.SchemaRequest{}, &schemaResponse)
+	schema := schemaResponse.Schema
+	if attr := schema.Attributes["archived_at"]; !attr.IsComputed() || attr.IsOptional() || attr.IsRequired() {
+		t.Fatal("archived_at must be computed-only")
+	}
+	if attr := schema.Attributes["json_schema"]; !attr.IsComputed() || !attr.IsOptional() {
+		t.Fatal("json_schema must be optional+computed")
+	}
+
+	get := func(t *testing.T, s tfsdk.State) resourceDatadogTfgenFeatureFlagFixture_Model {
+		t.Helper()
+		var m resourceDatadogTfgenFeatureFlagFixture_Model
+		if diags := s.Get(ctx, &m); diags.HasError() {
+			t.Fatal(diags)
+		}
+		return m
+	}
+	planFor := func(t *testing.T, m resourceDatadogTfgenFeatureFlagFixture_Model) tfsdk.Plan {
+		t.Helper()
+		p := tfsdk.Plan{Schema: schema}
+		if diags := p.Set(ctx, &m); diags.HasError() {
+			t.Fatal(diags)
+		}
+		return p
+	}
+
+	// Create: both nullable fields return values.
+	respond(`,"archived_at":` + archived + `,"json_schema":"cfg"`)
+	model := resourceDatadogTfgenFeatureFlagFixture_Model{
+		ID: types.StringUnknown(), ArchivedAt: types.StringUnknown(), JsonSchema: types.StringValue("cfg"),
+		Key: types.StringValue("tfgen-null-probe"), Name: types.StringValue("probe"),
+		Description: types.StringValue("probe"), ValueType: types.StringValue("BOOLEAN"),
+		Variants: []*resourceDatadogTfgenFeatureFlagFixture_VariantModel{{Key: types.StringValue("on"), Name: types.StringValue("On"), Value: types.StringValue("true")}},
+	}
+	created := resource.CreateResponse{State: tfsdk.State{Schema: schema}}
+	r.Create(ctx, resource.CreateRequest{Plan: planFor(t, model)}, &created)
+	if created.Diagnostics.HasError() {
+		t.Fatal(created.Diagnostics)
+	}
+	state := get(t, created.State)
+	if state.ArchivedAt.IsNull() || state.ArchivedAt.IsUnknown() {
+		t.Fatalf("Create archived_at = %v, want the returned timestamp", state.ArchivedAt)
+	}
+
+	// Read: explicit nulls clear the computed-only value (non-null -> null)
+	// while the optional+computed value keeps its configured value.
+	respond(`,"archived_at":null,"json_schema":null`)
+	read := resource.ReadResponse{State: created.State}
+	r.Read(ctx, resource.ReadRequest{State: created.State}, &read)
+	if read.Diagnostics.HasError() {
+		t.Fatal(read.Diagnostics)
+	}
+	state = get(t, read.State)
+	if !state.ArchivedAt.IsNull() {
+		t.Fatalf("Read archived_at = %v after an explicit null response, want null", state.ArchivedAt)
+	}
+	if state.JsonSchema.ValueString() != "cfg" {
+		t.Fatalf("Read json_schema = %v after an explicit null response, want configured value kept", state.JsonSchema)
+	}
+
+	// Read: null -> non-null.
+	respond(`,"archived_at":` + archived + `,"json_schema":"cfg"`)
+	read2 := resource.ReadResponse{State: read.State}
+	r.Read(ctx, resource.ReadRequest{State: read.State}, &read2)
+	if read2.Diagnostics.HasError() {
+		t.Fatal(read2.Diagnostics)
+	}
+	if state = get(t, read2.State); state.ArchivedAt.IsNull() {
+		t.Fatal("Read archived_at stayed null after the API returned a timestamp")
+	}
+
+	// Update: the computed-only value is unknown in the plan and an explicit
+	// null clears it; the planned json_schema survives so the result matches the plan.
+	respond(`,"archived_at":null,"json_schema":null`)
+	state.ArchivedAt = types.StringUnknown()
+	state.Name = types.StringValue("changed")
+	updated := resource.UpdateResponse{State: read2.State}
+	r.Update(ctx, resource.UpdateRequest{Plan: planFor(t, state), State: read2.State}, &updated)
+	if updated.Diagnostics.HasError() {
+		t.Fatal(updated.Diagnostics)
+	}
+	state = get(t, updated.State)
+	if !state.ArchivedAt.IsNull() {
+		t.Fatalf("Update archived_at = %v after an explicit null response, want null", state.ArchivedAt)
+	}
+	if state.JsonSchema.ValueString() != "cfg" {
+		t.Fatalf("Update json_schema = %v, want the known planned value", state.JsonSchema)
+	}
+
+	// Update: a sparse response omits archived_at; the unknown planned value
+	// is normalized to null rather than saved as unknown.
+	respond("")
+	state.ArchivedAt = types.StringUnknown()
+	sparse := resource.UpdateResponse{State: updated.State}
+	r.Update(ctx, resource.UpdateRequest{Plan: planFor(t, state), State: updated.State}, &sparse)
+	if sparse.Diagnostics.HasError() {
+		t.Fatal(sparse.Diagnostics)
+	}
+	state = get(t, sparse.State)
+	if state.ArchivedAt.IsUnknown() || !state.ArchivedAt.IsNull() {
+		t.Fatalf("sparse Update archived_at = %v, want null", state.ArchivedAt)
+	}
+	if state.JsonSchema.ValueString() != "cfg" {
+		t.Fatalf("sparse Update json_schema = %v, want the known planned value", state.JsonSchema)
+	}
+}

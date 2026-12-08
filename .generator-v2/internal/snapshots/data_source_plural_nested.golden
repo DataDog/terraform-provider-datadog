@@ -131,9 +131,13 @@ func (d *datadogWidgetsDataSource) updateState(ctx context.Context, state *datad
 				partsModel := &datadogWidgets_WidgetPartsModel{}
 				if label, ok := partsItem.GetLabelOk(); ok && label != nil {
 					partsModel.Label = types.StringValue(*label)
+				} else if ok {
+					partsModel.Label = types.StringNull()
 				}
 				if quantity, ok := partsItem.GetQuantityOk(); ok && quantity != nil {
 					partsModel.Quantity = types.Int64Value(int64(*quantity))
+				} else if ok {
+					partsModel.Quantity = types.Int64Null()
 				}
 				r.Parts = append(r.Parts, partsModel)
 			}

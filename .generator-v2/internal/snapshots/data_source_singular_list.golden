@@ -112,9 +112,13 @@ func (d *datadogTeamDataSource) updateState(ctx context.Context, state *datadogT
 	}
 	if handle, ok := attributes.GetHandleOk(); ok && handle != nil {
 		state.Handle = types.StringValue(*handle)
+	} else if ok {
+		state.Handle = types.StringNull()
 	}
 	if name, ok := attributes.GetNameOk(); ok && name != nil {
 		state.Name = types.StringValue(*name)
+	} else if ok {
+		state.Name = types.StringNull()
 	}
 	if hiddenModules, ok := attributes.GetHiddenModulesOk(); ok && hiddenModules != nil {
 		var collectionDiags diag.Diagnostics
