@@ -65,9 +65,10 @@ type csmThreatsAgentRuleModel struct {
 }
 
 type ActionModel struct {
-	Set  *SetActionModel  `tfsdk:"set"`
-	Hash *HashActionModel `tfsdk:"hash"`
-	Kill *KillActionModel `tfsdk:"kill"`
+	Set           *SetActionModel           `tfsdk:"set"`
+	Hash          *HashActionModel          `tfsdk:"hash"`
+	Kill          *KillActionModel          `tfsdk:"kill"`
+	NetworkFilter *NetworkFilterActionModel `tfsdk:"network_filter"`
 }
 
 type SetActionModel struct {
@@ -92,6 +93,12 @@ type KillActionModel struct {
 	Scope                     types.String `tfsdk:"scope"`
 	DisableContainerDisarmer  types.Bool   `tfsdk:"disable_container_disarmer"`
 	DisableExecutableDisarmer types.Bool   `tfsdk:"disable_executable_disarmer"`
+}
+
+type NetworkFilterActionModel struct {
+	Filter types.String `tfsdk:"filter"`
+	Policy types.String `tfsdk:"policy"`
+	Scope  types.String `tfsdk:"scope"`
 }
 
 func NewCSMThreatsAgentRuleResource() resource.Resource {
@@ -153,7 +160,7 @@ func (r *csmThreatsAgentRuleResource) Schema(_ context.Context, _ resource.Schem
 		},
 		Blocks: map[string]schema.Block{
 			"actions": schema.ListNestedBlock{
-				Description: "The list of actions the rule can perform. Each block holds one action type: set, hash or kill.",
+				Description: "The list of actions the rule can perform. Each block holds one action type: set, hash, kill or network_filter.",
 				NestedObject: schema.NestedBlockObject{
 					Blocks: map[string]schema.Block{
 						"set": schema.SingleNestedBlock{
@@ -246,6 +253,31 @@ func (r *csmThreatsAgentRuleResource) Schema(_ context.Context, _ resource.Schem
 								},
 							},
 						},
+						"network_filter": schema.SingleNestedBlock{
+							Description: "Network filter (network isolation) action configuration. Drops or allows the network traffic that matches a BPF filter.",
+							Attributes: map[string]schema.Attribute{
+								"filter": schema.StringAttribute{
+									Optional:    true,
+									Description: "The BPF filter expression that selects the network traffic, for example `tcp port 4444`. Required in a network_filter action.",
+								},
+								"policy": schema.StringAttribute{
+									Optional:    true,
+									Computed:    true,
+									Description: "The policy to apply to the matching network traffic.",
+									Validators: []validator.String{
+										stringvalidator.OneOf("drop", "allow"),
+									},
+								},
+								"scope": schema.StringAttribute{
+									Optional:    true,
+									Computed:    true,
+									Description: "The scope of the network filter action.",
+									Validators: []validator.String{
+										stringvalidator.OneOf("process", "cgroup"),
+									},
+								},
+							},
+						},
 					},
 				},
 			},
@@ -270,16 +302,31 @@ func (r *csmThreatsAgentRuleResource) ImportState(ctx context.Context, request r
 func (r *csmThreatsAgentRuleResource) validateActions(_ context.Context, actions []ActionModel) diag.Diagnostics {
 	var diags diag.Diagnostics
 
+	networkFilterCount := 0
+	for _, action := range actions {
+		if action.NetworkFilter != nil {
+			networkFilterCount++
+		}
+	}
+	// The API keeps only the last network_filter action, which breaks state consistency
+	if networkFilterCount > 1 {
+		diags.AddError(
+			"Invalid Configuration",
+			fmt.Sprintf("Only one network_filter action is allowed per rule, got %d.", networkFilterCount),
+		)
+	}
+
 	for i, action := range actions {
 		// Check that exactly one action type is set
 		hasSet := action.Set != nil
 		hasHash := action.Hash != nil
 		hasKill := action.Kill != nil
+		hasNetworkFilter := action.NetworkFilter != nil
 
-		if !hasSet && !hasHash && !hasKill {
+		if !hasSet && !hasHash && !hasKill && !hasNetworkFilter {
 			diags.AddError(
 				"Missing Action Type",
-				fmt.Sprintf("Action %d: At least one action type (set, hash or kill) must be specified.", i),
+				fmt.Sprintf("Action %d: At least one action type (set, hash, kill or network_filter) must be specified.", i),
 			)
 			continue
 		}
@@ -364,6 +411,14 @@ func (r *csmThreatsAgentRuleResource) validateActions(_ context.Context, actions
 			diags.AddError(
 				"Missing Required Field",
 				fmt.Sprintf("Action %d: 'signal' is required in the kill action configuration.", i),
+			)
+			continue
+		}
+
+		if hasNetworkFilter && !isNonEmptyKnownString(action.NetworkFilter.Filter) {
+			diags.AddError(
+				"Missing Required Field",
+				fmt.Sprintf("Action %d: 'filter' is required in the network_filter action configuration.", i),
 			)
 			continue
 		}
@@ -612,6 +667,10 @@ func (r *csmThreatsAgentRuleResource) buildCreateCSMThreatsAgentRulePayload(stat
 			if a.Kill != nil {
 				outActions = append(outActions, datadogV2.CloudWorkloadSecurityAgentRuleAction{Kill: buildKillAction(a.Kill)})
 			}
+
+			if a.NetworkFilter != nil {
+				outActions = append(outActions, datadogV2.CloudWorkloadSecurityAgentRuleAction{NetworkFilter: buildNetworkFilterAction(a.NetworkFilter)})
+			}
 		}
 	}
 
@@ -703,6 +762,10 @@ func (r *csmThreatsAgentRuleResource) buildUpdateCSMThreatsAgentRulePayload(stat
 
 			if a.Kill != nil {
 				outActions = append(outActions, datadogV2.CloudWorkloadSecurityAgentRuleAction{Kill: buildKillAction(a.Kill)})
+			}
+
+			if a.NetworkFilter != nil {
+				outActions = append(outActions, datadogV2.CloudWorkloadSecurityAgentRuleAction{NetworkFilter: buildNetworkFilterAction(a.NetworkFilter)})
 			}
 		}
 	}
@@ -868,6 +931,10 @@ func (r *csmThreatsAgentRuleResource) updateStateFromResponse(ctx context.Contex
 			action.Kill = flattenKillAction(act.Kill)
 		}
 
+		if act.NetworkFilter != nil {
+			action.NetworkFilter = flattenNetworkFilterAction(act.NetworkFilter)
+		}
+
 		actions = append(actions, action)
 	}
 
@@ -910,11 +977,27 @@ func buildKillAction(k *KillActionModel) *datadogV2.CloudWorkloadSecurityAgentRu
 	return ka
 }
 
+func buildNetworkFilterAction(n *NetworkFilterActionModel) *datadogV2.CloudWorkloadSecurityAgentRuleActionNetworkFilter {
+	nf := datadogV2.NewCloudWorkloadSecurityAgentRuleActionNetworkFilter()
+	nf.Filter = knownStringPointer(n.Filter)
+	nf.Policy = knownStringPointer(n.Policy)
+	nf.Scope = knownStringPointer(n.Scope)
+	return nf
+}
+
 func flattenKillAction(k *datadogV2.CloudWorkloadSecurityAgentRuleKill) *KillActionModel {
 	return &KillActionModel{
 		Signal:                    types.StringPointerValue(k.Signal),
 		Scope:                     types.StringPointerValue(k.Scope),
 		DisableContainerDisarmer:  boolValueOrFalse(k.DisableContainerDisarmer),
 		DisableExecutableDisarmer: boolValueOrFalse(k.DisableExecutableDisarmer),
+	}
+}
+
+func flattenNetworkFilterAction(n *datadogV2.CloudWorkloadSecurityAgentRuleActionNetworkFilter) *NetworkFilterActionModel {
+	return &NetworkFilterActionModel{
+		Filter: types.StringPointerValue(n.Filter),
+		Policy: types.StringPointerValue(n.Policy),
+		Scope:  types.StringPointerValue(n.Scope),
 	}
 }
