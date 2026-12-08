@@ -634,6 +634,11 @@ type ResourceView struct {
 	UsesCustomValidators bool
 	UsesObjectValidators bool
 	UsesRegexp           bool
+	// ClearTrackedAttributes are the top-level Optional+Computed attributes
+	// with an Update clear value, in schema order. Create and Update record
+	// whether each is configured in private state; Update and the Clearable
+	// plan modifiers read that record.
+	ClearTrackedAttributes []string
 	// ValidatorPackages are the collection validator subpackages an element
 	// enum's ValueStringsAre needs, e.g. ["listvalidator", "setvalidator"].
 	ValidatorPackages       []string
@@ -682,8 +687,9 @@ type CRUDCallView struct {
 	// request body, in deterministic resource-tree order.
 	WriteOnlySecrets []WriteOnlySecretView
 	// NormalizeUnknowns contains the computed Framework values that may remain
-	// unknown after a sparse Create response. It is populated only for Create;
-	// Read begins from state and Update preserves its planned values.
+	// unknown after a sparse response. It is populated for Create, and for
+	// Update when a clear value can leave a cleared attribute planned unknown;
+	// Read begins from state.
 	NormalizeUnknowns []UnknownNormalizationView
 }
 
@@ -800,6 +806,12 @@ type RequestFieldView struct {
 	// branch in Update when a previously set field is removed from configuration.
 	PriorCheck string
 	ClearExpr  string
+	// ClearTracked is the Terraform attribute name when the field is
+	// Optional+Computed: prior state cannot tell a removed value from a
+	// server-populated one, so PriorCheck also requires the private-state
+	// record that it was configured at the last apply
+	// (planmodifiers.ClearableConfigured).
+	ClearTracked string
 
 	// Nested is set for an object field: the request-side SDK type to build
 	// via New<SDKType>WithDefaults(), and its own Set<GoField> calls

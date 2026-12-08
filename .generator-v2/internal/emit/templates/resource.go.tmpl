@@ -193,6 +193,7 @@ func (r *{{ .GoName }}Resource) Create(ctx context.Context, request resource.Cre
 {{ template "commitState" .Create }}
 	}
 {{- end }}
+{{- template "recordClearConfigured" . }}
 }
 
 func (r *{{ .GoName }}Resource) Read(ctx context.Context, request resource.ReadRequest, response *resource.ReadResponse) {
@@ -233,6 +234,15 @@ func (r *{{ .GoName }}Resource) Update(ctx context.Context, request resource.Upd
 	if response.Diagnostics.HasError() {
 		return
 	}
+{{- if .ClearTrackedAttributes }}
+	// Read before recordClearConfigured below: request.Private and
+	// response.Private share one value.
+	clearConfigured, clearDiags := planmodifiers.ClearableConfigured(ctx, request.Private)
+	response.Diagnostics.Append(clearDiags...)
+	if response.Diagnostics.HasError() {
+		return
+	}
+{{- end }}
 {{- end }}
 {{- if .CallerAssignedID }}
 	response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("id"), &state.ID)...)
@@ -251,6 +261,7 @@ func (r *{{ .GoName }}Resource) Update(ctx context.Context, request resource.Upd
 	}
 {{ template "mapResponseState" . }}
 {{ template "commitState" .Update }}
+{{- template "recordClearConfigured" . }}
 {{- end }}
 }
 
@@ -580,3 +591,18 @@ response omitted from reaching final Create state. */}}
 		return
 	}
 {{- end -}}
+
+{{/*
+  recordClearConfigured stores, after a successful Create or Update, which
+  Optional+Computed clearable attributes the configuration sets. The Clearable
+  plan modifiers and the Update clear branches read it back, so a value is
+  cleared only after the practitioner removes it — never when the server
+  populated it or an import adopted it.
+*/}}
+{{- define "recordClearConfigured" }}
+{{- if .ClearTrackedAttributes }}
+	if !response.Diagnostics.HasError() {
+		response.Diagnostics.Append(planmodifiers.SetClearableConfigured(ctx, response.Private, request.Config{{ range .ClearTrackedAttributes }}, {{ printf "%q" . }}{{ end }})...)
+	}
+{{- end }}
+{{- end }}

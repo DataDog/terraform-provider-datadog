@@ -811,7 +811,8 @@ func markWriteOnlyAncestorsConfigurationOwned(attributes []*Attribute) bool {
 			attribute.PreserveConfiguredPresence = attribute.Optional && attribute.Computed && attribute.InResponse
 			attribute.Computed = false
 			attribute.PlanModifiers = slices.DeleteFunc(attribute.PlanModifiers, func(modifier PlanModifierSpec) bool {
-				return strings.HasSuffix(modifier.Name, ".UseStateForUnknown")
+				return strings.HasSuffix(modifier.Name, ".UseStateForUnknown") ||
+					strings.HasPrefix(modifier.Name, "planmodifiers.Clearable")
 			})
 		}
 		containsWriteOnly = containsWriteOnly || attribute.WriteOnlySecret || descendantWriteOnly

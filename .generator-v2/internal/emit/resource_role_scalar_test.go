@@ -98,13 +98,45 @@ var _ = Describe("BuildResourceView per-operation scalar conversion and clear va
 		// Update and post-create initialization pass scope_id as string without uuid.Parse.
 		Expect(updateBody).To(ContainSubstring(`bodyAttributes.SetScopeId(state.ScopeId.ValueString())`))
 
+		// Every clearable field here is Optional+Computed, so its clear is
+		// gated on the private-state record that configuration set it.
+		Expect(view.ClearTrackedAttributes).To(Equal([]string{"labels", "quota", "rules", "scope_id"}))
+		createBody := source[strings.Index(source, "func (r *datadogWidgetResource) Create("):strings.Index(source, "func (r *datadogWidgetResource) Read(")]
+		updateOnly := updateBody[:strings.Index(updateBody, "func (r *datadogWidgetResource) Delete(")]
+		record := `planmodifiers.SetClearableConfigured(ctx, response.Private, request.Config, "labels", "quota", "rules", "scope_id")`
+		Expect(createBody).To(ContainSubstring(record))
+		Expect(updateOnly).To(ContainSubstring(record))
+		// Update reads the record before overwriting it (request and response
+		// share one private-state value).
+		readAt := strings.Index(updateOnly, `planmodifiers.ClearableConfigured(ctx, request.Private)`)
+		Expect(readAt).To(BeNumerically(">", 0))
+		Expect(readAt).To(BeNumerically("<", strings.Index(updateOnly, record)))
+		Expect(createBody).NotTo(ContainSubstring(`clearConfigured[`))
+
 		// Update decodes prior state and emits clear branches for removed fields.
 		Expect(updateBody).To(ContainSubstring(`var prior resourceDatadogWidget_Model`))
-		Expect(updateBody).To(ContainSubstring(`} else if !prior.ScopeId.IsNull() && !prior.ScopeId.IsUnknown() {`))
+		Expect(updateBody).To(ContainSubstring(`} else if clearConfigured["scope_id"] && !prior.ScopeId.IsNull() && !prior.ScopeId.IsUnknown() {`))
 		Expect(updateBody).To(ContainSubstring(`bodyAttributes.SetScopeId("")`))
 		Expect(updateBody).To(ContainSubstring(`bodyAttributes.SetQuota(0)`))
 		Expect(updateBody).To(ContainSubstring(`bodyAttributes.SetLabels(map[string]string{})`))
-		Expect(updateBody).To(ContainSubstring(`} else if prior.Rules != nil {`))
+		Expect(updateBody).To(ContainSubstring(`} else if clearConfigured["rules"] && prior.Rules != nil {`))
 		Expect(updateBody).To(ContainSubstring(`bodyAttributes.SetRules([]datadogV2.WidgetRule{})`))
+	})
+
+	It("does not gate an Optional-only clear on the configured record", func() {
+		op := roleScalarWidgetOperation()
+		// quota absent from the Read response makes it Optional, not Computed:
+		// a value in state can then only have come from configuration.
+		delete(operationAttributes(op.ResolvedGroup.Read.ResponseSchema).Properties, "quota")
+		art, err := model.BuildArtifact(op)
+		Expect(err).NotTo(HaveOccurred())
+		view, err := BuildResourceView(art)
+		Expect(err).NotTo(HaveOccurred())
+
+		Expect(attrByPath(schemaTree(view), "quota").PlanModifiers).To(BeEmpty())
+		Expect(view.ClearTrackedAttributes).To(Equal([]string{"labels", "rules", "scope_id"}))
+		source := string(mustRenderResource(view))
+		Expect(source).To(ContainSubstring(`} else if !prior.Quota.IsNull() && !prior.Quota.IsUnknown() {`))
+		Expect(source).To(ContainSubstring(`} else if clearConfigured["scope_id"] && `))
 	})
 })

@@ -82,6 +82,7 @@ func cloneFieldsWithoutClear(fields []RequestFieldView) []RequestFieldView {
 	for i, f := range fields {
 		f.ClearExpr = ""
 		f.PriorCheck = ""
+		f.ClearTracked = ""
 		if f.Nested != nil {
 			nested := *f.Nested
 			nested.Fields = cloneFieldsWithoutClear(nested.Fields)

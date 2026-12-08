@@ -331,6 +331,7 @@ import (
 	"context"
 	"testing"
 
+	"github.com/google/uuid"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -429,26 +430,98 @@ func TestRoleScalarProtocol6Lifecycle(t *testing.T) {
 		}
 	}
 
-	// 2. Post-create init with enabled=false and no scope_id omits scope_id and clear values.
-	nullState, _ := tfprotov6.NewDynamicValue(resType, tftypes.NewValue(resType, nil))
-	cfgNoScope := makeRaw(map[string]tftypes.Value{"enabled": tftypes.NewValue(tftypes.Bool, false)})
-	plan1, err := server.PlanResourceChange(ctx, &tfprotov6.PlanResourceChangeRequest{
-		TypeName: "widget", PriorState: &nullState, Config: &cfgNoScope, ProposedNewState: &cfgNoScope,
-	})
-	if err != nil || len(plan1.Diagnostics) > 0 {
-		t.Fatalf("PlanResourceChange(create) failed: err=%v diags=%#v", err, plan1.Diagnostics)
+	// proposedNew mirrors Terraform core's ProposedNewState for this flat
+	// schema: a top-level Computed attribute left null in configuration keeps
+	// its prior value; everything else comes from configuration. Feeding raw
+	// configuration instead would hide a removal that only Optional+Computed
+	// attributes see, since core never proposes those nulls.
+	computed := map[string]bool{}
+	for _, a := range schemaResp.ResourceSchemas["widget"].Block.Attributes {
+		computed[a.Name] = a.Computed
 	}
-	apply1, err := server.ApplyResourceChange(ctx, &tfprotov6.ApplyResourceChangeRequest{
-		TypeName: "widget", PriorState: &nullState, Config: &cfgNoScope, PlannedState: plan1.PlannedState,
-	})
-	if err != nil || len(apply1.Diagnostics) > 0 {
-		t.Fatalf("ApplyResourceChange(create) failed: err=%v diags=%#v", err, apply1.Diagnostics)
+	nullState, _ := tfprotov6.NewDynamicValue(resType, tftypes.NewValue(resType, nil))
+	attrsOf := func(dv *tfprotov6.DynamicValue) map[string]tftypes.Value {
+		v, err := dv.Unmarshal(resType)
+		if err != nil {
+			t.Fatal(err)
+		}
+		m := map[string]tftypes.Value{}
+		if !v.IsNull() {
+			if err := v.As(&m); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return m
+	}
+	proposedNew := func(prior *tfprotov6.DynamicValue, cfg tfprotov6.DynamicValue) tfprotov6.DynamicValue {
+		priorAttrs, cfgAttrs := attrsOf(prior), attrsOf(&cfg)
+		if len(priorAttrs) == 0 {
+			return cfg
+		}
+		out := map[string]tftypes.Value{}
+		for k, c := range cfgAttrs {
+			if c.IsNull() && computed[k] {
+				out[k] = priorAttrs[k]
+			} else {
+				out[k] = c
+			}
+		}
+		dv, err := tfprotov6.NewDynamicValue(resType, tftypes.NewValue(resType, out))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return dv
+	}
+	type applied struct {
+		state   *tfprotov6.DynamicValue
+		private []byte
+	}
+	// step plans and applies cfg against prior like core would, returning the
+	// new state and private state plus whether the plan differed from prior.
+	step := func(name string, prior applied, cfg tfprotov6.DynamicValue) (applied, bool) {
+		priorState := prior.state
+		if priorState == nil {
+			priorState = &nullState
+		}
+		proposed := proposedNew(priorState, cfg)
+		plan, err := server.PlanResourceChange(ctx, &tfprotov6.PlanResourceChangeRequest{
+			TypeName: "widget", PriorState: priorState, PriorPrivate: prior.private, Config: &cfg, ProposedNewState: &proposed,
+		})
+		if err != nil || len(plan.Diagnostics) > 0 {
+			t.Fatalf("PlanResourceChange(%s) failed: err=%v diags=%#v", name, err, plan.Diagnostics)
+		}
+		priorVal, _ := priorState.Unmarshal(resType)
+		plannedVal, _ := plan.PlannedState.Unmarshal(resType)
+		if priorVal.Equal(plannedVal) {
+			return prior, false // core skips ApplyResourceChange for a no-op plan
+		}
+		apply, err := server.ApplyResourceChange(ctx, &tfprotov6.ApplyResourceChangeRequest{
+			TypeName: "widget", PriorState: priorState, Config: &cfg, PlannedState: plan.PlannedState, PlannedPrivate: plan.PlannedPrivate,
+		})
+		if err != nil || len(apply.Diagnostics) > 0 {
+			t.Fatalf("ApplyResourceChange(%s) failed: err=%v diags=%#v", name, err, apply.Diagnostics)
+		}
+		return applied{apply.NewState, apply.Private}, true
+	}
+	refresh := func(prior applied) applied {
+		read, err := server.ReadResource(ctx, &tfprotov6.ReadResourceRequest{TypeName: "widget", CurrentState: prior.state, Private: prior.private})
+		if err != nil || len(read.Diagnostics) > 0 {
+			t.Fatalf("ReadResource failed: err=%v diags=%#v", err, read.Diagnostics)
+		}
+		return applied{read.NewState, read.Private}
+	}
+
+	// 2. Post-create init with enabled=false and no scope_id omits scope_id and clear values.
+	cfgNoScope := makeRaw(map[string]tftypes.Value{"enabled": tftypes.NewValue(tftypes.Bool, false)})
+	if _, changed := step("create", applied{}, cfgNoScope); !changed {
+		t.Fatal("expected create plan to differ from null prior state")
 	}
 	if len(api.Updates) != 1 || api.Updates[0].Data.Attributes.ScopeIdSet {
 		t.Fatalf("expected Initialize to omit scope_id and clear values, got %#v", api.Updates)
 	}
 
-	// 3. Create with scope_id, quota, labels, rules, then remove them -> Update clears all four!
+	// 3. Create with scope_id, quota, labels, rules, then remove only them:
+	// the plan must not be empty and Update must clear all four.
 	uuidStr := "3f2504e0-4f89-11d3-9a0c-0305e82c3301"
 	ruleType := resType.AttributeTypes["rules"].(tftypes.List).ElementType
 	cfgFull := makeRaw(map[string]tftypes.Value{
@@ -458,35 +531,18 @@ func TestRoleScalarProtocol6Lifecycle(t *testing.T) {
 		"labels":   tftypes.NewValue(tftypes.Map{ElementType: tftypes.String}, map[string]tftypes.Value{"env": tftypes.NewValue(tftypes.String, "prod")}),
 		"rules":    tftypes.NewValue(tftypes.List{ElementType: ruleType}, []tftypes.Value{tftypes.NewValue(ruleType, map[string]tftypes.Value{"name": tftypes.NewValue(tftypes.String, "r1")})}),
 	})
-	plan2, err := server.PlanResourceChange(ctx, &tfprotov6.PlanResourceChangeRequest{
-		TypeName: "widget", PriorState: &nullState, Config: &cfgFull, ProposedNewState: &cfgFull,
-	})
-	if err != nil || len(plan2.Diagnostics) > 0 {
-		t.Fatalf("PlanResourceChange(create full) failed: err=%v diags=%#v", err, plan2.Diagnostics)
-	}
-	apply2, err := server.ApplyResourceChange(ctx, &tfprotov6.ApplyResourceChangeRequest{
-		TypeName: "widget", PriorState: &nullState, Config: &cfgFull, PlannedState: plan2.PlannedState,
-	})
-	if err != nil || len(apply2.Diagnostics) > 0 {
-		t.Fatalf("ApplyResourceChange(create full) failed: err=%v diags=%#v", err, apply2.Diagnostics)
-	}
+	full, _ := step("create full", applied{}, cfgFull)
 	initAttrs := api.Updates[1].Data.Attributes
 	if !initAttrs.ScopeIdSet || *initAttrs.ScopeId != uuidStr {
 		t.Fatalf("expected Initialize to send scope_id=%q as string, got %#v", uuidStr, initAttrs)
 	}
-
-	// Now remove all four Optional+Computed clearable fields from config!
-	plan3, err := server.PlanResourceChange(ctx, &tfprotov6.PlanResourceChangeRequest{
-		TypeName: "widget", PriorState: apply2.NewState, Config: &cfgNoScope, ProposedNewState: &cfgNoScope,
-	})
-	if err != nil || len(plan3.Diagnostics) > 0 {
-		t.Fatalf("PlanResourceChange(clear) failed: err=%v diags=%#v", err, plan3.Diagnostics)
+	if _, changed := step("unchanged", refresh(full), cfgFull); changed {
+		t.Fatal("expected an empty plan for unchanged configuration")
 	}
-	apply3, err := server.ApplyResourceChange(ctx, &tfprotov6.ApplyResourceChangeRequest{
-		TypeName: "widget", PriorState: apply2.NewState, Config: &cfgNoScope, PlannedState: plan3.PlannedState,
-	})
-	if err != nil || len(apply3.Diagnostics) > 0 {
-		t.Fatalf("ApplyResourceChange(clear) failed: err=%v diags=%#v", err, apply3.Diagnostics)
+
+	cleared, changed := step("remove clearable only", refresh(full), cfgNoScope)
+	if !changed {
+		t.Fatal("removing only Optional+Computed clearable attributes produced an empty plan")
 	}
 	if len(api.Updates) != 3 {
 		t.Fatalf("expected 3rd update call for clearing, got %d updates", len(api.Updates))
@@ -505,17 +561,47 @@ func TestRoleScalarProtocol6Lifecycle(t *testing.T) {
 		t.Fatalf("expected Rules cleared to [], got %#v", clearAttrs)
 	}
 
-	// 4. Subsequent PlanResourceChange with fields still unset must be a no-op (Plan == PriorState)!
-	plan4, err := server.PlanResourceChange(ctx, &tfprotov6.PlanResourceChangeRequest{
-		TypeName: "widget", PriorState: apply3.NewState, Config: &cfgNoScope, ProposedNewState: &cfgNoScope,
-	})
-	if err != nil || len(plan4.Diagnostics) > 0 {
-		t.Fatalf("PlanResourceChange(post-clear) failed: err=%v diags=%#v", err, plan4.Diagnostics)
+	// 4. With the fields still unset, the next plan is a no-op.
+	if _, changed := step("post-clear", refresh(cleared), cfgNoScope); changed {
+		t.Fatal("expected an empty plan after clearing")
 	}
-	priorVal, _ := apply3.NewState.Unmarshal(resType)
-	plannedVal, _ := plan4.PlannedState.Unmarshal(resType)
-	if !priorVal.Equal(plannedVal) {
-		t.Fatalf("expected no-op plan after clearing, prior=%#v planned=%#v", priorVal, plannedVal)
+
+	// 5. A value the server populated, never configured, survives both a
+	// remove-only plan and an unrelated update.
+	created, _ := step("create unconfigured", applied{}, cfgNoScope)
+	serverScope := uuid.MustParse(uuidStr)
+	serverQuota := int64(5)
+	api.Stored.ScopeId, api.Stored.Quota = &serverScope, &serverQuota
+	populated := refresh(created)
+	if _, changed := step("server populated", populated, cfgNoScope); changed {
+		t.Fatal("expected an empty plan for server-populated values that were never configured")
+	}
+	updatesBefore := len(api.Updates)
+	cfgHigh := makeRaw(map[string]tftypes.Value{
+		"enabled":  tftypes.NewValue(tftypes.Bool, false),
+		"priority": tftypes.NewValue(tftypes.String, "high"),
+	})
+	if _, changed := step("unrelated update", populated, cfgHigh); !changed {
+		t.Fatal("expected the priority change to produce a plan")
+	}
+	if len(api.Updates) != updatesBefore+1 {
+		t.Fatalf("expected one update for the priority change, got %d", len(api.Updates)-updatesBefore)
+	}
+	unrelated := api.Updates[len(api.Updates)-1].Data.Attributes
+	if unrelated.ScopeIdSet && *unrelated.ScopeId == "" || unrelated.QuotaSet && *unrelated.Quota == 0 {
+		t.Fatalf("unrelated update sent clear values for never-configured attributes: %#v", unrelated)
+	}
+	if api.Stored.ScopeId == nil || *api.Stored.ScopeId != serverScope || api.Stored.Quota == nil || *api.Stored.Quota != serverQuota {
+		t.Fatalf("server-populated values were wiped: scope=%v quota=%v", api.Stored.ScopeId, api.Stored.Quota)
+	}
+
+	// 6. State without the private record (created by an older provider, or
+	// imported) is never cleared: removal plans no change.
+	legacy := refresh(full)
+	legacy.private = nil
+	api.Stored.ScopeId, api.Stored.Quota = &serverScope, &serverQuota
+	if _, changed := step("legacy remove", legacy, cfgNoScope); changed {
+		t.Fatal("expected no clear without the configured record")
 	}
 }
 `

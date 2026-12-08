@@ -2086,6 +2086,7 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 
 	updateView := CRUDCallView{}
 	var updateUUID, updateStrconv bool
+	var clearTracked []string
 	if lc.Update != nil {
 		updateArgs, uuidArg, strconvArg := buildArgumentViews(lc.Update, &b.unsupported)
 		updateUUID, updateStrconv = uuidArg, strconvArg
@@ -2101,6 +2102,7 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 		}
 		requestImps = requestImps.or(updateImps)
 		hasClear := hasClearValues(updateFields)
+		clearTracked = clearTrackedAttributes(updateFields)
 		var updateNormalize []UnknownNormalizationView
 		if hasClear {
 			updateNormalize = buildUnknownNormalizations(env.leaves, "state")
@@ -2251,6 +2253,7 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 		UsesCustomValidators:    b.usesCustomValidators,
 		UsesObjectValidators:    b.usesObjectValidators,
 		UsesRegexp:              b.usesRegexp,
+		ClearTrackedAttributes:  clearTracked,
 		UsesPlanModifiers:       len(planModifierPkgs) > 0 || b.usesCustomPlanModifiers,
 		UsesCustomPlanModifiers: b.usesCustomPlanModifiers,
 		PlanModifierPackages:    planModifierPkgs,
@@ -3110,7 +3113,38 @@ func applyUpdateClear(rf *RequestFieldView, a *model.Attribute, role *model.Sche
 	} else {
 		rf.PriorCheck = notNullOrUnknown(priorField)
 	}
+	// An Optional+Computed value in prior state may have been populated by the
+	// server or adopted by import rather than configured, so clearing also
+	// requires the private-state record that it was configured. An
+	// Optional-only value in state can only have come from configuration.
+	if hasClearablePlanModifier(a) {
+		rf.ClearTracked = tfNameOf(a.Path)
+		rf.PriorCheck = "clearConfigured[" + strconv.Quote(rf.ClearTracked) + "] && " + rf.PriorCheck
+	}
 	rf.ClearExpr = clearExpr
+}
+
+// hasClearablePlanModifier reports whether the model gave a the
+// planmodifiers.Clearable* modifier, which reads the configured record.
+func hasClearablePlanModifier(a *model.Attribute) bool {
+	for _, pm := range a.PlanModifiers {
+		if strings.HasPrefix(pm.Name, "planmodifiers.Clearable") {
+			return true
+		}
+	}
+	return false
+}
+
+// clearTrackedAttributes lists the Terraform names of the top-level request
+// fields whose clear depends on the configured record, in field order.
+func clearTrackedAttributes(fields []RequestFieldView) []string {
+	var names []string
+	for _, f := range fields {
+		if f.ClearTracked != "" && f.ClearExpr != "" {
+			names = append(names, f.ClearTracked)
+		}
+	}
+	return names
 }
 
 func clearFieldExpr(a *model.Attribute, role *model.Schema, sdkPackage string) string {

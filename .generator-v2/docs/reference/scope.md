@@ -147,6 +147,25 @@ is removed from configuration, while fields that were never set (and post-create
 initialization) omit it. Nested `x-terraform-clear-value` properties are
 rejected with a diagnostic at their schema path.
 
+For an Optional+Computed attribute, prior state cannot tell a removed value
+from one the server populated or an import adopted. Create and Update therefore
+record in resource private state (`clearable_configured`) which of these
+attributes configuration sets, and the generated `planmodifiers.Clearable*`
+modifiers and Update clear branches read that record:
+
+- removing a value that was configured plans the attribute as unknown, so the
+  plan is not empty even when nothing else changed, and Update sends the clear
+  value;
+- a value that was never configured keeps its prior state value, like
+  `UseStateForUnknown`, and is never cleared — including on an unrelated
+  update.
+
+State without the record (created by an earlier provider version, or imported
+and not yet applied) is treated as never configured: the first apply that sets
+the attribute records it, and only a later removal clears it. Optional-only
+attributes do not use the record, since a value in their state can only have
+come from configuration.
+
 **Supported:**
 
 - scalars, nested objects, lists, and sets
