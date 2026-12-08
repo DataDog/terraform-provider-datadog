@@ -237,13 +237,9 @@ func (b *treeBuilder) attribute(s *Schema, path string, required bool) (*Attribu
 		}
 		attr.Validators = []ValidatorSpec{{Name: "stringvalidator.OneOf", Args: args}}
 	} else if s.Kind == SchemaKindPrimitive && s.Type == "string" && s.Format == "uuid" {
-		attr.Validators = []ValidatorSpec{{
-			Name: "stringvalidator.RegexMatches",
-			Args: []string{
-				`regexp.MustCompile("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")`,
-				`"must be a valid lowercase UUID"`,
-			},
-		}}
+		// Same canonical check as uuid collection elements: request mapping
+		// parses the value and state stores uuid.UUID.String().
+		attr.Validators = []ValidatorSpec{{Name: "validators.CanonicalUUIDValidator"}}
 	}
 
 	// Recurse into object shapes, or record the element type for a collection

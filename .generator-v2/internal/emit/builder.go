@@ -812,7 +812,6 @@ type dataSourceBuilder struct {
 	// usesObjectValidators records oneOf selection validators, kept separate from
 	// the string ones so only the referenced constructor packages are imported.
 	usesObjectValidators bool
-	usesRegexp           bool
 	// writeOnlySecrets is populated by the resource schema walk in stable tree
 	// order. Data-source walks never append because resource-only model metadata
 	// is the sole selector.
@@ -873,9 +872,10 @@ func (b *dataSourceBuilder) validatorViews(a *model.Attribute) (names []string, 
 	}
 	names = make([]string, len(a.Validators))
 	for i, v := range a.Validators {
-		call := v.Name + "(" + strings.Join(v.Args, ", ") + ")"
-		names[i] = call
-		if pkg, _, _ := strings.Cut(v.Name, "."); pkg != "stringvalidator" {
+		names[i] = v.Name + "(" + strings.Join(v.Args, ", ") + ")"
+		if pkg, _, _ := strings.Cut(v.Name, "."); pkg == "validators" {
+			b.usesCustomValidators = true
+		} else if pkg != "stringvalidator" {
 			if b.validatorPkgs == nil {
 				b.validatorPkgs = make(map[string]struct{})
 			}
@@ -898,9 +898,6 @@ func (b *dataSourceBuilder) validatorViews(a *model.Attribute) (names []string, 
 			if strings.HasPrefix(arg, "validators.") {
 				b.usesCustomValidators = true
 			}
-		}
-		if strings.Contains(call, "regexp.") {
-			b.usesRegexp = true
 		}
 	}
 	return names, model.FrameworkTypeName(a.GoType)
@@ -1015,7 +1012,7 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 			fields = append(fields, ModelFieldView{GoField: field, GoType: goType, TFName: tfName})
 			blockViews = append(blockViews, AttrView{
 				TFName:              tfName,
-				Description:         a.Description,
+				Description:         clearableAttributeDescription(a),
 				Required:            a.Required,
 				Optional:            a.Optional,
 				Computed:            a.Computed,
@@ -1041,7 +1038,7 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 			attrViews = append(attrViews, AttrView{
 				TFName:           tfName,
 				TFType:           a.TfType,
-				Description:      a.Description,
+				Description:      clearableAttributeDescription(a),
 				Default:          b.defaultView(a),
 				Required:         a.Required,
 				Optional:         a.Optional,
@@ -1069,7 +1066,7 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 				TFName:           tfName,
 				TFType:           a.TfType,
 				ElementType:      a.ElementType,
-				Description:      a.Description,
+				Description:      clearableAttributeDescription(a),
 				Required:         a.Required,
 				Optional:         a.Optional,
 				Computed:         a.Computed,
@@ -1097,7 +1094,7 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 			childAttrs, childBlocks, childScalars, childLists := b.walk(elemStruct, childStem, loopVar, elemVar, a.Children)
 			blockViews = append(blockViews, AttrView{
 				TFName:              tfName,
-				Description:         a.Description,
+				Description:         clearableAttributeDescription(a),
 				Required:            a.Required,
 				Optional:            a.Optional,
 				Computed:            a.Computed,
@@ -1136,7 +1133,7 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 			childAttrs, childBlocks, childScalars, childLists := b.walk(childStruct, childStem, objVar, elemVar, a.Children)
 			blockViews = append(blockViews, AttrView{
 				TFName:              tfName,
-				Description:         a.Description,
+				Description:         clearableAttributeDescription(a),
 				Required:            a.Required,
 				Optional:            a.Optional,
 				Computed:            a.Computed,
@@ -2252,7 +2249,6 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 		UsesStringValidators:    b.usesStringValidators,
 		UsesCustomValidators:    b.usesCustomValidators,
 		UsesObjectValidators:    b.usesObjectValidators,
-		UsesRegexp:              b.usesRegexp,
 		ClearTrackedAttributes:  clearTracked,
 		UsesPlanModifiers:       len(planModifierPkgs) > 0 || b.usesCustomPlanModifiers,
 		UsesCustomPlanModifiers: b.usesCustomPlanModifiers,
@@ -3096,8 +3092,16 @@ func applyUpdateClear(rf *RequestFieldView, a *model.Attribute, role *model.Sche
 	if lifecycle != "update" || a.Required || role == nil || role.ClearValue == nil {
 		return
 	}
+	if role.ClearValue.Kind == model.ClearValueInvalid {
+		*unsupported = append(*unsupported, UnsupportedNode{Path: a.Path, Reason: role.ClearValue.Invalid})
+		return
+	}
 	clearExpr := clearFieldExpr(a, role, sdkPackage)
 	if clearExpr == "" {
+		*unsupported = append(*unsupported, UnsupportedNode{
+			Path:   a.Path,
+			Reason: fmt.Sprintf("x-terraform-clear-value %s cannot be sent for a %s attribute", role.ClearValue.Kind, a.TfType),
+		})
 		return
 	}
 	if !strings.HasPrefix(childState, "state.") || strings.Contains(strings.TrimPrefix(childState, "state."), ".") {
@@ -3122,6 +3126,27 @@ func applyUpdateClear(rf *RequestFieldView, a *model.Attribute, role *model.Sche
 		rf.PriorCheck = "clearConfigured[" + strconv.Quote(rf.ClearTracked) + "] && " + rf.PriorCheck
 	}
 	rf.ClearExpr = clearExpr
+}
+
+// clearableRemovalNote is appended to the description of an attribute whose
+// clear depends on the private-state configured record, so practitioners
+// learn when removing it from configuration does not clear the server value.
+const clearableRemovalNote = "Removing this attribute from the configuration clears its value, provided it was set in the configuration at the last create or update of this resource. After an import, or on state written by an earlier provider version, removing it before any update has been applied leaves the value unchanged."
+
+// clearableAttributeDescription returns a's description, followed by
+// clearableRemovalNote when a carries a planmodifiers.Clearable* modifier.
+func clearableAttributeDescription(a *model.Attribute) string {
+	if !hasClearablePlanModifier(a) {
+		return a.Description
+	}
+	description := strings.TrimRight(a.Description, " ")
+	if description == "" {
+		return clearableRemovalNote
+	}
+	if !strings.HasSuffix(description, ".") {
+		description += "."
+	}
+	return description + " " + clearableRemovalNote
 }
 
 // hasClearablePlanModifier reports whether the model gave a the

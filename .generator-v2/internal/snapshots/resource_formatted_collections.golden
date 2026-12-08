@@ -4,7 +4,6 @@ package fwprovider
 import (
 	"context"
 	"fmt"
-	"regexp"
 	"strconv"
 	"time"
 
@@ -116,7 +115,7 @@ func (r *datadogWidgetResource) Schema(_ context.Context, _ resource.SchemaReque
 				Optional:    true,
 				Computed:    true,
 				Validators: []validator.String{
-					stringvalidator.RegexMatches(regexp.MustCompile("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"), "must be a valid lowercase UUID"),
+					validators.CanonicalUUIDValidator(),
 				},
 
 				PlanModifiers: []planmodifier.String{

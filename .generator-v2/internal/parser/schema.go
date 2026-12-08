@@ -1766,6 +1766,8 @@ func boolExtension(s *base.Schema, name string) bool {
 }
 
 // clearValueExtension reads an x-terraform-clear-value Schema Object extension.
+// A declared marker that is not a usable sentinel is returned as
+// ClearValueInvalid so generation reports it instead of dropping it.
 func clearValueExtension(s *base.Schema) *model.ClearValueSpec {
 	if s.Extensions == nil {
 		return nil
@@ -1773,6 +1775,9 @@ func clearValueExtension(s *base.Schema) *model.ClearValueSpec {
 	node := s.Extensions.GetOrZero("x-terraform-clear-value")
 	if node == nil {
 		return nil
+	}
+	invalid := func(reason string) *model.ClearValueSpec {
+		return &model.ClearValueSpec{Kind: model.ClearValueInvalid, Invalid: "x-terraform-clear-value " + reason}
 	}
 	switch node.Kind {
 	case yaml.ScalarNode:
@@ -1797,15 +1802,20 @@ func clearValueExtension(s *base.Schema) *model.ClearValueSpec {
 			if node.Decode(&v) == nil {
 				return &model.ClearValueSpec{Kind: model.ClearValueBool, Bool: v}
 			}
+		case "!!null":
+			return invalid("null is not supported; declare a string, number, bool, {} or []")
 		}
+		return invalid(fmt.Sprintf("scalar %q (tag %s) cannot be decoded", node.Value, node.Tag))
 	case yaml.MappingNode:
 		if len(node.Content) == 0 {
 			return &model.ClearValueSpec{Kind: model.ClearValueEmptyMap}
 		}
+		return invalid("must be an empty object {}; a non-empty object is not supported")
 	case yaml.SequenceNode:
 		if len(node.Content) == 0 {
 			return &model.ClearValueSpec{Kind: model.ClearValueEmptyArray}
 		}
+		return invalid("must be an empty array []; a non-empty array is not supported")
 	}
-	return nil
+	return invalid("has an unsupported YAML node kind")
 }

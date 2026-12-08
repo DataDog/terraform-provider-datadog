@@ -21,9 +21,6 @@ import (
 {{- if .UsesTime }}
 	"time"
 {{- end }}
-{{- if .UsesRegexp }}
-	"regexp"
-{{- end }}
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/{{ .SDKPackage }}"
 	"github.com/hashicorp/terraform-plugin-framework/diag"

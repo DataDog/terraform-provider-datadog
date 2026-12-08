@@ -138,14 +138,24 @@ remain unsupported and fail generation with their schema path.
 When Create and Update declare different OpenAPI formats for the same scalar
 attribute (for example `format: uuid` on Create and unformatted `string` on
 Update), each request builder uses its own operation's schema format. Configurable
-`format: uuid` string attributes also validate UUID syntax at plan time before
-any request is sent.
+`format: uuid` string attributes also validate at plan time, before any request
+is sent, that the value is a UUID in canonical lowercase form
+(`validators.CanonicalUUIDValidator`, the same check as `format: uuid`
+collection elements), because state stores `uuid.UUID.String()`.
 
-Top-level Update request properties annotated with `x-terraform-clear-value` (`""`,
-`0`, `{}`, or `[]`) send that clear value on Update when a previously set field
+Top-level Update request properties annotated with `x-terraform-clear-value` (a
+string such as `""`, a number such as `0`, a bool, `{}` for a map, or `[]` for a
+list or set) send that clear value on Update when a previously set field
 is removed from configuration, while fields that were never set (and post-create
 initialization) omit it. Nested `x-terraform-clear-value` properties are
-rejected with a diagnostic at their schema path.
+rejected with a diagnostic at their schema path, as are markers the generator
+cannot use: `null`, a non-empty object or array, and a value whose shape does
+not match the attribute (for example `{}` on a list or `[]` on a map).
+
+The annotation must reach tfgen in the compiled spec. The openapi-transformer
+Terraform export keeps only allowlisted extensions, so `x-terraform-clear-value`
+on inline and `allOf` properties is dropped unless the transformer's
+`terraform` extension allowlist includes it.
 
 For an Optional+Computed attribute, prior state cannot tell a removed value
 from one the server populated or an import adopted. Create and Update therefore
@@ -162,7 +172,11 @@ modifiers and Update clear branches read that record:
 
 State without the record (created by an earlier provider version, or imported
 and not yet applied) is treated as never configured: the first apply that sets
-the attribute records it, and only a later removal clears it. Optional-only
+the attribute records it, and only a later removal clears it. A plan with no
+changes does not run Update, so a matching configuration alone does not write
+the record: after an import or an upgrade, removing the attribute before any
+update has been applied leaves the server value unchanged. Each such attribute's
+description carries a note saying so, so it appears in the resource docs. Optional-only
 attributes do not use the record, since a value in their state can only have
 come from configuration.
 

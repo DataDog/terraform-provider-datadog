@@ -140,6 +140,11 @@ const (
 	ClearValueBool       ClearValueKind = "bool"
 	ClearValueEmptyMap   ClearValueKind = "empty_map"
 	ClearValueEmptyArray ClearValueKind = "empty_array"
+	// ClearValueInvalid marks a declared marker the generator cannot use
+	// (null, a non-empty object or array, an undecodable scalar). It is kept
+	// rather than dropped so the emitter can fail the artifact with Invalid
+	// instead of silently ignoring the annotation.
+	ClearValueInvalid ClearValueKind = "invalid"
 )
 
 // ClearValueSpec holds the parsed x-terraform-clear-value sentinel.
@@ -149,6 +154,8 @@ type ClearValueSpec struct {
 	Int    int64
 	Float  float64
 	Bool   bool
+	// Invalid explains why a ClearValueInvalid marker cannot be used.
+	Invalid string
 }
 
 // SchemaDefault is the usable form of one OpenAPI `default` declaration;

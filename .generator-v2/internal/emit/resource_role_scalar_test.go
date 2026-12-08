@@ -1,6 +1,7 @@
 package emit
 
 import (
+	"errors"
 	"strings"
 
 	. "github.com/onsi/ginkgo/v2"
@@ -74,7 +75,7 @@ var _ = Describe("BuildResourceView per-operation scalar conversion and clear va
 		view, err := BuildResourceView(art)
 		Expect(err).NotTo(HaveOccurred())
 
-		Expect(view.UsesRegexp).To(BeTrue())
+		Expect(view.UsesCustomValidators).To(BeTrue())
 		Expect(view.UsesCustomPlanModifiers).To(BeTrue())
 		Expect(view.Update.HasClearValues).To(BeTrue())
 		Expect(view.Initialize).NotTo(BeNil())
@@ -82,7 +83,8 @@ var _ = Describe("BuildResourceView per-operation scalar conversion and clear va
 
 		scopeAttr := attrByPath(schemaTree(view), "scope_id")
 		Expect(scopeAttr.TFType).To(Equal("schema.StringAttribute"))
-		Expect(scopeAttr.Validators).To(ContainElement(ContainSubstring(`regexp.MustCompile("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")`)))
+		Expect(scopeAttr.Validators).To(ContainElement("validators.CanonicalUUIDValidator()"))
+		Expect(scopeAttr.Description).To(HaveSuffix(clearableRemovalNote))
 		Expect(scopeAttr.PlanModifiers).To(ContainElement("planmodifiers.ClearableString"))
 		Expect(scopeAttr.PlanModifiers).NotTo(ContainElement("stringplanmodifier.UseStateForUnknown"))
 
@@ -123,6 +125,50 @@ var _ = Describe("BuildResourceView per-operation scalar conversion and clear va
 		Expect(updateBody).To(ContainSubstring(`bodyAttributes.SetRules([]datadogV2.WidgetRule{})`))
 	})
 
+	It("fails the artifact instead of dropping an unusable clear value", func() {
+		for _, tc := range []struct {
+			name, path string
+			mutate     func(update *model.Schema)
+			reason     string
+		}{
+			{
+				name: "invalid marker", path: "scope_id",
+				mutate: func(update *model.Schema) {
+					update.Properties["scope_id"].ClearValue = &model.ClearValueSpec{
+						Kind: model.ClearValueInvalid, Invalid: "x-terraform-clear-value null is not supported",
+					}
+				},
+				reason: "x-terraform-clear-value null is not supported",
+			},
+			{
+				name: "empty object on a list", path: "rules",
+				mutate: func(update *model.Schema) {
+					update.Properties["rules"].ClearValue = &model.ClearValueSpec{Kind: model.ClearValueEmptyMap}
+				},
+				reason: "x-terraform-clear-value empty_map cannot be sent for a schema.ListNestedAttribute attribute",
+			},
+			{
+				name: "empty array on a map", path: "labels",
+				mutate: func(update *model.Schema) {
+					update.Properties["labels"].ClearValue = &model.ClearValueSpec{Kind: model.ClearValueEmptyArray}
+				},
+				reason: "x-terraform-clear-value empty_array cannot be sent for a schema.MapAttribute attribute",
+			},
+		} {
+			op := roleScalarWidgetOperation()
+			tc.mutate(operationAttributes(op.ResolvedGroup.Update.RequestSchema))
+			art, err := model.BuildArtifact(op)
+			Expect(err).NotTo(HaveOccurred(), tc.name)
+			_, err = BuildResourceView(art)
+			var unsupported *UnsupportedEmitError
+			Expect(errors.As(err, &unsupported)).To(BeTrue(), tc.name)
+			Expect(unsupported.Nodes).To(ContainElement(SatisfyAll(
+				HaveField("Path", HaveSuffix(tc.path)),
+				HaveField("Reason", tc.reason),
+			)), tc.name)
+		}
+	})
+
 	It("does not gate an Optional-only clear on the configured record", func() {
 		op := roleScalarWidgetOperation()
 		// quota absent from the Read response makes it Optional, not Computed:
@@ -134,6 +180,7 @@ var _ = Describe("BuildResourceView per-operation scalar conversion and clear va
 		Expect(err).NotTo(HaveOccurred())
 
 		Expect(attrByPath(schemaTree(view), "quota").PlanModifiers).To(BeEmpty())
+		Expect(attrByPath(schemaTree(view), "quota").Description).NotTo(ContainSubstring(clearableRemovalNote))
 		Expect(view.ClearTrackedAttributes).To(Equal([]string{"labels", "rules", "scope_id"}))
 		source := string(mustRenderResource(view))
 		Expect(source).To(ContainSubstring(`} else if !prior.Quota.IsNull() && !prior.Quota.IsUnknown() {`))

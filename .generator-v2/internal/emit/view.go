@@ -633,7 +633,6 @@ type ResourceView struct {
 	UsesStringValidators bool
 	UsesCustomValidators bool
 	UsesObjectValidators bool
-	UsesRegexp           bool
 	// ClearTrackedAttributes are the top-level Optional+Computed attributes
 	// with an Update clear value, in schema order. Create and Update record
 	// whether each is configured in private state; Update and the Clearable
