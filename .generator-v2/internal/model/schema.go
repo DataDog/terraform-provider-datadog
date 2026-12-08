@@ -219,6 +219,7 @@ func (b *treeBuilder) attribute(s *Schema, path string, required bool) (*Attribu
 		Description: s.Description,
 	}
 	b.applyWriteOnlyMetadata(attr, s)
+	attr.SDKBareValue = b.kind == responseTree && required && !s.Nullable
 	if b.resourceDefaultEligible(s) {
 		attr.Default = scalarDefaultLiteral(s.Default.Value)
 	}

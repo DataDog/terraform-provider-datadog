@@ -176,6 +176,34 @@ var _ = Describe("BuildResponseTree / BuildRequestTree path root and shape", fun
 		Expect(tree.Attributes[0].TfType).To(Equal("schema.BoolAttribute"))
 	})
 
+	It("marks only required, non-nullable response properties as bare SDK values", func() {
+		s := objSchema(map[string]*Schema{
+			"required_name":     primSchema("string"),
+			"required_nullable": {Kind: SchemaKindPrimitive, Type: "string", Nullable: true},
+			"optional_name":     primSchema("string"),
+		})
+		s.Required = []string{"required_name", "required_nullable"}
+
+		tree, _, err := BuildResponseTree(s)
+		Expect(err).NotTo(HaveOccurred())
+		bare := map[string]bool{}
+		for _, attr := range tree.Attributes {
+			bare[attr.Path] = attr.SDKBareValue
+		}
+		Expect(bare).To(Equal(map[string]bool{
+			"response.optional_name":     false,
+			"response.required_name":     true,
+			"response.required_nullable": false,
+		}))
+
+		By("leaving request trees guarded, since only response mapping reads it")
+		request, _, err := BuildRequestTree(s)
+		Expect(err).NotTo(HaveOccurred())
+		for _, attr := range request.Attributes {
+			Expect(attr.SDKBareValue).To(BeFalse(), attr.Path)
+		}
+	})
+
 	It("returns an empty tree for a nil schema (no body → no attributes)", func() {
 		tree, _, err := BuildResponseTree(nil)
 		Expect(err).NotTo(HaveOccurred())

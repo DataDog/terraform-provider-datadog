@@ -389,8 +389,15 @@ type StateView struct {
 	// "Teams".
 	ItemField string
 	// ItemFields are the item struct's literal fields ("<GoField>: <RHS>"),
-	// evaluated against the loop variable "item".
+	// evaluated against the loop variable "item". Only fields the SDK models
+	// as bare values (model.Attribute.SDKBareValue) sit here: their plain
+	// getter cannot mistake an omitted value for the zero value.
 	ItemFields []StateAssignment
+	// ItemScalars are the item's pointer- or Nullable-backed scalar fields,
+	// each rendered after the struct literal as its own Ok-getter guarded
+	// assignment ("r.<GoField> = <RHS>"), so a field the API omits stays null
+	// rather than becoming "", 0, false or the zero UUID.
+	ItemScalars []StateAssignment
 	// ItemLists are the item's collection-valued assignments, rendered by
 	// "renderList" after the struct literal (they cannot sit in the literal: a
 	// primitive-terminal collection uses a two-value ValueFrom helper, while an
@@ -402,7 +409,8 @@ type StateView struct {
 // full target ("state.Name") for a singular assignment, or just the field name
 // ("Handle") for a plural item field. Var is bound from the SDK optional getter
 // GetterOk and RHS reads through it ("types.StringValue(*name)"); both are
-// empty for plural item fields, which render unguarded.
+// empty for a plural item literal field (StateView.ItemFields), which the SDK
+// models as a bare value and so renders unguarded.
 type StateAssignment struct {
 	LHS      string
 	RHS      string
