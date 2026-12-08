@@ -331,8 +331,8 @@ func (b *treeBuilder) applyElementEnum(attr *Attribute, items *Schema) {
 
 // applyElementFormatValidators attaches per-element validators to configurable
 // collections whose elements are canonicalized or narrowed in state (uuid,
-// date-time, float), preventing plan-vs-apply inconsistency and float32
-// overflow.
+// date-time, float, int32), preventing plan-vs-apply inconsistency, float32
+// overflow and int32 wraparound on the request-side cast.
 func (b *treeBuilder) applyElementFormatValidators(attr *Attribute, items *Schema) {
 	if b.kind == responseTree || !(attr.Required || attr.Optional) || items == nil || items.Kind != SchemaKindPrimitive {
 		return

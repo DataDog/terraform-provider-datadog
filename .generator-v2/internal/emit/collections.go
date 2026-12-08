@@ -170,8 +170,9 @@ func (b *dataSourceBuilder) primitiveListAssignment(a *model.Attribute, lhs, get
 		Var:           varName,
 		ElementType:   a.ElementType,
 	}
-	// A nested chain's terminal was restricted to identity formats by the
-	// model, and is encoded by reflection.
+	// The model restricts a nested chain's terminal to formats the framework
+	// can encode by reflection (identity, int32 and float), so it needs no
+	// per-element conversion here.
 	if a.ElementFormat == "" && !a.ElementIsEnum {
 		return la, ""
 	}

@@ -54,7 +54,7 @@ func (v canonicalUUIDValidator) ValidateString(_ context.Context, req validator.
 }
 
 // CanonicalRFC3339Validator validates that a string is a valid RFC 3339
-// timestamp in canonical time.RFC3339Nano form, matching API state mapping.
+// timestamp in canonical UTC time.RFC3339Nano form, matching API state mapping.
 func CanonicalRFC3339Validator() validator.String {
 	return canonicalRFC3339Validator{}
 }

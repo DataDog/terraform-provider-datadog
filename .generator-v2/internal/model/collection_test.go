@@ -129,6 +129,56 @@ var _ = Describe("formatted, enum and set collections", func() {
 		Expect(m.Validators[0].Name).To(Equal("mapvalidator.ValueStringsAre"))
 	})
 
+	DescribeTable("adds a per-element format validator to a configurable list, set and map",
+		func(typ, format, method, validator string) {
+			for _, c := range []struct {
+				schema *Schema
+				pkg    string
+			}{
+				{arrSchema(formattedSchema(typ, format)), "listvalidator"},
+				{uniqueArrSchema(formattedSchema(typ, format)), "setvalidator"},
+				{mapSchema(formattedSchema(typ, format)), "mapvalidator"},
+			} {
+				c.schema.Provenance = &SchemaProvenance{InRequest: true, InResponse: true}
+				attr, err := (&treeBuilder{kind: resourceTree}).attribute(c.schema, "values", true)
+				Expect(err).NotTo(HaveOccurred(), c.pkg)
+				Expect(attr.Validators).To(Equal([]ValidatorSpec{{Name: c.pkg + "." + method, Args: []string{validator}}}), c.pkg)
+			}
+		},
+		Entry("int32 elements are range-checked so a cast cannot wrap",
+			"integer", "int32", "ValueInt64sAre", "validators.Int32RangeValidator()"),
+		Entry("float elements must round-trip through float32",
+			"number", "float", "ValueFloat64sAre", "validators.Float32RoundTripValidator()"),
+		Entry("uuid elements must be canonical",
+			"string", "uuid", "ValueStringsAre", "validators.CanonicalUUIDValidator()"),
+		Entry("date-time elements must be canonical UTC",
+			"string", "date-time", "ValueStringsAre", "validators.CanonicalRFC3339Validator()"),
+	)
+
+	It("adds no format validator to identity formats, response-only attributes or data sources", func() {
+		for _, s := range []*Schema{
+			arrSchema(formattedSchema("integer", "int64")),
+			arrSchema(formattedSchema("number", "double")),
+			arrSchema(formattedSchema("string", "email")),
+		} {
+			s.Provenance = &SchemaProvenance{InRequest: true, InResponse: true}
+			attr, err := (&treeBuilder{kind: resourceTree}).attribute(s, "values", true)
+			Expect(err).NotTo(HaveOccurred())
+			Expect(attr.Validators).To(BeEmpty(), s.Items.Format)
+		}
+
+		ro := arrSchema(formattedSchema("integer", "int32"))
+		ro.ReadOnly = true
+		ro.Provenance = &SchemaProvenance{InResponse: true}
+		attr, err := (&treeBuilder{kind: resourceTree}).attribute(ro, "values", false)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(attr.Validators).To(BeEmpty())
+
+		attr, err = (&treeBuilder{kind: responseTree}).attribute(arrSchema(formattedSchema("integer", "int32")), "values", false)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(attr.Validators).To(BeEmpty())
+	})
+
 	Describe("merging uniqueItems across the create, update and read bodies", func() {
 		group := func(createUnique, updateUnique, readUnique bool) *ResolvedGroup {
 			ids := func(unique bool) *Schema {
