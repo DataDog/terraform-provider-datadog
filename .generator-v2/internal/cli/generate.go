@@ -66,6 +66,14 @@ func newGenerateCmd(flags *globalFlags) *cobra.Command {
 				return fmt.Errorf("generate: --only-tags cannot be combined with --retire")
 			}
 
+			// Data-source test-scaffold generation is temporarily disabled.
+			// --emit-tests stays accepted and inert so existing invocations
+			// (CI, skills, docs) keep working; remove this guard to re-enable.
+			if emitTests {
+				cmd.PrintErrln("tfgen: warning: --emit-tests is currently disabled; no data-source test scaffolds will be generated")
+				emitTests = false
+			}
+
 			runReport := model.RunReport{
 				RunId:            uuid.NewString(),
 				GeneratorVersion: cmd.Root().Version,
@@ -292,7 +300,7 @@ func newGenerateCmd(flags *globalFlags) *cobra.Command {
 	cmd.PersistentFlags().StringVar(&hooksRoot, "hooks-root", "datadog/fwprovider/hooks", "Root directory for hook subpackages")
 	cmd.PersistentFlags().StringVar(&trackingField, "tracking-field", "x-datadog-tf-generator", "OpenAPI extension name for the tracking field")
 	cmd.PersistentFlags().StringVar(&reportPath, "report", "-", "Where to write the run report (\"-\" = stdout)")
-	cmd.PersistentFlags().BoolVar(&emitTests, "emit-tests", false, "Also emit a generated acceptance-test scaffold for each data source")
+	cmd.PersistentFlags().BoolVar(&emitTests, "emit-tests", false, "Also emit a generated acceptance-test scaffold for each data source (currently disabled: accepted but inert)")
 	cmd.PersistentFlags().StringVar(&testsOutputRoot, "tests-output-root", "datadog/tests", "Root directory for generated acceptance-test files")
 	cmd.PersistentFlags().StringVar(&examplesOutputRoot, "examples-output-root", "examples/data-sources", "Root directory for generated data-source examples")
 	cmd.PersistentFlags().StringVar(&docsRoot, "docs-root", "docs/data-sources", "Root directory for data-source docs pages (used when retiring)")
