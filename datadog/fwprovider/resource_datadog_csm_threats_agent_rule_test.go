@@ -76,12 +76,10 @@ func TestCSMThreatsAgentRuleValidateActions(t *testing.T) {
 		action  ActionModel
 		wantErr string
 	}{
-		{name: "empty action", action: ActionModel{}, wantErr: "set, hash, kill or network_filter"},
+		{name: "empty action", action: ActionModel{}, wantErr: "set, hash or kill"},
 		{name: "kill without signal", action: ActionModel{Kill: &KillActionModel{Signal: types.StringNull(), Scope: types.StringValue("process")}}, wantErr: "'signal' is required"},
 		{name: "kill with empty signal", action: ActionModel{Kill: &KillActionModel{Signal: types.StringValue("")}}, wantErr: "'signal' is required"},
 		{name: "kill with signal", action: ActionModel{Kill: &KillActionModel{Signal: types.StringValue("SIGKILL")}}},
-		{name: "network_filter without filter", action: ActionModel{NetworkFilter: &NetworkFilterActionModel{Filter: types.StringNull(), Policy: types.StringValue("drop")}}, wantErr: "'filter' is required"},
-		{name: "network_filter with filter", action: ActionModel{NetworkFilter: &NetworkFilterActionModel{Filter: types.StringValue("tcp port 4444")}}},
 	}
 
 	r := &csmThreatsAgentRuleResource{}
@@ -101,24 +99,6 @@ func TestCSMThreatsAgentRuleValidateActions(t *testing.T) {
 				t.Fatalf("expected error containing %q, got %q", tt.wantErr, detail)
 			}
 		})
-	}
-}
-
-func TestCSMThreatsAgentRuleValidateActionsRejectsMultipleNetworkFilters(t *testing.T) {
-	networkFilter := ActionModel{NetworkFilter: &NetworkFilterActionModel{Filter: types.StringValue("tcp port 4444")}}
-	kill := ActionModel{Kill: &KillActionModel{Signal: types.StringValue("SIGKILL")}}
-	r := &csmThreatsAgentRuleResource{}
-
-	diags := r.validateActions(context.Background(), []ActionModel{networkFilter, kill, networkFilter})
-	if !diags.HasError() {
-		t.Fatal("expected an error for two network_filter actions, got none")
-	}
-	if detail := diags.Errors()[0].Detail(); !strings.Contains(detail, "Only one network_filter action is allowed per rule, got 2") {
-		t.Fatalf("unexpected error: %q", detail)
-	}
-
-	if diags := r.validateActions(context.Background(), []ActionModel{networkFilter, kill}); diags.HasError() {
-		t.Fatalf("unexpected error for a single network_filter action: %v", diags)
 	}
 }
 
@@ -152,27 +132,8 @@ func TestCSMThreatsAgentRuleKillActionRoundTrip(t *testing.T) {
 	}
 }
 
-func TestCSMThreatsAgentRuleNetworkFilterActionRoundTrip(t *testing.T) {
-	in := &NetworkFilterActionModel{
-		Filter: types.StringValue("tcp port 4444"),
-		Policy: types.StringValue("allow"),
-		Scope:  types.StringNull(),
-	}
-
-	built := buildNetworkFilterAction(in)
-	if built.Scope != nil {
-		t.Fatalf("null scope must not be sent, got %q", *built.Scope)
-	}
-
-	got := flattenNetworkFilterAction(built)
-	if *got != *in {
-		t.Fatalf("got %+v, want %+v", *got, *in)
-	}
-}
-
-const csmThreatsKillAndNetworkFilterActionsJSON = `[
-	{"kill":{"signal":"SIGKILL","scope":"process","disable_container_disarmer":true}},
-	{"network_filter":{"filter":"tcp port 4444","policy":"drop","scope":"cgroup"}}
+const csmThreatsKillActionsJSON = `[
+	{"kill":{"signal":"SIGKILL","scope":"process","disable_container_disarmer":true}}
 ]`
 
 func csmThreatsAgentRuleTestModel() *csmThreatsAgentRuleModel {
@@ -192,42 +153,37 @@ func csmThreatsAgentRuleTestModel() *csmThreatsAgentRuleModel {
 				DisableContainerDisarmer:  types.BoolValue(true),
 				DisableExecutableDisarmer: types.BoolUnknown(),
 			}},
-			{NetworkFilter: &NetworkFilterActionModel{
-				Filter: types.StringValue("tcp port 4444"),
-				Policy: types.StringValue("drop"),
-				Scope:  types.StringValue("cgroup"),
-			}},
 		},
 	}
 }
 
-func TestCSMThreatsAgentRuleCreatePayloadSendsKillAndNetworkFilter(t *testing.T) {
+func TestCSMThreatsAgentRuleCreatePayloadSendsKill(t *testing.T) {
 	r := &csmThreatsAgentRuleResource{}
 	payload, err := r.buildCreateCSMThreatsAgentRulePayload(csmThreatsAgentRuleTestModel())
 	require.NoError(t, err)
 
 	actions, err := json.Marshal(payload.Data.Attributes.Actions)
 	require.NoError(t, err)
-	require.JSONEq(t, csmThreatsKillAndNetworkFilterActionsJSON, string(actions))
+	require.JSONEq(t, csmThreatsKillActionsJSON, string(actions))
 }
 
-func TestCSMThreatsAgentRuleUpdatePayloadSendsKillAndNetworkFilter(t *testing.T) {
+func TestCSMThreatsAgentRuleUpdatePayloadSendsKill(t *testing.T) {
 	r := &csmThreatsAgentRuleResource{}
 	payload, err := r.buildUpdateCSMThreatsAgentRulePayload(csmThreatsAgentRuleTestModel())
 	require.NoError(t, err)
 
 	actions, err := json.Marshal(payload.Data.Attributes.Actions)
 	require.NoError(t, err)
-	require.JSONEq(t, csmThreatsKillAndNetworkFilterActionsJSON, string(actions))
+	require.JSONEq(t, csmThreatsKillActionsJSON, string(actions))
 }
 
-func TestCSMThreatsAgentRulesDataSourceReadsKillAndNetworkFilter(t *testing.T) {
+func TestCSMThreatsAgentRulesDataSourceReadsKill(t *testing.T) {
 	ctx := context.Background()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, request *http.Request) {
 		assert.Equal(t, "/api/v2/remote_config/products/cws/agent_rules", request.URL.Path)
 		assert.Equal(t, "policy-1", request.URL.Query().Get("policy_id"))
 		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprintf(w, `{"data":[{"id":"rule-1","type":"agent_rule","attributes":{"name":"my_rule","description":"","enabled":true,"expression":"exec.file.name == \"nc\"","product_tags":[],"actions":%s}}]}`, csmThreatsKillAndNetworkFilterActionsJSON)
+		fmt.Fprintf(w, `{"data":[{"id":"rule-1","type":"agent_rule","attributes":{"name":"my_rule","description":"","enabled":true,"expression":"exec.file.name == \"nc\"","product_tags":[],"actions":%s}}]}`, csmThreatsKillActionsJSON)
 	}))
 	defer server.Close()
 
@@ -254,18 +210,13 @@ func TestCSMThreatsAgentRulesDataSourceReadsKillAndNetworkFilter(t *testing.T) {
 	require.False(t, response.State.Get(ctx, &state).HasError())
 	require.Len(t, state.AgentRules, 1)
 	actions := state.AgentRules[0].Actions
-	require.Len(t, actions, 2)
+	require.Len(t, actions, 1)
 	require.Equal(t, KillActionModel{
 		Signal:                    types.StringValue("SIGKILL"),
 		Scope:                     types.StringValue("process"),
 		DisableContainerDisarmer:  types.BoolValue(true),
 		DisableExecutableDisarmer: types.BoolValue(false),
 	}, *actions[0].Kill)
-	require.Equal(t, NetworkFilterActionModel{
-		Filter: types.StringValue("tcp port 4444"),
-		Policy: types.StringValue("drop"),
-		Scope:  types.StringValue("cgroup"),
-	}, *actions[1].NetworkFilter)
 }
 
 func TestCSMThreatsAgentRuleActionScopeValidators(t *testing.T) {
@@ -286,9 +237,6 @@ func TestCSMThreatsAgentRuleActionScopeValidators(t *testing.T) {
 		{block: "kill", scope: "process", valid: true},
 		{block: "kill", scope: "cgroup", valid: true},
 		{block: "kill", scope: "container", valid: false},
-		{block: "network_filter", scope: "process", valid: true},
-		{block: "network_filter", scope: "cgroup", valid: true},
-		{block: "network_filter", scope: "container", valid: false},
 	}
 
 	for _, tt := range tests {

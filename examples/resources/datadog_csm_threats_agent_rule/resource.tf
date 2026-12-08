@@ -26,11 +26,4 @@ resource "datadog_csm_threats_agent_rule" "my_agent_rule" {
       scope  = "process"
     }
   }
-  actions {
-    network_filter {
-      filter = "tcp port 4444"
-      policy = "drop"
-      scope  = "cgroup"
-    }
-  }
 }
