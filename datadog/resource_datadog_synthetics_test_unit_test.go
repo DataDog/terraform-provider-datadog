@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV1"
@@ -568,5 +569,122 @@ func TestSyntheticsUndefinedTargetValue(t *testing.T) {
 			require.NoError(t, err)
 			assert.Equal(t, operator == "isUndefined", diff.Empty(), "%s/%s", assertionType, operator)
 		}
+	}
+}
+
+func videoPlaybackStep(name string, params map[string]interface{}) map[string]interface{} {
+	params["element_user_locator"] = []interface{}{map[string]interface{}{
+		"value": []interface{}{map[string]interface{}{"type": "css", "value": "video"}},
+	}}
+	return map[string]interface{}{"name": name, "type": "assertVideoPlaying", "params": []interface{}{params}}
+}
+
+func browserTestConfig(steps ...interface{}) map[string]interface{} {
+	return map[string]interface{}{
+		"name": "Video", "type": "browser", "status": "paused", "message": "",
+		"locations": []interface{}{"aws:eu-central-1"}, "device_ids": []interface{}{"laptop_large"},
+		"request_definition": []interface{}{map[string]interface{}{"method": "GET", "url": "https://www.example.com"}},
+		"options_list":       []interface{}{map[string]interface{}{"tick_every": 3600}},
+		"browser_step":       steps,
+	}
+}
+
+func browserStepDiff(t *testing.T, state *terraform.InstanceState, raw map[string]interface{}) []string {
+	t.Helper()
+	diff, err := resourceDatadogSyntheticsTest().Diff(context.Background(), state, terraform.NewResourceConfigRaw(raw), nil)
+	require.NoError(t, err)
+	var changed []string
+	if diff != nil {
+		for key := range diff.Attributes {
+			if strings.HasPrefix(key, "browser_step.") {
+				changed = append(changed, key)
+			}
+		}
+	}
+	return changed
+}
+
+func TestSyntheticsVideoPlaybackStep_RoundTrip(t *testing.T) {
+	element := `"element":{"userLocator":{"failTestOnCannotLocate":false,"values":[{"type":"css","value":"video"}]}}`
+	cases := []struct {
+		name       string
+		params     map[string]interface{}
+		wantWire   string
+		wantKeep   int
+		wantFreeze float64
+	}{
+		{"plain", map[string]interface{}{}, `{` + element + `}`, 0, 0},
+		{"both settings", map[string]interface{}{"keep_playing_for": 10, "freeze_threshold": 1.5}, `{` + element + `,"keepPlayingFor":10,"freezeThreshold":1.5}`, 10, 1.5},
+		{"keep playing only", map[string]interface{}{"keep_playing_for": 60}, `{` + element + `,"keepPlayingFor":60}`, 60, 0},
+		{"zero keep playing", map[string]interface{}{"keep_playing_for": 0, "freeze_threshold": 60.0}, `{` + element + `,"freezeThreshold":60}`, 0, 60},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			raw := browserTestConfig(videoPlaybackStep("Video", tc.params))
+			resource := resourceDatadogSyntheticsTest()
+			provider := &schema.Provider{ResourcesMap: map[string]*schema.Resource{"datadog_synthetics_test": resource}}
+			require.False(t, provider.ValidateResource("datadog_synthetics_test", terraform.NewResourceConfigRaw(raw)).HasError())
+			data := schema.TestResourceDataRaw(t, resource.SchemaMap(), raw)
+			built, diags := buildDatadogSyntheticsBrowserTest(data)
+			require.False(t, diags.HasError(), diags)
+			wireParams, err := json.Marshal(built.GetSteps()[0].GetParams())
+			require.NoError(t, err)
+			require.JSONEq(t, tc.wantWire, string(wireParams))
+
+			encoded, err := json.Marshal(built)
+			require.NoError(t, err)
+			var decoded datadogV1.SyntheticsBrowserTest
+			require.NoError(t, json.Unmarshal(encoded, &decoded))
+			require.False(t, updateSyntheticsBrowserTestLocalState(data, &decoded).HasError())
+			assert.Equal(t, tc.wantKeep, data.Get("browser_step.0.params.0.keep_playing_for"))
+			assert.Equal(t, tc.wantFreeze, data.Get("browser_step.0.params.0.freeze_threshold"))
+
+			data.SetId("synthetics-test")
+			assert.Empty(t, browserStepDiff(t, data.State(), raw))
+
+			rebuilt, diags := buildDatadogSyntheticsBrowserTest(data)
+			require.False(t, diags.HasError(), diags)
+			rebuiltJSON, err := json.Marshal(rebuilt)
+			require.NoError(t, err)
+			require.JSONEq(t, string(encoded), string(rebuiltJSON))
+		})
+	}
+}
+
+func TestSyntheticsVideoPlaybackStep_ReadZeroKeepPlayingFor(t *testing.T) {
+	wire := `{"type":"browser","name":"Video","message":"","status":"paused","locations":["aws:eu-central-1"],
+		"config":{"request":{"method":"GET","url":"https://www.example.com"},"assertions":[]},
+		"options":{"tick_every":3600,"device_ids":["laptop_large"]},
+		"steps":[{"name":"Video","type":"assertVideoPlaying","params":{"element":{"userLocator":{"failTestOnCannotLocate":false,"values":[{"type":"css","value":"video"}]}},"keepPlayingFor":0}}]}`
+	var test datadogV1.SyntheticsBrowserTest
+	require.NoError(t, json.Unmarshal([]byte(wire), &test))
+	raw := browserTestConfig(videoPlaybackStep("Video", map[string]interface{}{}))
+	data := schema.TestResourceDataRaw(t, resourceDatadogSyntheticsTest().SchemaMap(), raw)
+	require.False(t, updateSyntheticsBrowserTestLocalState(data, &test).HasError())
+	assert.Equal(t, 0, data.Get("browser_step.0.params.0.keep_playing_for"))
+	data.SetId("synthetics-test")
+	assert.Empty(t, browserStepDiff(t, data.State(), raw))
+}
+
+func TestSyntheticsVideoPlaybackStep_Validation(t *testing.T) {
+	cases := []struct {
+		params  map[string]interface{}
+		wantErr bool
+	}{
+		{map[string]interface{}{"keep_playing_for": 0}, false},
+		{map[string]interface{}{"keep_playing_for": 60}, false},
+		{map[string]interface{}{"keep_playing_for": -1}, true},
+		{map[string]interface{}{"keep_playing_for": 61}, true},
+		{map[string]interface{}{"freeze_threshold": 0.5}, false},
+		{map[string]interface{}{"freeze_threshold": 60.0}, false},
+		{map[string]interface{}{"freeze_threshold": 0.0}, true},
+		{map[string]interface{}{"freeze_threshold": 0.4}, true},
+		{map[string]interface{}{"freeze_threshold": 60.1}, true},
+	}
+	provider := &schema.Provider{ResourcesMap: map[string]*schema.Resource{"datadog_synthetics_test": resourceDatadogSyntheticsTest()}}
+	for _, tc := range cases {
+		raw := browserTestConfig(videoPlaybackStep("Video", tc.params))
+		diags := provider.ValidateResource("datadog_synthetics_test", terraform.NewResourceConfigRaw(raw))
+		assert.Equal(t, tc.wantErr, diags.HasError(), "%v: %v", tc.params, diags)
 	}
 }
