@@ -162,12 +162,12 @@ func (r *datadogOidcIntakeMappingResource) Create(ctx context.Context, request r
 				claimMatchersElement.SetMode(datadogV2.OIDCCloudAuthClaimMatchMode(claimMatchersItem.Mode.ValueString()))
 			}
 
-			var valuesElements []string
-			response.Diagnostics.Append(claimMatchersItem.Values.ElementsAs(ctx, &valuesElements, false)...)
+			var claimMatchersItemNestedValuesElements []string
+			response.Diagnostics.Append(claimMatchersItem.Values.ElementsAs(ctx, &claimMatchersItemNestedValuesElements, false)...)
 			if response.Diagnostics.HasError() {
 				return
 			}
-			claimMatchersElement.SetValues(valuesElements)
+			claimMatchersElement.SetValues(claimMatchersItemNestedValuesElements)
 			claimMatchersElements = append(claimMatchersElements, *claimMatchersElement)
 		}
 		bodyAttributes.SetClaimMatchers(claimMatchersElements)
