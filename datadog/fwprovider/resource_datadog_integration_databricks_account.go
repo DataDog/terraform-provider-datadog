@@ -23,6 +23,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/fwutils"
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/utils"
+	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/validators"
 )
 
 var (
@@ -243,6 +244,9 @@ func (r *datadogIntegrationDatabricksAccountResource) Schema(_ context.Context, 
 							"connection_id": schema.StringAttribute{
 								Description: "Unique identifier of the Private Action Runner connection holding the credentials.",
 								Required:    true,
+								Validators: []validator.String{
+									validators.CanonicalUUIDValidator(),
+								},
 							},
 							"secret_path": schema.StringAttribute{
 								Description: "Path of the credential inside the secret backend configured on the runner.",
@@ -256,6 +260,9 @@ func (r *datadogIntegrationDatabricksAccountResource) Schema(_ context.Context, 
 							"user_uuid": schema.StringAttribute{
 								Description: "Unique identifier of the user the Private Action Runner connection belongs to.",
 								Required:    true,
+								Validators: []validator.String{
+									validators.CanonicalUUIDValidator(),
+								},
 							},
 						},
 						Optional: true,
