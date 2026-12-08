@@ -1174,6 +1174,44 @@ func TestCollectionResourceLifecycleAndConversions(t *testing.T) {
 		}
 	})
 
+	t.Run("read normalizes non-UTC date-time elements to canonical UTC", func(t *testing.T) {
+		plus2 := time.FixedZone("+02:00", 2*60*60)
+		stored = datadogV2.CollectionWidgetAttributes{
+			ListTime: &[]time.Time{t1.In(plus2), t2.In(plus2)},
+			SetTime:  &[]time.Time{t1.In(plus2)},
+			MapTime:  &map[string]time.Time{"k1": t1.In(plus2)},
+		}
+		m := nullResourceModel()
+		m.ID = types.StringValue(widgetID)
+		state := tfsdk.State{Schema: resSchema}
+		if diags := state.Set(ctx, &m); diags.HasError() {
+			t.Fatal(diags)
+		}
+		readResp := resource.ReadResponse{State: state}
+		r.Read(ctx, resource.ReadRequest{State: state}, &readResp)
+		if readResp.Diagnostics.HasError() {
+			t.Fatalf("Read errors: %v", readResp.Diagnostics)
+		}
+		var got resourceDatadogCollectionWidget_Model
+		if diags := readResp.State.Get(ctx, &got); diags.HasError() {
+			t.Fatal(diags)
+		}
+		var listTimes, setTimes []string
+		var mapTimes map[string]string
+		got.ListTime.ElementsAs(ctx, &listTimes, false)
+		got.SetTime.ElementsAs(ctx, &setTimes, false)
+		got.MapTime.ElementsAs(ctx, &mapTimes, false)
+		if !reflect.DeepEqual(listTimes, []string{"2025-01-02T03:04:05Z", "2025-06-07T08:09:10.123456Z"}) {
+			t.Fatalf("ListTime state = %v, want canonical UTC", listTimes)
+		}
+		if !reflect.DeepEqual(setTimes, []string{"2025-01-02T03:04:05Z"}) {
+			t.Fatalf("SetTime state = %v, want canonical UTC", setTimes)
+		}
+		if !reflect.DeepEqual(mapTimes, map[string]string{"k1": "2025-01-02T03:04:05Z"}) {
+			t.Fatalf("MapTime state = %v, want canonical UTC", mapTimes)
+		}
+	})
+
 	t.Run("read clears omitted collections to null", func(t *testing.T) {
 		stored = datadogV2.CollectionWidgetAttributes{}
 		m := nullResourceModel()

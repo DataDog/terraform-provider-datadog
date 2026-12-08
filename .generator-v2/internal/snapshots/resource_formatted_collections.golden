@@ -903,7 +903,7 @@ func (r *datadogWidgetResource) updateState(ctx context.Context, state *resource
 		var collectionDiags diag.Diagnostics
 		windowsElements := make(map[string]string, len(*windows))
 		for windowsElementKey, windowsElement := range *windows {
-			windowsValue := windowsElement.Format(time.RFC3339Nano)
+			windowsValue := windowsElement.UTC().Format(time.RFC3339Nano)
 			windowsElements[windowsElementKey] = windowsValue
 		}
 		state.Windows, collectionDiags = types.MapValueFrom(ctx, types.StringType, windowsElements)

@@ -185,7 +185,7 @@ Supported element formats, converted on the request and back into state:
 | `integer`, `int32` | `types.Int64Type` | `int32` | cast each element; configured values must fit in an `int32` |
 | `number`, unformatted or `double` | `types.Float64Type` | `float64` | none |
 | `number`, `float` | `types.Float64Type` | `float32` | cast; state reads back the shortest float32 decimal; configured values must round-trip through `float32` |
-| `string`, `date-time` | `types.StringType` | `time.Time` | RFC 3339 parse; state formats with `time.RFC3339Nano`; configured values must already be in that canonical UTC form |
+| `string`, `date-time` | `types.StringType` | `time.Time` | RFC 3339 parse; state converts to UTC and formats with `time.RFC3339Nano`; configured values must already be in that canonical UTC form |
 | `string`, `uuid` | `types.StringType` | `uuid.UUID` | `uuid.Parse`; state writes the canonical lower-case form; configured values must already be canonical |
 | `string`, any other format the SDK keeps as a Go string (`email`, `uri`, ...) | `types.StringType` | `string` | none |
 | named string enum | `types.StringType` | the SDK enum | `New<Enum>FromValue` on the request; `string(...)` in state |

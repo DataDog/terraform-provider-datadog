@@ -126,7 +126,7 @@ func elementConversionFor(a *model.Attribute, enumType string) (c elementConvers
 			if format != "date-time" {
 				return elementConversion{}, unsupportedElementFormat(format, "string")
 			}
-			c.SDK, c.ParseSDK, c.ToState, c.UsesTime = "time.Time", "time.Parse(time.RFC3339, %s)", "%s.Format(time.RFC3339Nano)", true
+			c.SDK, c.ParseSDK, c.ToState, c.UsesTime = "time.Time", "time.Parse(time.RFC3339, %s)", "%s.UTC().Format(time.RFC3339Nano)", true
 		case "uuid.UUID":
 			c.SDK, c.ParseSDK, c.ToState, c.UsesUUID = "uuid.UUID", "uuid.Parse(%s)", "%s.String()", true
 		default:
