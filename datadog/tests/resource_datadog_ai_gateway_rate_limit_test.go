@@ -10,6 +10,7 @@ import (
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/google/uuid"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/fwprovider"
@@ -66,6 +67,81 @@ func TestAccAiGatewayRateLimit(t *testing.T) {
 			},
 		},
 	})
+}
+
+// TestAccAiGatewayRateLimitSelector checks that a template rate limit's selector, which the API sorts and
+// canonicalizes, reads back without a diff, since any difference would replace the rate limit, and that changing a
+// template's mode and limits updates it in place.
+func TestAccAiGatewayRateLimitSelector(t *testing.T) {
+	t.Parallel()
+	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+	name := uniqueEntityName(ctx, t)
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy:             testAccCheckDatadogAiGatewayRateLimitDestroy(providers.frameworkProvider),
+		Steps: []resource.TestStep{
+			{
+				// A template's scope is its selector, so it can't also have tags.
+				Config:      strings.Replace(testAccAiGatewayRateLimitSelectorConfig(name, "ALERT", 500), "selector = [", "tags = { provider = \"openai\" }\n  selector = [", 1),
+				PlanOnly:    true,
+				ExpectError: regexp.MustCompile(`cannot be specified when`),
+			},
+			{
+				Config: testAccAiGatewayRateLimitSelectorConfig(name, "ALERT", 500),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogAiGatewayRateLimitExists(providers.frameworkProvider),
+					resource.TestCheckResourceAttr(aiGatewayRateLimitResourceName, "mode", "ALERT"),
+					resource.TestCheckResourceAttr(aiGatewayRateLimitResourceName, "requests_per_minute", "500"),
+					resource.TestCheckResourceAttr(aiGatewayRateLimitResourceName, "selector.#", "2"),
+					resource.TestCheckTypeSetElemNestedAttrs(aiGatewayRateLimitResourceName, "selector.*", map[string]string{
+						"dim":       "user_id",
+						"per_value": "true",
+					}),
+					resource.TestCheckTypeSetElemNestedAttrs(aiGatewayRateLimitResourceName, "selector.*", map[string]string{
+						"dim":       "tag:ml_app",
+						"per_value": "false",
+						"values.#":  "1",
+					}),
+					resource.TestCheckNoResourceAttr(aiGatewayRateLimitResourceName, "tags.%"),
+				),
+			},
+			{
+				// The API rejects any scope field in an update of a template, so this fails unless the provider
+				// leaves them out.
+				Config: testAccAiGatewayRateLimitSelectorConfig(name, "ENFORCE", 600),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(aiGatewayRateLimitResourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(aiGatewayRateLimitResourceName, "mode", "ENFORCE"),
+					resource.TestCheckResourceAttr(aiGatewayRateLimitResourceName, "requests_per_minute", "600"),
+					resource.TestCheckResourceAttr(aiGatewayRateLimitResourceName, "selector.#", "2"),
+				),
+			},
+			{
+				ResourceName:      aiGatewayRateLimitResourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func testAccAiGatewayRateLimitSelectorConfig(name, mode string, requestsPerMinute int) string {
+	return fmt.Sprintf(`
+resource "datadog_ai_gateway_rate_limit" "foo" {
+  name                = "%s"
+  mode                = "%s"
+  requests_per_minute = %d
+  selector = [
+    { dim = "user_id", per_value = true },
+    { dim = "tag:ml_app", values = ["%s"] },
+  ]
+}`, name, mode, requestsPerMinute, name)
 }
 
 func testAccAiGatewayRateLimitConfig(name string) string {
