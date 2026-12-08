@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
 	"testing"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
@@ -167,9 +166,6 @@ func TestAccCSMThreatsAgentRule_CreateAndUpdate(t *testing.T) {
 
 // Create an agent rule with a kill action, then update the action
 func TestAccCSMThreatsAgentRule_Kill(t *testing.T) {
-	if _, err := os.Stat(fmt.Sprintf("cassettes/%s.yaml", t.Name())); isReplaying() && os.IsNotExist(err) {
-		t.Skip("no cassette yet: record it with RECORD=true")
-	}
 	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
 
 	agentRuleName := uniqueAgentRuleName(ctx)
@@ -179,7 +175,7 @@ func TestAccCSMThreatsAgentRule_Kill(t *testing.T) {
 	policyConfig := fmt.Sprintf(`
 	resource "datadog_csm_threats_policy" "policy_for_test" {
 		name              = "%s"
-		enabled           = true
+		enabled           = false
 		description       = "im a policy"
 		tags              = ["host_name:test_host"]
 	}
