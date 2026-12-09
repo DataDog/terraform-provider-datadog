@@ -112,6 +112,11 @@ var _ = Describe("BuildResourceView", func() {
 				IDExpr:         "state.ID.ValueString()",
 				AttributesType: "IncidentTypeUpdateAttributes",
 			},
+			NormalizeUnknowns: []UnknownNormalizationView{
+				{Kind: "value", Expr: "state.Description", NullExpr: "types.StringNull()"},
+				{Kind: "value", Expr: "state.LastSeen", NullExpr: "types.StringNull()"},
+				{Kind: "value", Expr: "state.ResolutionPlaybook", NullExpr: "types.StringNull()"},
+			},
 		}))
 		Expect(view.Delete).To(Equal(CRUDCallView{
 			Method:    "DeleteIncidentType",

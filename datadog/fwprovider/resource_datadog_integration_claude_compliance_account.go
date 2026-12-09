@@ -369,6 +369,31 @@ func (r *datadogIntegrationClaudeComplianceAccountResource) Update(ctx context.C
 		return
 	}
 
+	if state.Authentication != nil {
+		if state.Authentication.ClaudeComplianceIntegrationAccountBearerTokenAuth != nil {
+			if state.Authentication.ClaudeComplianceIntegrationAccountBearerTokenAuth.AuthType.IsUnknown() {
+				state.Authentication.ClaudeComplianceIntegrationAccountBearerTokenAuth.AuthType = types.StringNull()
+			}
+		}
+	}
+	if state.Dataflows != nil {
+		if state.Dataflows.AnthropicComplianceLogs != nil {
+			if state.Dataflows.AnthropicComplianceLogs.Enabled.IsUnknown() {
+				state.Dataflows.AnthropicComplianceLogs.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.AnthropicComplianceLogs.Status != nil {
+				if state.Dataflows.AnthropicComplianceLogs.Status.Health.IsUnknown() {
+					state.Dataflows.AnthropicComplianceLogs.Status.Health = types.StringNull()
+				}
+				if state.Dataflows.AnthropicComplianceLogs.Status.Message.IsUnknown() {
+					state.Dataflows.AnthropicComplianceLogs.Status.Message = types.StringNull()
+				}
+				if state.Dataflows.AnthropicComplianceLogs.Status.UpdatedAt.IsUnknown() {
+					state.Dataflows.AnthropicComplianceLogs.Status.UpdatedAt = types.StringNull()
+				}
+			}
+		}
+	}
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
 
