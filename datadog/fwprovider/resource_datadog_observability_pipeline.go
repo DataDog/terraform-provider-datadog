@@ -3158,11 +3158,7 @@ func expandPipeline(ctx context.Context, state *observabilityPipelineModel) (*da
 	config := datadogV2.NewObservabilityPipelineConfigWithDefaults()
 
 	if len(state.Config) > 0 && !state.Config[0].UIMetadata.IsNull() && !state.Config[0].UIMetadata.IsUnknown() {
-		// Preserve the opaque field through the API client's additional properties
-		// until its generated model includes a typed ui_metadata accessor.
-		config.AdditionalProperties = map[string]interface{}{
-			"ui_metadata": state.Config[0].UIMetadata.ValueString(),
-		}
+		config.SetUiMetadata(state.Config[0].UIMetadata.ValueString())
 	}
 
 	// Always set pipeline_type, defaulting to "logs" if not specified
@@ -3379,8 +3375,8 @@ func flattenPipeline(ctx context.Context, state *observabilityPipelineModel, res
 
 	cfg := attrs.GetConfig()
 	outCfg := configModel{UIMetadata: types.StringNull()}
-	if metadata, ok := cfg.AdditionalProperties["ui_metadata"].(string); ok {
-		outCfg.UIMetadata = types.StringValue(metadata)
+	if metadata, ok := cfg.GetUiMetadataOk(); ok {
+		outCfg.UIMetadata = types.StringValue(*metadata)
 	}
 
 	if pt, ok := cfg.GetPipelineTypeOk(); ok {
