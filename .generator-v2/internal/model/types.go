@@ -460,6 +460,11 @@ type Schema struct {
 	// it is empty whenever the declaration is unusable (see SchemaDefault).
 	Default  SchemaDefault
 	ReadOnly bool
+	// Nullable records OpenAPI `nullable: true` (or a `null` type member). The
+	// go-sdk models a nullable property with a datadog.Nullable<T> wrapper
+	// rather than a bare value even when it is required, so its Ok getter can
+	// report absence. A union carries its own flag on OneOfSpec.Nullable.
+	Nullable bool
 	// WriteOnlySecret retains the OpenAPI writeOnly marker independently from
 	// Terraform display sensitivity. On a normalized schema it is the raw
 	// OpenAPI annotation; on a merged resource schema it is selected only from
@@ -660,6 +665,14 @@ type Attribute struct {
 	// IsEnum marks a string whose SDK getter returns a named enum type rather
 	// than a bare string, so the state mapper must cast it back with string(...).
 	IsEnum bool
+	// SDKBareValue is set on a response-tree node the go-sdk models as a bare
+	// value: the property is in its object's required list and not nullable,
+	// so the SDK field is neither a pointer nor a datadog.Nullable wrapper and
+	// Get<Field>() always reflects the API. Every other response field is a
+	// pointer or Nullable, whose plain getter turns an omitted value into the
+	// Go zero value; state mapping must read it through Get<Field>Ok() so an
+	// absent field stays null. False (guarded) for request and resource trees.
+	SDKBareValue bool
 
 	Required  bool
 	Optional  bool

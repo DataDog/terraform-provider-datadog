@@ -650,6 +650,7 @@ func (n *schemaNormalizer) normalizeSchema(s *base.Schema, depth int, ctx schema
 		Enum:            enumValues(s),
 		HasDefault:      s.Default != nil,
 		ReadOnly:        schemaReadOnly(s),
+		Nullable:        schemaAllowsNull(s),
 		WriteOnlySecret: schemaWriteOnly(s),
 		Sensitive:       schemaSensitive(s),
 		Description:     s.Description,
@@ -1082,6 +1083,7 @@ type allOfAnnotations struct {
 	branchDescription string
 	sensitive         bool
 	readOnly          bool
+	nullable          bool
 	writeOnlySecret   bool
 	// defaults are the raw `default` nodes contributed by the outer schema and
 	// by absorbed branches, in declaration order. They stay raw because an
@@ -1095,6 +1097,7 @@ func (n *schemaNormalizer) outerAnnotations(s *base.Schema) allOfAnnotations {
 		outerDescription: s.Description,
 		sensitive:        schemaSensitive(s),
 		readOnly:         schemaReadOnly(s),
+		nullable:         schemaAllowsNull(s),
 		writeOnlySecret:  schemaWriteOnly(s),
 	}
 	if s.Default != nil {
@@ -1114,6 +1117,7 @@ func (a *allOfAnnotations) absorb(branch *model.Schema, rawDefault *yaml.Node) {
 	}
 	a.sensitive = a.sensitive || branch.Sensitive
 	a.readOnly = a.readOnly || branch.ReadOnly
+	a.nullable = a.nullable || branch.Nullable
 	a.writeOnlySecret = a.writeOnlySecret || branch.WriteOnlySecret
 	if rawDefault != nil {
 		a.defaults = append(a.defaults, rawDefault)
@@ -1124,6 +1128,7 @@ func (a *allOfAnnotations) absorb(branch *model.Schema, rawDefault *yaml.Node) {
 func (a allOfAnnotations) applyTo(out *model.Schema) {
 	out.Sensitive = out.Sensitive || a.sensitive
 	out.ReadOnly = out.ReadOnly || a.readOnly
+	out.Nullable = out.Nullable || a.nullable
 	out.WriteOnlySecret = out.WriteOnlySecret || a.writeOnlySecret
 	// Each contributed default is decoded against the carrier's now-final type
 	// and folded into whatever the carrier already has; any contribution at all
