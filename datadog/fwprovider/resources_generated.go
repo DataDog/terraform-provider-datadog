@@ -11,8 +11,18 @@ import "github.com/hashicorp/terraform-plugin-framework/resource"
 // Resources.
 var generatedResources = []func() resource.Resource{
 	NewDatadogDerivedMetricResource,
+	NewDatadogIntegrationAnthropicUsageAndCostsAccountResource,
+	NewDatadogIntegrationChatgptEnterpriseAccountResource,
+	NewDatadogIntegrationClaudeComplianceAccountResource,
+	NewDatadogIntegrationCoreweaveCloudAccountResource,
 	NewDatadogIntegrationDatabricksAccountResource,
 	NewDatadogIntegrationElasticCloudAccountResource,
+	NewDatadogIntegrationGithubCostsAccountResource,
+	NewDatadogIntegrationNebiusCloudAccountResource,
+	NewDatadogIntegrationOpenaiCodexAccountResource,
 	NewDatadogIntegrationSnowflakeAccountResource,
 	NewDatadogIntegrationTwilioAccountResource,
+	NewDatadogOidcIdentityMappingResource,
+	NewDatadogOidcIntakeMappingResource,
+	NewDatadogOidcProviderResource,
 }

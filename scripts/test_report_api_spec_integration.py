@@ -12,7 +12,15 @@ SCRIPT = Path(__file__).with_name("report_api_spec_integration.sh")
 
 
 class ReportIntegrationTests(unittest.TestCase):
-    def run_report(self, conclusion="success", branch="datadog-api-spec/generated/421", fail_lookup=False):
+    def run_report(
+        self,
+        conclusion="success",
+        branch="datadog-api-spec/generated/421",
+        fail_lookup=False,
+        status_context=None,
+        status_conclusion=None,
+        workflow="PR Integration Tests",
+    ):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             calls = root / "calls.jsonl"
@@ -33,13 +41,20 @@ class ReportIntegrationTests(unittest.TestCase):
                 "CALLS": str(calls),
                 "FAIL_LOOKUP": "1" if fail_lookup else "0",
                 "HEAD_BRANCH": branch,
-                "INTEGRATION_CONCLUSION": conclusion,
                 "GH_TOKEN": "test-token",
                 "GITHUB_REPOSITORY": "DataDog/terraform-provider-datadog",
-                "GITHUB_WORKFLOW": "PR Integration Tests",
+                "GITHUB_WORKFLOW": workflow,
                 "GITHUB_SERVER_URL": "https://github.com",
                 "GITHUB_RUN_ID": "123",
             }
+            for var in ("INTEGRATION_CONCLUSION", "STATUS_CONCLUSION", "STATUS_CONTEXT"):
+                env.pop(var, None)
+            if conclusion is not None:
+                env["INTEGRATION_CONCLUSION"] = conclusion
+            if status_conclusion is not None:
+                env["STATUS_CONCLUSION"] = status_conclusion
+            if status_context is not None:
+                env["STATUS_CONTEXT"] = status_context
             result = subprocess.run(["bash", str(SCRIPT)], env=env, capture_output=True, text=True)
             requests = [json.loads(line) for line in calls.read_text().splitlines()] if calls.exists() else []
             return result, requests
@@ -57,6 +72,30 @@ class ReportIntegrationTests(unittest.TestCase):
                      "-f", "description=PR Integration Tests",
                      "-f", "target_url=https://github.com/DataDog/terraform-provider-datadog/actions/runs/123"],
                 ])
+
+    def test_custom_status_context_and_conclusion(self):
+        for conclusion, state in [("pending", "pending"), ("success", "success"), ("failure", "failure"), ("cancelled", "pending")]:
+            with self.subTest(conclusion=conclusion):
+                result, calls = self.run_report(
+                    conclusion=None,
+                    status_context="master/unit",
+                    status_conclusion=conclusion,
+                    workflow="Run Tests",
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(calls, [
+                    ["api", "repos/ddoghq/datadog-api-spec/pulls/421", "--jq", ".head.sha"],
+                    ["api", "--method", "POST", "repos/ddoghq/datadog-api-spec/statuses/spec-head-sha",
+                     "-f", f"state={state}",
+                     "-f", "context=terraform-provider-datadog/master/unit",
+                     "-f", "description=Run Tests",
+                     "-f", "target_url=https://github.com/DataDog/terraform-provider-datadog/actions/runs/123"],
+                ])
+
+    def test_missing_conclusion_does_not_write(self):
+        result, calls = self.run_report(conclusion=None, status_conclusion=None)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(calls, [])
 
     def test_unrelated_and_malformed_branches_do_not_write(self):
         for branch in ["feature", "datadog-api-spec/test/421", "datadog-api-spec/generated/nope", "datadog-api-spec/generated/421/extra"]:

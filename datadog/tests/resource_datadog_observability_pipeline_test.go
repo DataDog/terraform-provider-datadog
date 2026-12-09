@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -21,7 +22,7 @@ func TestAccDatadogObservabilityPipelineImport(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: accProviders,
-		CheckDestroy:             testAccCheckDatadogRumMetricDestroy(providers.frameworkProvider),
+		CheckDestroy:             testAccCheckDatadogPipelinesDestroy(providers.frameworkProvider),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccObservabilityPipelineBasicConfig(),
@@ -1065,6 +1066,132 @@ resource "datadog_observability_pipeline" "parse_grok" {
 					resource.TestCheckResourceAttr(resourceName, "config.0.processor_group.0.processor.0.parse_grok.0.rule.0.source", "message"),
 					resource.TestCheckResourceAttr(resourceName, "config.0.processor_group.0.processor.0.parse_grok.0.rule.0.match_rule.0.name", "match_user"),
 					resource.TestCheckResourceAttr(resourceName, "config.0.processor_group.0.processor.0.parse_grok.0.rule.0.match_rule.0.rule", "%{word:user.name}"),
+				),
+			},
+		},
+	})
+}
+
+func TestAccDatadogObservabilityPipeline_parseGrokProcessorIncludeRuleName(t *testing.T) {
+	_, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+
+	resourceName := "datadog_observability_pipeline.parse_grok_include_rule_name"
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy:             testAccCheckDatadogPipelinesDestroy(providers.frameworkProvider),
+		Steps: []resource.TestStep{
+			{
+				Config: `
+resource "datadog_observability_pipeline" "parse_grok_include_rule_name" {
+  name = "parse-grok-include-rule-name-test"
+
+  config {
+    source {
+      id = "source-1"
+      datadog_agent {}
+    }
+
+    processor_group {
+      id      = "parse-grok-group-1"
+      enabled = true
+      include = "*"
+      inputs  = ["source-1"]
+
+      processor {
+        id      = "parse-grok-1"
+        enabled = true
+        include = "*"
+
+        parse_grok {
+          field = "content"
+
+          include_rule {
+            include = "service:payments"
+            name    = "payments"
+
+            match_rule {
+              name = "match_user"
+              rule = "%%{word:user.name}"
+            }
+          }
+
+          include_rule {
+            include = "service:checkout"
+            name    = "checkout"
+
+            match_rule {
+              name = "match_action"
+              rule = "%%{word:action}"
+            }
+          }
+        }
+      }
+    }
+
+    destination {
+      id     = "destination-1"
+      inputs = ["parse-grok-group-1"]
+      datadog_logs {}
+    }
+  }
+}`,
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogPipelinesExists(providers.frameworkProvider),
+					resource.TestCheckResourceAttr(resourceName, "config.0.processor_group.0.processor.0.parse_grok.0.include_rule.0.include", "service:payments"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.processor_group.0.processor.0.parse_grok.0.include_rule.0.name", "payments"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.processor_group.0.processor.0.parse_grok.0.include_rule.1.include", "service:checkout"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.processor_group.0.processor.0.parse_grok.0.include_rule.1.name", "checkout"),
+				),
+			},
+			{
+				Config: `
+resource "datadog_observability_pipeline" "parse_grok_include_rule_name" {
+  name = "parse-grok-include-rule-name-test"
+
+  config {
+    source {
+      id = "source-1"
+      datadog_agent {}
+    }
+
+    processor_group {
+      id      = "parse-grok-group-1"
+      enabled = true
+      include = "*"
+      inputs  = ["source-1"]
+
+      processor {
+        id      = "parse-grok-1"
+        enabled = true
+        include = "*"
+
+        parse_grok {
+          field = "content"
+
+          include_rule {
+            include = "service:payments"
+
+            match_rule {
+              name = "match_user"
+              rule = "%%{word:user.name}"
+            }
+          }
+        }
+      }
+    }
+
+    destination {
+      id     = "destination-1"
+      inputs = ["parse-grok-group-1"]
+      datadog_logs {}
+    }
+  }
+}`,
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogPipelinesExists(providers.frameworkProvider),
+					resource.TestCheckResourceAttr(resourceName, "config.0.processor_group.0.processor.0.parse_grok.0.include_rule.0.include", "service:payments"),
+					resource.TestCheckNoResourceAttr(resourceName, "config.0.processor_group.0.processor.0.parse_grok.0.include_rule.0.name"),
 				),
 			},
 		},
@@ -5682,6 +5809,7 @@ resource "datadog_observability_pipeline" "custom_processor" {
             name          = "Parse JSON from message"
             enabled       = true
             source        = ". = parse_json!(string!(.message))"
+            sample        = "{\"message\":\"hello\"}"
             drop_on_error = false
           }
 
@@ -5718,6 +5846,7 @@ resource "datadog_observability_pipeline" "custom_processor" {
 					resource.TestCheckResourceAttr(resourceName, "config.0.processor_group.0.processor.0.custom_processor.0.remap.0.name", "Parse JSON from message"),
 					resource.TestCheckResourceAttr(resourceName, "config.0.processor_group.0.processor.0.custom_processor.0.remap.0.enabled", "true"),
 					resource.TestCheckResourceAttr(resourceName, "config.0.processor_group.0.processor.0.custom_processor.0.remap.0.source", ". = parse_json!(string!(.message))"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.processor_group.0.processor.0.custom_processor.0.remap.0.sample", `{"message":"hello"}`),
 					resource.TestCheckResourceAttr(resourceName, "config.0.processor_group.0.processor.0.custom_processor.0.remap.0.drop_on_error", "false"),
 					resource.TestCheckResourceAttr(resourceName, "config.0.processor_group.0.processor.0.custom_processor.0.remap.1.include", "env:prod"),
 					resource.TestCheckResourceAttr(resourceName, "config.0.processor_group.0.processor.0.custom_processor.0.remap.1.name", "Add timestamp"),
@@ -7527,6 +7656,7 @@ func TestAccDatadogObservabilityPipeline_datadogLogsDestination(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "config.0.destination.0.datadog_logs.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "config.0.destination.0.datadog_logs.0.routes.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "config.0.destination.0.datadog_logs.0.routes.0.route_id", "route-us1"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.destination.0.datadog_logs.0.routes.0.name", "Production logs"),
 					resource.TestCheckResourceAttr(resourceName, "config.0.destination.0.datadog_logs.0.routes.0.include", "service:api"),
 					resource.TestCheckResourceAttr(resourceName, "config.0.destination.0.datadog_logs.0.routes.0.site", "us1"),
 					resource.TestCheckResourceAttr(resourceName, "config.0.destination.0.datadog_logs.0.routes.0.api_key_key", "API_KEY_IDENT"),
@@ -7610,6 +7740,7 @@ resource "datadog_observability_pipeline" "datadog_logs_routes_test" {
       datadog_logs {
         routes {
           route_id   = "route-us1"
+          name       = "Production logs"
           include    = "service:api"
           site       = "us1"
           api_key_key = "API_KEY_IDENT"
@@ -10426,4 +10557,206 @@ resource "datadog_observability_pipeline" "traces_otel" {
 			},
 		},
 	})
+}
+
+func TestAccDatadogObservabilityPipeline_crowdstrikeFdrSource(t *testing.T) {
+	_, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+
+	resourceName := "datadog_observability_pipeline.crowdstrike_fdr_source"
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy:             testAccCheckDatadogPipelinesDestroy(providers.frameworkProvider),
+		Steps: []resource.TestStep{
+			{
+				Config: `
+resource "datadog_observability_pipeline" "crowdstrike_fdr_source" {
+  name = "crowdstrike-fdr-source-pipeline"
+
+  config {
+    source {
+      id = "crowdstrike-fdr-source-1"
+
+      crowdstrike_fdr {
+        region                  = "us-west-1"
+        url_key                 = "CROWDSTRIKE_FDR_SQS_URL"
+        access_key_id_key       = "CROWDSTRIKE_FDR_AWS_ACCESS_KEY_ID"
+        secret_access_key_key   = "CROWDSTRIKE_FDR_AWS_SECRET_ACCESS_KEY"
+        visibility_timeout_secs = 900
+        client_concurrency      = 4
+        max_number_of_messages  = 5
+
+        tls {
+          crt_file     = "/etc/ssl/certs/fdr.crt"
+          ca_file      = "/etc/ssl/certs/fdr.ca"
+          key_file     = "/etc/ssl/private/fdr.key"
+          key_pass_key = "CROWDSTRIKE_FDR_KEY_PASS"
+        }
+      }
+    }
+
+    destination {
+      id     = "destination-1"
+      inputs = ["crowdstrike-fdr-source-1"]
+
+      datadog_logs {
+      }
+    }
+  }
+}
+`,
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogPipelinesExists(providers.frameworkProvider),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.id", "crowdstrike-fdr-source-1"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.crowdstrike_fdr.0.region", "us-west-1"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.crowdstrike_fdr.0.url_key", "CROWDSTRIKE_FDR_SQS_URL"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.crowdstrike_fdr.0.access_key_id_key", "CROWDSTRIKE_FDR_AWS_ACCESS_KEY_ID"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.crowdstrike_fdr.0.secret_access_key_key", "CROWDSTRIKE_FDR_AWS_SECRET_ACCESS_KEY"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.crowdstrike_fdr.0.visibility_timeout_secs", "900"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.crowdstrike_fdr.0.client_concurrency", "4"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.crowdstrike_fdr.0.max_number_of_messages", "5"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.crowdstrike_fdr.0.tls.0.crt_file", "/etc/ssl/certs/fdr.crt"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.crowdstrike_fdr.0.tls.0.ca_file", "/etc/ssl/certs/fdr.ca"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.crowdstrike_fdr.0.tls.0.key_file", "/etc/ssl/private/fdr.key"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.crowdstrike_fdr.0.tls.0.key_pass_key", "CROWDSTRIKE_FDR_KEY_PASS"),
+				),
+			},
+			{
+				Config: `
+resource "datadog_observability_pipeline" "crowdstrike_fdr_source" {
+  name = "crowdstrike-fdr-source-pipeline"
+
+  config {
+    source {
+      id = "crowdstrike-fdr-source-1"
+
+      crowdstrike_fdr {
+        region = "us-west-1"
+      }
+    }
+
+    destination {
+      id     = "destination-1"
+      inputs = ["crowdstrike-fdr-source-1"]
+
+      datadog_logs {
+      }
+    }
+  }
+}
+`,
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogPipelinesExists(providers.frameworkProvider),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.crowdstrike_fdr.0.region", "us-west-1"),
+					resource.TestCheckNoResourceAttr(resourceName, "config.0.source.0.crowdstrike_fdr.0.url_key"),
+					resource.TestCheckNoResourceAttr(resourceName, "config.0.source.0.crowdstrike_fdr.0.access_key_id_key"),
+					resource.TestCheckNoResourceAttr(resourceName, "config.0.source.0.crowdstrike_fdr.0.secret_access_key_key"),
+					resource.TestCheckNoResourceAttr(resourceName, "config.0.source.0.crowdstrike_fdr.0.visibility_timeout_secs"),
+					resource.TestCheckNoResourceAttr(resourceName, "config.0.source.0.crowdstrike_fdr.0.client_concurrency"),
+					resource.TestCheckNoResourceAttr(resourceName, "config.0.source.0.crowdstrike_fdr.0.max_number_of_messages"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.crowdstrike_fdr.0.tls.#", "0"),
+				),
+			},
+		},
+	})
+}
+
+func TestAccDatadogObservabilityPipeline_anomalyDetection(t *testing.T) {
+	_, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+
+	resourceName := "datadog_observability_pipeline.anomaly_detection"
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy:             testAccCheckDatadogPipelinesDestroy(providers.frameworkProvider),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccObservabilityPipelineAnomalyDetectionConfig(true),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogPipelinesExists(providers.frameworkProvider),
+					resource.TestCheckResourceAttr(resourceName, "name", "anomaly detection pipeline"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.anomaly_detection.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.anomaly_detection.0.enabled", "true"),
+				),
+			},
+			{
+				Config: testAccObservabilityPipelineAnomalyDetectionConfig(false),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogPipelinesExists(providers.frameworkProvider),
+					resource.TestCheckResourceAttr(resourceName, "config.0.anomaly_detection.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.anomaly_detection.0.enabled", "false"),
+				),
+			},
+		},
+	})
+}
+
+func testAccObservabilityPipelineAnomalyDetectionConfig(enabled bool) string {
+	return fmt.Sprintf(`
+resource "datadog_observability_pipeline" "anomaly_detection" {
+  name = "anomaly detection pipeline"
+
+  config {
+    anomaly_detection {
+      enabled = %t
+    }
+
+    source {
+      id = "source-1"
+
+      datadog_agent {
+      }
+    }
+
+    destination {
+      id     = "destination-1"
+      inputs = ["source-1"]
+
+      datadog_logs {
+      }
+    }
+  }
+}`, enabled)
+}
+
+func TestAccDatadogObservabilityPipelineUIMetadata(t *testing.T) {
+	_, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+	resourceName := "datadog_observability_pipeline.basic"
+	metadata := "eyJzaGFyZWRQcm9jZXNzb3JHcm91cElkIjoicGFyc2VyLWdyb3VwLTEifQ=="
+	emptyObject := "e30="
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy:             testAccCheckDatadogPipelinesDestroy(providers.frameworkProvider),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccObservabilityPipelineUIMetadataConfig("UI metadata pipeline", &metadata),
+				Check:  resource.TestCheckResourceAttr(resourceName, "config.0.ui_metadata", metadata),
+			},
+			{
+				Config: testAccObservabilityPipelineUIMetadataConfig("renamed UI metadata pipeline", nil),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "name", "renamed UI metadata pipeline"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.ui_metadata", metadata),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccObservabilityPipelineUIMetadataConfig("renamed UI metadata pipeline", &emptyObject),
+				Check:  resource.TestCheckResourceAttr(resourceName, "config.0.ui_metadata", emptyObject),
+			},
+		},
+	})
+}
+
+func testAccObservabilityPipelineUIMetadataConfig(name string, metadata *string) string {
+	config := strings.Replace(testAccObservabilityPipelineBasicConfig(), `name = "test pipeline"`, fmt.Sprintf("name = %q", name), 1)
+	if metadata != nil {
+		config = strings.Replace(config, "config {", fmt.Sprintf("config {\n    ui_metadata = %q", *metadata), 1)
+	}
+	return config
 }

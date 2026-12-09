@@ -47,12 +47,17 @@ type observabilityPipelineModel struct {
 }
 
 type configModel struct {
-	UIMetadata            types.String           `tfsdk:"ui_metadata"`
-	PipelineType          types.String           `tfsdk:"pipeline_type"`
-	UseLegacySearchSyntax types.Bool             `tfsdk:"use_legacy_search_syntax"`
-	Sources               []*sourceModel         `tfsdk:"source"`
-	ProcessorGroups       []*processorGroupModel `tfsdk:"processor_group"`
-	Destinations          []*destinationModel    `tfsdk:"destination"`
+	UIMetadata            types.String            `tfsdk:"ui_metadata"`
+	PipelineType          types.String            `tfsdk:"pipeline_type"`
+	UseLegacySearchSyntax types.Bool              `tfsdk:"use_legacy_search_syntax"`
+	AnomalyDetection      []anomalyDetectionModel `tfsdk:"anomaly_detection"`
+	Sources               []*sourceModel          `tfsdk:"source"`
+	ProcessorGroups       []*processorGroupModel  `tfsdk:"processor_group"`
+	Destinations          []*destinationModel     `tfsdk:"destination"`
+}
+
+type anomalyDetectionModel struct {
+	Enabled types.Bool `tfsdk:"enabled"`
 }
 
 type destinationModel struct {
@@ -134,6 +139,7 @@ type sourceModel struct {
 	OpentelemetrySource         []*observability_pipeline.OpentelemetrySourceModel         `tfsdk:"opentelemetry"`
 	WebsocketSource             []*observability_pipeline.WebsocketSourceModel             `tfsdk:"websocket"`
 	PrometheusRemoteWriteSource []*observability_pipeline.PrometheusRemoteWriteSourceModel `tfsdk:"prometheus_remote_write"`
+	CrowdStrikeFdrSource        []*observability_pipeline.CrowdStrikeFdrSourceModel        `tfsdk:"crowdstrike_fdr"`
 }
 
 type logstashSourceModel struct {
@@ -481,6 +487,7 @@ type datadogLogsDestinationModel struct {
 
 type datadogLogsDestinationRouteModel struct {
 	RouteId   types.String                                `tfsdk:"route_id"`
+	Name      types.String                                `tfsdk:"name"`
 	Include   types.String                                `tfsdk:"include"`
 	Site      types.String                                `tfsdk:"site"`
 	ApiKeyKey types.String                                `tfsdk:"api_key_key"`
@@ -834,7 +841,7 @@ func (r *observabilityPipelineResource) Schema(_ context.Context, _ resource.Sch
 						"ui_metadata": schema.StringAttribute{
 							Optional:      true,
 							Computed:      true,
-							Description:   "Base64-encoded metadata used for UI rendering. This field should not be updated manually.",
+							Description:   "Optional base64-encoded metadata used for UI rendering. Treat this value as opaque and do not edit it manually. Metadata returned by the API is preserved in state and sent unchanged during subsequent updates when this attribute is not configured.",
 							PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 						},
 						"pipeline_type": schema.StringAttribute{
@@ -857,6 +864,21 @@ func (r *observabilityPipelineResource) Schema(_ context.Context, _ resource.Sch
 						},
 					},
 					Blocks: map[string]schema.Block{
+						"anomaly_detection": schema.ListNestedBlock{
+							Description: "Anomaly detection settings for the pipeline. " +
+								"Only applies to `logs` pipelines.",
+							NestedObject: schema.NestedBlockObject{
+								Attributes: map[string]schema.Attribute{
+									"enabled": schema.BoolAttribute{
+										Required:    true,
+										Description: "Whether anomaly detection is enabled for the pipeline.",
+									},
+								},
+							},
+							Validators: []validator.List{
+								listvalidator.SizeAtMost(1),
+							},
+						},
 						"source": schema.ListNestedBlock{
 							Description: "List of sources.",
 							NestedObject: schema.NestedBlockObject{
@@ -1264,6 +1286,7 @@ func (r *observabilityPipelineResource) Schema(_ context.Context, _ resource.Sch
 									"opentelemetry":           observability_pipeline.OpentelemetrySourceSchema(),
 									"websocket":               observability_pipeline.WebsocketSourceSchema(),
 									"prometheus_remote_write": observability_pipeline.PrometheusRemoteWriteSourceSchema(),
+									"crowdstrike_fdr":         observability_pipeline.CrowdStrikeFdrSourceSchema(),
 								},
 							},
 						},
@@ -2294,6 +2317,10 @@ func (r *observabilityPipelineResource) Schema(_ context.Context, _ resource.Sch
 																Required:    true,
 																Description: "Unique identifier for this route within the destination.",
 															},
+															"name": schema.StringAttribute{
+																Optional:    true,
+																Description: "A human-readable name for this route.",
+															},
 															"include": schema.StringAttribute{
 																Required:    true,
 																Description: "A Datadog search query that determines which logs are forwarded using this route.",
@@ -3131,8 +3158,7 @@ func expandPipeline(ctx context.Context, state *observabilityPipelineModel) (*da
 	config := datadogV2.NewObservabilityPipelineConfigWithDefaults()
 
 	if len(state.Config) > 0 && !state.Config[0].UIMetadata.IsNull() && !state.Config[0].UIMetadata.IsUnknown() {
-		// Preserve the opaque field through the API client's additional properties
-		// until its generated model includes a typed ui_metadata accessor.
+		// Preserve metadata without decoding or normalizing the opaque value.
 		config.AdditionalProperties = map[string]interface{}{
 			"ui_metadata": state.Config[0].UIMetadata.ValueString(),
 		}
@@ -3147,6 +3173,12 @@ func expandPipeline(ctx context.Context, state *observabilityPipelineModel) (*da
 
 	if len(state.Config) > 0 && !state.Config[0].UseLegacySearchSyntax.IsNull() && !state.Config[0].UseLegacySearchSyntax.IsUnknown() {
 		config.SetUseLegacySearchSyntax(state.Config[0].UseLegacySearchSyntax.ValueBool())
+	}
+
+	if len(state.Config) > 0 && len(state.Config[0].AnomalyDetection) > 0 {
+		ad := datadogV2.NewObservabilityPipelineAnomalyDetectionWithDefaults()
+		ad.SetEnabled(state.Config[0].AnomalyDetection[0].Enabled.ValueBool())
+		config.SetAnomalyDetection(*ad)
 	}
 
 	// Sources
@@ -3218,6 +3250,9 @@ func expandPipeline(ctx context.Context, state *observabilityPipelineModel) (*da
 		}
 		for _, p := range sourceBlock.PrometheusRemoteWriteSource {
 			config.Sources = append(config.Sources, observability_pipeline.ExpandPrometheusRemoteWriteSource(p, sourceId))
+		}
+		for _, c := range sourceBlock.CrowdStrikeFdrSource {
+			config.Sources = append(config.Sources, observability_pipeline.ExpandCrowdStrikeFdrSource(c, sourceId))
 		}
 	}
 
@@ -3361,6 +3396,12 @@ func flattenPipeline(ctx context.Context, state *observabilityPipelineModel, res
 	}
 	outCfg.UseLegacySearchSyntax = useLegacySearchSyntax
 
+	if ad, ok := cfg.GetAnomalyDetectionOk(); ok {
+		outCfg.AnomalyDetection = []anomalyDetectionModel{{
+			Enabled: types.BoolValue(ad.GetEnabled()),
+		}}
+	}
+
 	for _, src := range cfg.GetSources() {
 		sourceBlock := &sourceModel{}
 
@@ -3439,6 +3480,10 @@ func flattenPipeline(ctx context.Context, state *observabilityPipelineModel, res
 		} else if p := observability_pipeline.FlattenPrometheusRemoteWriteSource(src.ObservabilityPipelinePrometheusRemoteWriteSource); p != nil {
 			sourceBlock.Id = types.StringValue(src.ObservabilityPipelinePrometheusRemoteWriteSource.GetId())
 			sourceBlock.PrometheusRemoteWriteSource = append(sourceBlock.PrometheusRemoteWriteSource, p)
+			outCfg.Sources = append(outCfg.Sources, sourceBlock)
+		} else if c := observability_pipeline.FlattenCrowdStrikeFdrSource(src.ObservabilityPipelineCrowdStrikeFdrSource); c != nil {
+			sourceBlock.Id = types.StringValue(src.ObservabilityPipelineCrowdStrikeFdrSource.GetId())
+			sourceBlock.CrowdStrikeFdrSource = append(sourceBlock.CrowdStrikeFdrSource, c)
 			outCfg.Sources = append(outCfg.Sources, sourceBlock)
 		}
 	}
@@ -5535,6 +5580,10 @@ func flattenDatadogLogsDestination(ctx context.Context, src *datadogV2.Observabi
 			routeModel := datadogLogsDestinationRouteModel{}
 
 			routeModel.RouteId = types.StringValue(route.GetRouteId())
+			routeModel.Name = types.StringNull()
+			if value, ok := route.GetNameOk(); ok {
+				routeModel.Name = types.StringValue(*value)
+			}
 			routeModel.Include = types.StringValue(route.GetInclude())
 			routeModel.Site = types.StringValue(route.GetSite())
 			routeModel.ApiKeyKey = types.StringValue(route.GetApiKeyKey())
@@ -5564,6 +5613,9 @@ func expandDatadogLogsDestination(ctx context.Context, dest *destinationModel, s
 		for _, route := range src.Routes {
 			apiRoute := datadogV2.ObservabilityPipelineDatadogLogsDestinationRoute{}
 			apiRoute.SetRouteId(route.RouteId.ValueString())
+			if !route.Name.IsNull() && !route.Name.IsUnknown() {
+				apiRoute.SetName(route.Name.ValueString())
+			}
 			apiRoute.SetInclude(route.Include.ValueString())
 			apiRoute.SetSite(route.Site.ValueString())
 			apiRoute.SetApiKeyKey(route.ApiKeyKey.ValueString())

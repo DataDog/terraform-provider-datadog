@@ -89,12 +89,21 @@ resource "datadog_observability_pipeline" "test" {
 
 Optional:
 
+- `anomaly_detection` (Block List) Anomaly detection settings for the pipeline. Only applies to `logs` pipelines. (see [below for nested schema](#nestedblock--config--anomaly_detection))
 - `destination` (Block List) List of destinations. (see [below for nested schema](#nestedblock--config--destination))
 - `pipeline_type` (String) The type of data being ingested. Defaults to `logs` if not specified. Valid values are `logs`, `metrics`, `traces`.
 - `processor_group` (Block List) A processor group containing common configuration and nested processors. (see [below for nested schema](#nestedblock--config--processor_group))
 - `source` (Block List) List of sources. (see [below for nested schema](#nestedblock--config--source))
-- `ui_metadata` (String) Base64-encoded metadata used for UI rendering. This field should not be updated manually.
+- `ui_metadata` (String) Optional base64-encoded metadata used for UI rendering. Treat this value as opaque and do not edit it manually. Metadata returned by the API is preserved in state and sent unchanged during subsequent updates when this attribute is not configured.
 - `use_legacy_search_syntax` (Boolean) Set to `true` to continue using the legacy search syntax while migrating filter queries. After migrating all queries to the new syntax, set to `false`. The legacy syntax is deprecated and will eventually be removed. Requires Observability Pipelines Worker 2.11 or later. Only applies to `logs` pipelines. This field is ignored for `metrics` pipelines. See https://docs.datadoghq.com/observability_pipelines/guide/upgrade_your_filter_queries_to_the_new_search_syntax/ for more information.
+
+<a id="nestedblock--config--anomaly_detection"></a>
+### Nested Schema for `config.anomaly_detection`
+
+Required:
+
+- `enabled` (Boolean) Whether anomaly detection is enabled for the pipeline.
+
 
 <a id="nestedblock--config--destination"></a>
 ### Nested Schema for `config.destination`
@@ -927,6 +936,7 @@ Required:
 Optional:
 
 - `buffer` (Block List) Configuration for buffer settings on destination components. Exactly one of `disk` or `memory` must be specified. (see [below for nested schema](#nestedblock--config--destination--datadog_logs--routes--buffer))
+- `name` (String) A human-readable name for this route.
 
 <a id="nestedblock--config--destination--datadog_logs--routes--buffer"></a>
 ### Nested Schema for `config.destination.datadog_logs.routes.buffer`
@@ -2280,6 +2290,10 @@ Required:
 - `name` (String) A descriptive name for this remap rule.
 - `source` (String) The VRL script source code that defines the transformation logic.
 
+Optional:
+
+- `sample` (String) A sample event used to test the VRL script in the pipeline editor.
+
 
 
 <a id="nestedblock--config--processor_group--processor--datadog_tags"></a>
@@ -2673,6 +2687,7 @@ Required:
 Optional:
 
 - `match_rule` (Block List) A list of Grok parsing rules that define how to extract fields. Each rule must contain a name and a valid Grok pattern. (see [below for nested schema](#nestedblock--config--processor_group--processor--parse_grok--include_rule--match_rule))
+- `name` (String) Optional name identifying this Grok rule in worker diagnostics. Names must be unique within the processor.
 - `support_rule` (Block List) A list of helper Grok rules that can be referenced by the parsing rules. (see [below for nested schema](#nestedblock--config--processor_group--processor--parse_grok--include_rule--support_rule))
 
 <a id="nestedblock--config--processor_group--processor--parse_grok--include_rule--match_rule"></a>
@@ -3140,6 +3155,7 @@ Optional:
 
 - `amazon_data_firehose` (Block List) The `amazon_data_firehose` source ingests logs from AWS Data Firehose. (see [below for nested schema](#nestedblock--config--source--amazon_data_firehose))
 - `amazon_s3` (Block List) The `amazon_s3` source ingests logs from an Amazon S3 bucket. It supports AWS authentication, TLS encryption, and configurable compression. (see [below for nested schema](#nestedblock--config--source--amazon_s3))
+- `crowdstrike_fdr` (Block List) The `crowdstrike_fdr` source ingests CrowdStrike Falcon Data Replicator (FDR) data. It reads file notifications from the CrowdStrike-managed SQS queue for your FDR feed and downloads the referenced objects from the CrowdStrike-managed S3 bucket. (see [below for nested schema](#nestedblock--config--source--crowdstrike_fdr))
 - `datadog_agent` (Block List) The `datadog_agent` source collects logs from the Datadog Agent. (see [below for nested schema](#nestedblock--config--source--datadog_agent))
 - `fluent_bit` (Block List) The `fluent_bit` source ingests logs from Fluent Bit. (see [below for nested schema](#nestedblock--config--source--fluent_bit))
 - `fluentd` (Block List) The `fluentd` source ingests logs from a Fluentd-compatible service. (see [below for nested schema](#nestedblock--config--source--fluentd))
@@ -3218,6 +3234,38 @@ Optional:
 
 <a id="nestedblock--config--source--amazon_s3--tls"></a>
 ### Nested Schema for `config.source.amazon_s3.tls`
+
+Required:
+
+- `crt_file` (String) Path to the TLS client certificate file used to authenticate the pipeline component with upstream or downstream services.
+
+Optional:
+
+- `ca_file` (String) Path to the Certificate Authority (CA) file used to validate the server's TLS certificate.
+- `key_file` (String) Path to the private key file associated with the TLS client certificate. Used for mutual TLS authentication.
+- `key_pass_key` (String) Name of the environment variable or secret that holds the passphrase for the private key file.
+
+
+
+<a id="nestedblock--config--source--crowdstrike_fdr"></a>
+### Nested Schema for `config.source.crowdstrike_fdr`
+
+Required:
+
+- `region` (String) AWS region of the FDR feed's SQS queue and S3 bucket.
+
+Optional:
+
+- `access_key_id_key` (String) Name of the environment variable or secret that holds the AWS access key ID that CrowdStrike generated for the FDR feed.
+- `client_concurrency` (Number) Number of concurrent tasks polling the SQS queue. Defaults to the number of Worker threads.
+- `max_number_of_messages` (Number) Maximum number of SQS messages to receive per poll. Each message can reference multiple files. Defaults to 1.
+- `secret_access_key_key` (String) Name of the environment variable or secret that holds the AWS secret access key that CrowdStrike generated for the FDR feed.
+- `tls` (Block List) Configuration for enabling TLS encryption between the pipeline component and external services. (see [below for nested schema](#nestedblock--config--source--crowdstrike_fdr--tls))
+- `url_key` (String) Name of the environment variable or secret that holds the URL of the FDR feed's SQS queue.
+- `visibility_timeout_secs` (Number) Number of seconds a received SQS message is hidden from other consumers. Set it higher than the time needed to download and process the largest FDR file. Defaults to 300.
+
+<a id="nestedblock--config--source--crowdstrike_fdr--tls"></a>
+### Nested Schema for `config.source.crowdstrike_fdr.tls`
 
 Required:
 
