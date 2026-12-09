@@ -1227,6 +1227,13 @@ var geomapWidgetRequestFields = []FieldSpec{
 	{HCLKey: "formula", Type: TypeBlockList, OmitEmpty: true,
 		Description: "List of formulas that operate on queries.",
 		Children:    widgetFormulaFields},
+	// columns belongs to the points layer request. Requests with formula or
+	// query blocks are rebuilt by the engine's formula path, which doesn't map
+	// columns, so ConflictsWith rejects that combination at plan time.
+	{HCLKey: "column", JSONKey: "columns", Type: TypeBlockList, OmitEmpty: true,
+		ConflictsWith: []string{"query", "formula"},
+		Description:   "Widget columns.",
+		Children:      listStreamColumnFields},
 }
 
 var GeomapWidgetSpec = WidgetSpec{

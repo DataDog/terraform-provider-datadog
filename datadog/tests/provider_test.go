@@ -202,6 +202,7 @@ var testFiles2EndpointTags = map[string]string{
 	"tests/resource_datadog_dashboard_v2_timeseries_event_query_test":                    "dashboards",
 	"tests/resource_datadog_dashboard_v2_network_device_flows_test":                      "dashboards",
 	"tests/resource_datadog_dashboard_v2_funnel_test":                                    "dashboards",
+	"tests/resource_datadog_dashboard_v2_geomap_columns_test":                            "dashboards",
 	"tests/resource_datadog_dashboard_v2_hostmap_infrastructure_test":                    "dashboards",
 	"tests/resource_datadog_dashboard_v2_hostmap_ddsql_test":                             "dashboards",
 	"tests/resource_datadog_dashboard_v2_heatmap_histogram_test":                         "dashboards",
