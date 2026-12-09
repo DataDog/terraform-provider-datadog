@@ -484,7 +484,7 @@ func providerConfigure(ctx context.Context, d *schema.ResourceData) (interface{}
 		communityClient.SetBaseUrl(apiURL)
 	}
 
-	c := cleanhttp.DefaultClient()
+	c := utils.WithTLSPolicy(cleanhttp.DefaultClient())
 	communityClient.ExtraHeader["User-Agent"] = utils.GetUserAgent(fmt.Sprintf(
 		"datadog-api-client-go/%s (go %s; os %s; arch %s)",
 		"go-datadog-api",

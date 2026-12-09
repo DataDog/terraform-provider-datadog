@@ -745,7 +745,7 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 	if !config.ApiUrl.IsNull() && config.ApiUrl.ValueString() != "" {
 		p.CommunityClient.SetBaseUrl(config.ApiUrl.ValueString())
 	}
-	c := cleanhttp.DefaultClient()
+	c := utils.WithTLSPolicy(cleanhttp.DefaultClient())
 	p.CommunityClient.ExtraHeader["User-Agent"] = utils.GetUserAgentFramework(fmt.Sprintf(
 		"datadog-api-client-go/%s (go %s; os %s; arch %s)",
 		"go-datadog-api",
