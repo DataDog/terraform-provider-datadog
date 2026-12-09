@@ -62,6 +62,7 @@ type MonitorNotificationRuleConditionalRecipients struct {
 
 type MonitorNotificationRuleBundleConfig struct {
 	Duration types.Int32 `tfsdk:"duration"`
+	Enabled  types.Bool  `tfsdk:"enabled"`
 }
 
 type MonitorNotificationRuleOptions struct {
@@ -88,10 +89,51 @@ func (r *MonitorNotificationRuleResource) ConfigValidators(ctx context.Context) 
 			frameworkPath.MatchRoot("recipients"),
 			frameworkPath.MatchRoot("conditional_recipients"),
 		),
-		resourcevalidator.RequiredTogether(
-			frameworkPath.MatchRoot("bundle_config"),
-			frameworkPath.MatchRoot("bundle_config").AtName("duration"),
+		// When bundle_config is set, at least one of duration or enabled must be set.
+		resourcevalidator.Any(
+			resourcevalidator.RequiredTogether(
+				frameworkPath.MatchRoot("bundle_config"),
+				frameworkPath.MatchRoot("bundle_config").AtName("duration"),
+			),
+			resourcevalidator.RequiredTogether(
+				frameworkPath.MatchRoot("bundle_config"),
+				frameworkPath.MatchRoot("bundle_config").AtName("enabled"),
+			),
 		),
+		bundleConfigDurationRequiresEnabledValidator{},
+	}
+}
+
+// bundleConfigDurationRequiresEnabledValidator rejects bundle_config.duration unless enabled = true is
+// set too. The API refuses any request whose bundle_config has duration without enabled = true with
+// "'bundle_config.duration' requires 'bundle_config.enabled' to be true".
+type bundleConfigDurationRequiresEnabledValidator struct{}
+
+func (v bundleConfigDurationRequiresEnabledValidator) Description(_ context.Context) string {
+	return "bundle_config.duration requires bundle_config.enabled = true"
+}
+
+func (v bundleConfigDurationRequiresEnabledValidator) MarkdownDescription(ctx context.Context) string {
+	return v.Description(ctx)
+}
+
+func (v bundleConfigDurationRequiresEnabledValidator) ValidateResource(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
+	var duration types.Int32
+	var enabled types.Bool
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, frameworkPath.Root("bundle_config").AtName("duration"), &duration)...)
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, frameworkPath.Root("bundle_config").AtName("enabled"), &enabled)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	if duration.IsNull() || duration.IsUnknown() || enabled.IsUnknown() {
+		return
+	}
+	if enabled.IsNull() || !enabled.ValueBool() {
+		resp.Diagnostics.AddAttributeError(
+			frameworkPath.Root("bundle_config").AtName("duration"),
+			"Invalid bundle_config",
+			"`bundle_config.duration` requires `bundle_config.enabled = true`. Set `enabled = true` or remove `duration`.",
+		)
 	}
 }
 
@@ -199,7 +241,11 @@ func (r *MonitorNotificationRuleResource) Schema(_ context.Context, _ resource.S
 				Description: "Use bundle config to enable alert bundling to reduce monitor signal noises. **Note**: This feature is in preview and is subject to change. If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).",
 				Attributes: map[string]schema.Attribute{
 					"duration": schema.Int32Attribute{
-						Description: "Duration of the bundling period",
+						Description: "Duration of the bundling period. Requires `enabled = true`.",
+						Optional:    true,
+					},
+					"enabled": schema.BoolAttribute{
+						Description: "Whether alert bundling is enabled for this rule. `duration` requires `enabled = true`. **Note**: This field is in preview and is subject to change. If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).",
 						Optional:    true,
 					},
 				},
@@ -361,6 +407,7 @@ func (r *MonitorNotificationRuleResource) updateBundleConfigState(state *Monitor
 
 	state.MonitorNotificationRuleBundleConfig = &MonitorNotificationRuleBundleConfig{
 		Duration: fwutils.ToTerraformInt32(bundleConfig.GetDurationOk()),
+		Enabled:  fwutils.ToTerraformBool(bundleConfig.GetEnabledOk()),
 	}
 }
 
@@ -459,6 +506,7 @@ func (r *MonitorNotificationRuleResource) buildBundleConfigRequest(bundleConfig 
 	}
 	bundleConfigReq := datadogV2.MonitorNotificationRuleBundleConfig{}
 	fwutils.SetOptInt32(bundleConfig.Duration, bundleConfigReq.SetDuration)
+	fwutils.SetOptBool(bundleConfig.Enabled, bundleConfigReq.SetEnabled)
 	return &bundleConfigReq
 }
 

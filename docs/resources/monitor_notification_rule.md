@@ -64,7 +64,8 @@ resource "datadog_monitor_notification_rule" "team_payment_notification_rule" {
 
 Optional:
 
-- `duration` (Number) Duration of the bundling period
+- `duration` (Number) Duration of the bundling period. Requires `enabled = true`.
+- `enabled` (Boolean) Whether alert bundling is enabled for this rule. `duration` requires `enabled = true`. **Note**: This field is in preview and is subject to change. If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
 
 
 <a id="nestedblock--conditional_recipients"></a>

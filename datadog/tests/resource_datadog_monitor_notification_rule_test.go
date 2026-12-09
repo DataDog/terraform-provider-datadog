@@ -151,6 +151,90 @@ func TestAccMonitorNotificationRuleWithBundleConfig_Create(t *testing.T) {
 						"datadog_monitor_notification_rule.r", "filter.tags.*", "host:abc"),
 					resource.TestCheckResourceAttr(
 						"datadog_monitor_notification_rule.r", "bundle_config.duration", "3600"),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor_notification_rule.r", "bundle_config.enabled", "true"),
+				),
+			},
+		},
+	})
+}
+
+func TestAccMonitorNotificationRuleWithBundleConfigEnabled_Update(t *testing.T) {
+	t.Parallel()
+	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+	uniq := uniqueEntityName(ctx, t)
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy:             testAccCheckDatadogMonitorNotificationRuleDestroy(providers.frameworkProvider),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccCheckDatadogMonitorNotificationRule_bundleConfigBlock(uniq, "duration = 3600\n\t  enabled = true"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogMonitorNotificationRuleExists(providers.frameworkProvider),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor_notification_rule.r", "bundle_config.duration", "3600"),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor_notification_rule.r", "bundle_config.enabled", "true"),
+				),
+			},
+			{
+				// The API rejects duration with enabled = false, so duration is removed here.
+				Config: testAccCheckDatadogMonitorNotificationRule_bundleConfigBlock(uniq, "enabled = false"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogMonitorNotificationRuleExists(providers.frameworkProvider),
+					resource.TestCheckNoResourceAttr(
+						"datadog_monitor_notification_rule.r", "bundle_config.duration"),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor_notification_rule.r", "bundle_config.enabled", "false"),
+				),
+			},
+			{
+				// Re-enable bundling with a duration after it was disabled.
+				Config: testAccCheckDatadogMonitorNotificationRule_bundleConfigBlock(uniq, "duration = 3600\n\t  enabled = true"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogMonitorNotificationRuleExists(providers.frameworkProvider),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor_notification_rule.r", "bundle_config.duration", "3600"),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor_notification_rule.r", "bundle_config.enabled", "true"),
+				),
+			},
+			{
+				// Remove duration and the true value together. An empty block is invalid, so the
+				// smallest valid config is enabled = false. The update replaces bundle_config, so the
+				// stored duration is cleared and the post-apply plan check confirms no diff.
+				Config: testAccCheckDatadogMonitorNotificationRule_bundleConfigBlock(uniq, "enabled = false"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogMonitorNotificationRuleExists(providers.frameworkProvider),
+					resource.TestCheckNoResourceAttr(
+						"datadog_monitor_notification_rule.r", "bundle_config.duration"),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor_notification_rule.r", "bundle_config.enabled", "false"),
+				),
+			},
+		},
+	})
+}
+
+func TestAccMonitorNotificationRuleWithBundleConfigEnabledOnly_Create(t *testing.T) {
+	t.Parallel()
+	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+	uniq := uniqueEntityName(ctx, t)
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy:             testAccCheckDatadogMonitorNotificationRuleDestroy(providers.frameworkProvider),
+		Steps: []resource.TestStep{
+			{
+				// bundle_config without duration: duration is optional in the API.
+				Config: testAccCheckDatadogMonitorNotificationRule_bundleConfigBlock(uniq, "enabled = true"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogMonitorNotificationRuleExists(providers.frameworkProvider),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor_notification_rule.r", "bundle_config.enabled", "true"),
+					resource.TestCheckNoResourceAttr(
+						"datadog_monitor_notification_rule.r", "bundle_config.duration"),
 				),
 			},
 		},
@@ -342,8 +426,22 @@ func testAccCheckDatadogMonitorNotificationRule_bundleConfig(uniq string) string
 	}
 	bundle_config {
 	  duration = 3600
+	  enabled  = true
 	}
 }`, uniq)
+}
+
+func testAccCheckDatadogMonitorNotificationRule_bundleConfigBlock(uniq string, bundleConfig string) string {
+	return fmt.Sprintf(`resource "datadog_monitor_notification_rule" "r" {
+    name = "A notification rule name"
+    recipients = ["slack-foo"]
+	filter {
+	  tags = ["env:%s", "host:abc"]
+	}
+	bundle_config {
+	  %s
+	}
+}`, uniq, bundleConfig)
 }
 
 func testAccCheckDatadogMonitorNotificationRule_ruleOptions(uniq string, ruleOptions string) string {

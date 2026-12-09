@@ -6,14 +6,14 @@ interactions:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
-        content_length: 267
+        content_length: 282
         transfer_encoding: []
         trailer: {}
         host: api.datadoghq.com
         remote_addr: ""
         request_uri: ""
         body: |
-            {"data":{"attributes":{"bundle_config":{"duration":3600},"filter":{"tags":["env:tf-TestAccMonitorNotificationRuleWithBundleConfig_Create-local-1787173421","host:abc"]},"name":"A notification rule name","recipients":["slack-foo"]},"type":"monitor-notification-rule"}}
+            {"data":{"attributes":{"bundle_config":{"duration":3600,"enabled":true},"filter":{"tags":["env:tf-TestAccMonitorNotificationRuleWithBundleConfig_Create-local-1796842342","host:abc"]},"name":"A notification rule name","recipients":["slack-foo"]},"type":"monitor-notification-rule"}}
         form: {}
         headers:
             Accept:
@@ -31,14 +31,13 @@ interactions:
         trailer: {}
         content_length: -1
         uncompressed: true
-        body: |
-            {"data":{"type":"monitor-notification-rule","id":"115f4f89-ef05-431f-9ee6-bbdde50e4caf","attributes":{"name":"A notification rule name","created_at":"2026-08-19T21:03:43.751752+00:00","modified_at":"2026-08-19T21:03:43.783700+00:00","filter":{"tags":["env:tf-TestAccMonitorNotificationRuleWithBundleConfig_Create-local-1787173421","host:abc"]},"recipients":["slack-foo"],"bundle_config":{"duration":3600}},"relationships":{"created_by":{"data":{"type":"users","id":"3ad549bf-eba0-11e9-a77a-0705486660d0"}}}},"included":[{"type":"users","id":"3ad549bf-eba0-11e9-a77a-0705486660d0","attributes":{"uuid":"3ad549bf-eba0-11e9-a77a-0705486660d0","name":"frog","handle":"frog@datadoghq.com","created_at":"2019-10-02T08:15:39.795051+00:00","modified_at":"2026-07-10T19:34:11.410571+00:00","email":"frog@datadoghq.com","icon":"https://secure.gravatar.com/avatar/28a16dfe36e73b60c1d55872cb0f1172?s=48&d=retro","title":null,"verified":true,"service_account":false,"disabled":false,"allowed_login_methods":[],"status":"Active","last_login_time":"2024-01-04T18:40:05+00:00"}}]}
+        body: '{"data":{"type":"monitor-notification-rule","id":"90f7a859-6c12-4f51-ba6a-2ab7f788ef64","attributes":{"name":"A notification rule name","created_at":"2026-12-09T18:52:26.857139+00:00","modified_at":"2026-12-09T18:52:26.874980+00:00","filter":{"tags":["env:tf-TestAccMonitorNotificationRuleWithBundleConfig_Create-local-1796842342","host:abc"]},"recipients":["slack-foo"],"bundle_config":{"duration":3600,"enabled":true}},"relationships":{"created_by":{"data":{"type":"users","id":"3ad549bf-eba0-11e9-a77a-0705486660d0"}}}},"included":[{"type":"users","id":"3ad549bf-eba0-11e9-a77a-0705486660d0","attributes":{"uuid":"3ad549bf-eba0-11e9-a77a-0705486660d0","name":"frog","handle":"frog@datadoghq.com","created_at":"2019-10-02T08:15:39.795051+00:00","modified_at":"2026-07-10T19:34:11.410571+00:00","email":"frog@datadoghq.com","icon":"https://secure.gravatar.com/avatar/28a16dfe36e73b60c1d55872cb0f1172?s=48&d=retro","title":null,"verified":true,"service_account":false,"disabled":false,"allowed_login_methods":[],"status":"Active","last_login_time":null}}]}'
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 278.71375ms
+        duration: 1.939818375s
     - id: 1
       request:
         proto: HTTP/1.1
@@ -55,7 +54,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/monitor/notification_rule/115f4f89-ef05-431f-9ee6-bbdde50e4caf
+        url: https://api.datadoghq.com/api/v2/monitor/notification_rule/90f7a859-6c12-4f51-ba6a-2ab7f788ef64
         method: GET
       response:
         proto: HTTP/1.1
@@ -67,13 +66,13 @@ interactions:
         content_length: -1
         uncompressed: true
         body: |
-            {"data":{"type":"monitor-notification-rule","id":"115f4f89-ef05-431f-9ee6-bbdde50e4caf","attributes":{"name":"A notification rule name","created_at":"2026-08-19T21:03:43.751752+00:00","modified_at":"2026-08-19T21:03:43.783700+00:00","filter":{"tags":["env:tf-TestAccMonitorNotificationRuleWithBundleConfig_Create-local-1787173421","host:abc"]},"recipients":["slack-foo"],"bundle_config":{"duration":3600}}}}
+            {"data":{"type":"monitor-notification-rule","id":"90f7a859-6c12-4f51-ba6a-2ab7f788ef64","attributes":{"name":"A notification rule name","created_at":"2026-12-09T18:52:26.857139+00:00","modified_at":"2026-12-09T18:52:26.874980+00:00","filter":{"tags":["env:tf-TestAccMonitorNotificationRuleWithBundleConfig_Create-local-1796842342","host:abc"]},"recipients":["slack-foo"],"bundle_config":{"duration":3600,"enabled":true}}}}
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 100.550709ms
+        duration: 97.531083ms
     - id: 2
       request:
         proto: HTTP/1.1
@@ -90,7 +89,7 @@ interactions:
         headers:
             Accept:
                 - '*/*'
-        url: https://api.datadoghq.com/api/v2/monitor/notification_rule/115f4f89-ef05-431f-9ee6-bbdde50e4caf
+        url: https://api.datadoghq.com/api/v2/monitor/notification_rule/90f7a859-6c12-4f51-ba6a-2ab7f788ef64
         method: DELETE
       response:
         proto: HTTP/1.1
@@ -101,9 +100,7 @@ interactions:
         content_length: 0
         uncompressed: false
         body: ""
-        headers:
-            Content-Type:
-                - text/html; charset=utf-8
+        headers: {}
         status: 204 No Content
         code: 204
-        duration: 582.771917ms
+        duration: 230.242709ms
