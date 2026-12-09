@@ -1,0 +1,540 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/settings
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 331
+        uncompressed: false
+        body: '{"data":{"id":"settings","type":"security_agent_settings","attributes":{"activated":true,"benign_noise_threshold":3,"filter_query":"","grouping_settings":{"version":1,"strategies":[{"strategy_id":"74e2cd79-78be-42a0-bc34-2162e08af32a","on_match":{"action":"dedupe"}}]},"is_standalone":false,"min_filtered_pct":5,"min_severity":0}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.410345s
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 136
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"benign_noise_threshold":4,"filter_query":"env:tf-acc-test","min_severity":3},"type":"security_agent_settings"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/settings
+        method: PATCH
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 346
+        uncompressed: false
+        body: '{"data":{"id":"settings","type":"security_agent_settings","attributes":{"activated":true,"benign_noise_threshold":4,"filter_query":"env:tf-acc-test","grouping_settings":{"version":1,"strategies":[{"strategy_id":"74e2cd79-78be-42a0-bc34-2162e08af32a","on_match":{"action":"dedupe"}}]},"is_standalone":false,"min_filtered_pct":5,"min_severity":3}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 368.93525ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/settings
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 346
+        uncompressed: false
+        body: '{"data":{"id":"settings","type":"security_agent_settings","attributes":{"activated":true,"benign_noise_threshold":4,"filter_query":"env:tf-acc-test","grouping_settings":{"version":1,"strategies":[{"strategy_id":"74e2cd79-78be-42a0-bc34-2162e08af32a","on_match":{"action":"dedupe"}}]},"is_standalone":false,"min_filtered_pct":5,"min_severity":3}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 309.501125ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/settings
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 346
+        uncompressed: false
+        body: '{"data":{"id":"settings","type":"security_agent_settings","attributes":{"activated":true,"benign_noise_threshold":4,"filter_query":"env:tf-acc-test","grouping_settings":{"version":1,"strategies":[{"strategy_id":"74e2cd79-78be-42a0-bc34-2162e08af32a","on_match":{"action":"dedupe"}}]},"is_standalone":false,"min_filtered_pct":5,"min_severity":3}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 336.895291ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/settings
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 346
+        uncompressed: false
+        body: '{"data":{"id":"settings","type":"security_agent_settings","attributes":{"activated":true,"benign_noise_threshold":4,"filter_query":"env:tf-acc-test","grouping_settings":{"version":1,"strategies":[{"strategy_id":"74e2cd79-78be-42a0-bc34-2162e08af32a","on_match":{"action":"dedupe"}}]},"is_standalone":false,"min_filtered_pct":5,"min_severity":3}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 377.989ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/settings
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 346
+        uncompressed: false
+        body: '{"data":{"id":"settings","type":"security_agent_settings","attributes":{"activated":true,"benign_noise_threshold":4,"filter_query":"env:tf-acc-test","grouping_settings":{"version":1,"strategies":[{"strategy_id":"74e2cd79-78be-42a0-bc34-2162e08af32a","on_match":{"action":"dedupe"}}]},"is_standalone":false,"min_filtered_pct":5,"min_severity":3}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 598.5105ms
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/settings
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 346
+        uncompressed: false
+        body: '{"data":{"id":"settings","type":"security_agent_settings","attributes":{"activated":true,"benign_noise_threshold":4,"filter_query":"env:tf-acc-test","grouping_settings":{"version":1,"strategies":[{"strategy_id":"74e2cd79-78be-42a0-bc34-2162e08af32a","on_match":{"action":"dedupe"}}]},"is_standalone":false,"min_filtered_pct":5,"min_severity":3}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 320.467708ms
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 121
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"benign_noise_threshold":3,"filter_query":"","min_severity":0},"type":"security_agent_settings"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/settings
+        method: PATCH
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 331
+        uncompressed: false
+        body: '{"data":{"id":"settings","type":"security_agent_settings","attributes":{"activated":true,"benign_noise_threshold":3,"filter_query":"","grouping_settings":{"version":1,"strategies":[{"strategy_id":"74e2cd79-78be-42a0-bc34-2162e08af32a","on_match":{"action":"dedupe"}}]},"is_standalone":false,"min_filtered_pct":5,"min_severity":0}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 429.03075ms
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/settings
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 331
+        uncompressed: false
+        body: '{"data":{"id":"settings","type":"security_agent_settings","attributes":{"activated":true,"benign_noise_threshold":3,"filter_query":"","grouping_settings":{"version":1,"strategies":[{"strategy_id":"74e2cd79-78be-42a0-bc34-2162e08af32a","on_match":{"action":"dedupe"}}]},"is_standalone":false,"min_filtered_pct":5,"min_severity":0}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 372.22175ms
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/settings
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 331
+        uncompressed: false
+        body: '{"data":{"id":"settings","type":"security_agent_settings","attributes":{"activated":true,"benign_noise_threshold":3,"filter_query":"","grouping_settings":{"version":1,"strategies":[{"strategy_id":"74e2cd79-78be-42a0-bc34-2162e08af32a","on_match":{"action":"dedupe"}}]},"is_standalone":false,"min_filtered_pct":5,"min_severity":0}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 402.784667ms
+    - id: 10
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/settings
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 331
+        uncompressed: false
+        body: '{"data":{"id":"settings","type":"security_agent_settings","attributes":{"activated":true,"benign_noise_threshold":3,"filter_query":"","grouping_settings":{"version":1,"strategies":[{"strategy_id":"74e2cd79-78be-42a0-bc34-2162e08af32a","on_match":{"action":"dedupe"}}]},"is_standalone":false,"min_filtered_pct":5,"min_severity":0}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 325.197458ms
+    - id: 11
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/settings
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 331
+        uncompressed: false
+        body: '{"data":{"id":"settings","type":"security_agent_settings","attributes":{"activated":true,"benign_noise_threshold":3,"filter_query":"","grouping_settings":{"version":1,"strategies":[{"strategy_id":"74e2cd79-78be-42a0-bc34-2162e08af32a","on_match":{"action":"dedupe"}}]},"is_standalone":false,"min_filtered_pct":5,"min_severity":0}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 360.3235ms
+    - id: 12
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/settings
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 331
+        uncompressed: false
+        body: '{"data":{"id":"settings","type":"security_agent_settings","attributes":{"activated":true,"benign_noise_threshold":3,"filter_query":"","grouping_settings":{"version":1,"strategies":[{"strategy_id":"74e2cd79-78be-42a0-bc34-2162e08af32a","on_match":{"action":"dedupe"}}]},"is_standalone":false,"min_filtered_pct":5,"min_severity":0}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 322.952792ms
+    - id: 13
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/settings
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 331
+        uncompressed: false
+        body: '{"data":{"id":"settings","type":"security_agent_settings","attributes":{"activated":true,"benign_noise_threshold":3,"filter_query":"","grouping_settings":{"version":1,"strategies":[{"strategy_id":"74e2cd79-78be-42a0-bc34-2162e08af32a","on_match":{"action":"dedupe"}}]},"is_standalone":false,"min_filtered_pct":5,"min_severity":0}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 344.573167ms
+    - id: 14
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/settings
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 331
+        uncompressed: false
+        body: '{"data":{"id":"settings","type":"security_agent_settings","attributes":{"activated":true,"benign_noise_threshold":3,"filter_query":"","grouping_settings":{"version":1,"strategies":[{"strategy_id":"74e2cd79-78be-42a0-bc34-2162e08af32a","on_match":{"action":"dedupe"}}]},"is_standalone":false,"min_filtered_pct":5,"min_severity":0}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 341.983042ms
+    - id: 15
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 142
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"benign_noise_threshold":3,"filter_query":"","min_filtered_pct":5,"min_severity":0},"type":"security_agent_settings"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/settings
+        method: PATCH
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 331
+        uncompressed: false
+        body: '{"data":{"id":"settings","type":"security_agent_settings","attributes":{"activated":true,"benign_noise_threshold":3,"filter_query":"","grouping_settings":{"version":1,"strategies":[{"strategy_id":"74e2cd79-78be-42a0-bc34-2162e08af32a","on_match":{"action":"dedupe"}}]},"is_standalone":false,"min_filtered_pct":5,"min_severity":0}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 435.888625ms

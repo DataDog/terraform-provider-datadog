@@ -1,0 +1,767 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/rule_activations?filter%5Bcompatible%5D=true&filter%5Benabled%5D=false&page%5Bnumber%5D=0&page%5Bsize%5D=5
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 809
+        uncompressed: false
+        body: '{"data":[{"id":"020-008-4aa","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":"2026-12-09T13:18:39.71864Z"}},{"id":"02d-y74-06e","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":"2026-11-25T18:25:33.73965Z"}},{"id":"09s-r8w-cxd","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":null}},{"id":"0aj-zjr-m7i","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":null}},{"id":"0bu-b7k-2az","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":null}}],"meta":{"page":{"total_filtered_count":1546}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.352928709s
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/rule_activations?filter%5Bcompatible%5D=true&page%5Bnumber%5D=0&page%5Bsize%5D=5
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 833
+        uncompressed: false
+        body: '{"data":[{"id":"020-008-4aa","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":"2026-12-09T13:18:39.71864Z"}},{"id":"02d-y74-06e","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":"2026-11-25T18:25:33.73965Z"}},{"id":"09s-r8w-cxd","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":null}},{"id":"0aj-zjr-m7i","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":null}},{"id":"0bt-76f-qi0","type":"rule_activation","attributes":{"compatible":true,"enabled":true,"rule_type":"log_detection","updated_at":"2026-11-25T18:25:38.007713Z"}}],"meta":{"page":{"total_filtered_count":1807}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.369539417s
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 66
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"enabled":true},"type":"rule_activation"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/rule_activations/020-008-4aa
+        method: PUT
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 173
+        uncompressed: false
+        body: '{"data":{"id":"020-008-4aa","type":"rule_activation","attributes":{"compatible":true,"enabled":true,"rule_type":"log_detection","updated_at":"2026-12-09T15:30:02.888852Z"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.395907042s
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/rule_activations?filter%5Bcompatible%5D=true&page%5Bnumber%5D=0&page%5Bsize%5D=5
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 833
+        uncompressed: false
+        body: '{"data":[{"id":"020-008-4aa","type":"rule_activation","attributes":{"compatible":true,"enabled":true,"rule_type":"log_detection","updated_at":"2026-12-09T15:30:02.888852Z"}},{"id":"02d-y74-06e","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":"2026-11-25T18:25:33.73965Z"}},{"id":"09s-r8w-cxd","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":null}},{"id":"0aj-zjr-m7i","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":null}},{"id":"0bt-76f-qi0","type":"rule_activation","attributes":{"compatible":true,"enabled":true,"rule_type":"log_detection","updated_at":"2026-11-25T18:25:38.007713Z"}}],"meta":{"page":{"total_filtered_count":1807}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.246183083s
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/rule_activations/020-008-4aa
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 173
+        uncompressed: false
+        body: '{"data":{"id":"020-008-4aa","type":"rule_activation","attributes":{"compatible":true,"enabled":true,"rule_type":"log_detection","updated_at":"2026-12-09T15:30:02.888852Z"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.266179458s
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/rule_activations?filter%5Bcompatible%5D=true&page%5Bnumber%5D=0&page%5Bsize%5D=5
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 833
+        uncompressed: false
+        body: '{"data":[{"id":"020-008-4aa","type":"rule_activation","attributes":{"compatible":true,"enabled":true,"rule_type":"log_detection","updated_at":"2026-12-09T15:30:02.888852Z"}},{"id":"02d-y74-06e","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":"2026-11-25T18:25:33.73965Z"}},{"id":"09s-r8w-cxd","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":null}},{"id":"0aj-zjr-m7i","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":null}},{"id":"0bt-76f-qi0","type":"rule_activation","attributes":{"compatible":true,"enabled":true,"rule_type":"log_detection","updated_at":"2026-11-25T18:25:38.007713Z"}}],"meta":{"page":{"total_filtered_count":1807}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.266354875s
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/rule_activations?filter%5Bcompatible%5D=true&page%5Bnumber%5D=0&page%5Bsize%5D=5
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 833
+        uncompressed: false
+        body: '{"data":[{"id":"020-008-4aa","type":"rule_activation","attributes":{"compatible":true,"enabled":true,"rule_type":"log_detection","updated_at":"2026-12-09T15:30:02.888852Z"}},{"id":"02d-y74-06e","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":"2026-11-25T18:25:33.73965Z"}},{"id":"09s-r8w-cxd","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":null}},{"id":"0aj-zjr-m7i","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":null}},{"id":"0bt-76f-qi0","type":"rule_activation","attributes":{"compatible":true,"enabled":true,"rule_type":"log_detection","updated_at":"2026-11-25T18:25:38.007713Z"}}],"meta":{"page":{"total_filtered_count":1807}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.152947667s
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/rule_activations/020-008-4aa
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 173
+        uncompressed: false
+        body: '{"data":{"id":"020-008-4aa","type":"rule_activation","attributes":{"compatible":true,"enabled":true,"rule_type":"log_detection","updated_at":"2026-12-09T15:30:02.888852Z"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.158966084s
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 67
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"enabled":false},"type":"rule_activation"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/rule_activations/020-008-4aa
+        method: PUT
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 174
+        uncompressed: false
+        body: '{"data":{"id":"020-008-4aa","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":"2026-12-09T15:30:10.034617Z"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.137229417s
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/rule_activations?filter%5Bcompatible%5D=true&page%5Bnumber%5D=0&page%5Bsize%5D=5
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 834
+        uncompressed: false
+        body: '{"data":[{"id":"020-008-4aa","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":"2026-12-09T15:30:10.034617Z"}},{"id":"02d-y74-06e","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":"2026-11-25T18:25:33.73965Z"}},{"id":"09s-r8w-cxd","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":null}},{"id":"0aj-zjr-m7i","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":null}},{"id":"0bt-76f-qi0","type":"rule_activation","attributes":{"compatible":true,"enabled":true,"rule_type":"log_detection","updated_at":"2026-11-25T18:25:38.007713Z"}}],"meta":{"page":{"total_filtered_count":1807}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.14569575s
+    - id: 10
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/rule_activations/020-008-4aa
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 174
+        uncompressed: false
+        body: '{"data":{"id":"020-008-4aa","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":"2026-12-09T15:30:10.034617Z"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.508733542s
+    - id: 11
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/rule_activations?filter%5Bcompatible%5D=true&page%5Bnumber%5D=0&page%5Bsize%5D=5
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 834
+        uncompressed: false
+        body: '{"data":[{"id":"020-008-4aa","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":"2026-12-09T15:30:10.034617Z"}},{"id":"02d-y74-06e","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":"2026-11-25T18:25:33.73965Z"}},{"id":"09s-r8w-cxd","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":null}},{"id":"0aj-zjr-m7i","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":null}},{"id":"0bt-76f-qi0","type":"rule_activation","attributes":{"compatible":true,"enabled":true,"rule_type":"log_detection","updated_at":"2026-11-25T18:25:38.007713Z"}}],"meta":{"page":{"total_filtered_count":1807}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.828876708s
+    - id: 12
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/rule_activations/020-008-4aa
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 174
+        uncompressed: false
+        body: '{"data":{"id":"020-008-4aa","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":"2026-12-09T15:30:10.034617Z"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.155584417s
+    - id: 13
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/rule_activations?filter%5Bcompatible%5D=true&page%5Bnumber%5D=0&page%5Bsize%5D=5
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 834
+        uncompressed: false
+        body: '{"data":[{"id":"020-008-4aa","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":"2026-12-09T15:30:10.034617Z"}},{"id":"02d-y74-06e","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":"2026-11-25T18:25:33.73965Z"}},{"id":"09s-r8w-cxd","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":null}},{"id":"0aj-zjr-m7i","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":null}},{"id":"0bt-76f-qi0","type":"rule_activation","attributes":{"compatible":true,"enabled":true,"rule_type":"log_detection","updated_at":"2026-11-25T18:25:38.007713Z"}}],"meta":{"page":{"total_filtered_count":1807}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.193872167s
+    - id: 14
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 66
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"enabled":true},"type":"rule_activation"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/rule_activations/020-008-4aa
+        method: PUT
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 172
+        uncompressed: false
+        body: '{"data":{"id":"020-008-4aa","type":"rule_activation","attributes":{"compatible":true,"enabled":true,"rule_type":"log_detection","updated_at":"2026-12-09T15:30:17.52686Z"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.234495416s
+    - id: 15
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/rule_activations?filter%5Bcompatible%5D=true&page%5Bnumber%5D=0&page%5Bsize%5D=5
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 832
+        uncompressed: false
+        body: '{"data":[{"id":"020-008-4aa","type":"rule_activation","attributes":{"compatible":true,"enabled":true,"rule_type":"log_detection","updated_at":"2026-12-09T15:30:17.52686Z"}},{"id":"02d-y74-06e","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":"2026-11-25T18:25:33.73965Z"}},{"id":"09s-r8w-cxd","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":null}},{"id":"0aj-zjr-m7i","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":null}},{"id":"0bt-76f-qi0","type":"rule_activation","attributes":{"compatible":true,"enabled":true,"rule_type":"log_detection","updated_at":"2026-11-25T18:25:38.007713Z"}}],"meta":{"page":{"total_filtered_count":1807}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.267985125s
+    - id: 16
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/rule_activations/020-008-4aa
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 172
+        uncompressed: false
+        body: '{"data":{"id":"020-008-4aa","type":"rule_activation","attributes":{"compatible":true,"enabled":true,"rule_type":"log_detection","updated_at":"2026-12-09T15:30:17.52686Z"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.203296958s
+    - id: 17
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/rule_activations?filter%5Bcompatible%5D=true&page%5Bnumber%5D=0&page%5Bsize%5D=5
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 832
+        uncompressed: false
+        body: '{"data":[{"id":"020-008-4aa","type":"rule_activation","attributes":{"compatible":true,"enabled":true,"rule_type":"log_detection","updated_at":"2026-12-09T15:30:17.52686Z"}},{"id":"02d-y74-06e","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":"2026-11-25T18:25:33.73965Z"}},{"id":"09s-r8w-cxd","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":null}},{"id":"0aj-zjr-m7i","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":null}},{"id":"0bt-76f-qi0","type":"rule_activation","attributes":{"compatible":true,"enabled":true,"rule_type":"log_detection","updated_at":"2026-11-25T18:25:38.007713Z"}}],"meta":{"page":{"total_filtered_count":1807}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.2235815s
+    - id: 18
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/rule_activations?filter%5Bcompatible%5D=true&page%5Bnumber%5D=0&page%5Bsize%5D=5
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 832
+        uncompressed: false
+        body: '{"data":[{"id":"020-008-4aa","type":"rule_activation","attributes":{"compatible":true,"enabled":true,"rule_type":"log_detection","updated_at":"2026-12-09T15:30:17.52686Z"}},{"id":"02d-y74-06e","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":"2026-11-25T18:25:33.73965Z"}},{"id":"09s-r8w-cxd","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":null}},{"id":"0aj-zjr-m7i","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":null}},{"id":"0bt-76f-qi0","type":"rule_activation","attributes":{"compatible":true,"enabled":true,"rule_type":"log_detection","updated_at":"2026-11-25T18:25:38.007713Z"}}],"meta":{"page":{"total_filtered_count":1807}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.128920583s
+    - id: 19
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/rule_activations/020-008-4aa
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 172
+        uncompressed: false
+        body: '{"data":{"id":"020-008-4aa","type":"rule_activation","attributes":{"compatible":true,"enabled":true,"rule_type":"log_detection","updated_at":"2026-12-09T15:30:17.52686Z"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.157753166s
+    - id: 20
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/rule_activations/020-008-4aa
+        method: DELETE
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 589.693083ms
+    - id: 21
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/rule_activations/020-008-4aa
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 174
+        uncompressed: false
+        body: '{"data":{"id":"020-008-4aa","type":"rule_activation","attributes":{"compatible":true,"enabled":false,"rule_type":"log_detection","updated_at":"2026-12-09T15:30:24.232859Z"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.260951709s
+    - id: 22
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/rule_activations/020-008-4aa
+        method: DELETE
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 393.906292ms

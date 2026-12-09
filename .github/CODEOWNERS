@@ -345,6 +345,9 @@ docs/resources/github_oidc_intake_mapping.md              @DataDog/delegated-aut
 docs/resources/aws_wif_identity_mapping.md              @DataDog/delegated-auth-login @DataDog/credential-management
 docs/resources/aws_wif_intake_mapping.md                @DataDog/delegated-auth-login @DataDog/credential-management
 docs/resources/hcp_terraform_identity_mapping.md        @DataDog/delegated-auth-login @DataDog/credential-management
+datadog/fwprovider/resource_datadog_security_analyst_settings.go @DataDog/k9-bits-ai
+datadog/tests/*security_analyst*_test.go                @DataDog/k9-bits-ai
+examples/resources/datadog_security_analyst_*/          @DataDog/k9-bits-ai
 
 # Usage quota resources, tests, documentation, and examples
 **/*usage_quota*                                         @DataDog/billing-hub
