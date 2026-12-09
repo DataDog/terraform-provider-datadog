@@ -150,7 +150,12 @@ is removed from configuration, while fields that were never set (and post-create
 initialization) omit it. Nested `x-terraform-clear-value` properties are
 rejected with a diagnostic at their schema path, as are markers the generator
 cannot use: `null`, a non-empty object or array, and a value whose shape does
-not match the attribute (for example `{}` on a list or `[]` on a map).
+not match the attribute (for example `{}` on a list, `[]` on a map, a string on
+an integer, or a fraction on an integer). The value must also fit the Update
+request's SDK setter: `""` is rejected when the Update property declares a
+`format` such as `uuid` or `date-time` (its setter takes the parsed type), and
+an integer that overflows an `int32` Update format is rejected. Object and
+`oneOf` attributes have no clear value and fail generation when annotated.
 
 The annotation must reach tfgen in the compiled spec. The openapi-transformer
 Terraform export keeps only allowlisted extensions, so `x-terraform-clear-value`

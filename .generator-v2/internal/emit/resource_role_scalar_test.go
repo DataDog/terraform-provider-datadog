@@ -130,6 +130,9 @@ var _ = Describe("BuildResourceView per-operation scalar conversion and clear va
 			name, path string
 			mutate     func(update *model.Schema)
 			reason     string
+			// everyRole applies mutate to Create and Read too, for a change
+			// (like a format) the roles must agree on to merge.
+			everyRole bool
 		}{
 			{
 				name: "invalid marker", path: "scope_id",
@@ -154,9 +157,48 @@ var _ = Describe("BuildResourceView per-operation scalar conversion and clear va
 				},
 				reason: "x-terraform-clear-value empty_array cannot be sent for a schema.MapAttribute attribute",
 			},
+			{
+				name: "empty string on an Update uuid", path: "scope_id",
+				mutate: func(update *model.Schema) { update.Properties["scope_id"].Format = "uuid" },
+				reason: `x-terraform-clear-value string cannot be sent for a schema.StringAttribute attribute whose Update request format is "uuid"`,
+			},
+			{
+				name: "string on an integer", path: "quota",
+				mutate: func(update *model.Schema) {
+					update.Properties["quota"].ClearValue = &model.ClearValueSpec{Kind: model.ClearValueString}
+				},
+				reason: "x-terraform-clear-value string cannot be sent for a schema.Int64Attribute attribute",
+			},
+			{
+				name: "fraction on an integer", path: "quota",
+				mutate: func(update *model.Schema) {
+					update.Properties["quota"].ClearValue = &model.ClearValueSpec{Kind: model.ClearValueFloat, Float: 0.5}
+				},
+				reason: "x-terraform-clear-value float cannot be sent for a schema.Int64Attribute attribute",
+			},
+			{
+				name: "bool on a string", path: "scope_id",
+				mutate: func(update *model.Schema) {
+					update.Properties["scope_id"].ClearValue = &model.ClearValueSpec{Kind: model.ClearValueBool}
+				},
+				reason: "x-terraform-clear-value bool cannot be sent for a schema.StringAttribute attribute",
+			},
+			{
+				name: "int32 overflow", path: "quota",
+				mutate: func(update *model.Schema) {
+					update.Properties["quota"].Format = "int32"
+					update.Properties["quota"].ClearValue = &model.ClearValueSpec{Kind: model.ClearValueInt, Int: 1 << 40}
+				},
+				reason:    "x-terraform-clear-value int cannot be sent for a schema.Int64Attribute attribute: 1099511627776 overflows its int32 Update request format",
+				everyRole: true,
+			},
 		} {
 			op := roleScalarWidgetOperation()
 			tc.mutate(operationAttributes(op.ResolvedGroup.Update.RequestSchema))
+			if tc.everyRole {
+				tc.mutate(operationAttributes(op.ResolvedGroup.Create.RequestSchema))
+				tc.mutate(operationAttributes(op.ResolvedGroup.Read.ResponseSchema))
+			}
 			art, err := model.BuildArtifact(op)
 			Expect(err).NotTo(HaveOccurred(), tc.name)
 			_, err = BuildResourceView(art)
@@ -167,6 +209,60 @@ var _ = Describe("BuildResourceView per-operation scalar conversion and clear va
 				HaveField("Reason", tc.reason),
 			)), tc.name)
 		}
+	})
+
+	It("rejects a clear value on an object attribute instead of emitting an undefined plan modifier", func() {
+		op := roleScalarWidgetOperation()
+		settings := func() *model.Schema {
+			return &model.Schema{
+				Kind: model.SchemaKindObject, RefName: "WidgetSettings",
+				Properties: map[string]*model.Schema{"mode": prim("string", "Mode.")},
+			}
+		}
+		operationAttributes(op.ResolvedGroup.Create.RequestSchema).Properties["settings"] = settings()
+		update := settings()
+		update.ClearValue = &model.ClearValueSpec{Kind: model.ClearValueEmptyMap}
+		operationAttributes(op.ResolvedGroup.Update.RequestSchema).Properties["settings"] = update
+		operationAttributes(op.ResolvedGroup.Read.ResponseSchema).Properties["settings"] = settings()
+
+		art, err := model.BuildArtifact(op)
+		Expect(err).NotTo(HaveOccurred())
+		_, err = BuildResourceView(art)
+		var unsupported *UnsupportedEmitError
+		Expect(errors.As(err, &unsupported)).To(BeTrue())
+		Expect(unsupported.Nodes).To(ContainElement(SatisfyAll(
+			HaveField("Path", HaveSuffix("settings")),
+			HaveField("Reason", MatchRegexp(`^x-terraform-clear-value is not supported on a schema\.SingleNested(Attribute|Block) attribute$`)),
+		)))
+	})
+
+	It("renders float, whole-number and bool clear values for their Update setters", func() {
+		op := roleScalarWidgetOperation()
+		for _, body := range []*model.Schema{
+			op.ResolvedGroup.Create.RequestSchema,
+			op.ResolvedGroup.Update.RequestSchema,
+			op.ResolvedGroup.Read.ResponseSchema,
+		} {
+			attrs := operationAttributes(body)
+			attrs.Properties["ratio"] = &model.Schema{Kind: model.SchemaKindPrimitive, Type: "number", Format: "float", Description: "Ratio."}
+			attrs.Properties["weight"] = &model.Schema{Kind: model.SchemaKindPrimitive, Type: "number", Format: "double", Description: "Weight."}
+			attrs.Properties["paused"] = prim("boolean", "Paused.")
+		}
+		update := operationAttributes(op.ResolvedGroup.Update.RequestSchema)
+		update.Properties["ratio"].ClearValue = &model.ClearValueSpec{Kind: model.ClearValueInt, Int: 0}
+		update.Properties["weight"].ClearValue = &model.ClearValueSpec{Kind: model.ClearValueFloat, Float: 0.5}
+		update.Properties["paused"].ClearValue = &model.ClearValueSpec{Kind: model.ClearValueBool, Bool: false}
+
+		art, err := model.BuildArtifact(op)
+		Expect(err).NotTo(HaveOccurred())
+		view, err := BuildResourceView(art)
+		Expect(err).NotTo(HaveOccurred())
+		source := string(mustRenderResource(view))
+		updateBody := source[strings.Index(source, "func (r *datadogWidgetResource) Update("):]
+		Expect(updateBody).To(ContainSubstring(`bodyAttributes.SetRatio(float32(0))`))
+		Expect(updateBody).To(ContainSubstring(`bodyAttributes.SetWeight(0.5)`))
+		Expect(updateBody).To(ContainSubstring(`bodyAttributes.SetPaused(false)`))
+		Expect(attrByPath(schemaTree(view), "paused").PlanModifiers).To(ContainElement("planmodifiers.ClearableBool"))
 	})
 
 	It("does not gate an Optional-only clear on the configured record", func() {

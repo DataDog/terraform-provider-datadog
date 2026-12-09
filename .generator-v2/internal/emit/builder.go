@@ -3,6 +3,7 @@ package emit
 import (
 	"fmt"
 	"go/token"
+	"math"
 	"slices"
 	"sort"
 	"strconv"
@@ -2475,6 +2476,7 @@ func buildRequestFields(attrs []*model.Attribute, role *model.Schema, stateExpr,
 		}
 
 		if a.OneOf != nil {
+			rejectUpdateClear(a, rolePropSchema, lifecycle, unsupported)
 			rf, oneOfImports, ok := buildOneOfRequestField(a, roleChildSchema, tfName, field, childState, target, lifecycle, sdkPackage, unsupported)
 			if !ok {
 				continue
@@ -2486,6 +2488,7 @@ func buildRequestFields(attrs []*model.Attribute, role *model.Schema, stateExpr,
 
 		switch a.TfType {
 		case "schema.SingleNestedBlock", "schema.SingleNestedAttribute":
+			rejectUpdateClear(a, rolePropSchema, lifecycle, unsupported)
 			rf, nested, ok := buildNestedRequestField(a, roleChildSchema, field, childState, target, lifecycle, sdkPackage, unsupported)
 			if !ok {
 				continue
@@ -3096,12 +3099,9 @@ func applyUpdateClear(rf *RequestFieldView, a *model.Attribute, role *model.Sche
 		*unsupported = append(*unsupported, UnsupportedNode{Path: a.Path, Reason: role.ClearValue.Invalid})
 		return
 	}
-	clearExpr := clearFieldExpr(a, role, sdkPackage)
-	if clearExpr == "" {
-		*unsupported = append(*unsupported, UnsupportedNode{
-			Path:   a.Path,
-			Reason: fmt.Sprintf("x-terraform-clear-value %s cannot be sent for a %s attribute", role.ClearValue.Kind, a.TfType),
-		})
+	clearExpr, reason := clearFieldExpr(a, role, sdkPackage)
+	if reason != "" {
+		*unsupported = append(*unsupported, UnsupportedNode{Path: a.Path, Reason: reason})
 		return
 	}
 	if !strings.HasPrefix(childState, "state.") || strings.Contains(strings.TrimPrefix(childState, "state."), ".") {
@@ -3172,8 +3172,15 @@ func clearTrackedAttributes(fields []RequestFieldView) []string {
 	return names
 }
 
-func clearFieldExpr(a *model.Attribute, role *model.Schema, sdkPackage string) string {
+// clearFieldExpr renders role's clear value as an argument for the Update
+// setter of a, or returns why it cannot. The value must fit both the Terraform
+// attribute and the SDK type the Update request declares for it, so the
+// emitted clear branch compiles against the same setter as the value branch.
+func clearFieldExpr(a *model.Attribute, role *model.Schema, sdkPackage string) (expr, reason string) {
 	cv := role.ClearValue
+	mismatch := func(detail string) (string, string) {
+		return "", fmt.Sprintf("x-terraform-clear-value %s cannot be sent for a %s attribute%s", cv.Kind, a.TfType, detail)
+	}
 	enumType := ""
 	if a.ElementIsEnum {
 		if refName := roleRequestRefName(a, role.Items); refName != "" {
@@ -3182,36 +3189,83 @@ func clearFieldExpr(a *model.Attribute, role *model.Schema, sdkPackage string) s
 	}
 	switch cv.Kind {
 	case model.ClearValueString:
-		return strconv.Quote(cv.String)
+		if a.GoType != "types.String" {
+			return mismatch("")
+		}
+		if role.Format != "" && !a.IsEnum {
+			// The Update setter takes the parsed type (uuid.UUID, time.Time),
+			// which has no string sentinel.
+			return mismatch(fmt.Sprintf(" whose Update request format is %q", role.Format))
+		}
+		return strconv.Quote(cv.String), ""
 	case model.ClearValueInt:
-		if role.Format == "int32" {
-			return fmt.Sprintf("int32(%d)", cv.Int)
+		switch a.GoType {
+		case "types.Int64":
+			if role.Format == "int32" {
+				if cv.Int < math.MinInt32 || cv.Int > math.MaxInt32 {
+					return mismatch(fmt.Sprintf(": %d overflows its int32 Update request format", cv.Int))
+				}
+				return fmt.Sprintf("int32(%d)", cv.Int), ""
+			}
+			return fmt.Sprintf("%d", cv.Int), ""
+		case "types.Float64":
+			// A whole-number sentinel is a valid number value.
+			if role.Format == "float" {
+				return fmt.Sprintf("float32(%d)", cv.Int), ""
+			}
+			return fmt.Sprintf("%d", cv.Int), ""
 		}
-		return fmt.Sprintf("%d", cv.Int)
+		return mismatch("")
 	case model.ClearValueFloat:
-		if role.Format == "float" {
-			return fmt.Sprintf("float32(%g)", cv.Float)
+		if a.GoType != "types.Float64" {
+			return mismatch("")
 		}
-		return fmt.Sprintf("%g", cv.Float)
+		literal := strconv.FormatFloat(cv.Float, 'g', -1, 64)
+		if role.Format == "float" {
+			return "float32(" + literal + ")", ""
+		}
+		return literal, ""
 	case model.ClearValueBool:
-		return strconv.FormatBool(cv.Bool)
+		if a.GoType != "types.Bool" {
+			return mismatch("")
+		}
+		return strconv.FormatBool(cv.Bool), ""
 	case model.ClearValueEmptyMap:
-		if conv, reason := elementConversionFor(a, enumType); reason == "" && a.TfType == "schema.MapAttribute" {
-			return "map[string]" + conv.SDK + "{}"
+		if a.TfType == "schema.MapAttribute" {
+			if conv, reason := elementConversionFor(a, enumType); reason == "" {
+				return "map[string]" + conv.SDK + "{}", ""
+			}
 		}
 	case model.ClearValueEmptyArray:
 		switch a.TfType {
 		case "schema.ListAttribute", "schema.SetAttribute":
 			if conv, reason := elementConversionFor(a, enumType); reason == "" {
-				return "[]" + conv.SDK + "{}"
+				return "[]" + conv.SDK + "{}", ""
 			}
 		case "schema.ListNestedBlock", "schema.ListNestedAttribute":
 			if refName := roleRequestRefName(a, role.Items); refName != "" {
-				return "[]" + sdkPackage + "." + refName + "{}"
+				return "[]" + sdkPackage + "." + refName + "{}", ""
 			}
 		}
 	}
-	return ""
+	return mismatch("")
+}
+
+// rejectUpdateClear fails an Update clear value on a request field kind with
+// no clear branch (objects and unions): without this the annotation would be
+// dropped while the model still gave the attribute a Clearable plan modifier.
+func rejectUpdateClear(a *model.Attribute, role *model.Schema, lifecycle string, unsupported *[]UnsupportedNode) {
+	if lifecycle != "update" || a.Required || role == nil || role.ClearValue == nil {
+		return
+	}
+	reason := role.ClearValue.Invalid
+	if role.ClearValue.Kind != model.ClearValueInvalid {
+		reason = fmt.Sprintf("x-terraform-clear-value is not supported on a %s attribute", a.TfType)
+		if a.OneOf != nil {
+			reason = "x-terraform-clear-value is not supported on a oneOf attribute"
+		}
+	}
+	*unsupported = append(*unsupported, UnsupportedNode{Path: a.Path, Reason: reason})
 }
 
 func hasClearValues(fields []RequestFieldView) bool {
