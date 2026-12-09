@@ -1,0 +1,1 @@
+terraform import datadog_security_analyst_global_knowledge.this "global"

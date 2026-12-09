@@ -1,0 +1,535 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 210
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"content":"Step 1: Verify IAM session tags before escalating.","name":"tf-testaccsecurityanalystguidance-local-1796830061","status":"enabled","tags":["service:auth"]},"type":"guidance"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/guidance
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 403
+        uncompressed: false
+        body: '{"data":{"id":"41888a25-3b84-454b-9f5c-65a836cae3e1","type":"guidance","attributes":{"content":"Step 1: Verify IAM session tags before escalating.","created_at":"2026-12-09T15:27:45.438871Z","name":"tf-testaccsecurityanalystguidance-local-1796830061","status":"enabled","tags":["service:auth"],"updated_at":"2026-12-09T15:27:45.438871Z","updated_by":"c5e19e5a-ad6b-11ed-ab4f-927130d31ef9","version":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 201 Created
+        code: 201
+        duration: 714.796792ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/guidance/41888a25-3b84-454b-9f5c-65a836cae3e1
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 403
+        uncompressed: false
+        body: '{"data":{"id":"41888a25-3b84-454b-9f5c-65a836cae3e1","type":"guidance","attributes":{"content":"Step 1: Verify IAM session tags before escalating.","created_at":"2026-12-09T15:27:45.438871Z","name":"tf-testaccsecurityanalystguidance-local-1796830061","status":"enabled","tags":["service:auth"],"updated_at":"2026-12-09T15:27:45.438871Z","updated_by":"c5e19e5a-ad6b-11ed-ab4f-927130d31ef9","version":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 532.65375ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/guidance/41888a25-3b84-454b-9f5c-65a836cae3e1
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 403
+        uncompressed: false
+        body: '{"data":{"id":"41888a25-3b84-454b-9f5c-65a836cae3e1","type":"guidance","attributes":{"content":"Step 1: Verify IAM session tags before escalating.","created_at":"2026-12-09T15:27:45.438871Z","name":"tf-testaccsecurityanalystguidance-local-1796830061","status":"enabled","tags":["service:auth"],"updated_at":"2026-12-09T15:27:45.438871Z","updated_by":"c5e19e5a-ad6b-11ed-ab4f-927130d31ef9","version":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 296.085541ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/guidance/41888a25-3b84-454b-9f5c-65a836cae3e1
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 403
+        uncompressed: false
+        body: '{"data":{"id":"41888a25-3b84-454b-9f5c-65a836cae3e1","type":"guidance","attributes":{"content":"Step 1: Verify IAM session tags before escalating.","created_at":"2026-12-09T15:27:45.438871Z","name":"tf-testaccsecurityanalystguidance-local-1796830061","status":"enabled","tags":["service:auth"],"updated_at":"2026-12-09T15:27:45.438871Z","updated_by":"c5e19e5a-ad6b-11ed-ab4f-927130d31ef9","version":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 348.371375ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/guidance/41888a25-3b84-454b-9f5c-65a836cae3e1
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 403
+        uncompressed: false
+        body: '{"data":{"id":"41888a25-3b84-454b-9f5c-65a836cae3e1","type":"guidance","attributes":{"content":"Step 1: Verify IAM session tags before escalating.","created_at":"2026-12-09T15:27:45.438871Z","name":"tf-testaccsecurityanalystguidance-local-1796830061","status":"enabled","tags":["service:auth"],"updated_at":"2026-12-09T15:27:45.438871Z","updated_by":"c5e19e5a-ad6b-11ed-ab4f-927130d31ef9","version":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 477.189875ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/guidance/41888a25-3b84-454b-9f5c-65a836cae3e1
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 403
+        uncompressed: false
+        body: '{"data":{"id":"41888a25-3b84-454b-9f5c-65a836cae3e1","type":"guidance","attributes":{"content":"Step 1: Verify IAM session tags before escalating.","created_at":"2026-12-09T15:27:45.438871Z","name":"tf-testaccsecurityanalystguidance-local-1796830061","status":"enabled","tags":["service:auth"],"updated_at":"2026-12-09T15:27:45.438871Z","updated_by":"c5e19e5a-ad6b-11ed-ab4f-927130d31ef9","version":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 493.7935ms
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 250
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"content":"Step 1: Verify IAM session tags.\nStep 2: Check break-glass approvals.","name":"tf-testaccsecurityanalystguidance-local-1796830061-updated","status":"disabled","tags":["service:auth","env:prod"]},"type":"guidance"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/guidance/41888a25-3b84-454b-9f5c-65a836cae3e1
+        method: PATCH
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 441
+        uncompressed: false
+        body: '{"data":{"id":"41888a25-3b84-454b-9f5c-65a836cae3e1","type":"guidance","attributes":{"content":"Step 1: Verify IAM session tags.\nStep 2: Check break-glass approvals.","created_at":"2026-12-09T15:27:50.35469Z","name":"tf-testaccsecurityanalystguidance-local-1796830061-updated","status":"disabled","tags":["service:auth","env:prod"],"updated_at":"2026-12-09T15:27:50.35469Z","updated_by":"c5e19e5a-ad6b-11ed-ab4f-927130d31ef9","version":2}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 369.457083ms
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/guidance/41888a25-3b84-454b-9f5c-65a836cae3e1
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 441
+        uncompressed: false
+        body: '{"data":{"id":"41888a25-3b84-454b-9f5c-65a836cae3e1","type":"guidance","attributes":{"content":"Step 1: Verify IAM session tags.\nStep 2: Check break-glass approvals.","created_at":"2026-12-09T15:27:50.35469Z","name":"tf-testaccsecurityanalystguidance-local-1796830061-updated","status":"disabled","tags":["service:auth","env:prod"],"updated_at":"2026-12-09T15:27:50.35469Z","updated_by":"c5e19e5a-ad6b-11ed-ab4f-927130d31ef9","version":2}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 298.24525ms
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/guidance/41888a25-3b84-454b-9f5c-65a836cae3e1
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 441
+        uncompressed: false
+        body: '{"data":{"id":"41888a25-3b84-454b-9f5c-65a836cae3e1","type":"guidance","attributes":{"content":"Step 1: Verify IAM session tags.\nStep 2: Check break-glass approvals.","created_at":"2026-12-09T15:27:50.35469Z","name":"tf-testaccsecurityanalystguidance-local-1796830061-updated","status":"disabled","tags":["service:auth","env:prod"],"updated_at":"2026-12-09T15:27:50.35469Z","updated_by":"c5e19e5a-ad6b-11ed-ab4f-927130d31ef9","version":2}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 346.092167ms
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/guidance/41888a25-3b84-454b-9f5c-65a836cae3e1
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 441
+        uncompressed: false
+        body: '{"data":{"id":"41888a25-3b84-454b-9f5c-65a836cae3e1","type":"guidance","attributes":{"content":"Step 1: Verify IAM session tags.\nStep 2: Check break-glass approvals.","created_at":"2026-12-09T15:27:50.35469Z","name":"tf-testaccsecurityanalystguidance-local-1796830061-updated","status":"disabled","tags":["service:auth","env:prod"],"updated_at":"2026-12-09T15:27:50.35469Z","updated_by":"c5e19e5a-ad6b-11ed-ab4f-927130d31ef9","version":2}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 432.735208ms
+    - id: 10
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/guidance/41888a25-3b84-454b-9f5c-65a836cae3e1
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 441
+        uncompressed: false
+        body: '{"data":{"id":"41888a25-3b84-454b-9f5c-65a836cae3e1","type":"guidance","attributes":{"content":"Step 1: Verify IAM session tags.\nStep 2: Check break-glass approvals.","created_at":"2026-12-09T15:27:50.35469Z","name":"tf-testaccsecurityanalystguidance-local-1796830061-updated","status":"disabled","tags":["service:auth","env:prod"],"updated_at":"2026-12-09T15:27:50.35469Z","updated_by":"c5e19e5a-ad6b-11ed-ab4f-927130d31ef9","version":2}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 301.996375ms
+    - id: 11
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/guidance/41888a25-3b84-454b-9f5c-65a836cae3e1
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 441
+        uncompressed: false
+        body: '{"data":{"id":"41888a25-3b84-454b-9f5c-65a836cae3e1","type":"guidance","attributes":{"content":"Step 1: Verify IAM session tags.\nStep 2: Check break-glass approvals.","created_at":"2026-12-09T15:27:50.35469Z","name":"tf-testaccsecurityanalystguidance-local-1796830061-updated","status":"disabled","tags":["service:auth","env:prod"],"updated_at":"2026-12-09T15:27:50.35469Z","updated_by":"c5e19e5a-ad6b-11ed-ab4f-927130d31ef9","version":2}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 328.768667ms
+    - id: 12
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/guidance/41888a25-3b84-454b-9f5c-65a836cae3e1
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 441
+        uncompressed: false
+        body: '{"data":{"id":"41888a25-3b84-454b-9f5c-65a836cae3e1","type":"guidance","attributes":{"content":"Step 1: Verify IAM session tags.\nStep 2: Check break-glass approvals.","created_at":"2026-12-09T15:27:50.35469Z","name":"tf-testaccsecurityanalystguidance-local-1796830061-updated","status":"disabled","tags":["service:auth","env:prod"],"updated_at":"2026-12-09T15:27:50.35469Z","updated_by":"c5e19e5a-ad6b-11ed-ab4f-927130d31ef9","version":2}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 336.751458ms
+    - id: 13
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/guidance/41888a25-3b84-454b-9f5c-65a836cae3e1
+        method: DELETE
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 334.531042ms
+    - id: 14
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/guidance/41888a25-3b84-454b-9f5c-65a836cae3e1
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 65
+        uncompressed: false
+        body: '{"errors":[{"status":"404","detail":"guidance entry not found"}]}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 404 Not Found
+        code: 404
+        duration: 614.640042ms
+    - id: 15
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/guidance/41888a25-3b84-454b-9f5c-65a836cae3e1
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 65
+        uncompressed: false
+        body: '{"errors":[{"status":"404","detail":"guidance entry not found"}]}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 404 Not Found
+        code: 404
+        duration: 312.802334ms

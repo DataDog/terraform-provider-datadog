@@ -1,0 +1,535 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 263
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"applicable_datasource":"cloudtrail","content":"Initial situational fact for TF acc test.","status":"enabled","tags":["env:staging"],"title":"tf-testaccsecurityanalystsituationalknowledge-local-1796830124"},"type":"situational_knowledge"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/situational_knowledge
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 492
+        uncompressed: false
+        body: '{"data":{"id":"59965eb5-1672-4872-b6d8-46baf02bf2e9","type":"situational_knowledge","attributes":{"applicable_datasource":"cloudtrail","content":"Initial situational fact for TF acc test.","created_at":"2026-12-09T15:28:50.511123Z","expires_at":null,"provenance":null,"status":"enabled","tags":["env:staging"],"title":"tf-testaccsecurityanalystsituationalknowledge-local-1796830124","updated_at":"2026-12-09T15:28:50.511123Z","updated_by":"c5e19e5a-ad6b-11ed-ab4f-927130d31ef9","version":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 201 Created
+        code: 201
+        duration: 450.466667ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/situational_knowledge/59965eb5-1672-4872-b6d8-46baf02bf2e9
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 492
+        uncompressed: false
+        body: '{"data":{"id":"59965eb5-1672-4872-b6d8-46baf02bf2e9","type":"situational_knowledge","attributes":{"applicable_datasource":"cloudtrail","content":"Initial situational fact for TF acc test.","created_at":"2026-12-09T15:28:50.511123Z","expires_at":null,"provenance":null,"status":"enabled","tags":["env:staging"],"title":"tf-testaccsecurityanalystsituationalknowledge-local-1796830124","updated_at":"2026-12-09T15:28:50.511123Z","updated_by":"c5e19e5a-ad6b-11ed-ab4f-927130d31ef9","version":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 357.845125ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/situational_knowledge/59965eb5-1672-4872-b6d8-46baf02bf2e9
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 492
+        uncompressed: false
+        body: '{"data":{"id":"59965eb5-1672-4872-b6d8-46baf02bf2e9","type":"situational_knowledge","attributes":{"applicable_datasource":"cloudtrail","content":"Initial situational fact for TF acc test.","created_at":"2026-12-09T15:28:50.511123Z","expires_at":null,"provenance":null,"status":"enabled","tags":["env:staging"],"title":"tf-testaccsecurityanalystsituationalknowledge-local-1796830124","updated_at":"2026-12-09T15:28:50.511123Z","updated_by":"c5e19e5a-ad6b-11ed-ab4f-927130d31ef9","version":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 490.756542ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/situational_knowledge/59965eb5-1672-4872-b6d8-46baf02bf2e9
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 492
+        uncompressed: false
+        body: '{"data":{"id":"59965eb5-1672-4872-b6d8-46baf02bf2e9","type":"situational_knowledge","attributes":{"applicable_datasource":"cloudtrail","content":"Initial situational fact for TF acc test.","created_at":"2026-12-09T15:28:50.511123Z","expires_at":null,"provenance":null,"status":"enabled","tags":["env:staging"],"title":"tf-testaccsecurityanalystsituationalknowledge-local-1796830124","updated_at":"2026-12-09T15:28:50.511123Z","updated_by":"c5e19e5a-ad6b-11ed-ab4f-927130d31ef9","version":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 541.778208ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/situational_knowledge/59965eb5-1672-4872-b6d8-46baf02bf2e9
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 492
+        uncompressed: false
+        body: '{"data":{"id":"59965eb5-1672-4872-b6d8-46baf02bf2e9","type":"situational_knowledge","attributes":{"applicable_datasource":"cloudtrail","content":"Initial situational fact for TF acc test.","created_at":"2026-12-09T15:28:50.511123Z","expires_at":null,"provenance":null,"status":"enabled","tags":["env:staging"],"title":"tf-testaccsecurityanalystsituationalknowledge-local-1796830124","updated_at":"2026-12-09T15:28:50.511123Z","updated_by":"c5e19e5a-ad6b-11ed-ab4f-927130d31ef9","version":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 317.326708ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/situational_knowledge/59965eb5-1672-4872-b6d8-46baf02bf2e9
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 492
+        uncompressed: false
+        body: '{"data":{"id":"59965eb5-1672-4872-b6d8-46baf02bf2e9","type":"situational_knowledge","attributes":{"applicable_datasource":"cloudtrail","content":"Initial situational fact for TF acc test.","created_at":"2026-12-09T15:28:50.511123Z","expires_at":null,"provenance":null,"status":"enabled","tags":["env:staging"],"title":"tf-testaccsecurityanalystsituationalknowledge-local-1796830124","updated_at":"2026-12-09T15:28:50.511123Z","updated_by":"c5e19e5a-ad6b-11ed-ab4f-927130d31ef9","version":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 314.348541ms
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 286
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"applicable_datasource":"cloudtrail","content":"Updated situational fact for TF acc test.","status":"disabled","tags":["env:staging","team:secops"],"title":"tf-testaccsecurityanalystsituationalknowledge-local-1796830124-updated"},"type":"situational_knowledge"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/situational_knowledge/59965eb5-1672-4872-b6d8-46baf02bf2e9
+        method: PATCH
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 515
+        uncompressed: false
+        body: '{"data":{"id":"59965eb5-1672-4872-b6d8-46baf02bf2e9","type":"situational_knowledge","attributes":{"applicable_datasource":"cloudtrail","content":"Updated situational fact for TF acc test.","created_at":"2026-12-09T15:28:55.101687Z","expires_at":null,"provenance":null,"status":"disabled","tags":["env:staging","team:secops"],"title":"tf-testaccsecurityanalystsituationalknowledge-local-1796830124-updated","updated_at":"2026-12-09T15:28:55.101687Z","updated_by":"c5e19e5a-ad6b-11ed-ab4f-927130d31ef9","version":2}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 408.062042ms
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/situational_knowledge/59965eb5-1672-4872-b6d8-46baf02bf2e9
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 515
+        uncompressed: false
+        body: '{"data":{"id":"59965eb5-1672-4872-b6d8-46baf02bf2e9","type":"situational_knowledge","attributes":{"applicable_datasource":"cloudtrail","content":"Updated situational fact for TF acc test.","created_at":"2026-12-09T15:28:55.101687Z","expires_at":null,"provenance":null,"status":"disabled","tags":["env:staging","team:secops"],"title":"tf-testaccsecurityanalystsituationalknowledge-local-1796830124-updated","updated_at":"2026-12-09T15:28:55.101687Z","updated_by":"c5e19e5a-ad6b-11ed-ab4f-927130d31ef9","version":2}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 397.974917ms
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/situational_knowledge/59965eb5-1672-4872-b6d8-46baf02bf2e9
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 515
+        uncompressed: false
+        body: '{"data":{"id":"59965eb5-1672-4872-b6d8-46baf02bf2e9","type":"situational_knowledge","attributes":{"applicable_datasource":"cloudtrail","content":"Updated situational fact for TF acc test.","created_at":"2026-12-09T15:28:55.101687Z","expires_at":null,"provenance":null,"status":"disabled","tags":["env:staging","team:secops"],"title":"tf-testaccsecurityanalystsituationalknowledge-local-1796830124-updated","updated_at":"2026-12-09T15:28:55.101687Z","updated_by":"c5e19e5a-ad6b-11ed-ab4f-927130d31ef9","version":2}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 403.062042ms
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/situational_knowledge/59965eb5-1672-4872-b6d8-46baf02bf2e9
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 515
+        uncompressed: false
+        body: '{"data":{"id":"59965eb5-1672-4872-b6d8-46baf02bf2e9","type":"situational_knowledge","attributes":{"applicable_datasource":"cloudtrail","content":"Updated situational fact for TF acc test.","created_at":"2026-12-09T15:28:55.101687Z","expires_at":null,"provenance":null,"status":"disabled","tags":["env:staging","team:secops"],"title":"tf-testaccsecurityanalystsituationalknowledge-local-1796830124-updated","updated_at":"2026-12-09T15:28:55.101687Z","updated_by":"c5e19e5a-ad6b-11ed-ab4f-927130d31ef9","version":2}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 308.235083ms
+    - id: 10
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/situational_knowledge/59965eb5-1672-4872-b6d8-46baf02bf2e9
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 515
+        uncompressed: false
+        body: '{"data":{"id":"59965eb5-1672-4872-b6d8-46baf02bf2e9","type":"situational_knowledge","attributes":{"applicable_datasource":"cloudtrail","content":"Updated situational fact for TF acc test.","created_at":"2026-12-09T15:28:55.101687Z","expires_at":null,"provenance":null,"status":"disabled","tags":["env:staging","team:secops"],"title":"tf-testaccsecurityanalystsituationalknowledge-local-1796830124-updated","updated_at":"2026-12-09T15:28:55.101687Z","updated_by":"c5e19e5a-ad6b-11ed-ab4f-927130d31ef9","version":2}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 309.01375ms
+    - id: 11
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/situational_knowledge/59965eb5-1672-4872-b6d8-46baf02bf2e9
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 515
+        uncompressed: false
+        body: '{"data":{"id":"59965eb5-1672-4872-b6d8-46baf02bf2e9","type":"situational_knowledge","attributes":{"applicable_datasource":"cloudtrail","content":"Updated situational fact for TF acc test.","created_at":"2026-12-09T15:28:55.101687Z","expires_at":null,"provenance":null,"status":"disabled","tags":["env:staging","team:secops"],"title":"tf-testaccsecurityanalystsituationalknowledge-local-1796830124-updated","updated_at":"2026-12-09T15:28:55.101687Z","updated_by":"c5e19e5a-ad6b-11ed-ab4f-927130d31ef9","version":2}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 324.979208ms
+    - id: 12
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/situational_knowledge/59965eb5-1672-4872-b6d8-46baf02bf2e9
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 515
+        uncompressed: false
+        body: '{"data":{"id":"59965eb5-1672-4872-b6d8-46baf02bf2e9","type":"situational_knowledge","attributes":{"applicable_datasource":"cloudtrail","content":"Updated situational fact for TF acc test.","created_at":"2026-12-09T15:28:55.101687Z","expires_at":null,"provenance":null,"status":"disabled","tags":["env:staging","team:secops"],"title":"tf-testaccsecurityanalystsituationalknowledge-local-1796830124-updated","updated_at":"2026-12-09T15:28:55.101687Z","updated_by":"c5e19e5a-ad6b-11ed-ab4f-927130d31ef9","version":2}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 350.243541ms
+    - id: 13
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/situational_knowledge/59965eb5-1672-4872-b6d8-46baf02bf2e9
+        method: DELETE
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 403.99575ms
+    - id: 14
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/situational_knowledge/59965eb5-1672-4872-b6d8-46baf02bf2e9
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 78
+        uncompressed: false
+        body: '{"errors":[{"status":"404","detail":"situational knowledge entry not found"}]}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 404 Not Found
+        code: 404
+        duration: 384.679167ms
+    - id: 15
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/situational_knowledge/59965eb5-1672-4872-b6d8-46baf02bf2e9
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 78
+        uncompressed: false
+        body: '{"errors":[{"status":"404","detail":"situational knowledge entry not found"}]}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 404 Not Found
+        code: 404
+        duration: 399.187084ms

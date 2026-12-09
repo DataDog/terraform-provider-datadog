@@ -193,6 +193,8 @@ var Resources = []func() resource.Resource{
 	NewStatusPageDegradationTemplateResource,
 	NewStatusPageEmailAccessPolicyResource,
 	NewStatusPageMaintenanceTemplateResource,
+	NewDatadogSecurityAnalystGlobalKnowledgeResource,
+	NewDatadogSecurityAnalystOutreachPolicyResource,
 }
 
 var Datasources = []func() datasource.DataSource{
@@ -1077,6 +1079,14 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 	ddClientConfig.SetUnstableOperationEnabled("v2.GetAiGatewayBudget", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateAiGatewayBudget", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteAiGatewayBudget", true)
+
+	// Enable Bits Security Analyst singleton resources
+	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateSecurityAgentGlobalKnowledge", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.GetSecurityAgentOutreachPolicy", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateSecurityAgentOutreachMode", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateSecurityAgentOutreachPolicyRules", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.AddSecurityAgentOutreachPolicyDomain", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.RemoveSecurityAgentOutreachPolicyDomain", true)
 
 	EnableGeneratedUnstableOperations(ddClientConfig)
 

@@ -227,6 +227,8 @@ examples/**/datadog_rum*                          @DataDog/rum-backend
 datadog/**/*datadog_saml_idp_metadata*            @DataDog/delegated-auth-login
 examples/**/datadog_saml_idp_metadata*            @DataDog/delegated-auth-login
 datadog/**/*datadog_secure_embed_dashboard*       @DataDog/dashboards-backend
+datadog/**/*datadog_security_analyst_outreach_policy* @DataDog/k9-bits-ai
+examples/**/datadog_security_analyst_outreach_policy* @DataDog/k9-bits-ai
 datadog/**/*datadog_security_findings*            @DataDog/k9-shared-capabilities
 examples/**/datadog_security_findings*            @DataDog/k9-shared-capabilities
 datadog/**/*datadog_security_monitoring*          @DataDog/cloud-siem
@@ -343,6 +345,9 @@ docs/resources/github_oidc_intake_mapping.md              @DataDog/delegated-aut
 docs/resources/aws_wif_identity_mapping.md              @DataDog/delegated-auth-login @DataDog/credential-management
 docs/resources/aws_wif_intake_mapping.md                @DataDog/delegated-auth-login @DataDog/credential-management
 docs/resources/hcp_terraform_identity_mapping.md        @DataDog/delegated-auth-login @DataDog/credential-management
+datadog/fwprovider/resource_datadog_security_analyst_global_knowledge.go @DataDog/k9-bits-ai
+datadog/tests/*security_analyst*_test.go                @DataDog/k9-bits-ai
+examples/resources/datadog_security_analyst_*/          @DataDog/k9-bits-ai
 
 # Usage quota resources, tests, documentation, and examples
 **/*usage_quota*                                         @DataDog/billing-hub

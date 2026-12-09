@@ -1,0 +1,783 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/outreach_policy
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 327
+        uncompressed: false
+        body: '{"data":{"id":"2","type":"outreach_policy","attributes":{"allowed_domains":["datadoghq.com"],"mode":"automated","rules":[{"rule_id":"def-000-o5b","is_enabled":true},{"rule_id":"def-000-yfb","is_enabled":false},{"rule_id":"krh-d0t-m6n","is_enabled":false},{"rule_id":"wpm-g1s-8yx","is_enabled":true}],"suggested_domains":null}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 376.1895ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/outreach_policy
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 327
+        uncompressed: false
+        body: '{"data":{"id":"2","type":"outreach_policy","attributes":{"allowed_domains":["datadoghq.com"],"mode":"automated","rules":[{"rule_id":"def-000-o5b","is_enabled":true},{"rule_id":"def-000-yfb","is_enabled":false},{"rule_id":"krh-d0t-m6n","is_enabled":false},{"rule_id":"wpm-g1s-8yx","is_enabled":true}],"suggested_domains":null}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 490.737167ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 67
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"mode":"manual"},"type":"outreach_policy"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/outreach_policy
+        method: PUT
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 75
+        uncompressed: false
+        body: '{"data":{"id":"2","type":"outreach_policy","attributes":{"mode":"manual"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 588.193542ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 142
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"domain":"tf-testaccsecurityanalystoutreachpolicy-local-1796830090.example.com"},"type":"outreach_policy_domain_add"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/outreach_policy/allowed_domains
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 395
+        uncompressed: false
+        body: '{"data":{"id":"2","type":"outreach_policy","attributes":{"allowed_domains":["datadoghq.com","tf-testaccsecurityanalystoutreachpolicy-local-1796830090.example.com"],"mode":"manual","rules":[{"rule_id":"def-000-o5b","is_enabled":true},{"rule_id":"def-000-yfb","is_enabled":false},{"rule_id":"krh-d0t-m6n","is_enabled":false},{"rule_id":"wpm-g1s-8yx","is_enabled":true}],"suggested_domains":null}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 422.854666ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/outreach_policy
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 395
+        uncompressed: false
+        body: '{"data":{"id":"2","type":"outreach_policy","attributes":{"allowed_domains":["datadoghq.com","tf-testaccsecurityanalystoutreachpolicy-local-1796830090.example.com"],"mode":"manual","rules":[{"rule_id":"def-000-o5b","is_enabled":true},{"rule_id":"def-000-yfb","is_enabled":false},{"rule_id":"krh-d0t-m6n","is_enabled":false},{"rule_id":"wpm-g1s-8yx","is_enabled":true}],"suggested_domains":null}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 542.996084ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/outreach_policy
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 395
+        uncompressed: false
+        body: '{"data":{"id":"2","type":"outreach_policy","attributes":{"allowed_domains":["datadoghq.com","tf-testaccsecurityanalystoutreachpolicy-local-1796830090.example.com"],"mode":"manual","rules":[{"rule_id":"def-000-o5b","is_enabled":true},{"rule_id":"def-000-yfb","is_enabled":false},{"rule_id":"krh-d0t-m6n","is_enabled":false},{"rule_id":"wpm-g1s-8yx","is_enabled":true}],"suggested_domains":null}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 312.031ms
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/outreach_policy
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 395
+        uncompressed: false
+        body: '{"data":{"id":"2","type":"outreach_policy","attributes":{"allowed_domains":["datadoghq.com","tf-testaccsecurityanalystoutreachpolicy-local-1796830090.example.com"],"mode":"manual","rules":[{"rule_id":"def-000-o5b","is_enabled":true},{"rule_id":"def-000-yfb","is_enabled":false},{"rule_id":"krh-d0t-m6n","is_enabled":false},{"rule_id":"wpm-g1s-8yx","is_enabled":true}],"suggested_domains":null}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 320.237084ms
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/outreach_policy
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 395
+        uncompressed: false
+        body: '{"data":{"id":"2","type":"outreach_policy","attributes":{"allowed_domains":["datadoghq.com","tf-testaccsecurityanalystoutreachpolicy-local-1796830090.example.com"],"mode":"manual","rules":[{"rule_id":"def-000-o5b","is_enabled":true},{"rule_id":"def-000-yfb","is_enabled":false},{"rule_id":"krh-d0t-m6n","is_enabled":false},{"rule_id":"wpm-g1s-8yx","is_enabled":true}],"suggested_domains":null}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.323358834s
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 64
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"mode":"off"},"type":"outreach_policy"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/outreach_policy
+        method: PUT
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 72
+        uncompressed: false
+        body: '{"data":{"id":"2","type":"outreach_policy","attributes":{"mode":"off"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 400.28575ms
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/outreach_policy/allowed_domains/tf-testaccsecurityanalystoutreachpolicy-local-1796830090.example.com
+        method: DELETE
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 321
+        uncompressed: false
+        body: '{"data":{"id":"2","type":"outreach_policy","attributes":{"allowed_domains":["datadoghq.com"],"mode":"off","rules":[{"rule_id":"def-000-o5b","is_enabled":true},{"rule_id":"def-000-yfb","is_enabled":false},{"rule_id":"krh-d0t-m6n","is_enabled":false},{"rule_id":"wpm-g1s-8yx","is_enabled":true}],"suggested_domains":null}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 316.210417ms
+    - id: 10
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 164
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"rules":[{"is_enabled":false,"rule_id":"def-000-o5b"},{"is_enabled":false,"rule_id":"wpm-g1s-8yx"}]},"type":"outreach_policy_rules_update"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/outreach_policy/rules
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 310
+        uncompressed: false
+        body: '{"data":{"id":"2","type":"outreach_policy","attributes":{"allowed_domains":null,"mode":"off","rules":[{"rule_id":"def-000-o5b","is_enabled":false},{"rule_id":"def-000-yfb","is_enabled":false},{"rule_id":"krh-d0t-m6n","is_enabled":false},{"rule_id":"wpm-g1s-8yx","is_enabled":false}],"suggested_domains":null}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 960.197125ms
+    - id: 11
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/outreach_policy
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 323
+        uncompressed: false
+        body: '{"data":{"id":"2","type":"outreach_policy","attributes":{"allowed_domains":["datadoghq.com"],"mode":"off","rules":[{"rule_id":"def-000-o5b","is_enabled":false},{"rule_id":"def-000-yfb","is_enabled":false},{"rule_id":"krh-d0t-m6n","is_enabled":false},{"rule_id":"wpm-g1s-8yx","is_enabled":false}],"suggested_domains":null}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 316.082584ms
+    - id: 12
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/outreach_policy
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 323
+        uncompressed: false
+        body: '{"data":{"id":"2","type":"outreach_policy","attributes":{"allowed_domains":["datadoghq.com"],"mode":"off","rules":[{"rule_id":"def-000-o5b","is_enabled":false},{"rule_id":"def-000-yfb","is_enabled":false},{"rule_id":"krh-d0t-m6n","is_enabled":false},{"rule_id":"wpm-g1s-8yx","is_enabled":false}],"suggested_domains":null}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 298.412583ms
+    - id: 13
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/outreach_policy
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 323
+        uncompressed: false
+        body: '{"data":{"id":"2","type":"outreach_policy","attributes":{"allowed_domains":["datadoghq.com"],"mode":"off","rules":[{"rule_id":"def-000-o5b","is_enabled":false},{"rule_id":"def-000-yfb","is_enabled":false},{"rule_id":"krh-d0t-m6n","is_enabled":false},{"rule_id":"wpm-g1s-8yx","is_enabled":false}],"suggested_domains":null}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 331.435ms
+    - id: 14
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/outreach_policy
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 323
+        uncompressed: false
+        body: '{"data":{"id":"2","type":"outreach_policy","attributes":{"allowed_domains":["datadoghq.com"],"mode":"off","rules":[{"rule_id":"def-000-o5b","is_enabled":false},{"rule_id":"def-000-yfb","is_enabled":false},{"rule_id":"krh-d0t-m6n","is_enabled":false},{"rule_id":"wpm-g1s-8yx","is_enabled":false}],"suggested_domains":null}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 683.43625ms
+    - id: 15
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 162
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"rules":[{"is_enabled":true,"rule_id":"def-000-o5b"},{"is_enabled":true,"rule_id":"wpm-g1s-8yx"}]},"type":"outreach_policy_rules_update"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/outreach_policy/rules
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 308
+        uncompressed: false
+        body: '{"data":{"id":"2","type":"outreach_policy","attributes":{"allowed_domains":null,"mode":"off","rules":[{"rule_id":"def-000-o5b","is_enabled":true},{"rule_id":"def-000-yfb","is_enabled":false},{"rule_id":"krh-d0t-m6n","is_enabled":false},{"rule_id":"wpm-g1s-8yx","is_enabled":true}],"suggested_domains":null}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 353.163625ms
+    - id: 16
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 70
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"mode":"automated"},"type":"outreach_policy"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/outreach_policy
+        method: PUT
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 78
+        uncompressed: false
+        body: '{"data":{"id":"2","type":"outreach_policy","attributes":{"mode":"automated"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 391.120875ms
+    - id: 17
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/outreach_policy
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 327
+        uncompressed: false
+        body: '{"data":{"id":"2","type":"outreach_policy","attributes":{"allowed_domains":["datadoghq.com"],"mode":"automated","rules":[{"rule_id":"def-000-o5b","is_enabled":true},{"rule_id":"def-000-yfb","is_enabled":false},{"rule_id":"krh-d0t-m6n","is_enabled":false},{"rule_id":"wpm-g1s-8yx","is_enabled":true}],"suggested_domains":null}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 321.815542ms
+    - id: 18
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/outreach_policy
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 327
+        uncompressed: false
+        body: '{"data":{"id":"2","type":"outreach_policy","attributes":{"allowed_domains":["datadoghq.com"],"mode":"automated","rules":[{"rule_id":"def-000-o5b","is_enabled":true},{"rule_id":"def-000-yfb","is_enabled":false},{"rule_id":"krh-d0t-m6n","is_enabled":false},{"rule_id":"wpm-g1s-8yx","is_enabled":true}],"suggested_domains":null}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 323.230542ms
+    - id: 19
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/outreach_policy
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 327
+        uncompressed: false
+        body: '{"data":{"id":"2","type":"outreach_policy","attributes":{"allowed_domains":["datadoghq.com"],"mode":"automated","rules":[{"rule_id":"def-000-o5b","is_enabled":true},{"rule_id":"def-000-yfb","is_enabled":false},{"rule_id":"krh-d0t-m6n","is_enabled":false},{"rule_id":"wpm-g1s-8yx","is_enabled":true}],"suggested_domains":null}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 343.404584ms
+    - id: 20
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/outreach_policy
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 327
+        uncompressed: false
+        body: '{"data":{"id":"2","type":"outreach_policy","attributes":{"allowed_domains":["datadoghq.com"],"mode":"automated","rules":[{"rule_id":"def-000-o5b","is_enabled":true},{"rule_id":"def-000-yfb","is_enabled":false},{"rule_id":"krh-d0t-m6n","is_enabled":false},{"rule_id":"wpm-g1s-8yx","is_enabled":true}],"suggested_domains":null}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 326.691083ms
+    - id: 21
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/outreach_policy
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 327
+        uncompressed: false
+        body: '{"data":{"id":"2","type":"outreach_policy","attributes":{"allowed_domains":["datadoghq.com"],"mode":"automated","rules":[{"rule_id":"def-000-o5b","is_enabled":true},{"rule_id":"def-000-yfb","is_enabled":false},{"rule_id":"krh-d0t-m6n","is_enabled":false},{"rule_id":"wpm-g1s-8yx","is_enabled":true}],"suggested_domains":null}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 317.261166ms
+    - id: 22
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 252
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"rules":[{"is_enabled":true,"rule_id":"def-000-o5b"},{"is_enabled":false,"rule_id":"def-000-yfb"},{"is_enabled":false,"rule_id":"krh-d0t-m6n"},{"is_enabled":true,"rule_id":"wpm-g1s-8yx"}]},"type":"outreach_policy_rules_update"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/outreach_policy/rules
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 314
+        uncompressed: false
+        body: '{"data":{"id":"2","type":"outreach_policy","attributes":{"allowed_domains":null,"mode":"automated","rules":[{"rule_id":"def-000-o5b","is_enabled":true},{"rule_id":"def-000-yfb","is_enabled":false},{"rule_id":"krh-d0t-m6n","is_enabled":false},{"rule_id":"wpm-g1s-8yx","is_enabled":true}],"suggested_domains":null}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 340.128792ms
