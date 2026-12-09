@@ -117,7 +117,12 @@ func (r *rumRetentionFilterResource) Read(ctx context.Context, request resource.
 		return
 	}
 
-	resp, httpResp, err := r.Api.GetRetentionFilter(r.Auth, state.ApplicationID.ValueString(), state.ID.ValueString())
+	appID, ok := parseRUMApplicationID(state.ApplicationID, &response.Diagnostics)
+	if !ok {
+		return
+	}
+
+	resp, httpResp, err := r.Api.GetRetentionFilter(r.Auth, appID, state.ID.ValueString())
 	if err != nil {
 		if httpResp != nil && httpResp.StatusCode == 404 {
 			response.State.RemoveResource(ctx)
@@ -148,7 +153,10 @@ func (r *rumRetentionFilterResource) Create(ctx context.Context, request resourc
 	if response.Diagnostics.HasError() {
 		return
 	}
-	appId := state.ApplicationID.ValueString()
+	appId, ok := parseRUMApplicationID(state.ApplicationID, &response.Diagnostics)
+	if !ok {
+		return
+	}
 
 	var resp datadogV2.RumRetentionFilterResponse
 	err := retryRumRetentionFilterOperation(ctx, func() (*http.Response, error) {
@@ -203,6 +211,11 @@ func (r *rumRetentionFilterResource) Update(ctx context.Context, request resourc
 		return
 	}
 
+	appID, ok := parseRUMApplicationID(state.ApplicationID, &response.Diagnostics)
+	if !ok {
+		return
+	}
+
 	body, diags := r.buildRumRetentionFilterUpdateRequestBody(&state)
 	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
@@ -213,7 +226,7 @@ func (r *rumRetentionFilterResource) Update(ctx context.Context, request resourc
 	err := retryRumRetentionFilterOperation(ctx, func() (*http.Response, error) {
 		var httpResp *http.Response
 		var err error
-		resp, httpResp, err = r.Api.UpdateRetentionFilter(r.Auth, state.ApplicationID.ValueString(), state.ID.ValueString(), *body)
+		resp, httpResp, err = r.Api.UpdateRetentionFilter(r.Auth, appID, state.ID.ValueString(), *body)
 		return httpResp, err
 	})
 	if err != nil {
@@ -237,10 +250,15 @@ func (r *rumRetentionFilterResource) Delete(ctx context.Context, request resourc
 		return
 	}
 
+	appID, ok := parseRUMApplicationID(state.ApplicationID, &response.Diagnostics)
+	if !ok {
+		return
+	}
+
 	var httpResp *http.Response
 	err := retryRumRetentionFilterOperation(ctx, func() (*http.Response, error) {
 		var err error
-		httpResp, err = r.Api.DeleteRetentionFilter(r.Auth, state.ApplicationID.ValueString(), state.ID.ValueString())
+		httpResp, err = r.Api.DeleteRetentionFilter(r.Auth, appID, state.ID.ValueString())
 		return httpResp, err
 	})
 	if err != nil {
