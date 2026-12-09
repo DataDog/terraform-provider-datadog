@@ -78,21 +78,41 @@ func elementConversionFor(a *model.Attribute, enumType string) (c elementConvers
 	format := a.ElementFormat
 
 	if a.ElementIsEnum {
-		if native != "string" || model.SDKStringFormat(format) != "string" {
-			return elementConversion{}, fmt.Sprintf("a collection of enum elements with format %q is not supported", format)
+		// arg is how a native element is passed to the enum's validating
+		// constructor, whose parameter is the enum's own scalar type.
+		arg := "%s"
+		switch native {
+		case "string":
+			if model.SDKStringFormat(format) != "string" {
+				return elementConversion{}, fmt.Sprintf("a collection of enum elements with format %q is not supported", format)
+			}
+			c.ToState = "string(%s)"
+		case "int64":
+			scalar, ok := model.SDKScalarGoType(&model.Schema{Type: "integer", Format: format})
+			if !ok {
+				return elementConversion{}, fmt.Sprintf("a collection of integer enum elements with format %q is not supported", format)
+			}
+			if scalar == "int32" {
+				// The element's int64 validator rejects any value outside the
+				// enum, so the narrowing cast cannot wrap onto a member.
+				arg = "int32(%s)"
+			}
+			c.ToState = "int64(%s)"
+		default:
+			return elementConversion{}, fmt.Sprintf("a collection of %s enum elements is not supported", native)
 		}
-		c.ToState = "string(%s)"
 		if enumType != "" {
 			c.SDK = enumType
 			constructor, ok := model.SDKEnumFromValueConstructor(enumType[strings.LastIndex(enumType, ".")+1:])
 			if !ok {
 				return elementConversion{}, fmt.Sprintf("enum element type %q has no SDK validating constructor", enumType)
 			}
-			c.ParseSDK = enumType[:strings.LastIndex(enumType, ".")+1] + constructor + "(%s)"
+			c.ParseSDK = enumType[:strings.LastIndex(enumType, ".")+1] + constructor + "(" + arg + ")"
 			c.ParseDeref = true
 		} else {
 			// The state side does not know the SDK's name for the element and
-			// does not need it: string(...) reads either spelling back.
+			// does not need it: string(...) or int64(...) reads either spelling
+			// back.
 			c.SDK = "enum"
 		}
 		return c, ""

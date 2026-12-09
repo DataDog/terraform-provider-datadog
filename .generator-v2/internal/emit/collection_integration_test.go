@@ -43,6 +43,9 @@ func collectionProbeResourceOperation() *model.Operation {
 				"map_time":       mapOf(formatted("string", "date-time")),
 				"map_uuid":       mapOf(formatted("string", "uuid")),
 				"operation_map":  mapOf(stringEnum("CollectionOperation", "read", "write")),
+				"priority_list":  arrSchema(integerEnum("CollectionPriority", "int32", "1", "2", "3")),
+				"priority_set":   uniqueArr(integerEnum("CollectionPriority", "int32", "1", "2", "3")),
+				"window_map":     mapOf(integerEnum("CollectionWindow", "int64", "60", "3600")),
 			},
 		}
 	}
@@ -151,6 +154,8 @@ func collectionProbeSingularDSOperation() *model.Operation {
 							"map_uuid":       mapOf(formatted("string", "uuid")),
 							"operation_map":  mapOf(stringEnum("CollectionOperation", "read", "write")),
 							"operation_list": arrSchema(stringEnum("CollectionOperation", "read", "write")),
+							"priority_set":   uniqueArr(integerEnum("CollectionPriority", "int32", "1", "2", "3")),
+							"window_map":     mapOf(integerEnum("CollectionWindow", "int64", "60", "3600")),
 						}),
 					},
 				},
@@ -357,6 +362,41 @@ func NewCollectionOperationFromValue(v string) (*CollectionOperation, error) {
 	}
 }
 
+type CollectionPriority int32
+
+const (
+	COLLECTIONPRIORITY_LOW    CollectionPriority = 1
+	COLLECTIONPRIORITY_MEDIUM CollectionPriority = 2
+	COLLECTIONPRIORITY_HIGH   CollectionPriority = 3
+)
+
+func NewCollectionPriorityFromValue(v int32) (*CollectionPriority, error) {
+	ev := CollectionPriority(v)
+	switch ev {
+	case COLLECTIONPRIORITY_LOW, COLLECTIONPRIORITY_MEDIUM, COLLECTIONPRIORITY_HIGH:
+		return &ev, nil
+	default:
+		return nil, fmt.Errorf("invalid value '%v' for CollectionPriority: valid values are [1 2 3]", v)
+	}
+}
+
+type CollectionWindow int64
+
+const (
+	COLLECTIONWINDOW_MINUTE CollectionWindow = 60
+	COLLECTIONWINDOW_HOUR   CollectionWindow = 3600
+)
+
+func NewCollectionWindowFromValue(v int64) (*CollectionWindow, error) {
+	ev := CollectionWindow(v)
+	switch ev {
+	case COLLECTIONWINDOW_MINUTE, COLLECTIONWINDOW_HOUR:
+		return &ev, nil
+	default:
+		return nil, fmt.Errorf("invalid value '%v' for CollectionWindow: valid values are [60 3600]", v)
+	}
+}
+
 type CollectionWidgetAttributes struct {
 	Name          *string
 	RequiredOps   *[]CollectionOperation
@@ -376,6 +416,9 @@ type CollectionWidgetAttributes struct {
 	MapTime       *map[string]time.Time
 	MapUuid       *map[string]uuid.UUID
 	OperationMap  *map[string]CollectionOperation
+	PriorityList  *[]CollectionPriority
+	PrioritySet   *[]CollectionPriority
+	WindowMap     *map[string]CollectionWindow
 }
 
 func NewCollectionWidgetAttributesWithDefaults() *CollectionWidgetAttributes {
@@ -439,6 +482,18 @@ func (a *CollectionWidgetAttributes) SetOperationMap(v map[string]CollectionOper
 }
 func (a *CollectionWidgetAttributes) GetOperationMapOk() (*map[string]CollectionOperation, bool) {
 	return a.OperationMap, a.OperationMap != nil
+}
+func (a *CollectionWidgetAttributes) SetPriorityList(v []CollectionPriority) { a.PriorityList = &v }
+func (a *CollectionWidgetAttributes) GetPriorityListOk() (*[]CollectionPriority, bool) {
+	return a.PriorityList, a.PriorityList != nil
+}
+func (a *CollectionWidgetAttributes) SetPrioritySet(v []CollectionPriority) { a.PrioritySet = &v }
+func (a *CollectionWidgetAttributes) GetPrioritySetOk() (*[]CollectionPriority, bool) {
+	return a.PrioritySet, a.PrioritySet != nil
+}
+func (a *CollectionWidgetAttributes) SetWindowMap(v map[string]CollectionWindow) { a.WindowMap = &v }
+func (a *CollectionWidgetAttributes) GetWindowMapOk() (*map[string]CollectionWindow, bool) {
+	return a.WindowMap, a.WindowMap != nil
 }
 
 type CollectionWidgetCreateAttributes = CollectionWidgetAttributes
@@ -793,6 +848,30 @@ func TestCollectionSchemasAndValidation(t *testing.T) {
 			val:      2147483648,
 			wantPath: tftypes.NewAttributePath().WithAttributeName("list_int32").WithElementKeyInt(0),
 		},
+		{
+			name:     "non-member integer enum in list",
+			field:    "priority_list",
+			elemType: tftypes.Number,
+			val:      4,
+			wantPath: tftypes.NewAttributePath().WithAttributeName("priority_list").WithElementKeyInt(0),
+		},
+		{
+			// int32(4294967297) would wrap to the member 1; the int64
+			// validator must reject it before the narrowing cast.
+			name:     "integer enum that would wrap onto a member after the int32 cast",
+			field:    "priority_list",
+			elemType: tftypes.Number,
+			val:      4294967297,
+			wantPath: tftypes.NewAttributePath().WithAttributeName("priority_list").WithElementKeyInt(0),
+		},
+		{
+			name:     "non-member integer enum in set",
+			field:    "priority_set",
+			elemType: tftypes.Number,
+			isSet:    true,
+			val:      0,
+			wantPath: tftypes.NewAttributePath().WithAttributeName("priority_set"),
+		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			vals := map[string]tftypes.Value{}
@@ -852,6 +931,9 @@ func nullResourceModel() resourceDatadogCollectionWidget_Model {
 		MapTime:       types.MapNull(types.StringType),
 		MapUuid:       types.MapNull(types.StringType),
 		OperationMap:  types.MapNull(types.StringType),
+		PriorityList:  types.ListNull(types.Int64Type),
+		PrioritySet:   types.SetNull(types.Int64Type),
+		WindowMap:     types.MapNull(types.Int64Type),
 	}
 }
 
@@ -918,6 +1000,9 @@ func TestCollectionResourceLifecycleAndConversions(t *testing.T) {
 		m.MapTime = types.MapValueMust(types.StringType, map[string]attr.Value{"k1": types.StringValue("2025-01-02T03:04:05Z")})
 		m.MapUuid = types.MapValueMust(types.StringType, map[string]attr.Value{"k1": types.StringValue(strings.ToUpper(u1Str))})
 		m.OperationMap = types.MapValueMust(types.StringType, map[string]attr.Value{"us": types.StringValue("read")})
+		m.PriorityList = types.ListValueMust(types.Int64Type, []attr.Value{types.Int64Value(3), types.Int64Value(1)})
+		m.PrioritySet = types.SetValueMust(types.Int64Type, []attr.Value{types.Int64Value(2)})
+		m.WindowMap = types.MapValueMust(types.Int64Type, map[string]attr.Value{"short": types.Int64Value(60), "long": types.Int64Value(3600)})
 
 		plan := tfsdk.Plan{Schema: resSchema}
 		if diags := plan.Set(ctx, &m); diags.HasError() {
@@ -963,6 +1048,15 @@ func TestCollectionResourceLifecycleAndConversions(t *testing.T) {
 		if !reflect.DeepEqual(*reqAttrs.OperationMap, map[string]datadogV2.CollectionOperation{"us": "read"}) {
 			t.Fatalf("OperationMap = %v", *reqAttrs.OperationMap)
 		}
+		if !reflect.DeepEqual(*reqAttrs.PriorityList, []datadogV2.CollectionPriority{datadogV2.COLLECTIONPRIORITY_HIGH, datadogV2.COLLECTIONPRIORITY_LOW}) {
+			t.Fatalf("PriorityList = %v", *reqAttrs.PriorityList)
+		}
+		if !reflect.DeepEqual(*reqAttrs.PrioritySet, []datadogV2.CollectionPriority{datadogV2.COLLECTIONPRIORITY_MEDIUM}) {
+			t.Fatalf("PrioritySet = %v", *reqAttrs.PrioritySet)
+		}
+		if !reflect.DeepEqual(*reqAttrs.WindowMap, map[string]datadogV2.CollectionWindow{"short": datadogV2.COLLECTIONWINDOW_MINUTE, "long": datadogV2.COLLECTIONWINDOW_HOUR}) {
+			t.Fatalf("WindowMap = %v", *reqAttrs.WindowMap)
+		}
 
 		var got resourceDatadogCollectionWidget_Model
 		if diags := resp.State.Get(ctx, &got); diags.HasError() {
@@ -982,6 +1076,9 @@ func TestCollectionResourceLifecycleAndConversions(t *testing.T) {
 		got.MapFloat.ElementsAs(ctx, &gotMapFloats, false)
 		if !reflect.DeepEqual(gotMapFloats, map[string]float64{"k1": 0.1}) {
 			t.Fatalf("map float32 round-trip failed: %v", gotMapFloats)
+		}
+		if !got.PriorityList.Equal(m.PriorityList) || !got.PrioritySet.Equal(m.PrioritySet) || !got.WindowMap.Equal(m.WindowMap) {
+			t.Fatalf("integer enum round-trip failed: list=%v set=%v map=%v", got.PriorityList, got.PrioritySet, got.WindowMap)
 		}
 
 		t.Run("update clearing nulls removed collections", func(t *testing.T) {
@@ -1137,6 +1234,22 @@ func TestCollectionResourceLifecycleAndConversions(t *testing.T) {
 				summary: "Invalid map_uuid",
 				detail:  "element \"bad_uuid\": ",
 			},
+			{
+				name: "list int32 enum element index",
+				mutate: func(m *resourceDatadogCollectionWidget_Model) {
+					m.PriorityList = types.ListValueMust(types.Int64Type, []attr.Value{types.Int64Value(1), types.Int64Value(9)})
+				},
+				summary: "Invalid priority_list",
+				detail:  "element 1: invalid value '9' for CollectionPriority",
+			},
+			{
+				name: "map int64 enum element key",
+				mutate: func(m *resourceDatadogCollectionWidget_Model) {
+					m.WindowMap = types.MapValueMust(types.Int64Type, map[string]attr.Value{"bad_window": types.Int64Value(61)})
+				},
+				summary: "Invalid window_map",
+				detail:  "element \"bad_window\": invalid value '61' for CollectionWindow",
+			},
 		} {
 			t.Run(tc.name, func(t *testing.T) {
 				beforeCreate := createCalls
@@ -1255,6 +1368,8 @@ func TestCollectionDataSourceReadsAndConversions(t *testing.T) {
 		MapUuid:       &map[string]uuid.UUID{"owner": u1},
 		OperationMap:  &map[string]datadogV2.CollectionOperation{"us": datadogV2.COLLECTIONOPERATION_READ},
 		OperationList: &[]datadogV2.CollectionOperation{datadogV2.COLLECTIONOPERATION_READ},
+		PrioritySet:   &[]datadogV2.CollectionPriority{datadogV2.COLLECTIONPRIORITY_HIGH},
+		WindowMap:     &map[string]datadogV2.CollectionWindow{"hourly": datadogV2.COLLECTIONWINDOW_HOUR},
 	}
 
 	api := &datadogV2.CollectionWidgetsApi{
@@ -1284,6 +1399,8 @@ func TestCollectionDataSourceReadsAndConversions(t *testing.T) {
 			"map_uuid":       tftypes.NewValue(tftypes.Map{ElementType: tftypes.String}, nil),
 			"operation_map":  tftypes.NewValue(tftypes.Map{ElementType: tftypes.String}, nil),
 			"operation_list": tftypes.NewValue(tftypes.List{ElementType: tftypes.String}, nil),
+			"priority_set":   tftypes.NewValue(tftypes.Set{ElementType: tftypes.Number}, nil),
+			"window_map":     tftypes.NewValue(tftypes.Map{ElementType: tftypes.Number}, nil),
 		})
 		resp := datasource.ReadResponse{State: tfsdk.State{Schema: sr.Schema}}
 		ds.Read(ctx, datasource.ReadRequest{Config: tfsdk.Config{Schema: sr.Schema, Raw: cfgVal}}, &resp)
@@ -1303,6 +1420,16 @@ func TestCollectionDataSourceReadsAndConversions(t *testing.T) {
 		got.SetInt32.ElementsAs(ctx, &setInt32, false)
 		if !reflect.DeepEqual(setInt32, []int64{7}) {
 			t.Fatalf("singular SetInt32 = %v", setInt32)
+		}
+		var priorities []int64
+		got.PrioritySet.ElementsAs(ctx, &priorities, false)
+		if !reflect.DeepEqual(priorities, []int64{3}) {
+			t.Fatalf("singular PrioritySet = %v", priorities)
+		}
+		var windows map[string]int64
+		got.WindowMap.ElementsAs(ctx, &windows, false)
+		if !reflect.DeepEqual(windows, map[string]int64{"hourly": 3600}) {
+			t.Fatalf("singular WindowMap = %v", windows)
 		}
 	})
 

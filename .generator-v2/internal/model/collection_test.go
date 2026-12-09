@@ -105,11 +105,59 @@ var _ = Describe("formatted, enum and set collections", func() {
 		}
 	})
 
-	It("rejects an enum nested two collections deep and a non-string enum element", func() {
+	It("rejects an enum nested two collections deep and a number or boolean enum element", func() {
 		_, err := (&treeBuilder{kind: responseTree}).attribute(arrSchema(arrSchema(&Schema{Kind: SchemaKindPrimitive, Type: "string", Enum: []string{"a"}})), "ids", false)
 		Expect(err).To(MatchError(ContainSubstring("enum element inside a nested collection")))
-		_, err = (&treeBuilder{kind: responseTree}).attribute(arrSchema(&Schema{Kind: SchemaKindPrimitive, Type: "integer", Enum: []string{"1"}}), "ids", false)
-		Expect(err).To(MatchError(ContainSubstring(`enum of type "integer"`)))
+		_, err = (&treeBuilder{kind: responseTree}).attribute(arrSchema(&Schema{Kind: SchemaKindPrimitive, Type: "number", Enum: []string{"1.5"}}), "ids", false)
+		Expect(err).To(MatchError(ContainSubstring(`enum of type "number"`)))
+		_, err = (&treeBuilder{kind: responseTree}).attribute(arrSchema(&Schema{Kind: SchemaKindPrimitive, Type: "boolean", Enum: []string{"true"}}), "ids", false)
+		Expect(err).To(MatchError(ContainSubstring(`enum of type "boolean"`)))
+	})
+
+	DescribeTable("accepts an integer enum element whose members fit the SDK's enum type",
+		func(format string, members []string) {
+			enum := &Schema{Kind: SchemaKindPrimitive, Type: "integer", Format: format, RefName: "Priority", RequestRefName: "Priority", Enum: members}
+			attr, err := (&treeBuilder{kind: responseTree}).attribute(arrSchema(enum), "priorities", false)
+			Expect(err).NotTo(HaveOccurred())
+			Expect(attr.ElementType).To(Equal("types.Int64Type"))
+			Expect(attr.ElementFormat).To(Equal(format))
+			Expect(attr.ElementIsEnum).To(BeTrue())
+			Expect(attr.ElementRequestRefName).To(Equal("Priority"))
+		},
+		Entry("unformatted (int32 in the SDK)", "", []string{"1", "2"}),
+		Entry("int32", "int32", []string{"-2147483648", "2147483647"}),
+		Entry("int64", "int64", []string{"9223372036854775807"}),
+	)
+
+	DescribeTable("rejects an integer enum element whose members do not fit the SDK's enum type",
+		func(format, member, want string) {
+			enum := &Schema{Kind: SchemaKindPrimitive, Type: "integer", Format: format, RefName: "Priority", Enum: []string{member}}
+			_, err := (&treeBuilder{kind: responseTree}).attribute(arrSchema(enum), "priorities", false)
+			Expect(err).To(HaveOccurred())
+			var attrErr *AttributeError
+			Expect(errors.As(err, &attrErr)).To(BeTrue())
+			Expect(attrErr.Path).To(Equal("priorities"))
+			Expect(err.Error()).To(ContainSubstring(want))
+		},
+		Entry("int32 overflow", "int32", "2147483648", `enum member "2147483648" is not a 32-bit integer`),
+		Entry("unformatted overflow (int32 in the SDK)", "", "4294967296", `enum member "4294967296" is not a 32-bit integer`),
+		Entry("non-integer member", "int64", "1.5", `enum member "1.5" is not a 64-bit integer`),
+		Entry("unmapped integer format", "int8", "1", `format "int8"`),
+	)
+
+	It("adds a per-element int64 enum validator matching the container", func() {
+		enum := &Schema{Kind: SchemaKindPrimitive, Type: "integer", Format: "int32", RefName: "Priority", RequestRefName: "Priority", Enum: []string{"1", "2", "-3"}}
+		list, err := (&treeBuilder{kind: responseTree}).attribute(arrSchema(enum), "priorities", false)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(list.Validators).To(ContainElement(ValidatorSpec{Name: "listvalidator.ValueInt64sAre", Args: []string{"int64validator.OneOf(1, 2, -3)"}}))
+
+		set, err := (&treeBuilder{kind: responseTree}).attribute(uniqueArrSchema(enum), "priorities", false)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(set.Validators).To(ContainElement(ValidatorSpec{Name: "setvalidator.ValueInt64sAre", Args: []string{"int64validator.OneOf(1, 2, -3)"}}))
+
+		m, err := (&treeBuilder{kind: responseTree}).attribute(mapSchema(enum), "priorities", false)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(m.Validators).To(ContainElement(ValidatorSpec{Name: "mapvalidator.ValueInt64sAre", Args: []string{"int64validator.OneOf(1, 2, -3)"}}))
 	})
 
 	It("adds a per-element enum validator matching the container", func() {

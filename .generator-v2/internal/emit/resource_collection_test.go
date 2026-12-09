@@ -44,6 +44,10 @@ func stringEnum(refName string, values ...string) *model.Schema {
 	return &model.Schema{Kind: model.SchemaKindPrimitive, Type: "string", RefName: refName, Enum: values}
 }
 
+func integerEnum(refName, format string, values ...string) *model.Schema {
+	return &model.Schema{Kind: model.SchemaKindPrimitive, Type: "integer", Format: format, RefName: refName, Enum: values}
+}
+
 func collectionWidgetView(props map[string]*model.Schema) (ResourceView, string) {
 	GinkgoHelper()
 	op := widgetResourceOperation()
@@ -187,6 +191,55 @@ var _ = Describe("BuildResourceView formatted, enum and set collections", func()
 			`operationsValue := string(operationsElement)`,
 			`byRegionElements[byRegionElementKey] = byRegionValue`,
 		)
+	})
+
+	It("validates integer enum elements and converts them through the SDK's validating constructor", func() {
+		view, out := collectionWidgetView(map[string]*model.Schema{
+			"priorities":    arrSchema(integerEnum("WidgetPriority", "int32", "1", "2", "3")),
+			"priority_set":  uniqueArr(integerEnum("WidgetPriority", "int32", "1", "2", "3")),
+			"window_by_key": mapOf(integerEnum("WidgetWindow", "int64", "60", "3600")),
+		})
+
+		By("the schema restricts each configured member to the enum values")
+		Expect(attrByPath(schemaTree(view), "priorities").Validators).To(Equal(
+			[]string{`listvalidator.ValueInt64sAre(int64validator.OneOf(1, 2, 3))`}))
+		Expect(attrByPath(schemaTree(view), "priority_set").Validators).To(Equal(
+			[]string{`setvalidator.ValueInt64sAre(int64validator.OneOf(1, 2, 3))`}))
+		Expect(attrByPath(schemaTree(view), "window_by_key").Validators).To(Equal(
+			[]string{`mapvalidator.ValueInt64sAre(int64validator.OneOf(3600, 60))`}))
+		Expect(view.ValidatorPackages).To(Equal([]string{"int64validator", "listvalidator", "mapvalidator", "setvalidator"}))
+
+		By("an int32 enum casts before its constructor; an int64 enum passes the element as is")
+		rf := requestFieldByGoField(view.Create.Envelope.Fields, "Priorities")
+		Expect(rf.Collection.ConvertType).To(Equal("[]int64"))
+		Expect(rf.Collection.Element.SDKType).To(Equal("datadogV2.WidgetPriority"))
+		Expect(rf.Collection.Element.ParseCall).To(Equal("datadogV2.NewWidgetPriorityFromValue(int32(prioritiesElement))"))
+		Expect(rf.Collection.Element.Deref).To(BeTrue())
+		Expect(requestFieldByGoField(view.Create.Envelope.Fields, "WindowByKey").Collection.Element.ParseCall).To(
+			Equal("datadogV2.NewWidgetWindowFromValue(windowByKeyElement)"))
+
+		By("state reads each SDK enum back as an int64")
+		state := listByLHS(view.State.Lists, "state.Priorities")
+		Expect(state.Element).NotTo(BeNil())
+		Expect(state.Element.NativeType).To(Equal("int64"))
+		Expect(state.Element.Expr).To(Equal("int64(prioritiesElement)"))
+
+		expectSource(out,
+			`"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"`,
+			`listvalidator.ValueInt64sAre(int64validator.OneOf(1, 2, 3)),`,
+			`prioritiesValues := make([]datadogV2.WidgetPriority, 0, len(prioritiesElements))`,
+			`prioritiesValue, err := datadogV2.NewWidgetPriorityFromValue(int32(prioritiesElement))`,
+			`response.Diagnostics.AddError("Invalid priorities", fmt.Sprintf("element %d: %s", prioritiesKey, err.Error()))`,
+			`prioritiesValues = append(prioritiesValues, *prioritiesValue)`,
+			`prioritySetValue, err := datadogV2.NewWidgetPriorityFromValue(int32(prioritySetElement))`,
+			`windowByKeyValues := make(map[string]datadogV2.WidgetWindow, len(windowByKeyElements))`,
+			`windowByKeyValue, err := datadogV2.NewWidgetWindowFromValue(windowByKeyElement)`,
+			`prioritiesElements := make([]int64, 0, len(*priorities))`,
+			`prioritiesValue := int64(prioritiesElement)`,
+			`state.Priorities, collectionDiags = types.ListValueFrom(ctx, types.Int64Type, prioritiesElements)`,
+			`windowByKeyValue := int64(windowByKeyElement)`,
+		)
+		Expect(out).NotTo(ContainSubstring("stringvalidator.OneOf(1"))
 	})
 
 	It("emits a uniqueItems array as a set on the schema, request and state sides", func() {
@@ -375,6 +428,8 @@ var _ = Describe("BuildDataSourceView formatted, enum and set collections", func
 		attributes.Properties["map_floats"] = mapOf(formatted("number", "float"))
 		attributes.Properties["map_uuids"] = mapOf(formatted("string", "uuid"))
 		attributes.Properties["map_enums"] = mapOf(stringEnum("IncidentOperation", "read", "write"))
+		attributes.Properties["priorities"] = uniqueArr(integerEnum("IncidentPriority", "int32", "1", "2"))
+		attributes.Properties["windows_by_key"] = mapOf(integerEnum("IncidentWindow", "int64", "60", "3600"))
 		art, err := model.BuildArtifact(op)
 		Expect(err).NotTo(HaveOccurred())
 
@@ -407,6 +462,11 @@ var _ = Describe("BuildDataSourceView formatted, enum and set collections", func
 			`types.MapValueFrom(ctx, types.StringType, mapUuidsElements)`,
 			`mapEnumsValue := string(mapEnumsElement)`,
 			`types.MapValueFrom(ctx, types.StringType, mapEnumsElements)`,
+			`"priorities": schema.SetAttribute{`,
+			`prioritiesValue := int64(prioritiesElement)`,
+			`types.SetValueFrom(ctx, types.Int64Type, prioritiesElements)`,
+			`windowsByKeyValue := int64(windowsByKeyElement)`,
+			`types.MapValueFrom(ctx, types.Int64Type, windowsByKeyElements)`,
 		)
 	})
 

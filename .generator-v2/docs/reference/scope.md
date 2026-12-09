@@ -189,11 +189,16 @@ Supported element formats, converted on the request and back into state:
 | `string`, `uuid` | `types.StringType` | `uuid.UUID` | `uuid.Parse`; state writes the canonical lower-case form; configured values must already be canonical |
 | `string`, any other format the SDK keeps as a Go string (`email`, `uri`, ...) | `types.StringType` | `string` | none |
 | named string enum | `types.StringType` | the SDK enum | `New<Enum>FromValue` on the request; `string(...)` in state |
+| named integer enum, unformatted, `int32` or `int64` | `types.Int64Type` | the SDK enum (a named `int32` for unformatted and `int32`, `int64` for `int64`) | `New<Enum>FromValue` on the request, casting to `int32` first for an `int32` enum; `int64(...)` in state; every member must fit the SDK enum's type |
 | `boolean` | `types.BoolType` | `bool` | none |
 
 A configurable enum collection also gets a per-element validator, e.g.
-`listvalidator.ValueStringsAre(stringvalidator.OneOf(...))`, so an invalid
-member is reported at its own element path during validation.
+`listvalidator.ValueStringsAre(stringvalidator.OneOf(...))` or
+`setvalidator.ValueInt64sAre(int64validator.OneOf(...))`, so an invalid
+member is reported at its own element path during validation. For an `int32`
+integer enum the validator checks the configured `int64` before the narrowing
+cast, so a value that would wrap onto a member is rejected; the enum elements
+get no separate format validator.
 
 A configurable collection whose elements are narrowed or canonicalized on the
 way into state gets a per-element validator from
@@ -216,9 +221,13 @@ index or key.
 **Not supported**, each failing its artifact with a diagnostic naming the format
 and the element's schema path:
 
-- `date`, `binary` and any other format without a conversion above
-- a non-string enum element, an enum with a `date-time` or `uuid` format, and an
-  inline enum element on a resource request (the SDK has no named type for it)
+- `date`, `binary` and any other format without a conversion above. The SDK
+  spells a `date` element as `time.Time`, which serializes as a full RFC 3339
+  timestamp and fails to decode a date-only value, so it cannot round-trip
+  until the SDK gains a date type; a `binary` element is an `io.Reader`
+- a `number` or `boolean` enum element, an integer enum with a member outside
+  its SDK type, an enum with a `date-time` or `uuid` format, and an inline enum
+  element on a resource request (the SDK has no named type for it)
 - a nested primitive collection (such as a list of lists or a map of lists) on a
   resource request, even for identity formats
 - a formatted (non-identity) or enum element inside a nested collection on a

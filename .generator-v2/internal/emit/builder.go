@@ -884,6 +884,13 @@ func (b *dataSourceBuilder) validatorViews(a *model.Attribute) (names []string, 
 		for _, arg := range v.Args {
 			if strings.HasPrefix(arg, "stringvalidator.") {
 				b.usesStringValidators = true
+			} else if pkg, _, ok := strings.Cut(arg, "."); ok && strings.HasSuffix(pkg, "validator") {
+				// A nested framework validator, e.g. int64validator.OneOf inside
+				// setvalidator.ValueInt64sAre, needs its own import.
+				if b.validatorPkgs == nil {
+					b.validatorPkgs = make(map[string]struct{})
+				}
+				b.validatorPkgs[pkg] = struct{}{}
 			}
 			if strings.HasPrefix(arg, "validators.") {
 				b.usesCustomValidators = true

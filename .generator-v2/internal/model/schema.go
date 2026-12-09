@@ -305,9 +305,10 @@ func (b *treeBuilder) attribute(s *Schema, path string, required bool) (*Attribu
 	return attr, nil
 }
 
-// applyElementEnum records a string-enum element's request component and the
+// applyElementEnum records an enum element's request component and the
 // per-element validator restricting configured members to the enum values,
-// e.g. listvalidator.ValueStringsAre(stringvalidator.OneOf("a", "b")). The
+// e.g. listvalidator.ValueStringsAre(stringvalidator.OneOf("a", "b")) or
+// setvalidator.ValueInt64sAre(int64validator.OneOf(1, 2)). The
 // validator reports a bad member at its own element path during validation,
 // before any request is built.
 func (b *treeBuilder) applyElementEnum(attr *Attribute, items *Schema) {
@@ -318,11 +319,24 @@ func (b *treeBuilder) applyElementEnum(attr *Attribute, items *Schema) {
 	if attr.ElementRequestRefName == "" && b.kind != resourceTree {
 		attr.ElementRequestRefName = items.RefName
 	}
+	pkg := strings.ToLower(FrameworkTypeName(attr.GoType)) + "validator"
 	args := make([]string, len(items.Enum))
+	if items.Type == "integer" {
+		// The members are emitted as int64 literals; elementInfo has already
+		// rejected an integer enum whose format the SDK does not map, so each
+		// member is a decimal integer in the spec.
+		for i, v := range items.Enum {
+			args[i] = v
+		}
+		attr.Validators = append(attr.Validators, ValidatorSpec{
+			Name: pkg + ".ValueInt64sAre",
+			Args: []string{"int64validator.OneOf(" + strings.Join(args, ", ") + ")"},
+		})
+		return
+	}
 	for i, v := range items.Enum {
 		args[i] = strconv.Quote(v)
 	}
-	pkg := strings.ToLower(FrameworkTypeName(attr.GoType)) + "validator"
 	attr.Validators = append(attr.Validators, ValidatorSpec{
 		Name: pkg + ".ValueStringsAre",
 		Args: []string{"stringvalidator.OneOf(" + strings.Join(args, ", ") + ")"},
@@ -335,6 +349,12 @@ func (b *treeBuilder) applyElementEnum(attr *Attribute, items *Schema) {
 // overflow and int32 wraparound on the request-side cast.
 func (b *treeBuilder) applyElementFormatValidators(attr *Attribute, items *Schema) {
 	if b.kind == responseTree || !(attr.Required || attr.Optional) || items == nil || items.Kind != SchemaKindPrimitive {
+		return
+	}
+	// An enum element's OneOf validator already restricts it to members that
+	// elementInfo checked fit the SDK's type, so a format check would be
+	// redundant.
+	if attr.ElementIsEnum {
 		return
 	}
 	pkg := strings.ToLower(FrameworkTypeName(attr.GoType)) + "validator"
@@ -408,7 +428,14 @@ func elementInfo(items *Schema, allowReflectiveFormats bool) (elementType, forma
 	if err := checkElementShape(items, allowReflectiveFormats); err != nil {
 		return "", "", false, err
 	}
-	return elementType, items.Format, isStringEnum(items), nil
+	return elementType, items.Format, isCollectionEnum(items), nil
+}
+
+// isCollectionEnum reports whether a collection element is an enum the
+// generator converts per element: a string enum, or an integer enum the SDK
+// declares as a named int32 or int64 type with a validating constructor.
+func isCollectionEnum(s *Schema) bool {
+	return len(s.Enum) > 0 && (s.Type == "string" || s.Type == "integer")
 }
 
 // checkElementShape rejects a primitive collection element whose OpenAPI format
@@ -432,11 +459,22 @@ func checkElementShape(items *Schema, allowReflectiveFormats bool) error {
 		}
 		return nil
 	case SchemaKindPrimitive:
-		if len(items.Enum) > 0 && items.Type != "string" {
-			return fmt.Errorf("model: collection element enum of type %q is not supported; only string enums are", items.Type)
+		if len(items.Enum) > 0 && !isCollectionEnum(items) {
+			return fmt.Errorf("model: collection element enum of type %q is not supported; only string and integer enums are", items.Type)
 		}
 		if !CollectionElementFormatSupported(items.Type, items.Format) {
 			return fmt.Errorf("model: collection element format %q (type %q) is not supported", items.Format, items.Type)
+		}
+		if items.Type == "integer" {
+			bits := 64
+			if goType, _ := SDKScalarGoType(items); goType == "int32" {
+				bits = 32
+			}
+			for _, v := range items.Enum {
+				if _, err := strconv.ParseInt(v, 10, bits); err != nil {
+					return fmt.Errorf("model: collection element enum member %q is not a %d-bit integer", v, bits)
+				}
+			}
 		}
 		if isStringEnum(items) && items.Format != "" && SDKStringFormat(items.Format) != "string" {
 			return fmt.Errorf("model: collection element enum with format %q is not supported", items.Format)
