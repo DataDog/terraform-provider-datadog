@@ -323,13 +323,26 @@ func TestDataJobsQueryRoundTrip(t *testing.T) {
 		query DataJobsQuery
 	}{
 		{
-			name: "aastra with run_filter",
+			name: "aastra with run_filter and alert_on_every_failure",
 			query: DataJobsQuery{
-				Name:         types.StringValue("run_query"),
-				JobsQuery:    types.StringValue("search for databricks_job"),
-				JobType:      types.StringValue("databricks.job"),
-				QueryDialect: types.StringValue("aastra"),
-				RunFilter:    types.StringValue("env:prod"),
+				Name:           types.StringValue("run_query"),
+				JobsQuery:      types.StringValue("search for databricks_job"),
+				JobType:        types.StringValue("databricks.job"),
+				QueryDialect:   types.StringValue("aastra"),
+				RunFilter:      types.StringValue("env:prod"),
+				MonitorOptions: []DataJobsMonitorOptions{{AlertOnEveryFailure: types.BoolValue(true)}},
+			},
+		},
+		{
+			// An explicit false must be sent and read back, not dropped as unset.
+			name: "explicit false alert_on_every_failure",
+			query: DataJobsQuery{
+				Name:           types.StringValue("run_query"),
+				JobsQuery:      types.StringValue("search for databricks_job"),
+				JobType:        types.StringValue("databricks.job"),
+				QueryDialect:   types.StringValue("aastra"),
+				RunFilter:      types.StringNull(),
+				MonitorOptions: []DataJobsMonitorOptions{{AlertOnEveryFailure: types.BoolValue(false)}},
 			},
 		},
 		{

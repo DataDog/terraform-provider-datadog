@@ -3349,7 +3349,8 @@ resource "datadog_monitor" "data_jobs_custom_type" {
 }`, uniq)
 }
 
-// TestAccDatadogMonitor_DataJobs_Aastra tests a job status monitor using the aastra query dialect
+// TestAccDatadogMonitor_DataJobs_Aastra verifies that existing Aastra monitor configurations
+// retain their deprecated alert_on_every_failure setting across refresh and apply.
 func TestAccDatadogMonitor_DataJobs_Aastra(t *testing.T) {
 	t.Parallel()
 	ctx, accProviders := testAccProviders(context.Background(), t)
@@ -3370,6 +3371,7 @@ func TestAccDatadogMonitor_DataJobs_Aastra(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "variables.0.data_jobs_query.0.jobs_query", "search for databricks_job"),
 					resource.TestCheckResourceAttr(resourceName, "variables.0.data_jobs_query.0.query_dialect", "aastra"),
 					resource.TestCheckResourceAttr(resourceName, "variables.0.data_jobs_query.0.run_filter", "env:prod"),
+					resource.TestCheckResourceAttr(resourceName, "variables.0.data_jobs_query.0.monitor_options.0.alert_on_every_failure", "true"),
 				),
 			},
 			{
@@ -3401,6 +3403,9 @@ resource "datadog_monitor" "data_jobs_aastra" {
       query_dialect = "aastra"
       run_filter    = "env:prod"
 
+      monitor_options {
+        alert_on_every_failure = true
+      }
     }
   }
 }`, uniq)
