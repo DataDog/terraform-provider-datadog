@@ -295,6 +295,14 @@ datadog/**/*datadog_oidc_identity_mapping*         @DataDog/api-reliability
 examples/**/datadog_oidc_identity_mapping*         @DataDog/api-reliability
 datadog/**/*datadog_oidc_intake_mapping*           @DataDog/api-reliability
 examples/**/datadog_oidc_intake_mapping*           @DataDog/api-reliability
+datadog/**/*datadog_security_analyst_action_connection_binding* @DataDog/api-reliability
+examples/**/datadog_security_analyst_action_connection_binding* @DataDog/api-reliability
+datadog/**/*datadog_security_analyst_rule_activations* @DataDog/api-reliability
+examples/**/datadog_security_analyst_rule_activations* @DataDog/api-reliability
+datadog/**/*datadog_security_analyst_rule_activation* @DataDog/api-reliability
+examples/**/datadog_security_analyst_rule_activation* @DataDog/api-reliability
+datadog/**/*datadog_security_analyst_settings*     @DataDog/api-reliability
+examples/**/datadog_security_analyst_settings*     @DataDog/api-reliability
 
 # Resource-specific sweepers
 datadog/tests/api_key_sweep_test.go               @DataDog/credential-management
