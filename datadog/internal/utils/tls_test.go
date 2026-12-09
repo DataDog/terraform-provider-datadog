@@ -107,6 +107,44 @@ func TestWithTLSPolicy(t *testing.T) {
 	assertTLSPolicy(t, c.Transport.(*http.Transport).TLSClientConfig)
 }
 
+// assertNoTLSPolicy fails if tr carries the policy's settings. Go itself may
+// add an empty TLSClientConfig with HTTP/2 NextProtos to a transport on first
+// use or Clone, so only the policy's own fields are checked.
+func assertNoTLSPolicy(t *testing.T, what string, tr *http.Transport) {
+	t.Helper()
+	if cfg := tr.TLSClientConfig; cfg != nil && (cfg.MinVersion != 0 || cfg.CipherSuites != nil) {
+		t.Errorf("%s was modified: MinVersion %#x, CipherSuites %v", what, cfg.MinVersion, cfg.CipherSuites)
+	}
+}
+
+func TestWithTLSPolicyDoesNotModifyItsArguments(t *testing.T) {
+	c := WithTLSPolicy(http.DefaultClient)
+	if http.DefaultClient.Transport != nil {
+		t.Fatal("http.DefaultClient.Transport was set")
+	}
+	assertTLSPolicy(t, c.Transport.(*http.Transport).TLSClientConfig)
+	assertNoTLSPolicy(t, "http.DefaultTransport", http.DefaultTransport.(*http.Transport))
+
+	c = WithTLSPolicy(&http.Client{Transport: http.DefaultTransport})
+	if c.Transport == http.DefaultTransport {
+		t.Fatal("http.DefaultTransport was returned instead of a clone")
+	}
+	assertTLSPolicy(t, c.Transport.(*http.Transport).TLSClientConfig)
+	assertNoTLSPolicy(t, "http.DefaultTransport", http.DefaultTransport.(*http.Transport))
+
+	own := &http.Transport{}
+	original := &http.Client{Transport: own}
+	c = WithTLSPolicy(original)
+	if original.Transport != own {
+		t.Error("the caller's client was modified")
+	}
+	if c == original || c.Transport == own {
+		t.Error("WithTLSPolicy returned the caller's client or transport")
+	}
+	assertNoTLSPolicy(t, "the caller's transport", own)
+	assertTLSPolicy(t, c.Transport.(*http.Transport).TLSClientConfig)
+}
+
 // newTLS12Server starts a TLS 1.2-only server that accepts only the given suites.
 func newTLS12Server(t *testing.T, suites []uint16) *httptest.Server {
 	t.Helper()

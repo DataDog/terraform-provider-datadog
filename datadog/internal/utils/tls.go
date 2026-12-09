@@ -30,6 +30,9 @@ func NewTLSConfig() *tls.Config {
 // ApplyTLSPolicy restricts t to Datadog's TLS policy. It keeps any TLS settings
 // already on t, such as InsecureSkipVerify or RootCAs, and only sets the
 // minimum version and the TLS 1.2 cipher suites. Proxy settings are untouched.
+// It modifies t, so t must be a transport the caller owns: use WithTLSPolicy,
+// or pass t.Clone(), for a transport that may be shared, such as
+// http.DefaultTransport.
 func ApplyTLSPolicy(t *http.Transport) *http.Transport {
 	if t.TLSClientConfig == nil {
 		t.TLSClientConfig = NewTLSConfig()
@@ -43,14 +46,19 @@ func ApplyTLSPolicy(t *http.Transport) *http.Transport {
 	return t
 }
 
-// WithTLSPolicy applies ApplyTLSPolicy to c's transport when it is an
-// *http.Transport, or to a new default transport when c has none.
+// WithTLSPolicy returns a copy of c whose transport is restricted to Datadog's
+// TLS policy. It never modifies c or c's transport, so it is safe to pass a
+// shared client or transport such as http.DefaultClient or
+// http.DefaultTransport. c's transport is cloned when it is an *http.Transport
+// and replaced by a clone of http.DefaultTransport when c has none. Any other
+// RoundTripper is kept as is.
 func WithTLSPolicy(c *http.Client) *http.Client {
+	copied := *c
 	switch t := c.Transport.(type) {
 	case nil:
-		c.Transport = ApplyTLSPolicy(http.DefaultTransport.(*http.Transport).Clone())
+		copied.Transport = ApplyTLSPolicy(http.DefaultTransport.(*http.Transport).Clone())
 	case *http.Transport:
-		ApplyTLSPolicy(t)
+		copied.Transport = ApplyTLSPolicy(t.Clone())
 	}
-	return c
+	return &copied
 }

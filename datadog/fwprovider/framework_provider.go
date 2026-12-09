@@ -701,6 +701,8 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 	cloudProviderType := config.CloudProviderType.ValueString()
 	cloudProviderRegion := config.CloudProviderRegion.ValueString()
 	orgUUID := config.OrgUuid.ValueString()
+	// The official API client's HTTP client, also used for the workload identity token exchange.
+	datadogHTTPClient := utils.NewHTTPClient()
 	var workloadIdentityConfig *datadog.DelegatedTokenConfig
 	if !p.hasExplicitAuth {
 		if config.WorkloadIdentityTokenTag.IsUnknown() {
@@ -708,7 +710,7 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 			return diags
 		}
 		var err error
-		workloadIdentityConfig, err = terraformauth.GetDelegatedTokenConfig(orgUUID, config.WorkloadIdentityTokenTag.ValueString())
+		workloadIdentityConfig, err = terraformauth.GetDelegatedTokenConfig(orgUUID, config.WorkloadIdentityTokenTag.ValueString(), datadogHTTPClient)
 		if err != nil {
 			diags.AddError("Invalid Terraform workload identity configuration", err.Error())
 			return diags
@@ -756,7 +758,6 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 	p.CommunityClient.HttpClient = c
 
 	// Initialize the official Datadog V1 API client
-	datadogHTTPClient := utils.NewHTTPClient()
 	auth := context.Background()
 	// Explicit provider authentication wins; otherwise prefer Terraform workload identity over environment credentials.
 	switch {
