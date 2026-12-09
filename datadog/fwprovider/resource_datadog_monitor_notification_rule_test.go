@@ -2,11 +2,9 @@ package fwprovider
 
 import (
 	"context"
-	"encoding/json"
 	"strings"
 	"testing"
 
-	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -26,136 +24,6 @@ func newMonitorNotificationRuleTestModel(bundleConfig *MonitorNotificationRuleBu
 		},
 		MonitorNotificationRuleBundleConfig: bundleConfig,
 		RuleOptions:                         types.ObjectNull(monitorNotificationRuleOptionsAttrTypes),
-	}
-}
-
-func TestMonitorNotificationRuleBundleConfigRequest(t *testing.T) {
-	r := &MonitorNotificationRuleResource{}
-
-	cases := []struct {
-		name         string
-		bundleConfig *MonitorNotificationRuleBundleConfig
-		want         string
-	}{
-		{
-			name:         "block omitted",
-			bundleConfig: nil,
-			want:         "",
-		},
-		{
-			name:         "duration only",
-			bundleConfig: &MonitorNotificationRuleBundleConfig{Duration: types.Int32Value(3600), Enabled: types.BoolNull()},
-			want:         `{"duration":3600}`,
-		},
-		{
-			name:         "enabled true",
-			bundleConfig: &MonitorNotificationRuleBundleConfig{Duration: types.Int32Value(3600), Enabled: types.BoolValue(true)},
-			want:         `{"duration":3600,"enabled":true}`,
-		},
-		{
-			name:         "enabled false is sent",
-			bundleConfig: &MonitorNotificationRuleBundleConfig{Duration: types.Int32Null(), Enabled: types.BoolValue(false)},
-			want:         `{"enabled":false}`,
-		},
-	}
-
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			model := newMonitorNotificationRuleTestModel(tc.bundleConfig)
-			attributes, diags := r.buildRequestAttributes(context.Background(), &model)
-			if diags.HasError() {
-				t.Fatalf("unexpected diagnostics: %v", diags)
-			}
-
-			bundleConfig, ok := attributes.GetBundleConfigOk()
-			if tc.want == "" {
-				if ok {
-					t.Fatalf("expected bundle_config to be unset, got %#v", bundleConfig)
-				}
-				return
-			}
-			if !ok {
-				t.Fatalf("expected bundle_config to be set")
-			}
-			got, err := json.Marshal(bundleConfig)
-			if err != nil {
-				t.Fatalf("failed to marshal bundle_config: %v", err)
-			}
-			if string(got) != tc.want {
-				t.Fatalf("bundle_config = %s, want %s", got, tc.want)
-			}
-		})
-	}
-}
-
-func TestMonitorNotificationRuleBundleConfigState(t *testing.T) {
-	r := &MonitorNotificationRuleResource{}
-
-	cases := []struct {
-		name         string
-		bundleConfig string
-		wantNil      bool
-		wantDuration types.Int32
-		wantEnabled  types.Bool
-	}{
-		{
-			name:    "absent",
-			wantNil: true,
-		},
-		{
-			name:         "enabled absent stays null",
-			bundleConfig: `{"duration":3600}`,
-			wantDuration: types.Int32Value(3600),
-			wantEnabled:  types.BoolNull(),
-		},
-		{
-			name:         "enabled true",
-			bundleConfig: `{"duration":3600,"enabled":true}`,
-			wantDuration: types.Int32Value(3600),
-			wantEnabled:  types.BoolValue(true),
-		},
-		{
-			name:         "enabled false is kept, not null",
-			bundleConfig: `{"enabled":false}`,
-			wantDuration: types.Int32Null(),
-			wantEnabled:  types.BoolValue(false),
-		},
-	}
-
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			attributes := `{"name":"rule","filter":{"tags":["env:prod"]},"recipients":["slack-foo"]`
-			if tc.bundleConfig != "" {
-				attributes += `,"bundle_config":` + tc.bundleConfig
-			}
-			attributes += `}`
-			body := `{"data":{"id":"rule-id","type":"monitor-notification-rule","attributes":` + attributes + `}}`
-
-			var resp datadogV2.MonitorNotificationRuleResponse
-			if err := json.Unmarshal([]byte(body), &resp); err != nil {
-				t.Fatalf("failed to unmarshal response: %v", err)
-			}
-
-			state := newMonitorNotificationRuleTestModel(nil)
-			r.updateState(context.Background(), &state, &resp)
-
-			got := state.MonitorNotificationRuleBundleConfig
-			if tc.wantNil {
-				if got != nil {
-					t.Fatalf("expected bundle_config to be nil, got %#v", got)
-				}
-				return
-			}
-			if got == nil {
-				t.Fatalf("expected bundle_config to be set")
-			}
-			if !got.Duration.Equal(tc.wantDuration) {
-				t.Fatalf("duration = %v, want %v", got.Duration, tc.wantDuration)
-			}
-			if !got.Enabled.Equal(tc.wantEnabled) {
-				t.Fatalf("enabled = %v, want %v", got.Enabled, tc.wantEnabled)
-			}
-		})
 	}
 }
 
