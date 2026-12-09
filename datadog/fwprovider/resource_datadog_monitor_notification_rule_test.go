@@ -64,9 +64,8 @@ func TestMonitorNotificationRuleBundleConfigValidator(t *testing.T) {
 			bundleConfig: nil,
 		},
 		{
-			name:         "duration with enabled unset",
+			name:         "duration only",
 			bundleConfig: &MonitorNotificationRuleBundleConfig{Duration: types.Int32Value(3600), Enabled: types.BoolNull()},
-			wantError:    true,
 		},
 		{
 			name:         "enabled false only",
@@ -79,19 +78,6 @@ func TestMonitorNotificationRuleBundleConfigValidator(t *testing.T) {
 		{
 			name:         "duration with enabled true",
 			bundleConfig: &MonitorNotificationRuleBundleConfig{Duration: types.Int32Value(3600), Enabled: types.BoolValue(true)},
-		},
-		{
-			name:         "duration with enabled false",
-			bundleConfig: &MonitorNotificationRuleBundleConfig{Duration: types.Int32Value(3600), Enabled: types.BoolValue(false)},
-			wantError:    true,
-		},
-		{
-			name:         "unknown enabled is not validated",
-			bundleConfig: &MonitorNotificationRuleBundleConfig{Duration: types.Int32Value(3600), Enabled: types.BoolUnknown()},
-		},
-		{
-			name:         "unknown duration is not validated",
-			bundleConfig: &MonitorNotificationRuleBundleConfig{Duration: types.Int32Unknown(), Enabled: types.BoolValue(false)},
 		},
 		{
 			name:         "empty block",

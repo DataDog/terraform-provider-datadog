@@ -100,40 +100,6 @@ func (r *MonitorNotificationRuleResource) ConfigValidators(ctx context.Context) 
 				frameworkPath.MatchRoot("bundle_config").AtName("enabled"),
 			),
 		),
-		bundleConfigDurationRequiresEnabledValidator{},
-	}
-}
-
-// bundleConfigDurationRequiresEnabledValidator rejects bundle_config.duration unless enabled = true is
-// set too. The API refuses any request whose bundle_config has duration without enabled = true with
-// "'bundle_config.duration' requires 'bundle_config.enabled' to be true".
-type bundleConfigDurationRequiresEnabledValidator struct{}
-
-func (v bundleConfigDurationRequiresEnabledValidator) Description(_ context.Context) string {
-	return "bundle_config.duration requires bundle_config.enabled = true"
-}
-
-func (v bundleConfigDurationRequiresEnabledValidator) MarkdownDescription(ctx context.Context) string {
-	return v.Description(ctx)
-}
-
-func (v bundleConfigDurationRequiresEnabledValidator) ValidateResource(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
-	var duration types.Int32
-	var enabled types.Bool
-	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, frameworkPath.Root("bundle_config").AtName("duration"), &duration)...)
-	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, frameworkPath.Root("bundle_config").AtName("enabled"), &enabled)...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	if duration.IsNull() || duration.IsUnknown() || enabled.IsUnknown() {
-		return
-	}
-	if enabled.IsNull() || !enabled.ValueBool() {
-		resp.Diagnostics.AddAttributeError(
-			frameworkPath.Root("bundle_config").AtName("duration"),
-			"Invalid bundle_config",
-			"`bundle_config.duration` requires `bundle_config.enabled = true`. Set `enabled = true` or remove `duration`.",
-		)
 	}
 }
 
