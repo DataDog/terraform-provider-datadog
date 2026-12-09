@@ -1374,21 +1374,6 @@ func getMonitorFormulaQuerySchema() *schema.Schema {
 								Optional:    true,
 								Description: "Filter on individual runs, using metrics filter syntax, for example `env:prod`. Only supported with the `aastra` query dialect.",
 							},
-							"monitor_options": {
-								Type:        schema.TypeList,
-								Optional:    true,
-								MaxItems:    1,
-								Description: "Monitor configuration options for data jobs queries.",
-								Elem: &schema.Resource{
-									Schema: map[string]*schema.Schema{
-										"alert_on_every_failure": {
-											Type:        schema.TypeBool,
-											Optional:    true,
-											Description: "Alert separately for each failed run instead of on the count of trailing failures. Only supported for `failed_runs` monitors with the `aastra` query dialect, a `> 0` threshold with no warning threshold, an evaluation window of at most two days, and renotification disabled.",
-										},
-									},
-								},
-							},
 						},
 					},
 				},
@@ -2319,15 +2304,6 @@ func buildMonitorFormulaAndFunctionDataJobsQuery(data map[string]interface{}) *d
 	if v, ok := getOptionalString(data, "run_filter"); ok {
 		dataJobsQuery.SetRunFilter(v)
 	}
-	// A declared block always sends its value: SDKv2 cannot tell an explicit
-	// false from an unset bool, and false must survive a read.
-	if block, ok := getSingleNestedBlock(data, "monitor_options"); ok {
-		opts := datadogV1.NewMonitorFormulaAndFunctionDataJobsMonitorOptions()
-		if v, ok := block["alert_on_every_failure"].(bool); ok {
-			opts.SetAlertOnEveryFailure(v)
-		}
-		dataJobsQuery.SetMonitorOptions(*opts)
-	}
 	definition := datadogV1.MonitorFormulaAndFunctionDataJobsQueryDefinitionAsMonitorFormulaAndFunctionQueryDefinition(dataJobsQuery)
 	return &definition
 }
@@ -3209,13 +3185,6 @@ func buildTerraformDataJobsQuery(def *datadogV1.MonitorFormulaAndFunctionDataJob
 	}
 	if runFilter, ok := def.GetRunFilterOk(); ok {
 		terraformQuery["run_filter"] = runFilter
-	}
-	if monitorOptions, ok := def.GetMonitorOptionsOk(); ok {
-		terraformMonitorOptions := map[string]interface{}{}
-		if alertOnEveryFailure, ok := monitorOptions.GetAlertOnEveryFailureOk(); ok {
-			terraformMonitorOptions["alert_on_every_failure"] = alertOnEveryFailure
-		}
-		terraformQuery["monitor_options"] = []map[string]interface{}{terraformMonitorOptions}
 	}
 	return terraformQuery
 }

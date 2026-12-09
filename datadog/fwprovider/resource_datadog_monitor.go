@@ -348,12 +348,6 @@ type DataJobsQuery struct {
 	JobType      types.String `tfsdk:"job_type"`
 	QueryDialect types.String `tfsdk:"query_dialect"`
 	RunFilter    types.String `tfsdk:"run_filter"`
-
-	MonitorOptions []DataJobsMonitorOptions `tfsdk:"monitor_options"`
-}
-
-type DataJobsMonitorOptions struct {
-	AlertOnEveryFailure types.Bool `tfsdk:"alert_on_every_failure"`
 }
 
 type monitorResource struct {
@@ -1655,22 +1649,6 @@ func (r *monitorResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 										Description: "Filter on individual runs, using metrics filter syntax, for example `env:prod`. Only supported with the `aastra` query dialect.",
 									},
 								},
-								Blocks: map[string]schema.Block{
-									"monitor_options": schema.ListNestedBlock{
-										Description: "Monitor configuration options for data jobs queries.",
-										Validators: []validator.List{
-											listvalidator.SizeAtMost(1),
-										},
-										NestedObject: schema.NestedBlockObject{
-											Attributes: map[string]schema.Attribute{
-												"alert_on_every_failure": schema.BoolAttribute{
-													Optional:    true,
-													Description: "Alert separately for each failed run instead of on the count of trailing failures. Only supported for `failed_runs` monitors with the `aastra` query dialect, a `> 0` threshold with no warning threshold, an evaluation window of at most two days, and renotification disabled.",
-												},
-											},
-										},
-									},
-								},
 							},
 						},
 					},
@@ -2467,11 +2445,6 @@ func (r *monitorResource) buildDataJobsQueryStruct(dataJobsQs []DataJobsQuery) [
 		fwutils.SetOptString(dataJobsQ.JobType, dataJobsQueryReq.SetJobType)
 		fwutils.SetOptString(dataJobsQ.QueryDialect, dataJobsQueryReq.SetQueryDialect)
 		fwutils.SetOptString(dataJobsQ.RunFilter, dataJobsQueryReq.SetRunFilter)
-		if len(dataJobsQ.MonitorOptions) > 0 {
-			opts := datadogV1.MonitorFormulaAndFunctionDataJobsMonitorOptions{}
-			fwutils.SetOptBool(dataJobsQ.MonitorOptions[0].AlertOnEveryFailure, opts.SetAlertOnEveryFailure)
-			dataJobsQueryReq.SetMonitorOptions(opts)
-		}
 		variableReq.MonitorFormulaAndFunctionDataJobsQueryDefinition = &dataJobsQueryReq
 		variablesReq = append(variablesReq, variableReq)
 	}
@@ -3135,11 +3108,6 @@ func (r *monitorResource) buildDataJobsQueryState(dataJobsQ *datadogV1.MonitorFo
 		JobType:      fwutils.ToTerraformStr(dataJobsQ.GetJobTypeOk()),
 		QueryDialect: fwutils.ToTerraformStr(dataJobsQ.GetQueryDialectOk()),
 		RunFilter:    fwutils.ToTerraformStr(dataJobsQ.GetRunFilterOk()),
-	}
-	if opts, ok := dataJobsQ.GetMonitorOptionsOk(); ok && opts != nil {
-		state.MonitorOptions = []DataJobsMonitorOptions{{
-			AlertOnEveryFailure: fwutils.ToTerraformBool(opts.GetAlertOnEveryFailureOk()),
-		}}
 	}
 	return state
 }

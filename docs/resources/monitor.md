@@ -692,16 +692,7 @@ Required:
 
 Optional:
 
-- `monitor_options` (Block List, Max: 1) Monitor configuration options for data jobs queries. (see [below for nested schema](#nestedblock--variables--data_jobs_query--monitor_options))
 - `run_filter` (String) Filter on individual runs, using metrics filter syntax, for example `env:prod`. Only supported with the `aastra` query dialect.
-
-<a id="nestedblock--variables--data_jobs_query--monitor_options"></a>
-### Nested Schema for `variables.data_jobs_query.monitor_options`
-
-Optional:
-
-- `alert_on_every_failure` (Boolean) Alert separately for each failed run instead of on the count of trailing failures. Only supported for `failed_runs` monitors with the `aastra` query dialect, a `> 0` threshold with no warning threshold, an evaluation window of at most two days, and renotification disabled.
-
 
 
 <a id="nestedblock--variables--data_quality_query"></a>

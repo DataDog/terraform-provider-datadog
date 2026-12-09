@@ -282,32 +282,16 @@ func TestBuildMonitorFormulaAndFunctionDataJobsQuery(t *testing.T) {
 		}
 	}
 
-	t.Run("run_filter and alert_on_every_failure round trip", func(t *testing.T) {
+	t.Run("run_filter round trip", func(t *testing.T) {
 		data := base()
 		data["run_filter"] = "env:prod"
-		data["monitor_options"] = []interface{}{map[string]interface{}{"alert_on_every_failure": true}}
 
 		def := buildMonitorFormulaAndFunctionDataJobsQuery(data).MonitorFormulaAndFunctionDataJobsQueryDefinition
 		assert.Equal(t, "env:prod", def.GetRunFilter())
-		opts := def.GetMonitorOptions()
-		assert.True(t, opts.GetAlertOnEveryFailure())
 
 		state := buildTerraformDataJobsQuery(def)
 		assert.Equal(t, "env:prod", *state["run_filter"].(*string))
-		options := state["monitor_options"].([]map[string]interface{})[0]
-		assert.True(t, *options["alert_on_every_failure"].(*bool))
-	})
-
-	// SDKv2 reads an unset bool as false, so a declared block always sends its
-	// value; otherwise `alert_on_every_failure = false` would never reach state.
-	t.Run("explicit false is sent", func(t *testing.T) {
-		data := base()
-		data["monitor_options"] = []interface{}{map[string]interface{}{"alert_on_every_failure": false}}
-
-		def := buildMonitorFormulaAndFunctionDataJobsQuery(data).MonitorFormulaAndFunctionDataJobsQueryDefinition
-		opts := def.GetMonitorOptions()
-		assert.True(t, opts.HasAlertOnEveryFailure())
-		assert.False(t, opts.GetAlertOnEveryFailure())
+		assert.NotContains(t, state, "monitor_options")
 	})
 
 	t.Run("optional fields are omitted when unset", func(t *testing.T) {
@@ -316,7 +300,6 @@ func TestBuildMonitorFormulaAndFunctionDataJobsQuery(t *testing.T) {
 
 		def := buildMonitorFormulaAndFunctionDataJobsQuery(data).MonitorFormulaAndFunctionDataJobsQueryDefinition
 		assert.False(t, def.HasRunFilter())
-		assert.False(t, def.HasMonitorOptions())
 
 		state := buildTerraformDataJobsQuery(def)
 		assert.NotContains(t, state, "run_filter")

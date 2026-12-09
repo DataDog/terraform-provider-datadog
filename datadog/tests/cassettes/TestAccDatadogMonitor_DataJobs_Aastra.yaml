@@ -6,14 +6,14 @@ interactions:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
-        content_length: 664
+        content_length: 614
         transfer_encoding: []
         trailer: {}
         host: api.datadoghq.com
         remote_addr: ""
         request_uri: ""
         body: |
-            {"draft_status":"published","message":"Data jobs alert triggered","name":"tf-TestAccDatadogMonitor_DataJobs_Aastra-local-1794260096","options":{"include_tags":true,"new_host_delay":300,"no_data_timeframe":10,"notify_no_data":false,"require_full_window":true,"thresholds":{"critical":0},"variables":[{"job_type":"databricks.job","jobs_query":"search for databricks_job","monitor_options":{"alert_on_every_failure":true},"name":"run_query","query_dialect":"aastra","run_filter":"env:prod"}]},"priority":null,"query":"formula(\"failed_runs(run_query)\").by(name,workspace_name,entity_id).last(1d) \u003e 0","restricted_roles":null,"tags":[],"type":"data-jobs alert"}
+            {"draft_status":"published","message":"Data jobs alert triggered","name":"tf-TestAccDatadogMonitor_DataJobs_Aastra-local-1794260096","options":{"include_tags":true,"new_host_delay":300,"no_data_timeframe":10,"notify_no_data":false,"require_full_window":true,"thresholds":{"critical":0},"variables":[{"job_type":"databricks.job","jobs_query":"search for databricks_job","name":"run_query","query_dialect":"aastra","run_filter":"env:prod"}]},"priority":null,"query":"formula(\"failed_runs(run_query)\").by(name,workspace_name,entity_id).last(1d) \u003e 0","restricted_roles":null,"tags":[],"type":"data-jobs alert"}
         form: {}
         headers:
             Accept:
@@ -43,14 +43,14 @@ interactions:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
-        content_length: 664
+        content_length: 614
         transfer_encoding: []
         trailer: {}
         host: api.datadoghq.com
         remote_addr: ""
         request_uri: ""
         body: |
-            {"draft_status":"published","message":"Data jobs alert triggered","name":"tf-TestAccDatadogMonitor_DataJobs_Aastra-local-1794260096","options":{"include_tags":true,"new_host_delay":300,"no_data_timeframe":10,"notify_no_data":false,"require_full_window":true,"thresholds":{"critical":0},"variables":[{"job_type":"databricks.job","jobs_query":"search for databricks_job","monitor_options":{"alert_on_every_failure":true},"name":"run_query","query_dialect":"aastra","run_filter":"env:prod"}]},"priority":null,"query":"formula(\"failed_runs(run_query)\").by(name,workspace_name,entity_id).last(1d) \u003e 0","restricted_roles":null,"tags":[],"type":"data-jobs alert"}
+            {"draft_status":"published","message":"Data jobs alert triggered","name":"tf-TestAccDatadogMonitor_DataJobs_Aastra-local-1794260096","options":{"include_tags":true,"new_host_delay":300,"no_data_timeframe":10,"notify_no_data":false,"require_full_window":true,"thresholds":{"critical":0},"variables":[{"job_type":"databricks.job","jobs_query":"search for databricks_job","name":"run_query","query_dialect":"aastra","run_filter":"env:prod"}]},"priority":null,"query":"formula(\"failed_runs(run_query)\").by(name,workspace_name,entity_id).last(1d) \u003e 0","restricted_roles":null,"tags":[],"type":"data-jobs alert"}
         form: {}
         headers:
             Accept:
@@ -80,14 +80,14 @@ interactions:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
-        content_length: 641
+        content_length: 591
         transfer_encoding: []
         trailer: {}
         host: api.datadoghq.com
         remote_addr: ""
         request_uri: ""
         body: |
-            {"draft_status":"published","message":"Data jobs alert triggered","name":"tf-TestAccDatadogMonitor_DataJobs_Aastra-local-1794260096","options":{"include_tags":true,"new_host_delay":300,"notify_no_data":false,"require_full_window":true,"thresholds":{"critical":0},"variables":[{"job_type":"databricks.job","jobs_query":"search for databricks_job","monitor_options":{"alert_on_every_failure":true},"name":"run_query","query_dialect":"aastra","run_filter":"env:prod"}]},"priority":null,"query":"formula(\"failed_runs(run_query)\").by(name,workspace_name,entity_id).last(1d) \u003e 0","restricted_roles":null,"tags":[],"type":"data-jobs alert"}
+            {"draft_status":"published","message":"Data jobs alert triggered","name":"tf-TestAccDatadogMonitor_DataJobs_Aastra-local-1794260096","options":{"include_tags":true,"new_host_delay":300,"notify_no_data":false,"require_full_window":true,"thresholds":{"critical":0},"variables":[{"job_type":"databricks.job","jobs_query":"search for databricks_job","name":"run_query","query_dialect":"aastra","run_filter":"env:prod"}]},"priority":null,"query":"formula(\"failed_runs(run_query)\").by(name,workspace_name,entity_id).last(1d) \u003e 0","restricted_roles":null,"tags":[],"type":"data-jobs alert"}
         form: {}
         headers:
             Accept:
@@ -106,7 +106,7 @@ interactions:
         content_length: -1
         uncompressed: true
         body: |
-            {"id":342826918,"org_id":321813,"type":"data-jobs alert","name":"tf-TestAccDatadogMonitor_DataJobs_Aastra-local-1794260096","message":"Data jobs alert triggered","tags":[],"query":"formula(\"failed_runs(run_query)\").by(name,workspace_name,entity_id).last(1d) > 0","options":{"include_tags":true,"new_host_delay":300,"notify_no_data":false,"require_full_window":true,"thresholds":{"critical":0.0},"variables":[{"job_type":"databricks.job","jobs_query":"search for databricks_job","monitor_options":{"alert_on_every_failure":true},"name":"run_query","query_dialect":"aastra","run_filter":"env:prod"}],"notify_audit":false,"silenced":{}},"multi":true,"created_at":1794260099000,"created":"2026-11-09T21:34:59.196369+00:00","modified":"2026-11-09T21:34:59.196369+00:00","deleted":null,"priority":null,"restricted_roles":null,"restriction_policy":null,"draft_status":"published","assets":[],"overall_state_modified":null,"overall_state":"No Data","creator":{"name":"frog","handle":"frog@datadoghq.com","email":"frog@datadoghq.com","id":1445416}}
+            {"id":342826918,"org_id":321813,"type":"data-jobs alert","name":"tf-TestAccDatadogMonitor_DataJobs_Aastra-local-1794260096","message":"Data jobs alert triggered","tags":[],"query":"formula(\"failed_runs(run_query)\").by(name,workspace_name,entity_id).last(1d) > 0","options":{"include_tags":true,"new_host_delay":300,"notify_no_data":false,"require_full_window":true,"thresholds":{"critical":0.0},"variables":[{"job_type":"databricks.job","jobs_query":"search for databricks_job","name":"run_query","query_dialect":"aastra","run_filter":"env:prod"}],"notify_audit":false,"silenced":{}},"multi":true,"created_at":1794260099000,"created":"2026-11-09T21:34:59.196369+00:00","modified":"2026-11-09T21:34:59.196369+00:00","deleted":null,"priority":null,"restricted_roles":null,"restriction_policy":null,"draft_status":"published","assets":[],"overall_state_modified":null,"overall_state":"No Data","creator":{"name":"frog","handle":"frog@datadoghq.com","email":"frog@datadoghq.com","id":1445416}}
         headers:
             Content-Type:
                 - application/json
@@ -118,14 +118,14 @@ interactions:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
-        content_length: 664
+        content_length: 614
         transfer_encoding: []
         trailer: {}
         host: api.datadoghq.com
         remote_addr: ""
         request_uri: ""
         body: |
-            {"draft_status":"published","message":"Data jobs alert triggered","name":"tf-TestAccDatadogMonitor_DataJobs_Aastra-local-1794260096","options":{"include_tags":true,"new_host_delay":300,"no_data_timeframe":10,"notify_no_data":false,"require_full_window":true,"thresholds":{"critical":0},"variables":[{"job_type":"databricks.job","jobs_query":"search for databricks_job","monitor_options":{"alert_on_every_failure":true},"name":"run_query","query_dialect":"aastra","run_filter":"env:prod"}]},"priority":null,"query":"formula(\"failed_runs(run_query)\").by(name,workspace_name,entity_id).last(1d) \u003e 0","restricted_roles":null,"tags":[],"type":"data-jobs alert"}
+            {"draft_status":"published","message":"Data jobs alert triggered","name":"tf-TestAccDatadogMonitor_DataJobs_Aastra-local-1794260096","options":{"include_tags":true,"new_host_delay":300,"no_data_timeframe":10,"notify_no_data":false,"require_full_window":true,"thresholds":{"critical":0},"variables":[{"job_type":"databricks.job","jobs_query":"search for databricks_job","name":"run_query","query_dialect":"aastra","run_filter":"env:prod"}]},"priority":null,"query":"formula(\"failed_runs(run_query)\").by(name,workspace_name,entity_id).last(1d) \u003e 0","restricted_roles":null,"tags":[],"type":"data-jobs alert"}
         form: {}
         headers:
             Accept:
@@ -178,7 +178,7 @@ interactions:
         content_length: -1
         uncompressed: true
         body: |
-            {"id":342826918,"org_id":321813,"type":"data-jobs alert","name":"tf-TestAccDatadogMonitor_DataJobs_Aastra-local-1794260096","message":"Data jobs alert triggered","tags":[],"query":"formula(\"failed_runs(run_query)\").by(name,workspace_name,entity_id).last(1d) > 0","options":{"include_tags":true,"new_host_delay":300,"notify_no_data":false,"require_full_window":true,"thresholds":{"critical":0.0},"variables":[{"job_type":"databricks.job","jobs_query":"search for databricks_job","monitor_options":{"alert_on_every_failure":true},"name":"run_query","query_dialect":"aastra","run_filter":"env:prod"}],"notify_audit":false,"silenced":{}},"multi":true,"created_at":1794260099000,"created":"2026-11-09T21:34:59.196369+00:00","modified":"2026-11-09T21:34:59.196369+00:00","deleted":null,"priority":null,"restricted_roles":null,"draft_status":"published","assets":[],"overall_state_modified":null,"overall_state":"No Data","creator":{"name":"frog","email":"frog@datadoghq.com","handle":"frog@datadoghq.com","id":1445416}}
+            {"id":342826918,"org_id":321813,"type":"data-jobs alert","name":"tf-TestAccDatadogMonitor_DataJobs_Aastra-local-1794260096","message":"Data jobs alert triggered","tags":[],"query":"formula(\"failed_runs(run_query)\").by(name,workspace_name,entity_id).last(1d) > 0","options":{"include_tags":true,"new_host_delay":300,"notify_no_data":false,"require_full_window":true,"thresholds":{"critical":0.0},"variables":[{"job_type":"databricks.job","jobs_query":"search for databricks_job","name":"run_query","query_dialect":"aastra","run_filter":"env:prod"}],"notify_audit":false,"silenced":{}},"multi":true,"created_at":1794260099000,"created":"2026-11-09T21:34:59.196369+00:00","modified":"2026-11-09T21:34:59.196369+00:00","deleted":null,"priority":null,"restricted_roles":null,"draft_status":"published","assets":[],"overall_state_modified":null,"overall_state":"No Data","creator":{"name":"frog","email":"frog@datadoghq.com","handle":"frog@datadoghq.com","id":1445416}}
         headers:
             Content-Type:
                 - application/json
@@ -190,14 +190,14 @@ interactions:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
-        content_length: 664
+        content_length: 614
         transfer_encoding: []
         trailer: {}
         host: api.datadoghq.com
         remote_addr: ""
         request_uri: ""
         body: |
-            {"draft_status":"published","message":"Data jobs alert triggered","name":"tf-TestAccDatadogMonitor_DataJobs_Aastra-local-1794260096","options":{"include_tags":true,"new_host_delay":300,"no_data_timeframe":10,"notify_no_data":false,"require_full_window":true,"thresholds":{"critical":0},"variables":[{"job_type":"databricks.job","jobs_query":"search for databricks_job","monitor_options":{"alert_on_every_failure":true},"name":"run_query","query_dialect":"aastra","run_filter":"env:prod"}]},"priority":null,"query":"formula(\"failed_runs(run_query)\").by(name,workspace_name,entity_id).last(1d) \u003e 0","restricted_roles":null,"tags":[],"type":"data-jobs alert"}
+            {"draft_status":"published","message":"Data jobs alert triggered","name":"tf-TestAccDatadogMonitor_DataJobs_Aastra-local-1794260096","options":{"include_tags":true,"new_host_delay":300,"no_data_timeframe":10,"notify_no_data":false,"require_full_window":true,"thresholds":{"critical":0},"variables":[{"job_type":"databricks.job","jobs_query":"search for databricks_job","name":"run_query","query_dialect":"aastra","run_filter":"env:prod"}]},"priority":null,"query":"formula(\"failed_runs(run_query)\").by(name,workspace_name,entity_id).last(1d) \u003e 0","restricted_roles":null,"tags":[],"type":"data-jobs alert"}
         form: {}
         headers:
             Accept:
@@ -250,7 +250,7 @@ interactions:
         content_length: -1
         uncompressed: true
         body: |
-            {"id":342826918,"org_id":321813,"type":"data-jobs alert","name":"tf-TestAccDatadogMonitor_DataJobs_Aastra-local-1794260096","message":"Data jobs alert triggered","tags":[],"query":"formula(\"failed_runs(run_query)\").by(name,workspace_name,entity_id).last(1d) > 0","options":{"include_tags":true,"new_host_delay":300,"notify_no_data":false,"require_full_window":true,"thresholds":{"critical":0.0},"variables":[{"job_type":"databricks.job","jobs_query":"search for databricks_job","monitor_options":{"alert_on_every_failure":true},"name":"run_query","query_dialect":"aastra","run_filter":"env:prod"}],"notify_audit":false,"silenced":{}},"multi":true,"created_at":1794260099000,"created":"2026-11-09T21:34:59.196369+00:00","modified":"2026-11-09T21:34:59.196369+00:00","deleted":null,"priority":null,"restricted_roles":null,"draft_status":"published","assets":[],"overall_state_modified":"2026-11-09T21:35:01+00:00","overall_state":"No Data","creator":{"name":"frog","email":"frog@datadoghq.com","handle":"frog@datadoghq.com","id":1445416}}
+            {"id":342826918,"org_id":321813,"type":"data-jobs alert","name":"tf-TestAccDatadogMonitor_DataJobs_Aastra-local-1794260096","message":"Data jobs alert triggered","tags":[],"query":"formula(\"failed_runs(run_query)\").by(name,workspace_name,entity_id).last(1d) > 0","options":{"include_tags":true,"new_host_delay":300,"notify_no_data":false,"require_full_window":true,"thresholds":{"critical":0.0},"variables":[{"job_type":"databricks.job","jobs_query":"search for databricks_job","name":"run_query","query_dialect":"aastra","run_filter":"env:prod"}],"notify_audit":false,"silenced":{}},"multi":true,"created_at":1794260099000,"created":"2026-11-09T21:34:59.196369+00:00","modified":"2026-11-09T21:34:59.196369+00:00","deleted":null,"priority":null,"restricted_roles":null,"draft_status":"published","assets":[],"overall_state_modified":"2026-11-09T21:35:01+00:00","overall_state":"No Data","creator":{"name":"frog","email":"frog@datadoghq.com","handle":"frog@datadoghq.com","id":1445416}}
         headers:
             Content-Type:
                 - application/json
