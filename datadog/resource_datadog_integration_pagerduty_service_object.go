@@ -51,6 +51,7 @@ func resourceDatadogIntegrationPagerdutySO() *schema.Resource {
 					Optional:     true,
 					Sensitive:    true,
 					WriteOnly:    true,
+					ValidateFunc: validation.StringIsNotEmpty,
 					ExactlyOneOf: []string{"service_key", "service_key_wo"},
 					RequiredWith: []string{"service_key_wo_version"},
 				},
