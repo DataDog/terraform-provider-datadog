@@ -3261,7 +3261,7 @@ Optional:
 - `secret_access_key_key` (String) Name of the environment variable or secret that holds the AWS secret access key that CrowdStrike generated for the FDR feed.
 - `tls` (Block List) Configuration for enabling TLS encryption between the pipeline component and external services. (see [below for nested schema](#nestedblock--config--source--crowdstrike_fdr--tls))
 - `url_key` (String) Name of the environment variable or secret that holds the URL of the FDR feed's SQS queue.
-- `visibility_timeout_secs` (Number) Number of seconds a received SQS message is hidden from other consumers. Set it higher than the time needed to download and process the largest FDR file. Defaults to 300.
+- `visibility_timeout_secs` (Number) Number of seconds a received SQS message is hidden from other consumers. Set it higher than the time needed to download and process the largest FDR file. `0` makes a message visible to other consumers right away, which can cause duplicate logs. Defaults to `600` (10 minutes) for Worker version 2.27.0 and later, and `300` (5 minutes) for earlier supported versions.
 
 <a id="nestedblock--config--source--crowdstrike_fdr--tls"></a>
 ### Nested Schema for `config.source.crowdstrike_fdr.tls`
