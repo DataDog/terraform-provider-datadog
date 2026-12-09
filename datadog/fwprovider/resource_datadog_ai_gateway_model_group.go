@@ -255,9 +255,9 @@ func (r *aiGatewayModelGroupResource) Delete(ctx context.Context, request resour
 	}
 }
 
-// updateAiGatewayModelGroupState sets state from the API response. The response lists every saved selection, including
-// ones the caller cannot view, so the selections are read from model_ids, provider_ids and routing_rules rather than
-// from the embedded metadata.
+// updateAiGatewayModelGroupState sets state from the API response. The response withholds selections the caller can't
+// view and flags each such selection with models_restricted, providers_restricted or routing_rules_restricted, so a
+// restricted selection keeps the value Terraform last saw.
 func updateAiGatewayModelGroupState(ctx context.Context, state *aiGatewayModelGroupModel, data datadogV2.AiGatewayModelGroupResource) diag.Diagnostics {
 	var diags diag.Diagnostics
 	attributes := data.GetAttributes()
@@ -269,9 +269,15 @@ func updateAiGatewayModelGroupState(ctx context.Context, state *aiGatewayModelGr
 
 	state.ID = types.StringValue(data.GetId())
 	state.Name = types.StringValue(attributes.GetName())
-	state.ModelIDs = aiGatewayModelGroupSetValue(ctx, &diags, state.ModelIDs, types.Int64Type, attributes.GetModelIds())
-	state.ProviderIDs = aiGatewayModelGroupSetValue(ctx, &diags, state.ProviderIDs, types.Int64Type, attributes.GetProviderIds())
-	state.RoutingRuleSlugs = aiGatewayModelGroupSetValue(ctx, &diags, state.RoutingRuleSlugs, types.StringType, slugs)
+	if !attributes.GetModelsRestricted() {
+		state.ModelIDs = aiGatewayModelGroupSetValue(ctx, &diags, state.ModelIDs, types.Int64Type, attributes.GetModelIds())
+	}
+	if !attributes.GetProvidersRestricted() {
+		state.ProviderIDs = aiGatewayModelGroupSetValue(ctx, &diags, state.ProviderIDs, types.Int64Type, attributes.GetProviderIds())
+	}
+	if !attributes.GetRoutingRulesRestricted() {
+		state.RoutingRuleSlugs = aiGatewayModelGroupSetValue(ctx, &diags, state.RoutingRuleSlugs, types.StringType, slugs)
+	}
 	state.AllowFastMode = types.BoolValue(attributes.GetAllowFastMode())
 	if level := attributes.MaxReasoningLevel.Get(); level != nil {
 		state.MaxReasoningLevel = types.StringValue(string(*level))
@@ -330,8 +336,9 @@ func buildAiGatewayModelGroupCreateAttributes(ctx context.Context, state *aiGate
 	return attributes, diags
 }
 
-// buildAiGatewayModelGroupUpdateAttributes sends every field. The API keeps a selection that is omitted, so a
-// selection removed from the configuration is sent as [], and an unset max_reasoning_level is sent as null.
+// buildAiGatewayModelGroupUpdateAttributes sends every field. The API replaces visible selections and preserves
+// hidden memberships, so a selection removed from the configuration is sent as [] to clear its visible members.
+// An unset max_reasoning_level is sent as null.
 func buildAiGatewayModelGroupUpdateAttributes(ctx context.Context, state *aiGatewayModelGroupModel) (*datadogV2.AiGatewayModelGroupUpdateAttributes, diag.Diagnostics) {
 	var diags diag.Diagnostics
 	attributes := datadogV2.NewAiGatewayModelGroupUpdateAttributes()

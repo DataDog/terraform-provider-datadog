@@ -190,6 +190,107 @@ func TestUpdateAiGatewayModelGroupState(t *testing.T) {
 	}
 }
 
+func TestUpdateAiGatewayModelGroupStateKeepsRestrictedSelections(t *testing.T) {
+	ctx := context.Background()
+	var response datadogV2.AiGatewayModelGroupResponse
+	body := `{"data":{"id":"135","type":"model-groups","attributes":{
+		"name":"agent","allow_fast_mode":false,"max_reasoning_level":null,
+		"model_ids":[],"models":[],"provider_ids":[],"providers":[],
+		"routing_rules":[{"slug":"visible-route"}],
+		"created_at":"2026-11-01T00:00:00Z","updated_at":"2026-11-01T00:00:00Z"}}}`
+	if err := json.Unmarshal([]byte(body), &response); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+
+	prior := aiGatewayModelGroupModel{
+		Name:              types.StringValue("before"),
+		ModelIDs:          types.SetValueMust(types.Int64Type, []attr.Value{types.Int64Value(101)}),
+		ProviderIDs:       types.SetValueMust(types.Int64Type, []attr.Value{types.Int64Value(3)}),
+		RoutingRuleSlugs:  types.SetValueMust(types.StringType, []attr.Value{types.StringValue("visible-route"), types.StringValue("private-route")}),
+		AllowFastMode:     types.BoolValue(true),
+		MaxReasoningLevel: types.StringValue("high"),
+	}
+	emptyIDs := types.SetValueMust(types.Int64Type, []attr.Value{})
+	visibleRoutes := types.SetValueMust(types.StringType, []attr.Value{types.StringValue("visible-route")})
+	tests := []struct {
+		name                   string
+		modelsRestricted       bool
+		providersRestricted    bool
+		routingRulesRestricted bool
+		wantModelIDs           types.Set
+		wantProviderIDs        types.Set
+		wantRoutingRuleSlugs   types.Set
+	}{
+		{
+			name:                 "unrestricted selections reflect remote changes",
+			wantModelIDs:         emptyIDs,
+			wantProviderIDs:      emptyIDs,
+			wantRoutingRuleSlugs: visibleRoutes,
+		},
+		{
+			name:                 "only models are restricted",
+			modelsRestricted:     true,
+			wantModelIDs:         prior.ModelIDs,
+			wantProviderIDs:      emptyIDs,
+			wantRoutingRuleSlugs: visibleRoutes,
+		},
+		{
+			name:                 "only providers are restricted",
+			providersRestricted:  true,
+			wantModelIDs:         emptyIDs,
+			wantProviderIDs:      prior.ProviderIDs,
+			wantRoutingRuleSlugs: visibleRoutes,
+		},
+		{
+			name:                   "only routing rules are restricted",
+			routingRulesRestricted: true,
+			wantModelIDs:           emptyIDs,
+			wantProviderIDs:        emptyIDs,
+			wantRoutingRuleSlugs:   prior.RoutingRuleSlugs,
+		},
+		{
+			name:                   "all selections are restricted",
+			modelsRestricted:       true,
+			providersRestricted:    true,
+			routingRulesRestricted: true,
+			wantModelIDs:           prior.ModelIDs,
+			wantProviderIDs:        prior.ProviderIDs,
+			wantRoutingRuleSlugs:   prior.RoutingRuleSlugs,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			data := response.GetData()
+			attributes := data.GetAttributes()
+			attributes.SetModelsRestricted(tt.modelsRestricted)
+			attributes.SetProvidersRestricted(tt.providersRestricted)
+			attributes.SetRoutingRulesRestricted(tt.routingRulesRestricted)
+			data.SetAttributes(attributes)
+
+			state := prior
+			if diags := updateAiGatewayModelGroupState(ctx, &state, data); diags.HasError() {
+				t.Fatalf("unexpected diagnostics: %v", diags)
+			}
+			for _, field := range []struct {
+				name      string
+				got, want attr.Value
+			}{
+				{"id", state.ID, types.StringValue("135")},
+				{"model_ids", state.ModelIDs, tt.wantModelIDs},
+				{"provider_ids", state.ProviderIDs, tt.wantProviderIDs},
+				{"routing_rule_slugs", state.RoutingRuleSlugs, tt.wantRoutingRuleSlugs},
+				{"name", state.Name, types.StringValue("agent")},
+				{"allow_fast_mode", state.AllowFastMode, types.BoolValue(false)},
+				{"max_reasoning_level", state.MaxReasoningLevel, types.StringNull()},
+			} {
+				if !field.got.Equal(field.want) {
+					t.Errorf("%s: got %s, want %s", field.name, field.got, field.want)
+				}
+			}
+		})
+	}
+}
+
 func TestAiGatewayDefaultModelGroupRenameDiagnostic(t *testing.T) {
 	tests := []struct {
 		name      string
