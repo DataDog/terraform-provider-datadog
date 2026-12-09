@@ -1227,6 +1227,12 @@ var geomapWidgetRequestFields = []FieldSpec{
 	{HCLKey: "formula", Type: TypeBlockList, OmitEmpty: true,
 		Description: "List of formulas that operate on queries.",
 		Children:    widgetFormulaFields},
+	// sort is SchemaOnly: the generic engine skips JSON build/flatten; geomap falls
+	// through to scalarFormulaRequestConfig (IncludeSort), so the formula request
+	// helper (flattenFormulaRequest / buildFormulaRequestFromMap) handles it.
+	{HCLKey: "sort", Type: TypeBlock, OmitEmpty: true, SchemaOnly: true,
+		Description: "The controls for sorting the widget. Only applicable for formula-style requests.",
+		Children:    widgetSortByFields},
 }
 
 var GeomapWidgetSpec = WidgetSpec{
