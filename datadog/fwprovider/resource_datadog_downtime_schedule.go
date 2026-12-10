@@ -2,6 +2,7 @@ package fwprovider
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/planmodifiers"
@@ -17,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
@@ -39,6 +41,7 @@ type DowntimeScheduleModel struct {
 	Scope                              types.String                        `tfsdk:"scope"`
 	NotifyEndStates                    types.Set                           `tfsdk:"notify_end_states"`
 	NotifyEndTypes                     types.Set                           `tfsdk:"notify_end_types"`
+	RunAs                              types.String                        `tfsdk:"run_as"`
 	MonitorIdentifier                  *MonitorIdentifierModel             `tfsdk:"monitor_identifier"`
 	DowntimeScheduleRecurrenceSchedule *DowntimeScheduleRecurrenceSchedule `tfsdk:"recurring_schedule"`
 	DowntimeScheduleOneTimeSchedule    *DowntimeScheduleOneTimeSchedule    `tfsdk:"one_time_schedule"`
@@ -111,6 +114,12 @@ func (r *DowntimeScheduleResource) Schema(_ context.Context, _ resource.SchemaRe
 				Computed:    true,
 				Description: "Actions that will trigger a monitor notification if the downtime is in the `notify_end_types` state.",
 				ElementType: types.StringType,
+			},
+			"run_as": schema.StringAttribute{
+				Optional:      true,
+				Computed:      true,
+				Description:   "UUID of the user the downtime runs as. Defaults to the user who creates or last updates the downtime. Only available to organizations in the `downtimes-dac-preview` preview; other organizations get a 400 error. Only service accounts can set a user other than themselves.",
+				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"id": utils.ResourceIDAttribute(),
 		},
@@ -284,6 +293,7 @@ func (r *DowntimeScheduleResource) Delete(ctx context.Context, request resource.
 }
 
 func (r *DowntimeScheduleResource) updateState(ctx context.Context, state *DowntimeScheduleModel, resp *datadogV2.DowntimeResponse) {
+	prevRunAs := state.RunAs
 	state.ID = types.StringValue(resp.Data.GetId())
 
 	data := resp.GetData()
@@ -309,6 +319,16 @@ func (r *DowntimeScheduleResource) updateState(ctx context.Context, state *Downt
 
 	if notifyEndTypes, ok := attributes.GetNotifyEndTypesOk(); ok && notifyEndTypes != nil {
 		state.NotifyEndTypes, _ = types.SetValueFrom(ctx, types.StringType, *notifyEndTypes)
+	}
+
+	if runAs := attributes.GetRunAs(); len(runAs) > 0 && len(runAs[0].Principals) > 0 {
+		apiRunAs := strings.TrimPrefix(runAs[0].Principals[0], runAsUserPrefix)
+		// The API lowercases UUIDs: keep the configured casing when it matches.
+		if !strings.EqualFold(prevRunAs.ValueString(), apiRunAs) {
+			state.RunAs = types.StringValue(apiRunAs)
+		}
+	} else {
+		state.RunAs = types.StringNull()
 	}
 
 	state.MonitorIdentifier = &MonitorIdentifierModel{}
@@ -365,6 +385,9 @@ func (r *DowntimeScheduleResource) updateState(ctx context.Context, state *Downt
 func (r *DowntimeScheduleResource) buildDowntimeScheduleCreateRequestBody(ctx context.Context, state *DowntimeScheduleModel) (*datadogV2.DowntimeCreateRequest, diag.Diagnostics) {
 	diags := diag.Diagnostics{}
 	attributes := datadogV2.NewDowntimeCreateRequestAttributesWithDefaults()
+	if runAs := buildDowntimeRunAs(state.RunAs); runAs != nil {
+		attributes.SetRunAs(runAs)
+	}
 
 	if !state.DisplayTimezone.IsNull() {
 		attributes.SetDisplayTimezone(state.DisplayTimezone.ValueString())
@@ -476,6 +499,10 @@ func (r *DowntimeScheduleResource) buildDowntimeScheduleCreateRequestBody(ctx co
 func (r *DowntimeScheduleResource) buildDowntimeScheduleUpdateRequestBody(ctx context.Context, state *DowntimeScheduleModel) (*datadogV2.DowntimeUpdateRequest, diag.Diagnostics) {
 	diags := diag.Diagnostics{}
 	attributes := datadogV2.NewDowntimeUpdateRequestAttributesWithDefaults()
+	// PATCH without run_as resets it to the caller, so always send it when known.
+	if runAs := buildDowntimeRunAs(state.RunAs); runAs != nil {
+		attributes.SetRunAs(runAs)
+	}
 
 	if !state.DisplayTimezone.IsNull() {
 		attributes.SetDisplayTimezone(state.DisplayTimezone.ValueString())
@@ -592,4 +619,13 @@ func (r *DowntimeScheduleResource) buildDowntimeScheduleUpdateRequestBody(ctx co
 	req.Data.SetAttributes(*attributes)
 
 	return req, diags
+}
+
+const runAsUserPrefix = "user:"
+
+func buildDowntimeRunAs(runAs types.String) []datadogV2.DowntimeRunAsItem {
+	if runAs.IsNull() || runAs.IsUnknown() {
+		return nil
+	}
+	return []datadogV2.DowntimeRunAsItem{{Principals: []string{runAsUserPrefix + runAs.ValueString()}}}
 }

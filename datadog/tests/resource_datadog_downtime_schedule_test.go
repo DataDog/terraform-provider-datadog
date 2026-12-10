@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"regexp"
 	"testing"
 	"time"
 
@@ -451,4 +452,79 @@ func downtimeScheduleExistsHelper(auth context.Context, s *terraform.State, apiI
 		}
 	}
 	return nil
+}
+
+func TestAccDowntimeScheduleRunAs(t *testing.T) {
+	t.Parallel()
+	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+	uniq := uniqueEntityName(ctx, t)
+	uuidRe := regexp.MustCompile("^[0-9a-f-]{36}$")
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy:             testAccCheckDatadogDowntimeScheduleDestroy(providers.frameworkProvider),
+		Steps: []resource.TestStep{
+			{
+				// Unset: the API runs as the caller.
+				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, ""),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogDowntimeScheduleExists(providers.frameworkProvider),
+					resource.TestMatchResourceAttr("datadog_downtime_schedule.t", "run_as", uuidRe),
+				),
+			},
+			{
+				// Set, with upper case to cover case-insensitive comparison.
+				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "upper(datadog_user.a.id)"),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrPair("datadog_downtime_schedule.t", "run_as", "datadog_user.a", "id"),
+				),
+			},
+			{
+				// Change.
+				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "datadog_user.b.id"),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrPair("datadog_downtime_schedule.t", "run_as", "datadog_user.b", "id"),
+				),
+			},
+			{
+				ResourceName:      "datadog_downtime_schedule.t",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				// Removing run_as from config keeps the current value without a diff.
+				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, ""),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrPair("datadog_downtime_schedule.t", "run_as", "datadog_user.b", "id"),
+				),
+			},
+		},
+	})
+}
+
+func testAccCheckDatadogDowntimeScheduleRunAs(uniq string, runAs string) string {
+	runAsLine := ""
+	if runAs != "" {
+		runAsLine = "run_as = " + runAs
+	}
+	return fmt.Sprintf(`
+resource "datadog_user" "a" {
+  email = "%[1]s-a@example.com"
+}
+
+resource "datadog_user" "b" {
+  email = "%[1]s-b@example.com"
+}
+
+resource "datadog_downtime_schedule" "t" {
+  scope = "env:(staging OR %[1]s)"
+  monitor_identifier {
+    monitor_tags = ["cat:hat"]
+  }
+  one_time_schedule {
+    start = "2050-01-02T03:04:05Z"
+  }
+  %[2]s
+}
+`, uniq, runAsLine)
 }
