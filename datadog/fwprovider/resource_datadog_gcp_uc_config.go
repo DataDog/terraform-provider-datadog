@@ -5,6 +5,7 @@ import (
 	"strconv"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	frameworkPath "github.com/hashicorp/terraform-plugin-framework/path"
@@ -12,6 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 
@@ -166,6 +168,7 @@ func (r *gcpUcConfigResource) Schema(_ context.Context, _ resource.SchemaRequest
 					"table_id": schema.StringAttribute{
 						Required:    true,
 						Description: "The BigQuery table ID of the CUD metadata export. Google Cloud names it `cud_subscriptions_export`.",
+						Validators:  []validator.String{stringvalidator.OneOf("cud_subscriptions_export")},
 					},
 				},
 			},

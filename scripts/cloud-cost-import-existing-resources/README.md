@@ -248,7 +248,6 @@ $ rm imports.tf  # Clean up after successful import
 - Generated resource names follow the pattern `{resource_type}_{identifier}` (e.g., `aws_cur_123456789012`)
 - Always review generated configurations before importing to ensure they match your expectations
 - For resources with complex nested structures (like Azure UC configs), verify all nested blocks are correct
-- GCP UC configs with a committed use discount (CUD) metadata export get a `cud_metadata_config` block, so the import keeps the export (not available on the Government sites, US1-FED and US2-FED)
 - After successful import, the `imports.tf` file can be deleted as it's no longer needed
 
 ### Extending the Script

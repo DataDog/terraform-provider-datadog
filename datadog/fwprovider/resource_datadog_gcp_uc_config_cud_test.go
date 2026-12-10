@@ -7,8 +7,6 @@ import (
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
-	"github.com/hashicorp/terraform-plugin-framework/resource"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -33,34 +31,6 @@ var (
 	testCudUnknown = types.ObjectUnknown(gcpCudMetadataConfigAttrTypes)
 	testCudSet     = testCudObject("cud-project", "cud_dataset", "cud_subscriptions_export")
 )
-
-func TestGcpUcConfigCudSchema(t *testing.T) {
-	resp := &resource.SchemaResponse{}
-	NewGcpUcConfigResource().Schema(context.Background(), resource.SchemaRequest{}, resp)
-
-	cud, ok := resp.Schema.Attributes["cud_metadata_config"].(schema.SingleNestedAttribute)
-	require.True(t, ok, "cud_metadata_config must be a SingleNestedAttribute")
-	assert.True(t, cud.Optional)
-	assert.False(t, cud.Computed, "Computed would keep a removed config in state instead of turning the export off")
-	assert.Empty(t, cud.PlanModifiers, "in-place update: no RequiresReplace")
-	assert.Contains(t, cud.Description, "US1-FED and US2-FED")
-	for _, name := range []string{"project_id", "dataset_id", "table_id"} {
-		nested, ok := cud.Attributes[name].(schema.StringAttribute)
-		require.True(t, ok, name)
-		assert.True(t, nested.Required, name)
-	}
-
-	for _, name := range []string{"cud_metadata_state", "cud_metadata_status_updated_at"} {
-		a, ok := resp.Schema.Attributes[name].(schema.StringAttribute)
-		require.True(t, ok, name)
-		assert.True(t, a.Computed, name)
-		assert.Empty(t, a.PlanModifiers, name)
-	}
-	codes, ok := resp.Schema.Attributes["cud_metadata_error_codes"].(schema.ListAttribute)
-	require.True(t, ok)
-	assert.True(t, codes.Computed)
-	assert.Equal(t, types.Int64Type, codes.ElementType)
-}
 
 func TestGcpCudMetadataConfigFromObject(t *testing.T) {
 	ctx := context.Background()

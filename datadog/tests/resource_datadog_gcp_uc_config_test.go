@@ -382,7 +382,17 @@ func testAccCreateGcpUcConfigCud(t *testing.T, accProvider *fwprovider.Framework
 	if err != nil {
 		t.Fatalf("%v", utils.TranslateClientError(err, httpResp, "error creating the account outside Terraform"))
 	}
-	return resp.Data.GetId()
+	id := resp.Data.GetId()
+	if !isReplaying() {
+		// Live runs only: delete the account if the import step fails before Terraform owns it.
+		// When Terraform already destroyed it, this gets a 404, which is fine.
+		t.Cleanup(func() {
+			if cloudAccountID, err := strconv.ParseInt(id, 10, 64); err == nil {
+				_, _ = accProvider.DatadogApiInstances.GetCloudCostManagementApiV2().DeleteCostGCPUsageCostConfig(accProvider.Auth, cloudAccountID)
+			}
+		})
+	}
+	return id
 }
 
 // testAccPatchGcpUcConfigCud sets the account's CUD config outside Terraform, as the Datadog UI does.

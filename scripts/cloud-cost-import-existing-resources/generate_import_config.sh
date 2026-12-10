@@ -241,15 +241,6 @@ if [ -n "$GCP_IDS" ]; then
         GCP_CONFIG=$(api_call "/api/v2/cost/gcp_uc_config/${CLOUD_ACCOUNT_ID}")
         GCP_BILLING_ACCOUNT=$(echo "$GCP_CONFIG" | jq -r '.data.attributes.account_id | gsub("[^a-zA-Z0-9_]"; "_")')
 
-        # The provider's import adopts the account's CUD metadata export, so
-        # -generate-config-out writes cud_metadata_config into the resource block.
-        GCP_CUD_TABLE=$(echo "$GCP_CONFIG" | jq -r '.data.attributes |
-            select(.cud_metadata_config != null and ((.cud_metadata_state // "") | IN("missing", "opted_out") | not)) |
-            .cud_metadata_config | "\(.project_id).\(.dataset_id).\(.table_id)"' 2>/dev/null || echo "")
-        if [ -n "$GCP_CUD_TABLE" ]; then
-            echo "  GCP account ${CLOUD_ACCOUNT_ID}: keeping CUD metadata export ${GCP_CUD_TABLE}"
-        fi
-
         cat >> "$IMPORT_TF" <<GCPIMPORT
 
 import {
