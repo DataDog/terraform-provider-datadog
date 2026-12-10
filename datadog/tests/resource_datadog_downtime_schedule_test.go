@@ -475,7 +475,7 @@ func TestAccDowntimeScheduleRunAs(t *testing.T) {
 				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg1", "upper(datadog_user.a.id)"),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckDatadogDowntimeScheduleExists(providers.frameworkProvider),
-					resource.TestMatchResourceAttr("datadog_downtime_schedule.t", "run_as", uuidRe),
+					testAccCheckRunAsEqualFold("datadog_downtime_schedule.t", "data.datadog_current_user.me"),
 					testAccCheckRunAsEqualFold("datadog_downtime_schedule.u", "datadog_user.a"),
 				),
 			},
@@ -498,22 +498,23 @@ func TestAccDowntimeScheduleRunAs(t *testing.T) {
 				ImportStateVerify: true,
 			},
 			{
-				ResourceName:       "datadog_downtime_schedule.u",
-				ImportState:        true,
-				ImportStatePersist: true,
+				ResourceName:      "datadog_downtime_schedule.u",
+				ImportState:       true,
+				ImportStateKind:   resource.ImportBlockWithID,
+				ImportStateVerify: true,
 			},
 			{
-				// No-op plan against the imported state.
+				// No-op plan against the regular state.
 				Config:   testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg2", "datadog_user.b.id"),
 				PlanOnly: true,
 			},
 			{
 				// Drop run_as from config with an unrelated change: the PATCH must omit
 				// run_as so the API resets it to the caller. Resending the prior
-				// computed value would leave user b and fail this check.
+				// computed value would leave user b and fail these checks.
 				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg3", ""),
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttrPair("datadog_downtime_schedule.u", "run_as", "datadog_downtime_schedule.t", "run_as"),
+					testAccCheckRunAsEqualFold("datadog_downtime_schedule.u", "data.datadog_current_user.me"),
 					testAccCheckRunAsNotEqualFold("datadog_downtime_schedule.u", "datadog_user.b"),
 				),
 			},
@@ -551,6 +552,8 @@ func testAccCheckDatadogDowntimeScheduleRunAs(uniq, message, runAs string) strin
 		runAs = "run_as = " + runAs
 	}
 	return fmt.Sprintf(`
+data "datadog_current_user" "me" {}
+
 resource "datadog_user" "a" {
   email = "%[1]s-a@example.com"
 }
