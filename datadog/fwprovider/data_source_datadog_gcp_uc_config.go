@@ -40,6 +40,11 @@ type datadogGcpUcConfigDataSourceModel struct {
 	StatusUpdatedAt   types.String `tfsdk:"status_updated_at"`
 	UpdatedAt         types.String `tfsdk:"updated_at"`
 	ErrorMessages     types.List   `tfsdk:"error_messages"`
+	// CUD metadata export
+	CudMetadataConfig          types.Object `tfsdk:"cud_metadata_config"`
+	CudMetadataState           types.String `tfsdk:"cud_metadata_state"`
+	CudMetadataErrorCodes      types.List   `tfsdk:"cud_metadata_error_codes"`
+	CudMetadataStatusUpdatedAt types.String `tfsdk:"cud_metadata_status_updated_at"`
 }
 
 func NewDatadogGcpUcConfigDataSource() datasource.DataSource {
@@ -117,6 +122,37 @@ func (d *datadogGcpUcConfigDataSource) Schema(_ context.Context, _ datasource.Sc
 				Description: "List of error messages if the GCP Usage Cost configuration encountered any issues during setup or data processing.",
 				ElementType: types.StringType,
 			},
+			"cud_metadata_config": schema.SingleNestedAttribute{
+				Computed:    true,
+				Description: "The BigQuery table Datadog reads the Google Cloud committed use discount (CUD) metadata export from. Null when the account has no CUD metadata export. " + gcpCudMetadataGovNote,
+				Attributes: map[string]schema.Attribute{
+					"project_id": schema.StringAttribute{
+						Computed:    true,
+						Description: "The Google Cloud project ID of the CUD metadata export.",
+					},
+					"dataset_id": schema.StringAttribute{
+						Computed:    true,
+						Description: "The BigQuery dataset ID of the CUD metadata export.",
+					},
+					"table_id": schema.StringAttribute{
+						Computed:    true,
+						Description: "The BigQuery table ID of the CUD metadata export.",
+					},
+				},
+			},
+			"cud_metadata_state": schema.StringAttribute{
+				Computed:    true,
+				Description: "The state of the CUD metadata export, for example `pending`, `ok`, or `error`. " + gcpCudMetadataGovNote,
+			},
+			"cud_metadata_error_codes": schema.ListAttribute{
+				Computed:    true,
+				Description: "The error codes reported for the CUD metadata export. " + gcpCudMetadataGovNote,
+				ElementType: types.Int64Type,
+			},
+			"cud_metadata_status_updated_at": schema.StringAttribute{
+				Computed:    true,
+				Description: "The timestamp when the CUD metadata export state was last updated. " + gcpCudMetadataGovNote,
+			},
 		},
 	}
 }
@@ -145,6 +181,8 @@ func (d *datadogGcpUcConfigDataSource) updateState(ctx context.Context, state *d
 	responseData := gcpUcConfigResponse.GetData()
 	state.ID = types.StringValue(responseData.GetId())
 	// CloudAccountId is input parameter, don't overwrite it
+	state.CudMetadataConfig = types.ObjectNull(gcpCudMetadataConfigAttrTypes)
+	state.CudMetadataErrorCodes = types.ListNull(types.Int64Type)
 
 	if attributes, ok := responseData.GetAttributesOk(); ok {
 		state.AccountId = types.StringValue(attributes.GetAccountId())
@@ -159,5 +197,9 @@ func (d *datadogGcpUcConfigDataSource) updateState(ctx context.Context, state *d
 		state.StatusUpdatedAt = types.StringValue(attributes.GetStatusUpdatedAt())
 		state.UpdatedAt = types.StringValue(attributes.GetUpdatedAt())
 		state.ErrorMessages, _ = types.ListValueFrom(ctx, types.StringType, attributes.GetErrorMessages())
+		state.CudMetadataConfig = gcpCudMetadataConfigObject(attributes.CudMetadataConfig, attributes.CudMetadataState)
+		state.CudMetadataState = types.StringPointerValue(attributes.CudMetadataState)
+		state.CudMetadataErrorCodes = gcpCudMetadataErrorCodesList(attributes.CudMetadataErrorCodes)
+		state.CudMetadataStatusUpdatedAt = types.StringPointerValue(attributes.CudMetadataStatusUpdatedAt)
 	}
 }
