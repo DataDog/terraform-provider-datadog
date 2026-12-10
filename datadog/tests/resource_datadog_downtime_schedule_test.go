@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"os"
 	"regexp"
 	"strings"
 	"testing"
@@ -460,6 +461,11 @@ func downtimeScheduleExistsHelper(auth context.Context, s *terraform.State, apiI
 // RECORD=true TESTARGS="-run TestAccDowntimeScheduleRunAs" make testacc
 func TestAccDowntimeScheduleRunAs(t *testing.T) {
 	skipIfNoCassette(t)
+	// Live runs (RECORD=none) need an org enrolled in downtimes-dac-preview; other
+	// orgs reject run_as with a 400. Opt in with DD_TEST_DOWNTIME_DAC_PREVIEW=true.
+	if !isRecording() && !isReplaying() && os.Getenv("DD_TEST_DOWNTIME_DAC_PREVIEW") != "true" {
+		t.Skip("set DD_TEST_DOWNTIME_DAC_PREVIEW=true to run against an org enrolled in downtimes-dac-preview")
+	}
 	t.Parallel()
 	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
 	uniq := uniqueEntityName(ctx, t)
