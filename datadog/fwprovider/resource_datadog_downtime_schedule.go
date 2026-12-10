@@ -321,7 +321,6 @@ func (r *DowntimeScheduleResource) updateState(ctx context.Context, state *Downt
 
 	if runAs := attributes.GetRunAs(); len(runAs) > 0 && len(runAs[0].Principals) > 0 {
 		apiRunAs := strings.TrimPrefix(runAs[0].Principals[0], runAsUserPrefix)
-		// The API lowercases UUIDs: keep the configured casing when it matches.
 		if !strings.EqualFold(prevRunAs.ValueString(), apiRunAs) {
 			state.RunAs = types.StringValue(apiRunAs)
 		}
@@ -497,7 +496,6 @@ func (r *DowntimeScheduleResource) buildDowntimeScheduleCreateRequestBody(ctx co
 func (r *DowntimeScheduleResource) buildDowntimeScheduleUpdateRequestBody(ctx context.Context, state *DowntimeScheduleModel) (*datadogV2.DowntimeUpdateRequest, diag.Diagnostics) {
 	diags := diag.Diagnostics{}
 	attributes := datadogV2.NewDowntimeUpdateRequestAttributesWithDefaults()
-	// Unconfigured run_as is unknown on changed plans, so it is omitted and the API resets it to the caller.
 	if runAs := buildDowntimeRunAs(state.RunAs); runAs != nil {
 		attributes.SetRunAs(runAs)
 	}

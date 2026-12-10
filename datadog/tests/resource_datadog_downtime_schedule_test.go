@@ -456,13 +456,8 @@ func downtimeScheduleExistsHelper(auth context.Context, s *terraform.State, apiI
 	return nil
 }
 
-// TestAccDowntimeScheduleRunAs needs a service-account key in an org enrolled in
-// downtimes-dac-preview. Record it with:
-// RECORD=true TESTARGS="-run TestAccDowntimeScheduleRunAs" make testacc
 func TestAccDowntimeScheduleRunAs(t *testing.T) {
 	skipIfNoCassette(t)
-	// Live runs (RECORD=none) need an org enrolled in downtimes-dac-preview; other
-	// orgs reject run_as with a 400. Opt in with DD_TEST_DOWNTIME_DAC_PREVIEW=true.
 	if !isRecording() && !isReplaying() && os.Getenv("DD_TEST_DOWNTIME_DAC_PREVIEW") != "true" {
 		t.Skip("set DD_TEST_DOWNTIME_DAC_PREVIEW=true to run against an org enrolled in downtimes-dac-preview")
 	}
@@ -476,8 +471,6 @@ func TestAccDowntimeScheduleRunAs(t *testing.T) {
 		CheckDestroy:             testAccCheckDatadogDowntimeScheduleDestroy(providers.frameworkProvider),
 		Steps: []resource.TestStep{
 			{
-				// "t" has no run_as (runs as the caller); "u" is created with an
-				// upper-case user UUID while the API returns it lower-case.
 				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg1", "upper(datadog_user.a.id)"),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckDatadogDowntimeScheduleExists(providers.frameworkProvider),
@@ -486,7 +479,6 @@ func TestAccDowntimeScheduleRunAs(t *testing.T) {
 				),
 			},
 			{
-				// Unrelated update on both: "t" stays on the caller, "u" keeps user a.
 				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg2", "upper(datadog_user.a.id)"),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestMatchResourceAttr("datadog_downtime_schedule.t", "run_as", uuidRe),
@@ -494,7 +486,6 @@ func TestAccDowntimeScheduleRunAs(t *testing.T) {
 				),
 			},
 			{
-				// Change.
 				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg2", "datadog_user.b.id"),
 				Check:  testAccCheckRunAsEqualFold("datadog_downtime_schedule.u", "datadog_user.b"),
 			},
@@ -504,14 +495,10 @@ func TestAccDowntimeScheduleRunAs(t *testing.T) {
 				ImportStateVerify: true,
 			},
 			{
-				// No-op plan against the regular state.
 				Config:   testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg2", "datadog_user.b.id"),
 				PlanOnly: true,
 			},
 			{
-				// Drop run_as from config with an unrelated change: the PATCH must omit
-				// run_as so the API resets it to the caller. Resending the prior
-				// computed value would leave user b and fail these checks.
 				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg3", ""),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckRunAsEqualFold("datadog_downtime_schedule.u", "data.datadog_current_user.me"),

@@ -36,8 +36,6 @@ resource "datadog_downtime_schedule" "downtime_schedule_example" {
   notify_end_types                 = ["canceled", "expired"]
 }
 
-# Run the downtime as a specific user (requires the downtimes-dac-preview preview).
-# Only service accounts can set a user other than themselves.
 resource "datadog_downtime_schedule" "downtime_schedule_run_as_example" {
   scope = "env:us9-prod7"
   monitor_identifier {
