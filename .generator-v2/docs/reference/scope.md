@@ -175,6 +175,17 @@ modifiers and Update clear branches read that record:
   `UseStateForUnknown`, and is never cleared — including on an unrelated
   update.
 
+When such a removal is the only change, the Framework does not mark Computed
+attributes that are null in configuration as unknown: it does that only before
+attribute plan modifiers run, and only for a plan that already differs from
+prior state (hashicorp/terraform-plugin-framework#456). A value Update changes,
+such as a revision, would then stay planned at its prior value and apply would
+fail with "Provider produced inconsistent result after apply". These resources
+therefore also get a generated `ModifyPlan` that calls
+`planmodifiers.MarkComputedUnknownOnClear`: when an attribute is being cleared,
+it applies the Framework's rule (Computed, null in configuration, no default),
+skipping attributes with their own plan modifiers and their descendants.
+
 State without the record (created by an earlier provider version, or imported
 and not yet applied) is treated as never configured: the first apply that sets
 the attribute records it, and only a later removal clears it. A plan with no

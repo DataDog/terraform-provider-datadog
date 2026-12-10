@@ -69,6 +69,9 @@ import (
 var (
 	_ resource.ResourceWithConfigure   = &{{ .GoName }}Resource{}
 	_ resource.ResourceWithImportState = &{{ .GoName }}Resource{}
+{{- if .ClearTrackedAttributes }}
+	_ resource.ResourceWithModifyPlan  = &{{ .GoName }}Resource{}
+{{- end }}
 )
 
 {{- if and .CallerAssignedID (not .UpdateUnsupported) }}
@@ -120,6 +123,15 @@ func (r *{{ .GoName }}Resource) Schema(_ context.Context, _ resource.SchemaReque
 	}
 }
 
+{{ if .ClearTrackedAttributes -}}
+// ModifyPlan marks Computed values unknown when the only change is clearing a
+// removed Optional+Computed attribute, which the Framework does not do on its
+// own (see planmodifiers.MarkComputedUnknownOnClear).
+func (r *{{ .GoName }}Resource) ModifyPlan(ctx context.Context, request resource.ModifyPlanRequest, response *resource.ModifyPlanResponse) {
+	planmodifiers.MarkComputedUnknownOnClear(ctx, request, response{{ range .ClearTrackedAttributes }}, {{ printf "%q" . }}{{ end }})
+}
+
+{{ end -}}
 func (r *{{ .GoName }}Resource) ImportState(ctx context.Context, request resource.ImportStateRequest, response *resource.ImportStateResponse) {
 {{- if .Import.Composite }}
 	parts := strings.SplitN(request.ID, ":", {{ len .Import.Parts }})

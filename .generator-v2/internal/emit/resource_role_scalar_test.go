@@ -64,6 +64,12 @@ func roleScalarWidgetOperation() *model.Operation {
 	}
 	readAttrs.Properties["rules"] = &model.Schema{Kind: model.SchemaKindArray, Items: ruleElem}
 
+	// Response-only revision the server bumps on every Update: Computed with
+	// no plan modifier, so a clear-only plan must mark it unknown.
+	readAttrs.Properties["revision"] = &model.Schema{
+		Kind: model.SchemaKindPrimitive, Type: "integer", Format: "int64", Description: "Revision.",
+	}
+
 	return op
 }
 
@@ -114,6 +120,12 @@ var _ = Describe("BuildResourceView per-operation scalar conversion and clear va
 		Expect(readAt).To(BeNumerically(">", 0))
 		Expect(readAt).To(BeNumerically("<", strings.Index(updateOnly, record)))
 		Expect(createBody).NotTo(ContainSubstring(`clearConfigured[`))
+
+		// A resource-level ModifyPlan marks Computed values (revision) unknown
+		// for a clear-only plan, which the Framework skips on its own.
+		Expect(source).To(ContainSubstring(`_ resource.ResourceWithModifyPlan  = &datadogWidgetResource{}`))
+		Expect(source).To(ContainSubstring(`planmodifiers.MarkComputedUnknownOnClear(ctx, request, response, "labels", "quota", "rules", "scope_id")`))
+		Expect(attrByPath(schemaTree(view), "revision").PlanModifiers).To(BeEmpty())
 
 		// Update decodes prior state and emits clear branches for removed fields.
 		Expect(updateBody).To(ContainSubstring(`var prior resourceDatadogWidget_Model`))
@@ -279,6 +291,7 @@ var _ = Describe("BuildResourceView per-operation scalar conversion and clear va
 		Expect(attrByPath(schemaTree(view), "quota").Description).NotTo(ContainSubstring(clearableRemovalNote))
 		Expect(view.ClearTrackedAttributes).To(Equal([]string{"labels", "rules", "scope_id"}))
 		source := string(mustRenderResource(view))
+		Expect(source).To(ContainSubstring(`planmodifiers.MarkComputedUnknownOnClear(ctx, request, response, "labels", "rules", "scope_id")`))
 		Expect(source).To(ContainSubstring(`} else if !prior.Quota.IsNull() && !prior.Quota.IsUnknown() {`))
 		Expect(source).To(ContainSubstring(`} else if clearConfigured["scope_id"] && `))
 	})

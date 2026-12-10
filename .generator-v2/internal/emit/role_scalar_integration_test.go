@@ -213,8 +213,10 @@ type WidgetAttributes struct {
 	ExternalId *uuid.UUID
 	Retries    *int32
 	Settings   *WidgetSettings
+	Revision   *int64
 }
 
+func (a *WidgetAttributes) GetRevisionOk() (*int64, bool)       { return a.Revision, a.Revision != nil }
 func (a *WidgetAttributes) GetScopeIdOk() (*uuid.UUID, bool)   { return a.ScopeId, a.ScopeId != nil }
 func (a *WidgetAttributes) GetQuotaOk() (*int64, bool)         { return a.Quota, a.Quota != nil }
 func (a *WidgetAttributes) GetLabelsOk() (*map[string]string, bool) {
@@ -267,7 +269,9 @@ func (a *RoleScalarWidgetsApi) CreateWidget(_ context.Context, body WidgetCreate
 	a.LastCreate = &body
 	id := "w-1"
 	enabled := true
+	revision := int64(1)
 	a.Stored = &WidgetAttributes{
+		Revision: &revision,
 		ScopeId:  body.Data.Attributes.ScopeId,
 		Quota:    body.Data.Attributes.Quota,
 		Labels:   body.Data.Attributes.Labels,
@@ -285,8 +289,17 @@ func (a *RoleScalarWidgetsApi) GetWidget(_ context.Context, id string) (WidgetRe
 func (a *RoleScalarWidgetsApi) UpdateWidget(_ context.Context, id string, body WidgetUpdateRequest) (WidgetResponse, *http.Response, error) {
 	a.Updates = append(a.Updates, &body)
 	attrs := body.Data.Attributes
+	// Every Update bumps the server-side revision, as real APIs do.
+	revision := int64(1)
+	if a.Stored.Revision != nil {
+		revision = *a.Stored.Revision + 1
+	}
+	a.Stored.Revision = &revision
 	if attrs.Enabled != nil {
 		a.Stored.Enabled = attrs.Enabled
+	}
+	if attrs.Priority != nil {
+		a.Stored.Priority = attrs.Priority
 	}
 	if attrs.ScopeIdSet {
 		if *attrs.ScopeId == "" {
@@ -381,6 +394,7 @@ func TestRoleScalarProtocol6Lifecycle(t *testing.T) {
 			"priority":    tftypes.String,
 			"quota":       tftypes.Number,
 			"retries":     tftypes.Number,
+			"revision":    tftypes.Number,
 			"rules": tftypes.List{ElementType: tftypes.Object{
 				AttributeTypes: map[string]tftypes.Type{"name": tftypes.String},
 			}},
@@ -404,6 +418,7 @@ func TestRoleScalarProtocol6Lifecycle(t *testing.T) {
 			"priority":    tftypes.NewValue(tftypes.String, "low"),
 			"quota":       tftypes.NewValue(tftypes.Number, nil),
 			"retries":     tftypes.NewValue(tftypes.Number, nil),
+			"revision":    tftypes.NewValue(tftypes.Number, nil),
 			"rules":       tftypes.NewValue(tftypes.List{ElementType: resType.AttributeTypes["rules"].(tftypes.List).ElementType}, nil),
 			"scope_id":    tftypes.NewValue(tftypes.String, nil),
 			"settings":    tftypes.NewValue(resType.AttributeTypes["settings"], nil),
@@ -501,6 +516,15 @@ func TestRoleScalarProtocol6Lifecycle(t *testing.T) {
 		if err != nil || len(apply.Diagnostics) > 0 {
 			t.Fatalf("ApplyResourceChange(%s) failed: err=%v diags=%#v", name, err, apply.Diagnostics)
 		}
+		// Terraform core's check: a value known in the plan must be the
+		// value apply returns ("Provider produced inconsistent result after
+		// apply").
+		plannedAttrs, newAttrs := attrsOf(plan.PlannedState), attrsOf(apply.NewState)
+		for k, planned := range plannedAttrs {
+			if planned.IsFullyKnown() && !planned.Equal(newAttrs[k]) {
+				t.Fatalf("ApplyResourceChange(%s): inconsistent result after apply for .%s: planned %s, got %s", name, k, planned, newAttrs[k])
+			}
+		}
 		return applied{apply.NewState, apply.Private}, true
 	}
 	refresh := func(prior applied) applied {
@@ -597,6 +621,9 @@ func TestRoleScalarProtocol6Lifecycle(t *testing.T) {
 
 	// 6. State without the private record (created by an older provider, or
 	// imported) is never cleared: removal plans no change.
+	// Undo step 5's priority change so removal is the only difference.
+	low := stub.WIDGETPRIORITY_LOW
+	api.Stored.Priority = &low
 	legacy := refresh(full)
 	legacy.private = nil
 	api.Stored.ScopeId, api.Stored.Quota = &serverScope, &serverQuota
