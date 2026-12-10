@@ -33,7 +33,7 @@ Read-Only:
 - `discovery_type` (String) How the signing keys are discovered.
 - `id` (String) Unique resource identifier.
 - `identity_claim_name` (String) Claim used by legacy identity_pattern mappings and in identity logs.
-- `issuer_url` (String) HTTPS issuer URL that must match the token issuer. For oidc_discovery, signing keys are located through the issuer discovery document.
+- `issuer_url` (String) HTTPS issuer URL that must match the token issuer. For `oidc_discovery`, signing keys are located through the issuer discovery document.
 - `jwks_url` (String) HTTPS JSON Web Key Set URL. Required when `discovery_type` is `direct_jwks`.
 - `org_uuid_claim_name` (String) Optional name of the token claim containing the Datadog organization UUID.
 - `org_uuid_source` (String) Source of the organization UUID in the signed token. The `aud` source accepts a datadog/{org_uuid} audience.

@@ -30,7 +30,7 @@ data "datadog_oidc_provider" "example" {
 - `audiences` (List of String) Expected token audiences. At least one audience is required. When `org_uuid_source` is `aud`, include datadog/{org_uuid} for the organization creating the provider.
 - `discovery_type` (String) How the signing keys are discovered.
 - `identity_claim_name` (String) Claim used by legacy identity_pattern mappings and in identity logs.
-- `issuer_url` (String) HTTPS issuer URL that must match the token issuer. For oidc_discovery, signing keys are located through the issuer discovery document.
+- `issuer_url` (String) HTTPS issuer URL that must match the token issuer. For `oidc_discovery`, signing keys are located through the issuer discovery document.
 - `jwks_url` (String) HTTPS JSON Web Key Set URL. Required when `discovery_type` is `direct_jwks`.
 - `org_uuid_claim_name` (String) Optional name of the token claim containing the Datadog organization UUID.
 - `org_uuid_source` (String) Source of the organization UUID in the signed token. The `aud` source accepts a datadog/{org_uuid} audience.

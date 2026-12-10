@@ -19,7 +19,7 @@ Manages a Custom OIDC provider for Datadog workload identity federation. Changes
 
 - `audiences` (List of String) Expected token audiences. At least one audience is required. When `org_uuid_source` is `aud`, include datadog/{org_uuid} for the organization creating the provider.
 - `discovery_type` (String) How the signing keys are discovered. Valid values are `direct_jwks`, `oidc_discovery`.
-- `issuer_url` (String) HTTPS issuer URL that must match the token issuer. For oidc_discovery, signing keys are located through the issuer discovery document.
+- `issuer_url` (String) HTTPS issuer URL that must match the token issuer. For `oidc_discovery`, signing keys are located through the issuer discovery document.
 - `provider_name` (String) Name identifying the provider within the organization.
 
 ### Optional
