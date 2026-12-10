@@ -289,12 +289,12 @@ datadog/**/*datadog_integration_nebius_cloud_account* @DataDog/api-reliability
 examples/**/datadog_integration_nebius_cloud_account* @DataDog/api-reliability
 datadog/**/*datadog_integration_openai_codex_account* @DataDog/api-reliability
 examples/**/datadog_integration_openai_codex_account* @DataDog/api-reliability
-datadog/**/*datadog_oidc_provider*                 @DataDog/api-reliability
-examples/**/datadog_oidc_provider*                 @DataDog/api-reliability
-datadog/**/*datadog_oidc_identity_mapping*         @DataDog/api-reliability
-examples/**/datadog_oidc_identity_mapping*         @DataDog/api-reliability
-datadog/**/*datadog_oidc_intake_mapping*           @DataDog/api-reliability
-examples/**/datadog_oidc_intake_mapping*           @DataDog/api-reliability
+datadog/**/*datadog_oidc_provider*                 @DataDog/delegated-auth-login @DataDog/credential-management
+examples/**/datadog_oidc_provider*                 @DataDog/delegated-auth-login @DataDog/credential-management
+datadog/**/*datadog_oidc_identity_mapping*         @DataDog/delegated-auth-login @DataDog/credential-management
+examples/**/datadog_oidc_identity_mapping*         @DataDog/delegated-auth-login @DataDog/credential-management
+datadog/**/*datadog_oidc_intake_mapping*           @DataDog/delegated-auth-login @DataDog/credential-management
+examples/**/datadog_oidc_intake_mapping*           @DataDog/delegated-auth-login @DataDog/credential-management
 
 # Resource-specific sweepers
 datadog/tests/api_key_sweep_test.go               @DataDog/credential-management
@@ -337,6 +337,15 @@ docs/resources/github_oidc_intake_mapping.md              @DataDog/delegated-aut
 docs/resources/aws_wif_identity_mapping.md              @DataDog/delegated-auth-login @DataDog/credential-management
 docs/resources/aws_wif_intake_mapping.md                @DataDog/delegated-auth-login @DataDog/credential-management
 docs/resources/hcp_terraform_identity_mapping.md        @DataDog/delegated-auth-login @DataDog/credential-management
+docs/resources/oidc_provider.md                         @DataDog/delegated-auth-login @DataDog/credential-management
+docs/resources/oidc_identity_mapping.md                 @DataDog/delegated-auth-login @DataDog/credential-management
+docs/resources/oidc_intake_mapping.md                   @DataDog/delegated-auth-login @DataDog/credential-management
+docs/data-sources/oidc_provider.md                      @DataDog/delegated-auth-login @DataDog/credential-management
+docs/data-sources/oidc_providers.md                     @DataDog/delegated-auth-login @DataDog/credential-management
+docs/data-sources/oidc_identity_mapping.md              @DataDog/delegated-auth-login @DataDog/credential-management
+docs/data-sources/oidc_identity_mappings.md             @DataDog/delegated-auth-login @DataDog/credential-management
+docs/data-sources/oidc_intake_mapping.md                @DataDog/delegated-auth-login @DataDog/credential-management
+docs/data-sources/oidc_intake_mappings.md               @DataDog/delegated-auth-login @DataDog/credential-management
 
 # Usage quota resources, tests, documentation, and examples
 **/*usage_quota*                                         @DataDog/billing-hub
