@@ -79,7 +79,12 @@ func (r *rumRetentionFiltersOrderResource) Read(ctx context.Context, request res
 		return
 	}
 
-	resp, httpResp, err := r.Api.ListRetentionFilters(r.Auth, state.ApplicationID.ValueString())
+	appID, ok := parseRUMApplicationID(state.ApplicationID, &response.Diagnostics)
+	if !ok {
+		return
+	}
+
+	resp, httpResp, err := r.Api.ListRetentionFilters(r.Auth, appID)
 	if err != nil {
 		if httpResp != nil && httpResp.StatusCode == 404 {
 			response.State.RemoveResource(ctx)
@@ -137,12 +142,16 @@ func (r *rumRetentionFiltersOrderResource) orderRetentionFiltersAndUpdateState(c
 		return
 	}
 	state.ID = state.ApplicationID
+	appID, ok := parseRUMApplicationID(state.ApplicationID, diagnostics)
+	if !ok {
+		return
+	}
 
 	var resp datadogV2.RumRetentionFiltersOrderResponse
 	err := retryRumRetentionFilterOperation(ctx, func() (*http.Response, error) {
 		var httpResp *http.Response
 		var err error
-		resp, httpResp, err = r.Api.OrderRetentionFilters(r.Auth, state.ApplicationID.ValueString(), *body)
+		resp, httpResp, err = r.Api.OrderRetentionFilters(r.Auth, appID, *body)
 		return httpResp, err
 	})
 	if err != nil {
