@@ -1158,6 +1158,13 @@ var _ = Describe("NormalizeSchemas $ref with sibling keywords", func() {
 		Expect(props["plain"].HasDefault).To(BeFalse())
 	})
 
+	// Nullable decides whether the go-sdk can model a required property as a
+	// bare value, so a sibling nullable must survive the annotation lift too.
+	It("lifts nullable out of the skipped annotation branch", func() {
+		Expect(props["nullable_ref"].Nullable).To(BeTrue())
+		Expect(props["plain"].Nullable).To(BeFalse())
+	})
+
 	It("keeps the referenced enum when a sibling is present", func() {
 		Expect(props["kind"].Kind).To(Equal(model.SchemaKindPrimitive))
 		Expect(props["kind"].Enum).To(Equal([]string{"SECRET", "PUBLIC"}))

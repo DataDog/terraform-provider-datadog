@@ -1582,11 +1582,15 @@ func buildPluralView(a *model.Artifact) (DataSourceView, error) {
 	}
 	itemStruct := b.namer.qualify(itemStem + "Model")
 
-	// Scalar leaves project into the item struct literal, unguarded, off the loop
-	// variable "item".
+	// Scalar leaves read off the loop variable "item". A leaf the SDK models as a
+	// bare value projects into the item struct literal through its plain getter;
+	// any other is a pointer or Nullable whose plain getter would turn an omitted
+	// value into "", 0, false or the zero UUID, so it is assigned after the
+	// literal behind its Ok getter, the same guard the singular path uses, and an
+	// absent field stays null.
 	var itemAttrs []AttrView
 	var itemFields []ModelFieldView
-	var itemAssigns []StateAssignment
+	var itemAssigns, itemScalars []StateAssignment
 	for _, lf := range scalarLeaves {
 		tfName := tfNameOf(lf.attr.Path)
 		itemAttrs = append(itemAttrs, AttrView{
@@ -1595,9 +1599,19 @@ func buildPluralView(a *model.Artifact) (DataSourceView, error) {
 		itemFields = append(itemFields, ModelFieldView{
 			GoField: goFieldName(tfName), GoType: lf.attr.GoType, TFName: tfName,
 		})
-		itemAssigns = append(itemAssigns, StateAssignment{
-			LHS: goFieldName(tfName),
-			RHS: wrapValue(lf.attr, lf.chain),
+		if lf.bare {
+			itemAssigns = append(itemAssigns, StateAssignment{
+				LHS: goFieldName(tfName),
+				RHS: wrapValue(lf.attr, itemGetter(lf.receiver, tfName)),
+			})
+			continue
+		}
+		varName := pluralItemVar(tfName)
+		itemScalars = append(itemScalars, StateAssignment{
+			Var:      varName,
+			GetterOk: getterOk(lf.receiver, tfName),
+			LHS:      "r." + goFieldName(tfName),
+			RHS:      guardedValue(lf.attr, varName),
 		})
 	}
 
@@ -1749,21 +1763,26 @@ func buildPluralView(a *model.Artifact) (DataSourceView, error) {
 			}},
 		},
 		State: StateView{
-			ItemStruct: itemStruct,
-			ItemField:  itemField,
-			ItemFields: itemAssigns,
-			ItemLists:  itemLists,
+			ItemStruct:  itemStruct,
+			ItemField:   itemField,
+			ItemFields:  itemAssigns,
+			ItemScalars: itemScalars,
+			ItemLists:   itemLists,
 		},
 		UsesFmt: len(callArgs) > 0 || len(filterParams) > 0 || len(b.oneOfRenders) > 0,
 		Dropped: dropped,
 	}, nil
 }
 
-// itemElementLeaf is one flattened leaf of a list element: the source attribute
-// plus the SDK getter chain that reads it off the loop variable "item".
+// itemElementLeaf is one flattened leaf of a list element: the source
+// attribute, the SDK receiver its getter is called on ("item" or
+// "item.Attributes"), and whether the plain getter is exact. bare holds only
+// when the SDK models the leaf and every envelope above it as bare values, so
+// no level of the chain can be omitted.
 type itemElementLeaf struct {
-	attr  *model.Attribute
-	chain string
+	attr     *model.Attribute
+	receiver string
+	bare     bool
 }
 
 // flattenItemElement recognizes the JSON:API element envelope on a list item
@@ -1792,7 +1811,7 @@ func flattenItemElement(block *model.Attribute, unsupported *[]UnsupportedNode, 
 				*unsupported = append(*unsupported, UnsupportedNode{Path: child.Path, Reason: "item id must be a scalar"})
 				continue
 			}
-			scalars = append(scalars, itemElementLeaf{attr: child, chain: itemGetter("item", tfNameOf(child.Path))})
+			scalars = append(scalars, itemElementLeaf{attr: child, receiver: "item", bare: child.SDKBareValue})
 		case "attributes":
 			if child.TfType != "schema.SingleNestedAttribute" {
 				*unsupported = append(*unsupported, UnsupportedNode{Path: child.Path, Reason: "envelope attributes must be an object"})
@@ -1809,7 +1828,9 @@ func flattenItemElement(block *model.Attribute, unsupported *[]UnsupportedNode, 
 				}
 				switch {
 				case isLeafType(leaf.TfType):
-					scalars = append(scalars, itemElementLeaf{attr: leaf, chain: itemGetter("item.Attributes", tfNameOf(leaf.Path))})
+					scalars = append(scalars, itemElementLeaf{
+						attr: leaf, receiver: "item.Attributes", bare: child.SDKBareValue && leaf.SDKBareValue,
+					})
 				case isArrayType(leaf.TfType), isMapType(leaf.TfType), isObjectType(leaf.TfType):
 					nonScalars = append(nonScalars, leaf)
 				default:
@@ -1834,6 +1855,19 @@ func flattenItemElement(block *model.Attribute, unsupported *[]UnsupportedNode, 
 // "item.Attributes.GetLinkCount()".
 func itemGetter(receiver, name string) string {
 	return receiver + ".Get" + model.SdkName(name) + "()"
+}
+
+// pluralItemVar is leafVar for a local bound inside the plural updateState
+// item loop, which also declares "r", "item", "results" and "diags": a field
+// spelled like one of them gets the same "Value" suffix leafVar gives the
+// locals it already knows, so `r.R = types.StringValue(*r)` cannot arise.
+func pluralItemVar(tfName string) string {
+	v := leafVar(tfName)
+	switch v {
+	case "r", "item", "results", "diags":
+		return v + "Value"
+	}
+	return v
 }
 
 // goFieldName is the exported Go struct field name for a TF attribute:

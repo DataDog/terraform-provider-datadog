@@ -310,14 +310,18 @@ func pluralFixture() DataSourceView {
 		State: StateView{
 			ItemStruct: "datadogTeams_TeamModel",
 			ItemField:  "Teams",
+			// Required, non-nullable fields are bare SDK values read in the
+			// literal; optional ones are pointers, guarded so omission stays null.
 			ItemFields: []StateAssignment{
-				{LHS: "Description", RHS: "types.StringValue(item.Attributes.GetDescription())"},
 				{LHS: "Handle", RHS: "types.StringValue(item.Attributes.GetHandle())"},
 				{LHS: "ID", RHS: "types.StringValue(item.GetId())"},
-				{LHS: "LinkCount", RHS: "types.Int64Value(int64(item.Attributes.GetLinkCount()))"},
 				{LHS: "Name", RHS: "types.StringValue(item.Attributes.GetName())"},
-				{LHS: "Summary", RHS: "types.StringValue(item.Attributes.GetSummary())"},
-				{LHS: "UserCount", RHS: "types.Int64Value(int64(item.Attributes.GetUserCount()))"},
+			},
+			ItemScalars: []StateAssignment{
+				{Var: "description", GetterOk: "item.Attributes.GetDescriptionOk()", LHS: "r.Description", RHS: "types.StringValue(*description)"},
+				{Var: "linkCount", GetterOk: "item.Attributes.GetLinkCountOk()", LHS: "r.LinkCount", RHS: "types.Int64Value(int64(*linkCount))"},
+				{Var: "summary", GetterOk: "item.Attributes.GetSummaryOk()", LHS: "r.Summary", RHS: "types.StringValue(*summary)"},
+				{Var: "userCount", GetterOk: "item.Attributes.GetUserCountOk()", LHS: "r.UserCount", RHS: "types.Int64Value(int64(*userCount))"},
 			},
 			ItemLists: []ListAssignment{
 				{Kind: "primitive", ContainerKind: "list", LHS: "r.HiddenModules", GetterOk: "item.Attributes.GetHiddenModulesOk()", Var: "hiddenModules", ElementType: "types.StringType"},

@@ -112,6 +112,11 @@ func (d *{{ .GoName }}DataSource) updateState(ctx context.Context, state *{{ .Ro
 			{{ .LHS }}: {{ .RHS }},
 {{- end }}
 		}
+{{- range .State.ItemScalars }}
+		if {{ .Var }}, ok := {{ .GetterOk }}; ok && {{ .Var }} != nil {
+			{{ .LHS }} = {{ .RHS }}
+		}
+{{- end }}
 {{- range .State.ItemLists }}
 		{{ template "renderList" . }}
 {{- end }}
