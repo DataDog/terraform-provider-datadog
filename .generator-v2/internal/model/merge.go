@@ -5,6 +5,7 @@ import (
 	"maps"
 	"slices"
 	"sort"
+	"strings"
 )
 
 // ----------------------------------------------------------------------------
@@ -536,6 +537,7 @@ func (m *resourceMerger) mergeCollection(kind SchemaKind, create, update, read *
 	if err != nil {
 		return nil, err
 	}
+	m.elementFormatPresence(childCreate, childUpdate, childRead, items, ChildPath(path, suffix))
 	var unique bool
 	if kind == SchemaKindArray && items.Kind != SchemaKindObject && items.Kind != SchemaKindOneOf {
 		unique = m.uniqueItems(create, update, read, path)
@@ -545,6 +547,41 @@ func (m *resourceMerger) mergeCollection(kind SchemaKind, create, update, read *
 		Items:       items,
 		UniqueItems: unique,
 	}, create, update, read, createRequired, updateRequired, path), nil
+}
+
+// elementFormatPresence records a warning when a primitive collection element
+// declares a format in some bodies and none in others (for example, Create and
+// Update send plain strings while Read returns `format: uuid`). The merge keeps
+// the declared format for every role, so the request and state conversions
+// follow it even where the SDK's type for that body is the plain Go type, which
+// can break the generated code.
+func (m *resourceMerger) elementFormatPresence(create, update, read, merged *Schema, path string) {
+	if merged == nil || merged.Kind != SchemaKindPrimitive || merged.Format == "" {
+		return
+	}
+	var with, without []string
+	for _, b := range []struct {
+		name   string
+		schema *Schema
+	}{{"create", create}, {"update", update}, {"read", read}} {
+		switch {
+		case b.schema == nil:
+		case b.schema.Format == "":
+			without = append(without, b.name)
+		default:
+			with = append(with, b.name)
+		}
+	}
+	if len(without) == 0 {
+		return
+	}
+	m.diagnostics = append(m.diagnostics, Diagnostic{
+		Severity: SeverityWarning,
+		Message: fmt.Sprintf(
+			"resource schema merge: collection element at %q declares format %q in the %s body but no format in the %s body — the generated conversion uses %q for every body, which may not match the SDK type; declare the same format on every body",
+			path, merged.Format, strings.Join(with, "/"), strings.Join(without, "/"), merged.Format,
+		),
+	})
 }
 
 // uniqueItems reports whether every present body declares the array

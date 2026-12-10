@@ -177,6 +177,12 @@ does not declare `uniqueItems: true`, the generated list is a breaking schema
 change. Do not take that resource over until the spec declares `uniqueItems` or
 the change is accepted explicitly.
 
+An element format should be declared on every body or on none. When some
+bodies declare one and others do not (for example, Create and Update send plain
+strings while Read returns `format: uuid`), generation records a warning naming
+the path and the bodies on each side. It still uses the declared format for
+every body, which may not match the SDK type for the bodies without it.
+
 Supported element formats, converted on the request and back into state:
 
 | Element | Terraform element | SDK element | Conversion |

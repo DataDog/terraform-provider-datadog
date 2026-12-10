@@ -2,6 +2,7 @@ package model
 
 import (
 	"errors"
+	"strings"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -225,6 +226,56 @@ var _ = Describe("formatted, enum and set collections", func() {
 		attr, err = (&treeBuilder{kind: responseTree}).attribute(arrSchema(formattedSchema("integer", "int32")), "values", false)
 		Expect(err).NotTo(HaveOccurred())
 		Expect(attr.Validators).To(BeEmpty())
+	})
+
+	Describe("element formats declared by only some bodies", func() {
+		group := func(reqFormat, readFormat string, wrap func(*Schema) *Schema) *ResolvedGroup {
+			ids := func(format string) *Schema { return wrap(formattedSchema("string", format)) }
+			return &ResolvedGroup{
+				Create: &Operation{OperationId: "CreateThing", RequestSchema: jsonAPIBody("ThingCreateRequest", map[string]*Schema{"ids": ids(reqFormat)}, nil)},
+				Update: &Operation{OperationId: "UpdateThing", RequestSchema: jsonAPIBody("ThingUpdateRequest", map[string]*Schema{"ids": ids(reqFormat)}, nil)},
+				Read:   &Operation{OperationId: "GetThing", ResponseSchema: jsonAPIBody("ThingResponse", map[string]*Schema{"ids": ids(readFormat)}, nil)},
+			}
+		}
+		list := func(item *Schema) *Schema { return &Schema{Kind: SchemaKindArray, Items: item} }
+		mapOf := func(item *Schema) *Schema { return &Schema{Kind: SchemaKindMap, Items: item} }
+		listOfLists := func(item *Schema) *Schema { return list(list(item)) }
+		formatWarnings := func(diags []Diagnostic) []Diagnostic {
+			var out []Diagnostic
+			for _, d := range diags {
+				if strings.Contains(d.Message, "no format in the") {
+					out = append(out, d)
+				}
+			}
+			return out
+		}
+
+		DescribeTable("warns and keeps the declared format",
+			func(reqFormat, readFormat string, wrap func(*Schema) *Schema, path, with, without string) {
+				_, diags, err := MergeResourceSchema(group(reqFormat, readFormat, wrap))
+				Expect(err).NotTo(HaveOccurred())
+				warnings := formatWarnings(diags)
+				Expect(warnings).To(HaveLen(1))
+				Expect(warnings[0].Severity).To(Equal(SeverityWarning))
+				Expect(warnings[0].Message).To(SatisfyAll(
+					ContainSubstring(path),
+					ContainSubstring(`declares format "uuid" in the `+with+` body`),
+					ContainSubstring("no format in the "+without+" body"),
+				))
+			},
+			Entry("request plain, read uuid", "", "uuid", list, `ids[]`, "read", "create/update"),
+			Entry("request uuid, read plain", "uuid", "", list, `ids[]`, "create/update", "read"),
+			Entry("map element", "", "uuid", mapOf, `ids{}`, "read", "create/update"),
+			Entry("nested list element", "uuid", "", listOfLists, `ids[][]`, "create/update", "read"),
+		)
+
+		It("does not warn when every body declares the same format or none", func() {
+			for _, f := range []string{"", "uuid"} {
+				_, diags, err := MergeResourceSchema(group(f, f, list))
+				Expect(err).NotTo(HaveOccurred())
+				Expect(formatWarnings(diags)).To(BeEmpty())
+			}
+		})
 	})
 
 	Describe("merging uniqueItems across the create, update and read bodies", func() {
