@@ -139,6 +139,8 @@ remain unsupported and fail generation with their schema path.
 
 - scalars, nested objects, lists, and sets
 - object maps, via `additionalProperties`
+- primitive collections (lists, sets and maps) whose elements carry a format or
+  are a named string enum; see [Primitive collections](#primitive-collections)
 - `allOf`: compatible branches are merged during normalization; conflicting
   intersections are recorded as unsupported at the affected node
 - `oneOf`: discriminated unions, at their own position or inside a list
@@ -153,6 +155,96 @@ remain unsupported and fail generation with their schema path.
 An unsupported shape fails its artifact with a diagnostic instead of emitting a
 partial schema. Independent artifacts in the same run are unaffected, unless the
 failure prevented the spec from loading at all.
+
+## Primitive collections
+
+An array whose element is a primitive becomes a `schema.ListAttribute`, or a
+`schema.SetAttribute` when the array declares `uniqueItems: true`.
+`additionalProperties` with a primitive value becomes a `schema.MapAttribute`.
+This applies to resources and data sources alike. Nested primitive collections
+(such as a list of lists or a map of lists ending in an identity-format
+primitive, `int32`, or `float`) are supported on data sources and response-only
+resource attributes; they are currently unsupported on resource requests, even
+for identity formats.
+
+For a resource, a set is emitted only when every body that declares the array
+(Create request, Update request, Read response) also declares
+`uniqueItems: true`. A disagreement keeps a list and records an info
+diagnostic naming the path: a response that may contain duplicates cannot be
+stored in a Terraform set. The generator does not compare against a
+hand-written resource: when it models an attribute as a set and the spec array
+does not declare `uniqueItems: true`, the generated list is a breaking schema
+change. Do not take that resource over until the spec declares `uniqueItems` or
+the change is accepted explicitly.
+
+An element format should be declared on every body or on none. When some
+bodies declare one and others do not (for example, Create and Update send plain
+strings while Read returns `format: uuid`), generation records a warning naming
+the path and the bodies on each side. It still uses the declared format for
+every body, which may not match the SDK type for the bodies without it.
+
+Supported element formats, converted on the request and back into state:
+
+| Element | Terraform element | SDK element | Conversion |
+|---|---|---|---|
+| `integer`, unformatted or `int64` | `types.Int64Type` | `int64` | none |
+| `integer`, `int32` | `types.Int64Type` | `int32` | cast each element; configured values must fit in an `int32` |
+| `number`, unformatted or `double` | `types.Float64Type` | `float64` | none |
+| `number`, `float` | `types.Float64Type` | `float32` | cast; state reads back the shortest float32 decimal; configured values must round-trip through `float32` |
+| `string`, `date-time` | `types.StringType` | `time.Time` | RFC 3339 parse; state converts to UTC and formats with `time.RFC3339Nano`; configured values must already be in that canonical UTC form |
+| `string`, `uuid` | `types.StringType` | `uuid.UUID` | `uuid.Parse`; state writes the canonical lower-case form; configured values must already be canonical |
+| `string`, any other format the SDK keeps as a Go string (`email`, `uri`, ...) | `types.StringType` | `string` | none |
+| named string enum | `types.StringType` | the SDK enum | `New<Enum>FromValue` on the request; `string(...)` in state |
+| named integer enum, unformatted, `int32` or `int64` | `types.Int64Type` | the SDK enum (a named `int32` for unformatted and `int32`, `int64` for `int64`) | `New<Enum>FromValue` on the request, casting to `int32` first for an `int32` enum; `int64(...)` in state; every member must fit the SDK enum's type |
+| `boolean` | `types.BoolType` | `bool` | none |
+
+A configurable enum collection also gets a per-element validator, e.g.
+`listvalidator.ValueStringsAre(stringvalidator.OneOf(...))` or
+`setvalidator.ValueInt64sAre(int64validator.OneOf(...))`, so an invalid
+member is reported at its own element path during validation. For an `int32`
+integer enum the validator checks the configured `int64` before the narrowing
+cast, so a value that would wrap onto a member is rejected; the enum elements
+get no separate format validator.
+
+A configurable collection whose elements are narrowed or canonicalized on the
+way into state gets a per-element validator from
+`datadog/internal/validators`, so a value Terraform would read back differently
+is rejected at plan time instead of failing apply with an inconsistent result:
+
+| Element | Validator | Rejects |
+|---|---|---|
+| `integer`, `int32` | `ValueInt64sAre(validators.Int32RangeValidator())` | values outside `[-2147483648, 2147483647]`, which the cast would wrap |
+| `number`, `float` | `ValueFloat64sAre(validators.Float32RoundTripValidator())` | values that overflow or lose precision as a `float32`, e.g. `0.123456789` |
+| `string`, `date-time` | `ValueStringsAre(validators.CanonicalRFC3339Validator())` | anything other than canonical UTC `time.RFC3339Nano`, e.g. `+02:00` or `+00:00` offsets and `.000Z` |
+| `string`, `uuid` | `ValueStringsAre(validators.CanonicalUUIDValidator())` | upper-case, braced or otherwise non-canonical forms |
+
+These validators are only added to configurable resource attributes; data
+sources and response-only attributes have no configured values to check. A
+value that still fails conversion during apply (an unparsable date-time or
+uuid) fails the request with an error naming the attribute and the element
+index or key.
+
+**Not supported**, each failing its artifact with a diagnostic naming the format
+and the element's schema path:
+
+- `date`, `binary` and any other format without a conversion above. The SDK
+  spells a `date` element as `time.Time`, which serializes as a full RFC 3339
+  timestamp and fails to decode a date-only value, so it cannot round-trip
+  until the SDK gains a date type; a `binary` element is an `io.Reader`
+- a `number` or `boolean` enum element, an integer enum with a member outside
+  its SDK type, an enum with a `date-time` or `uuid` format, and an inline enum
+  element on a resource request (the SDK has no named type for it)
+- a nested primitive collection (such as a list of lists or a map of lists) on a
+  resource request, even for identity formats
+- a formatted (non-identity) or enum element inside a nested collection on a
+  resource request, or `date-time`, `uuid`, or enum elements inside a nested
+  collection on a data source or response-only resource attribute (`int32`,
+  `float`, and identity formats are accepted there via framework reflection)
+- a set of objects or unions: `uniqueItems` on an object array still emits a
+  `ListNestedAttribute`
+
+Enum values the API returns that the pinned SDK does not declare are decoded by
+the SDK as it decides; the generator adds no handling for them.
 
 ## Secrets and sensitivity
 
