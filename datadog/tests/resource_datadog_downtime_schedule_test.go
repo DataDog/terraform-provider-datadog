@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"math"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
@@ -460,11 +459,7 @@ func downtimeScheduleExistsHelper(auth context.Context, s *terraform.State, apiI
 // downtimes-dac-preview. Record it with:
 // RECORD=true TESTARGS="-run TestAccDowntimeScheduleRunAs" make testacc
 func TestAccDowntimeScheduleRunAs(t *testing.T) {
-	if isReplaying() {
-		if _, err := os.Stat("cassettes/TestAccDowntimeScheduleRunAs.yaml"); err != nil {
-			t.Skip("cassette not recorded yet: needs a service account in an org enrolled in downtimes-dac-preview")
-		}
-	}
+	skipIfNoCassette(t)
 	t.Parallel()
 	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
 	uniq := uniqueEntityName(ctx, t)
@@ -503,8 +498,27 @@ func TestAccDowntimeScheduleRunAs(t *testing.T) {
 				ImportStateVerify: true,
 			},
 			{
-				// No-op plan after import and with unchanged config.
+				ResourceName:       "datadog_downtime_schedule.u",
+				ImportState:        true,
+				ImportStatePersist: true,
+			},
+			{
+				// No-op plan against the imported state.
 				Config:   testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg2", "datadog_user.b.id"),
+				PlanOnly: true,
+			},
+			{
+				// Drop run_as from config with an unrelated change: the PATCH must omit
+				// run_as so the API resets it to the caller. Resending the prior
+				// computed value would leave user b and fail this check.
+				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg3", ""),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrPair("datadog_downtime_schedule.u", "run_as", "datadog_downtime_schedule.t", "run_as"),
+					testAccCheckRunAsNotEqualFold("datadog_downtime_schedule.u", "datadog_user.b"),
+				),
+			},
+			{
+				Config:   testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg3", ""),
 				PlanOnly: true,
 			},
 		},
@@ -522,7 +536,20 @@ func testAccCheckRunAsEqualFold(downtime, user string) resource.TestCheckFunc {
 	}
 }
 
+func testAccCheckRunAsNotEqualFold(downtime, user string) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		got := s.RootModule().Resources[downtime].Primary.Attributes["run_as"]
+		if strings.EqualFold(got, s.RootModule().Resources[user].Primary.ID) {
+			return fmt.Errorf("%s run_as still %q after removing it from config", downtime, got)
+		}
+		return nil
+	}
+}
+
 func testAccCheckDatadogDowntimeScheduleRunAs(uniq, message, runAs string) string {
+	if runAs != "" {
+		runAs = "run_as = " + runAs
+	}
 	return fmt.Sprintf(`
 resource "datadog_user" "a" {
   email = "%[1]s-a@example.com"
@@ -552,7 +579,7 @@ resource "datadog_downtime_schedule" "u" {
   one_time_schedule {
     start = "2050-01-02T03:04:05Z"
   }
-  run_as = %[3]s
+  %[3]s
 }
 `, uniq, message, runAs)
 }
