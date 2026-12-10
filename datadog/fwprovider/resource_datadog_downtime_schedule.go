@@ -26,6 +26,7 @@ import (
 var (
 	_ resource.ResourceWithConfigure   = &DowntimeScheduleResource{}
 	_ resource.ResourceWithImportState = &DowntimeScheduleResource{}
+	_ resource.ResourceWithModifyPlan  = &DowntimeScheduleResource{}
 )
 
 type DowntimeScheduleResource struct {
@@ -192,6 +193,19 @@ func (r *DowntimeScheduleResource) Schema(_ context.Context, _ resource.SchemaRe
 				PlanModifiers: []planmodifier.Object{planmodifiers.RemoveBlockModifier()},
 			},
 		},
+	}
+}
+
+// ModifyPlan marks an unconfigured run_as as unknown on updates: the API resets
+// it to the caller when a PATCH omits it.
+func (r *DowntimeScheduleResource) ModifyPlan(ctx context.Context, request resource.ModifyPlanRequest, response *resource.ModifyPlanResponse) {
+	if request.State.Raw.IsNull() || request.Plan.Raw.IsNull() || request.Plan.Raw.Equal(request.State.Raw) {
+		return
+	}
+	var configRunAs types.String
+	response.Diagnostics.Append(request.Config.GetAttribute(ctx, frameworkPath.Root("run_as"), &configRunAs)...)
+	if configRunAs.IsNull() {
+		response.Diagnostics.Append(response.Plan.SetAttribute(ctx, frameworkPath.Root("run_as"), types.StringUnknown())...)
 	}
 }
 
@@ -499,7 +513,7 @@ func (r *DowntimeScheduleResource) buildDowntimeScheduleCreateRequestBody(ctx co
 func (r *DowntimeScheduleResource) buildDowntimeScheduleUpdateRequestBody(ctx context.Context, state *DowntimeScheduleModel) (*datadogV2.DowntimeUpdateRequest, diag.Diagnostics) {
 	diags := diag.Diagnostics{}
 	attributes := datadogV2.NewDowntimeUpdateRequestAttributesWithDefaults()
-	// PATCH without run_as resets it to the caller, so always send it when known.
+	// Only configured run_as is known here: ModifyPlan marks unconfigured run_as unknown.
 	if runAs := buildDowntimeRunAs(state.RunAs); runAs != nil {
 		attributes.SetRunAs(runAs)
 	}

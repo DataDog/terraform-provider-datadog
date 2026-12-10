@@ -4,7 +4,9 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"os"
 	"regexp"
+	"strings"
 	"testing"
 	"time"
 
@@ -454,7 +456,15 @@ func downtimeScheduleExistsHelper(auth context.Context, s *terraform.State, apiI
 	return nil
 }
 
+// TestAccDowntimeScheduleRunAs needs a service-account key in an org enrolled in
+// downtimes-dac-preview. Record it with:
+// RECORD=true TESTARGS="-run TestAccDowntimeScheduleRunAs" make testacc
 func TestAccDowntimeScheduleRunAs(t *testing.T) {
+	if isReplaying() {
+		if _, err := os.Stat("cassettes/TestAccDowntimeScheduleRunAs.yaml"); err != nil {
+			t.Skip("cassette not recorded yet: needs a service account in an org enrolled in downtimes-dac-preview")
+		}
+	}
 	t.Parallel()
 	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
 	uniq := uniqueEntityName(ctx, t)
@@ -465,48 +475,54 @@ func TestAccDowntimeScheduleRunAs(t *testing.T) {
 		CheckDestroy:             testAccCheckDatadogDowntimeScheduleDestroy(providers.frameworkProvider),
 		Steps: []resource.TestStep{
 			{
-				// Unset: the API runs as the caller.
-				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, ""),
+				// "t" has no run_as (runs as the caller); "u" is created with an
+				// upper-case user UUID while the API returns it lower-case.
+				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg1", "upper(datadog_user.a.id)"),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckDatadogDowntimeScheduleExists(providers.frameworkProvider),
 					resource.TestMatchResourceAttr("datadog_downtime_schedule.t", "run_as", uuidRe),
+					testAccCheckRunAsEqualFold("datadog_downtime_schedule.u", "datadog_user.a"),
 				),
 			},
 			{
-				// Set, with upper case to cover case-insensitive comparison.
-				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "upper(datadog_user.a.id)"),
+				// Unrelated update on both: "t" stays on the caller, "u" keeps user a.
+				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg2", "upper(datadog_user.a.id)"),
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttrPair("datadog_downtime_schedule.t", "run_as", "datadog_user.a", "id"),
+					resource.TestMatchResourceAttr("datadog_downtime_schedule.t", "run_as", uuidRe),
+					testAccCheckRunAsEqualFold("datadog_downtime_schedule.u", "datadog_user.a"),
 				),
 			},
 			{
 				// Change.
-				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "datadog_user.b.id"),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttrPair("datadog_downtime_schedule.t", "run_as", "datadog_user.b", "id"),
-				),
+				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg2", "datadog_user.b.id"),
+				Check:  testAccCheckRunAsEqualFold("datadog_downtime_schedule.u", "datadog_user.b"),
 			},
 			{
-				ResourceName:      "datadog_downtime_schedule.t",
+				ResourceName:      "datadog_downtime_schedule.u",
 				ImportState:       true,
 				ImportStateVerify: true,
 			},
 			{
-				// Removing run_as from config keeps the current value without a diff.
-				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, ""),
-				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttrPair("datadog_downtime_schedule.t", "run_as", "datadog_user.b", "id"),
-				),
+				// No-op plan after import and with unchanged config.
+				Config:   testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg2", "datadog_user.b.id"),
+				PlanOnly: true,
 			},
 		},
 	})
 }
 
-func testAccCheckDatadogDowntimeScheduleRunAs(uniq string, runAs string) string {
-	runAsLine := ""
-	if runAs != "" {
-		runAsLine = "run_as = " + runAs
+func testAccCheckRunAsEqualFold(downtime, user string) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		got := s.RootModule().Resources[downtime].Primary.Attributes["run_as"]
+		want := s.RootModule().Resources[user].Primary.ID
+		if !strings.EqualFold(got, want) {
+			return fmt.Errorf("%s run_as = %q, want %q (case-insensitive)", downtime, got, want)
+		}
+		return nil
 	}
+}
+
+func testAccCheckDatadogDowntimeScheduleRunAs(uniq, message, runAs string) string {
 	return fmt.Sprintf(`
 resource "datadog_user" "a" {
   email = "%[1]s-a@example.com"
@@ -517,14 +533,26 @@ resource "datadog_user" "b" {
 }
 
 resource "datadog_downtime_schedule" "t" {
-  scope = "env:(staging OR %[1]s)"
+  scope   = "env:(staging OR %[1]s)"
+  message = "%[2]s"
   monitor_identifier {
     monitor_tags = ["cat:hat"]
   }
   one_time_schedule {
     start = "2050-01-02T03:04:05Z"
   }
-  %[2]s
 }
-`, uniq, runAsLine)
+
+resource "datadog_downtime_schedule" "u" {
+  scope   = "env:(staging OR %[1]s-u)"
+  message = "%[2]s"
+  monitor_identifier {
+    monitor_tags = ["cat:hat"]
+  }
+  one_time_schedule {
+    start = "2050-01-02T03:04:05Z"
+  }
+  run_as = %[3]s
+}
+`, uniq, message, runAs)
 }
