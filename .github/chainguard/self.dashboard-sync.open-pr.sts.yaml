@@ -1,5 +1,5 @@
 ---
-# Policy for: .github/workflows/dashboard-sync.yml in DataDog/terraform-provider-datadog
+# Policy for: .github/workflows/dashboard_openapi_sync.yml in DataDog/terraform-provider-datadog
 # Lets the open-pr job push a dashboard-sync/* branch and open a draft PR.
 # That job never runs Claude and never builds the patched code. contents: write
 # covers every branch, so master's branch protection is what stops a direct push.
@@ -8,7 +8,7 @@ subject: repo:DataDog/terraform-provider-datadog:ref:refs/heads/master
 
 claim_pattern:
   event_name: (schedule|workflow_dispatch)
-  job_workflow_ref: DataDog/terraform-provider-datadog/\.github/workflows/dashboard-sync\.yml@refs/heads/master
+  job_workflow_ref: DataDog/terraform-provider-datadog/\.github/workflows/dashboard_openapi_sync\.yml@refs/heads/master
   repository: DataDog/terraform-provider-datadog
   ref: refs/heads/master
 

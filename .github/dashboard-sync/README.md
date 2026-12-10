@@ -23,8 +23,8 @@ happens.
 
 ## Option A: GitHub Actions
 
-`.github/workflows/dashboard-sync.yml` runs every weekday. Four jobs, each with
-only what it needs:
+`.github/workflows/dashboard_openapi_sync.yml` runs every weekday. Four jobs,
+each with only what it needs:
 
 1. `find` runs the script. No AI, no secrets.
 2. `design` runs Claude on one design-choice gap, with a read-only token and
