@@ -3,12 +3,12 @@
 page_title: "datadog_oidc_intake_mapping Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Manages a Custom OIDC intake mapping for Datadog workload identity federation. An intake mapping lets tokens from a registered Custom OIDC provider submit telemetry when their claims match the mapping. Custom OIDC authentication and managed API key rotation must be enabled for your organization. This resource uses a preview API that is subject to change. Use claim_matchers or the legacy identity_pattern, but not both. Omit both only when the provider's issuer or required_claims restrict tokens to your organization. Any change to this resource replaces the mapping, because the API does not support updates.
+  Manages a Custom OIDC intake mapping for Datadog workload identity federation. An intake mapping lets tokens from a registered Custom OIDC provider submit telemetry when their claims match the mapping. Custom OIDC authentication must be enabled for your organization. This resource uses a preview API that is subject to change. Use claim_matchers or the legacy identity_pattern, but not both. Omit both only when the provider's issuer or required_claims restrict tokens to your organization. Any change to this resource replaces the mapping, because the API does not support updates.
 ---
 
 # datadog_oidc_intake_mapping (Resource)
 
-Manages a Custom OIDC intake mapping for Datadog workload identity federation. An intake mapping lets tokens from a registered Custom OIDC provider submit telemetry when their claims match the mapping. Custom OIDC authentication and managed API key rotation must be enabled for your organization. This resource uses a preview API that is subject to change. Use `claim_matchers` or the legacy `identity_pattern`, but not both. Omit both only when the provider's issuer or `required_claims` restrict tokens to your organization. Any change to this resource replaces the mapping, because the API does not support updates.
+Manages a Custom OIDC intake mapping for Datadog workload identity federation. An intake mapping lets tokens from a registered Custom OIDC provider submit telemetry when their claims match the mapping. Custom OIDC authentication must be enabled for your organization. This resource uses a preview API that is subject to change. Use `claim_matchers` or the legacy `identity_pattern`, but not both. Omit both only when the provider's issuer or `required_claims` restrict tokens to your organization. Any change to this resource replaces the mapping, because the API does not support updates.
 
 
 

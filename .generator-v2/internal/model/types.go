@@ -435,6 +435,9 @@ type Schema struct {
 	Required []string
 	// Items is populated for arrays only.
 	Items *Schema
+	// UniqueItems records an array's `uniqueItems: true`. A primitive-element
+	// array declaring it becomes a Terraform set; any other array stays a list.
+	UniqueItems bool
 	// OneOf is populated when Kind is SchemaKindOneOf, carrying the envelope
 	// identity, its non-null alternatives and their SDK binding metadata.
 	OneOf *OneOfSpec
@@ -460,6 +463,11 @@ type Schema struct {
 	// it is empty whenever the declaration is unusable (see SchemaDefault).
 	Default  SchemaDefault
 	ReadOnly bool
+	// Nullable records OpenAPI `nullable: true` (or a `null` type member). The
+	// go-sdk models a nullable property with a datadog.Nullable<T> wrapper
+	// rather than a bare value even when it is required, so its Ok getter can
+	// report absence. A union carries its own flag on OneOfSpec.Nullable.
+	Nullable bool
 	// WriteOnlySecret retains the OpenAPI writeOnly marker independently from
 	// Terraform display sensitivity. On a normalized schema it is the raw
 	// OpenAPI annotation; on a merged resource schema it is selected only from
@@ -653,6 +661,11 @@ type Attribute struct {
 	// map to "types.StringType"). Empty/false for anything else.
 	ElementFormat string
 	ElementIsEnum bool
+	// ElementRequestRefName is the request-side component name of a
+	// collection's enum element, the SDK type a request must convert each
+	// configured string into when the role's own schema is unknown. Empty for
+	// a non-enum element or an inline one.
+	ElementRequestRefName string
 	// Format is the OpenAPI format (e.g. "date-time"). It distinguishes SDK
 	// getters whose Go return type differs from the bare scalar: a date-time
 	// string getter returns time.Time, not string.
@@ -660,6 +673,14 @@ type Attribute struct {
 	// IsEnum marks a string whose SDK getter returns a named enum type rather
 	// than a bare string, so the state mapper must cast it back with string(...).
 	IsEnum bool
+	// SDKBareValue is set on a response-tree node the go-sdk models as a bare
+	// value: the property is in its object's required list and not nullable,
+	// so the SDK field is neither a pointer nor a datadog.Nullable wrapper and
+	// Get<Field>() always reflects the API. Every other response field is a
+	// pointer or Nullable, whose plain getter turns an omitted value into the
+	// Go zero value; state mapping must read it through Get<Field>Ok() so an
+	// absent field stays null. False (guarded) for request and resource trees.
+	SDKBareValue bool
 
 	Required  bool
 	Optional  bool

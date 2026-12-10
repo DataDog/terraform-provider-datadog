@@ -138,6 +138,59 @@ paths:
       responses:
         '204':
           description: no content
+  /unique-array:
+    post:
+      operationId: CreateUniqueArray
+      requestBody:
+        content:
+          application/json:
+            schema:
+              # uniqueItems survives normalization so the model can emit a set.
+              type: array
+              uniqueItems: true
+              items:
+                type: integer
+                format: int64
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: integer
+                  format: int64
+  /unique-allof-array:
+    post:
+      operationId: CreateUniqueAllOfArray
+      requestBody:
+        content:
+          application/json:
+            schema:
+              uniqueItems: true
+              allOf:
+                - type: array
+                  items:
+                    type: string
+      responses:
+        '204':
+          description: no content
+  /unique-oneof-array:
+    post:
+      operationId: CreateUniqueOneOfArray
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              uniqueItems: true
+              oneOf:
+                - $ref: '#/components/schemas/StringList'
+                - $ref: '#/components/schemas/IntList'
+      responses:
+        '204':
+          description: no content
 tags:
 - name: Terraform
   x-datadog-tf-generator:
@@ -211,3 +264,34 @@ tags:
           create: CreateTypedPrimitive
           read: CreateTypedPrimitive
           delete: CreateTypedPrimitive
+    unique_array_r:
+      resource:
+        artifact_name: unique_array_r
+        group:
+          create: CreateUniqueArray
+          read: CreateUniqueArray
+          delete: CreateUniqueArray
+    unique_allof_r:
+      resource:
+        artifact_name: unique_allof_r
+        group:
+          create: CreateUniqueAllOfArray
+          read: CreateUniqueAllOfArray
+          delete: CreateUniqueAllOfArray
+    unique_oneof_r:
+      resource:
+        artifact_name: unique_oneof_r
+        group:
+          create: CreateUniqueOneOfArray
+          read: CreateUniqueOneOfArray
+          delete: CreateUniqueOneOfArray
+components:
+  schemas:
+    StringList:
+      type: array
+      items:
+        type: string
+    IntList:
+      type: array
+      items:
+        type: integer

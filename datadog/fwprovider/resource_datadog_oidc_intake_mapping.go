@@ -61,7 +61,7 @@ func (r *datadogOidcIntakeMappingResource) Metadata(_ context.Context, request r
 
 func (r *datadogOidcIntakeMappingResource) Schema(_ context.Context, _ resource.SchemaRequest, response *resource.SchemaResponse) {
 	response.Schema = schema.Schema{
-		Description: "Manages a Custom OIDC intake mapping for Datadog workload identity federation. An intake mapping lets tokens from a registered Custom OIDC provider submit telemetry when their claims match the mapping. Custom OIDC authentication and managed API key rotation must be enabled for your organization. This resource uses a preview API that is subject to change. Use `claim_matchers` or the legacy `identity_pattern`, but not both. Omit both only when the provider's issuer or `required_claims` restrict tokens to your organization. Any change to this resource replaces the mapping, because the API does not support updates.",
+		Description: "Manages a Custom OIDC intake mapping for Datadog workload identity federation. An intake mapping lets tokens from a registered Custom OIDC provider submit telemetry when their claims match the mapping. Custom OIDC authentication must be enabled for your organization. This resource uses a preview API that is subject to change. Use `claim_matchers` or the legacy `identity_pattern`, but not both. Omit both only when the provider's issuer or `required_claims` restrict tokens to your organization. Any change to this resource replaces the mapping, because the API does not support updates.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": utils.ResourceIDAttribute(),
@@ -162,12 +162,12 @@ func (r *datadogOidcIntakeMappingResource) Create(ctx context.Context, request r
 				claimMatchersElement.SetMode(datadogV2.OIDCCloudAuthClaimMatchMode(claimMatchersItem.Mode.ValueString()))
 			}
 
-			var valuesElements []string
-			response.Diagnostics.Append(claimMatchersItem.Values.ElementsAs(ctx, &valuesElements, false)...)
+			var claimMatchersItemNestedValuesElements []string
+			response.Diagnostics.Append(claimMatchersItem.Values.ElementsAs(ctx, &claimMatchersItemNestedValuesElements, false)...)
 			if response.Diagnostics.HasError() {
 				return
 			}
-			claimMatchersElement.SetValues(valuesElements)
+			claimMatchersElement.SetValues(claimMatchersItemNestedValuesElements)
 			claimMatchersElements = append(claimMatchersElements, *claimMatchersElement)
 		}
 		bodyAttributes.SetClaimMatchers(claimMatchersElements)

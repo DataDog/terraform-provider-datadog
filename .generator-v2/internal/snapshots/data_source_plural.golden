@@ -161,13 +161,21 @@ func (d *datadogTeamsDataSource) updateState(ctx context.Context, state *datadog
 	results := make([]*datadogTeams_TeamModel, 0, len(*data))
 	for _, item := range *data {
 		r := datadogTeams_TeamModel{
-			Description: types.StringValue(item.Attributes.GetDescription()),
-			Handle:      types.StringValue(item.Attributes.GetHandle()),
-			ID:          types.StringValue(item.GetId()),
-			LinkCount:   types.Int64Value(int64(item.Attributes.GetLinkCount())),
-			Name:        types.StringValue(item.Attributes.GetName()),
-			Summary:     types.StringValue(item.Attributes.GetSummary()),
-			UserCount:   types.Int64Value(int64(item.Attributes.GetUserCount())),
+			Handle: types.StringValue(item.Attributes.GetHandle()),
+			ID:     types.StringValue(item.GetId()),
+			Name:   types.StringValue(item.Attributes.GetName()),
+		}
+		if description, ok := item.Attributes.GetDescriptionOk(); ok && description != nil {
+			r.Description = types.StringValue(*description)
+		}
+		if linkCount, ok := item.Attributes.GetLinkCountOk(); ok && linkCount != nil {
+			r.LinkCount = types.Int64Value(int64(*linkCount))
+		}
+		if summary, ok := item.Attributes.GetSummaryOk(); ok && summary != nil {
+			r.Summary = types.StringValue(*summary)
+		}
+		if userCount, ok := item.Attributes.GetUserCountOk(); ok && userCount != nil {
+			r.UserCount = types.Int64Value(int64(*userCount))
 		}
 		if hiddenModules, ok := item.Attributes.GetHiddenModulesOk(); ok && hiddenModules != nil {
 			var collectionDiags diag.Diagnostics

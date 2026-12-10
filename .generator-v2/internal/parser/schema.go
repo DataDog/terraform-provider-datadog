@@ -650,6 +650,7 @@ func (n *schemaNormalizer) normalizeSchema(s *base.Schema, depth int, ctx schema
 		Enum:            enumValues(s),
 		HasDefault:      s.Default != nil,
 		ReadOnly:        schemaReadOnly(s),
+		Nullable:        schemaAllowsNull(s),
 		WriteOnlySecret: schemaWriteOnly(s),
 		Sensitive:       schemaSensitive(s),
 		Description:     s.Description,
@@ -682,6 +683,7 @@ func (n *schemaNormalizer) normalizeSchema(s *base.Schema, depth int, ctx schema
 
 	case model.SchemaKindArray:
 		// Array: a single element schema, carried in out.Items.
+		out.UniqueItems = s.UniqueItems != nil && *s.UniqueItems
 		if s.Items != nil && s.Items.IsA() {
 			item, err := n.normalizeProxyAt(s.Items.A, depth, schemaContext{
 				path:     model.ChildPath(ctx.path, "[]"),
@@ -1019,6 +1021,19 @@ func (n *schemaNormalizer) mergeOneOfSiblings(
 	if !ok {
 		return variant, nil
 	}
+	// An array oneOf sibling carrying uniqueItems without outer items is a
+	// constraint carrier, not a standalone array. Propagate uniqueItems onto
+	// array alternatives without normalizing a bodiless array into Unsupported.
+	if commonRaw.Items == nil && commonRaw.UniqueItems != nil && *commonRaw.UniqueItems &&
+		len(commonRaw.AllOf) == 0 && (commonRaw.Properties == nil || orderedmap.Len(commonRaw.Properties) == 0) &&
+		len(commonRaw.Required) == 0 && commonRaw.AdditionalProperties == nil &&
+		len(commonRaw.Enum) == 0 && commonRaw.Format == "" &&
+		(len(commonRaw.Type) == 0 || (len(commonRaw.Type) == 1 && commonRaw.Type[0] == "array")) {
+		if variant != nil && variant.Kind == model.SchemaKindArray {
+			variant.UniqueItems = true
+		}
+		return variant, nil
+	}
 	common, err := n.normalizeSchema(commonRaw, depth, ctx)
 	if err != nil {
 		return nil, err
@@ -1066,7 +1081,8 @@ func oneOfSiblingSchema(s *base.Schema) (*base.Schema, bool) {
 		common.Items != nil ||
 		common.AdditionalProperties != nil ||
 		len(common.Enum) > 0 ||
-		common.Format != ""
+		common.Format != "" ||
+		(common.UniqueItems != nil && *common.UniqueItems)
 	return &common, hasConstraints
 }
 
@@ -1082,6 +1098,7 @@ type allOfAnnotations struct {
 	branchDescription string
 	sensitive         bool
 	readOnly          bool
+	nullable          bool
 	writeOnlySecret   bool
 	// defaults are the raw `default` nodes contributed by the outer schema and
 	// by absorbed branches, in declaration order. They stay raw because an
@@ -1095,6 +1112,7 @@ func (n *schemaNormalizer) outerAnnotations(s *base.Schema) allOfAnnotations {
 		outerDescription: s.Description,
 		sensitive:        schemaSensitive(s),
 		readOnly:         schemaReadOnly(s),
+		nullable:         schemaAllowsNull(s),
 		writeOnlySecret:  schemaWriteOnly(s),
 	}
 	if s.Default != nil {
@@ -1114,6 +1132,7 @@ func (a *allOfAnnotations) absorb(branch *model.Schema, rawDefault *yaml.Node) {
 	}
 	a.sensitive = a.sensitive || branch.Sensitive
 	a.readOnly = a.readOnly || branch.ReadOnly
+	a.nullable = a.nullable || branch.Nullable
 	a.writeOnlySecret = a.writeOnlySecret || branch.WriteOnlySecret
 	if rawDefault != nil {
 		a.defaults = append(a.defaults, rawDefault)
@@ -1124,6 +1143,7 @@ func (a *allOfAnnotations) absorb(branch *model.Schema, rawDefault *yaml.Node) {
 func (a allOfAnnotations) applyTo(out *model.Schema) {
 	out.Sensitive = out.Sensitive || a.sensitive
 	out.ReadOnly = out.ReadOnly || a.readOnly
+	out.Nullable = out.Nullable || a.nullable
 	out.WriteOnlySecret = out.WriteOnlySecret || a.writeOnlySecret
 	// Each contributed default is decoded against the carrier's now-final type
 	// and folded into whatever the carrier already has; any contribution at all
@@ -1222,6 +1242,9 @@ func (n *schemaNormalizer) normalizeAllOf(s *base.Schema, depth int, ctx schemaC
 		}
 		if reason := applyAllOfScalarConstraints(out, s, branches[0].index); reason != "" {
 			return unsupported(reason), nil
+		}
+		if out.Kind == model.SchemaKindArray && s.UniqueItems != nil && *s.UniqueItems {
+			out.UniqueItems = true
 		}
 		if len(s.Required) > 0 {
 			if out.Kind != model.SchemaKindObject {

@@ -808,6 +808,13 @@ func obj(props map[string]*model.Schema) *model.Schema {
 	return &model.Schema{Kind: model.SchemaKindObject, Properties: props}
 }
 
+// required sets s's OpenAPI required list, which decides whether the go-sdk
+// models each named property as a bare value rather than a pointer.
+func required(s *model.Schema, names ...string) *model.Schema {
+	s.Required = names
+	return s
+}
+
 // incidentTypeOperation is the incident_type GET as a parser-shaped Operation: a
 // JSON:API envelope ({data:{id,type,attributes:{description,is_default,name}}}).
 func incidentTypeOperation() *model.Operation {
@@ -1143,6 +1150,7 @@ var _ = Describe("BuildDataSourceView plural", func() {
 	It("renders UUID response values at the item root, in attributes, and in nested objects", func() {
 		op := pluralNestedOperation()
 		item := op.ResponseSchema.Properties["data"].Items
+		item.Required = []string{"id"}
 		item.Properties["id"].Format = "uuid"
 		item.Properties["attributes"].Properties["owner_id"] = &model.Schema{
 			Kind: model.SchemaKindPrimitive, Type: "string", Format: "uuid", Description: "The owner UUID.",
@@ -1154,10 +1162,75 @@ var _ = Describe("BuildDataSourceView plural", func() {
 		for _, assignment := range view.State.ItemFields {
 			fields[assignment.LHS] = assignment.RHS
 		}
+		// The required id is a bare uuid.UUID; the optional owner_id is a
+		// pointer, so it is guarded instead of reading back the zero UUID.
 		Expect(fields["ID"]).To(Equal("types.StringValue(item.GetId().String())"))
-		Expect(fields["OwnerId"]).To(Equal("types.StringValue(item.Attributes.GetOwnerId().String())"))
+		Expect(fields).NotTo(HaveKey("OwnerId"))
+		Expect(view.State.ItemScalars).To(ContainElement(StateAssignment{
+			Var: "ownerId", GetterOk: "item.Attributes.GetOwnerIdOk()", LHS: "r.OwnerId", RHS: "types.StringValue(ownerId.String())",
+		}))
 		Expect(view.State.ItemLists[0].Scalars).To(ContainElement(StateAssignment{
 			Var: "label", GetterOk: "partsItem.GetLabelOk()", LHS: "partsModel.Label", RHS: "types.StringValue(label.String())",
+		}))
+	})
+
+	It("absent fields stay null: optional item scalars of every kind are guarded, required ones stay bare", func() {
+		op := pluralNestedOperation()
+		item := op.ResponseSchema.Properties["data"].Items
+		item.Required = []string{"attributes", "id", "type"}
+		attributes := item.Properties["attributes"]
+		attributes.Required = []string{"name", "nullable_note"}
+		attributes.Properties["owner_id"] = &model.Schema{Kind: model.SchemaKindPrimitive, Type: "string", Format: "uuid", Description: "The owner UUID."}
+		attributes.Properties["status"] = &model.Schema{Kind: model.SchemaKindPrimitive, Type: "string", Enum: []string{"active", "retired"}, Description: "The widget status."}
+		attributes.Properties["weight"] = &model.Schema{Kind: model.SchemaKindPrimitive, Type: "integer", Format: "int64", Description: "The widget weight."}
+		attributes.Properties["ratio"] = &model.Schema{Kind: model.SchemaKindPrimitive, Type: "number", Format: "double", Description: "The widget ratio."}
+		attributes.Properties["enabled"] = prim("boolean", "Whether the widget is enabled.")
+		attributes.Properties["note"] = prim("string", "A free-form note.")
+		// Required but nullable: the SDK wraps it in datadog.NullableString.
+		attributes.Properties["nullable_note"] = &model.Schema{Kind: model.SchemaKindPrimitive, Type: "string", Nullable: true, Description: "A nullable note."}
+
+		view := mustView(op)
+		rendered, err := RenderDataSource(view)
+		Expect(err).NotTo(HaveOccurred())
+		src := string(rendered)
+
+		for _, guarded := range []string{
+			"if enabled, ok := item.Attributes.GetEnabledOk(); ok && enabled != nil {\n\t\t\tr.Enabled = types.BoolValue(*enabled)",
+			"if note, ok := item.Attributes.GetNoteOk(); ok && note != nil {\n\t\t\tr.Note = types.StringValue(*note)",
+			"if nullableNote, ok := item.Attributes.GetNullableNoteOk(); ok && nullableNote != nil {\n\t\t\tr.NullableNote = types.StringValue(*nullableNote)",
+			"if ownerId, ok := item.Attributes.GetOwnerIdOk(); ok && ownerId != nil {\n\t\t\tr.OwnerId = types.StringValue(ownerId.String())",
+			"if ratio, ok := item.Attributes.GetRatioOk(); ok && ratio != nil {\n\t\t\tr.Ratio = types.Float64Value(*ratio)",
+			"if status, ok := item.Attributes.GetStatusOk(); ok && status != nil {\n\t\t\tr.Status = types.StringValue(string(*status))",
+			"if weight, ok := item.Attributes.GetWeightOk(); ok && weight != nil {\n\t\t\tr.Weight = types.Int64Value(int64(*weight))",
+		} {
+			Expect(src).To(ContainSubstring(guarded))
+		}
+		Expect(src).To(ContainSubstring("ID:   types.StringValue(item.GetId()),"))
+		Expect(src).To(ContainSubstring("Name: types.StringValue(item.Attributes.GetName()),"))
+		for _, field := range []string{"Enabled", "Note", "NullableNote", "OwnerId", "Ratio", "Status", "Weight"} {
+			Expect(src).NotTo(ContainSubstring("item.Attributes.Get"+field+"()"), "must not write the unguarded zero value for %s", field)
+		}
+	})
+
+	It("guards a required item attribute when its attributes envelope is optional", func() {
+		op := pluralNestedOperation()
+		op.ResponseSchema.Properties["data"].Items.Properties["attributes"].Required = []string{"name"}
+
+		view := mustView(op)
+		Expect(view.State.ItemFields).To(BeEmpty())
+		Expect(view.State.ItemScalars).To(ContainElement(StateAssignment{
+			Var: "name", GetterOk: "item.Attributes.GetNameOk()", LHS: "r.Name", RHS: "types.StringValue(*name)",
+		}))
+	})
+
+	It("suffixes a guarded item local that would shadow the item loop's own locals", func() {
+		op := pluralNestedOperation()
+		attributes := op.ResponseSchema.Properties["data"].Items.Properties["attributes"].Properties
+		attributes["r"] = prim("string", "A field spelled like the item model local.")
+
+		view := mustView(op)
+		Expect(view.State.ItemScalars).To(ContainElement(StateAssignment{
+			Var: "rValue", GetterOk: "item.Attributes.GetROk()", LHS: "r.R", RHS: "types.StringValue(*rValue)",
 		}))
 	})
 
@@ -1309,10 +1382,12 @@ func teamsOperation() *model.Operation {
 			"data": {
 				Kind:        model.SchemaKindArray,
 				Description: "List of teams",
-				Items: obj(map[string]*model.Schema{
+				// Required lists mirror the SDK's Team/TeamAttributes: id, handle and
+				// name are bare values; every other attribute is a pointer.
+				Items: required(obj(map[string]*model.Schema{
 					"id":   prim("string", "The team's identifier."),
 					"type": prim("string", "Team resource type."),
-					"attributes": obj(map[string]*model.Schema{
+					"attributes": required(obj(map[string]*model.Schema{
 						"description":     prim("string", "Free-form markdown description/content for the team's homepage."),
 						"handle":          prim("string", "The team's handle."),
 						"hidden_modules":  {Kind: model.SchemaKindArray, Description: "Collection of hidden modules for the team.", Items: prim("string", "String identifier of the module.")},
@@ -1321,8 +1396,8 @@ func teamsOperation() *model.Operation {
 						"summary":         prim("string", "A brief summary of the team, derived from the `description`."),
 						"user_count":      prim("integer", "The number of users belonging to the team."),
 						"visible_modules": {Kind: model.SchemaKindArray, Description: "Collection of visible modules for the team.", Items: prim("string", "String identifier of the module.")},
-					}),
-				}),
+					}), "handle", "name"),
+				}), "attributes", "id", "type"),
 			},
 			// Response metadata siblings: the model keeps only the results array.
 			"meta":     obj(map[string]*model.Schema{"x": prim("string", "")}),
