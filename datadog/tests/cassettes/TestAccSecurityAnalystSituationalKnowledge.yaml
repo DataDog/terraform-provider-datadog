@@ -1,0 +1,271 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 355
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"applicable_datasource":"cloudtrail","content":"tf-TestAccSecurityAnalystSituationalKnowledge-local-1796925041 backup reads are expected.","expiration_time":"2027-06-30T00:00:00Z","status":"enabled","tags":["service:backup"],"title":"tf-TestAccSecurityAnalystSituationalKnowledge-local-1796925041"},"type":"situational_knowledge"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/situational_knowledge
+        method: POST
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 533
+        uncompressed: false
+        body: '{"data":{"id":"d43917ee-2a5e-48f2-82cc-0cc87339ebd0","type":"situational_knowledge","attributes":{"applicable_datasource":"cloudtrail","author_uuid":"8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f","content":"tf-TestAccSecurityAnalystSituationalKnowledge-local-1796925041 backup reads are expected.","expiration_time":"2027-06-30T00:00:00Z","knowledge_source_id":null,"modified_at":"2026-12-10T17:50:44.58807Z","status":"enabled","tags":["service:backup"],"title":"tf-TestAccSecurityAnalystSituationalKnowledge-local-1796925041","version":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 201 Created
+        code: 201
+        duration: 960.732333ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/situational_knowledge/d43917ee-2a5e-48f2-82cc-0cc87339ebd0
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 533
+        uncompressed: false
+        body: '{"data":{"id":"d43917ee-2a5e-48f2-82cc-0cc87339ebd0","type":"situational_knowledge","attributes":{"applicable_datasource":"cloudtrail","author_uuid":"8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f","content":"tf-TestAccSecurityAnalystSituationalKnowledge-local-1796925041 backup reads are expected.","expiration_time":"2027-06-30T00:00:00Z","knowledge_source_id":null,"modified_at":"2026-12-10T17:50:44.58807Z","status":"enabled","tags":["service:backup"],"title":"tf-TestAccSecurityAnalystSituationalKnowledge-local-1796925041","version":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.933881708s
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/situational_knowledge/d43917ee-2a5e-48f2-82cc-0cc87339ebd0
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 533
+        uncompressed: false
+        body: '{"data":{"id":"d43917ee-2a5e-48f2-82cc-0cc87339ebd0","type":"situational_knowledge","attributes":{"applicable_datasource":"cloudtrail","author_uuid":"8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f","content":"tf-TestAccSecurityAnalystSituationalKnowledge-local-1796925041 backup reads are expected.","expiration_time":"2027-06-30T00:00:00Z","knowledge_source_id":null,"modified_at":"2026-12-10T17:50:44.58807Z","status":"enabled","tags":["service:backup"],"title":"tf-TestAccSecurityAnalystSituationalKnowledge-local-1796925041","version":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 681.436791ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 412
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"applicable_datasource":"cloudtrail","content":"tf-TestAccSecurityAnalystSituationalKnowledge-local-1796925041 backup reads and writes are expected.","expiration_time":"2027-06-30T00:00:00Z","status":"disabled","tags":["service:archive"],"title":"tf-TestAccSecurityAnalystSituationalKnowledge-local-1796925041"},"id":"d43917ee-2a5e-48f2-82cc-0cc87339ebd0","type":"situational_knowledge"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/situational_knowledge/d43917ee-2a5e-48f2-82cc-0cc87339ebd0
+        method: PUT
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 547
+        uncompressed: false
+        body: '{"data":{"id":"d43917ee-2a5e-48f2-82cc-0cc87339ebd0","type":"situational_knowledge","attributes":{"applicable_datasource":"cloudtrail","author_uuid":"8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f","content":"tf-TestAccSecurityAnalystSituationalKnowledge-local-1796925041 backup reads and writes are expected.","expiration_time":"2027-06-30T00:00:00Z","knowledge_source_id":null,"modified_at":"2026-12-10T17:50:50.260212Z","status":"disabled","tags":["service:archive"],"title":"tf-TestAccSecurityAnalystSituationalKnowledge-local-1796925041","version":2}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 423.014958ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/situational_knowledge/d43917ee-2a5e-48f2-82cc-0cc87339ebd0
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 547
+        uncompressed: false
+        body: '{"data":{"id":"d43917ee-2a5e-48f2-82cc-0cc87339ebd0","type":"situational_knowledge","attributes":{"applicable_datasource":"cloudtrail","author_uuid":"8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f","content":"tf-TestAccSecurityAnalystSituationalKnowledge-local-1796925041 backup reads and writes are expected.","expiration_time":"2027-06-30T00:00:00Z","knowledge_source_id":null,"modified_at":"2026-12-10T17:50:50.260212Z","status":"disabled","tags":["service:archive"],"title":"tf-TestAccSecurityAnalystSituationalKnowledge-local-1796925041","version":2}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 310.45225ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/situational_knowledge/d43917ee-2a5e-48f2-82cc-0cc87339ebd0
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 547
+        uncompressed: false
+        body: '{"data":{"id":"d43917ee-2a5e-48f2-82cc-0cc87339ebd0","type":"situational_knowledge","attributes":{"applicable_datasource":"cloudtrail","author_uuid":"8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f","content":"tf-TestAccSecurityAnalystSituationalKnowledge-local-1796925041 backup reads and writes are expected.","expiration_time":"2027-06-30T00:00:00Z","knowledge_source_id":null,"modified_at":"2026-12-10T17:50:50.260212Z","status":"disabled","tags":["service:archive"],"title":"tf-TestAccSecurityAnalystSituationalKnowledge-local-1796925041","version":2}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 372.809375ms
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/situational_knowledge/d43917ee-2a5e-48f2-82cc-0cc87339ebd0
+        method: DELETE
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 382.595917ms
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/situational_knowledge/d43917ee-2a5e-48f2-82cc-0cc87339ebd0
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 66
+        uncompressed: false
+        body: '{"errors":[{"status":"404","detail":"knowledge entry not found"}]}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 404 Not Found
+        code: 404
+        duration: 309.130292ms
