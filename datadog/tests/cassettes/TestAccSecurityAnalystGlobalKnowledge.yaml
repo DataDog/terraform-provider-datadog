@@ -1,0 +1,276 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 130
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"content":"tf-TestAccSecurityAnalystGlobalKnowledge-local-1796919318 initial"},"type":"global_knowledge"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/global_knowledge
+        method: PUT
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 249
+        uncompressed: false
+        body: '{"data":{"id":"1234567","type":"global_knowledge","attributes":{"author_uuid":"8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f","content":"tf-TestAccSecurityAnalystGlobalKnowledge-local-1796919318 initial","modified_at":"2026-12-10T16:15:21.122959Z","version":171}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 324.777584ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/global_knowledge
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 249
+        uncompressed: false
+        body: '{"data":{"id":"1234567","type":"global_knowledge","attributes":{"author_uuid":"8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f","content":"tf-TestAccSecurityAnalystGlobalKnowledge-local-1796919318 initial","modified_at":"2026-12-10T16:15:21.122959Z","version":171}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 292.994042ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/global_knowledge
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 249
+        uncompressed: false
+        body: '{"data":{"id":"1234567","type":"global_knowledge","attributes":{"author_uuid":"8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f","content":"tf-TestAccSecurityAnalystGlobalKnowledge-local-1796919318 initial","modified_at":"2026-12-10T16:15:21.122959Z","version":171}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 291.399125ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 130
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"content":"tf-TestAccSecurityAnalystGlobalKnowledge-local-1796919318 updated"},"type":"global_knowledge"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/global_knowledge
+        method: PUT
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 249
+        uncompressed: false
+        body: '{"data":{"id":"1234567","type":"global_knowledge","attributes":{"author_uuid":"8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f","content":"tf-TestAccSecurityAnalystGlobalKnowledge-local-1796919318 updated","modified_at":"2026-12-10T16:15:24.089704Z","version":172}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 302.929666ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/global_knowledge
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 249
+        uncompressed: false
+        body: '{"data":{"id":"1234567","type":"global_knowledge","attributes":{"author_uuid":"8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f","content":"tf-TestAccSecurityAnalystGlobalKnowledge-local-1796919318 updated","modified_at":"2026-12-10T16:15:24.089704Z","version":172}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 307.782417ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/global_knowledge
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 249
+        uncompressed: false
+        body: '{"data":{"id":"1234567","type":"global_knowledge","attributes":{"author_uuid":"8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f","content":"tf-TestAccSecurityAnalystGlobalKnowledge-local-1796919318 updated","modified_at":"2026-12-10T16:15:24.089704Z","version":172}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 300.084875ms
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 65
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"content":""},"type":"global_knowledge"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/global_knowledge
+        method: PUT
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 183
+        uncompressed: false
+        body: '{"data":{"id":"1234567","type":"global_knowledge","attributes":{"author_uuid":"8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f","content":"","modified_at":"2026-12-10T16:15:27.68464Z","version":173}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 317.178583ms
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/global_knowledge
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 183
+        uncompressed: false
+        body: '{"data":{"id":"1234567","type":"global_knowledge","attributes":{"author_uuid":"8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f","content":"","modified_at":"2026-12-10T16:15:27.68464Z","version":173}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 302.758125ms

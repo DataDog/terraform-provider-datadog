@@ -286,6 +286,10 @@ func buildFrameworkDatadogClient(ctx context.Context, httpClient *http.Client) *
 	config.SetUnstableOperationEnabled("v2.GetAiGatewayBudget", true)
 	config.SetUnstableOperationEnabled("v2.UpdateAiGatewayBudget", true)
 	config.SetUnstableOperationEnabled("v2.DeleteAiGatewayBudget", true)
+
+	// Enable Bits Security Analyst global knowledge
+	config.SetUnstableOperationEnabled("v2.GetSecurityAgentGlobalKnowledge", true)
+	config.SetUnstableOperationEnabled("v2.UpdateSecurityAgentGlobalKnowledge", true)
 	fwprovider.EnableGeneratedUnstableOperations(config)
 
 	// Invalid retry env vars fail test setup instead of silently changing retry behavior.
