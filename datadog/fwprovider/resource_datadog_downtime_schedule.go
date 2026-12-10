@@ -115,9 +115,9 @@ func (r *DowntimeScheduleResource) Schema(_ context.Context, _ resource.SchemaRe
 				ElementType: types.StringType,
 			},
 			"run_as": schema.StringAttribute{
-				Optional:      true,
-				Computed:      true,
-				Description:   "UUID of the user the downtime runs as. Defaults to the user who creates or last updates the downtime. Only available to organizations in the `downtimes-dac-preview` preview; other organizations get a 400 error. Only service accounts can set a user other than themselves.",
+				Optional:    true,
+				Computed:    true,
+				Description: "UUID of the user the downtime runs as. Defaults to the user who creates or last updates the downtime. Only available to organizations in the `downtimes-dac-preview` preview; other organizations get a 400 error. Only service accounts can set a user other than themselves.",
 			},
 			"id": utils.ResourceIDAttribute(),
 		},
