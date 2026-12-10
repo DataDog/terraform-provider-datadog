@@ -680,8 +680,9 @@ type CRUDCallView struct {
 	// request body, in deterministic resource-tree order.
 	WriteOnlySecrets []WriteOnlySecretView
 	// NormalizeUnknowns contains the computed Framework values that may remain
-	// unknown after a sparse Create response. It is populated only for Create;
-	// Read begins from state and Update preserves its planned values.
+	// unknown after a sparse Create or Update response. Read begins from state,
+	// so it never sees an unknown. Update needs it because a computed value with
+	// no prior state, or no UseStateForUnknown, is planned as unknown.
 	NormalizeUnknowns []UnknownNormalizationView
 }
 
