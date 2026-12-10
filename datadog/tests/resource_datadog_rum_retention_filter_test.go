@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
+	"github.com/google/uuid"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
@@ -248,7 +249,7 @@ func RumRetentionFilterDestroyHelper(auth context.Context, s *terraform.State, a
 				continue
 			}
 
-			_, httpResp, err := apiInstances.GetRumRetentionFiltersApiV2().GetRetentionFilter(auth, RumRetentionFilterResourceTestAppId, r.Primary.ID)
+			_, httpResp, err := apiInstances.GetRumRetentionFiltersApiV2().GetRetentionFilter(auth, uuid.MustParse(RumRetentionFilterResourceTestAppId), r.Primary.ID)
 			if err != nil {
 				if httpResp != nil && httpResp.StatusCode == 404 {
 					return nil
@@ -281,7 +282,7 @@ func rumRetentionFilterExistsHelper(auth context.Context, s *terraform.State, ap
 			continue
 		}
 
-		res, httpResp, err := apiInstances.GetRumRetentionFiltersApiV2().GetRetentionFilter(auth, RumRetentionFilterResourceTestAppId, r.Primary.ID)
+		res, httpResp, err := apiInstances.GetRumRetentionFiltersApiV2().GetRetentionFilter(auth, uuid.MustParse(RumRetentionFilterResourceTestAppId), r.Primary.ID)
 		if err != nil {
 			return utils.TranslateClientError(err, httpResp, "error retrieving RumRetentionFilter")
 		}

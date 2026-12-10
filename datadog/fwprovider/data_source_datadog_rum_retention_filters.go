@@ -84,7 +84,12 @@ func (r *rumRetentionFiltersDataSource) Read(ctx context.Context, request dataso
 	}
 	state.ID = state.ApplicationID
 
-	resp, _, err := r.Api.ListRetentionFilters(r.Auth, state.ApplicationID.ValueString())
+	appID, ok := parseRUMApplicationID(state.ApplicationID, &response.Diagnostics)
+	if !ok {
+		return
+	}
+
+	resp, _, err := r.Api.ListRetentionFilters(r.Auth, appID)
 	if err != nil {
 		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error listing RUM retention filters"))
 		return
