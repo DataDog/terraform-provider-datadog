@@ -85,7 +85,7 @@ func (d *datadogOidcProvidersDataSource) Schema(_ context.Context, _ datasource.
 							Computed:    true,
 						},
 						"issuer_url": schema.StringAttribute{
-							Description: "HTTPS issuer URL that must match the token issuer. For oidc_discovery, signing keys are located through the issuer discovery document.",
+							Description: "HTTPS issuer URL that must match the token issuer. For `oidc_discovery`, signing keys are located through the issuer discovery document.",
 							Computed:    true,
 						},
 						"jwks_url": schema.StringAttribute{
