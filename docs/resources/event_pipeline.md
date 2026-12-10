@@ -3,12 +3,12 @@
 page_title: "datadog_event_pipeline Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Provides a Datadog event pipeline resource, which processes events that match its filter with an ordered list of processors. Creating or updating a pipeline requires an application key with the events_write_pipelines and events_write_processors scopes; deleting one requires events_write_pipelines. Supported processor types: grok parser, attribute remapper, category processor, aggregation key processor, arithmetic processor, date remapper, lookup processor (manual table or reference table), service remapper, status remapper and string builder processor. VRL processors and nested pipelines are not supported in this version. Datadog-managed integration pipelines are read-only and can't be managed with this resource. All of an organization's event pipelines are stored together, so the provider sends event pipeline and pipeline order writes one at a time; applies with many pipelines take longer than with other resources, but don't conflict with each other. In grok rules and string builder templates, write %{ as %%{ in HCL, since %{ starts a Terraform template directive.
+  Provides a Datadog event pipeline resource, which processes events that match its filter with an ordered list of processors. Creating or updating a pipeline requires an application key with the events_write_pipelines and events_write_processors scopes; deleting one requires events_write_pipelines. Supported processor types: grok parser, attribute remapper, category processor, aggregation key processor, arithmetic processor, date remapper, lookup processor (manual table or reference table), service remapper, status remapper, string builder processor and VRL processor. Nested pipelines are not supported in this version. Datadog-managed integration pipelines are read-only and can't be managed with this resource. All of an organization's event pipelines are stored together, so the provider sends event pipeline and pipeline order writes one at a time; applies with many pipelines take longer than with other resources, but don't conflict with each other. In grok rules and string builder templates, write %{ as %%{ in HCL, since %{ starts a Terraform template directive.
 ---
 
 # datadog_event_pipeline (Resource)
 
-Provides a Datadog event pipeline resource, which processes events that match its filter with an ordered list of processors. Creating or updating a pipeline requires an application key with the `events_write_pipelines` and `events_write_processors` scopes; deleting one requires `events_write_pipelines`. Supported processor types: grok parser, attribute remapper, category processor, aggregation key processor, arithmetic processor, date remapper, lookup processor (manual table or reference table), service remapper, status remapper and string builder processor. VRL processors and nested pipelines are not supported in this version. Datadog-managed integration pipelines are read-only and can't be managed with this resource. All of an organization's event pipelines are stored together, so the provider sends event pipeline and pipeline order writes one at a time; applies with many pipelines take longer than with other resources, but don't conflict with each other. In grok rules and string builder templates, write `%{` as `%%{` in HCL, since `%{` starts a Terraform template directive.
+Provides a Datadog event pipeline resource, which processes events that match its filter with an ordered list of processors. Creating or updating a pipeline requires an application key with the `events_write_pipelines` and `events_write_processors` scopes; deleting one requires `events_write_pipelines`. Supported processor types: grok parser, attribute remapper, category processor, aggregation key processor, arithmetic processor, date remapper, lookup processor (manual table or reference table), service remapper, status remapper, string builder processor and VRL processor. Nested pipelines are not supported in this version. Datadog-managed integration pipelines are read-only and can't be managed with this resource. All of an organization's event pipelines are stored together, so the provider sends event pipeline and pipeline order writes one at a time; applies with many pipelines take longer than with other resources, but don't conflict with each other. In grok rules and string builder templates, write `%{` as `%%{` in HCL, since `%{` starts a Terraform template directive.
 
 ## Example Usage
 
@@ -122,6 +122,7 @@ Optional:
 - `service_remapper` (Attributes) Service remapper, which defines the event service from one of the source attributes. (see [below for nested schema](#nestedatt--processors--service_remapper))
 - `status_remapper` (Attributes) Status remapper, which defines the event status from one of the source attributes. (see [below for nested schema](#nestedatt--processors--status_remapper))
 - `string_builder_processor` (Attributes) String builder processor, which stores the result of a template over event attributes and raw text in a target attribute. (see [below for nested schema](#nestedatt--processors--string_builder_processor))
+- `vrl_processor` (Attributes) VRL processor, which transforms events with a [Vector Remap Language (VRL)](https://vector.dev/docs/reference/vrl/) program. Available only to organizations that have it enabled; for other organizations, the API rejects pipelines that contain it. The script is compiled when the pipeline is saved, and the API rejects scripts that don't compile or that write to or delete reserved event fields. (see [below for nested schema](#nestedatt--processors--vrl_processor))
 
 <a id="nestedatt--processors--aggregation_key_processor"></a>
 ### Nested Schema for `processors.aggregation_key_processor`
@@ -311,6 +312,19 @@ Optional:
 
 - `is_enabled` (Boolean) Whether the processor is enabled. Defaults to `false`.
 - `is_replace_missing` (Boolean) If `true`, replaces all missing attributes in `template` with an empty string. If `false`, skips the operation when an attribute is missing. Defaults to `false`.
+- `name` (String) Name of the processor.
+
+
+<a id="nestedatt--processors--vrl_processor"></a>
+### Nested Schema for `processors.vrl_processor`
+
+Required:
+
+- `script` (String) The VRL program to run against each matching event. At most 9997 bytes. Must contain a non-blank character.
+
+Optional:
+
+- `is_enabled` (Boolean) Whether the processor is enabled. Defaults to `false`.
 - `name` (String) Name of the processor.
 
 ## Import

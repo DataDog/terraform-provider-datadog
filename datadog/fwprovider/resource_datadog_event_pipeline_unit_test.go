@@ -104,6 +104,11 @@ func fullEventPipelineProcessorModels() map[string]eventPipelineProcessorModel {
 			Target:           types.StringValue("summary"),
 			IsReplaceMissing: types.BoolValue(true),
 		}},
+		eventPipelineVrlProcessorAttr: {VrlProcessor: &eventPipelineVrlProcessorModel{
+			Name:      name,
+			IsEnabled: enabled,
+			Script:    types.StringValue(".title = upcase(string!(.title))\n"),
+		}},
 	}
 }
 
@@ -280,7 +285,7 @@ func TestEventPipelineExactlyOneProcessorValidator(t *testing.T) {
 				t.Fatalf("expected an error")
 			}
 			detail := resp.Diagnostics.Errors()[0].Detail()
-			if !strings.Contains(detail, tc.wantError) || !strings.Contains(detail, "Exactly one of the 11 processor types must be set") {
+			if !strings.Contains(detail, tc.wantError) || !strings.Contains(detail, "Exactly one of the 12 processor types must be set") {
 				t.Fatalf("unexpected error detail: %s", detail)
 			}
 		})
@@ -333,6 +338,47 @@ func TestEventPipelineStringBuilderTemplateLength(t *testing.T) {
 		if resp.Diagnostics.HasError() != (n > 256) {
 			t.Fatalf("template length %d: unexpected diagnostics %v", n, resp.Diagnostics)
 		}
+	}
+}
+
+func TestEventPipelineVrlScriptValidators(t *testing.T) {
+	strAttr := eventPipelineNestedAttribute(t, eventPipelineVrlProcessorAttr, "script").(schema.StringAttribute)
+	for _, tc := range []struct {
+		name      string
+		script    string
+		wantError bool
+	}{
+		{"one char", ".", false},
+		{"surrounded by blanks", " \n\t. \n", false},
+		{"max bytes", strings.Repeat("a", 9997), false},
+		{"max bytes multibyte", strings.Repeat("é", 4998), false},
+		{"over max bytes", strings.Repeat("a", 9998), true},
+		{"over max bytes multibyte", strings.Repeat("é", 4999), true},
+		{"empty", "", true},
+		{"blank", " \n\t\r", true},
+		{"control chars only", "\x00\x1f", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			resp := &validator.StringResponse{}
+			for _, v := range strAttr.Validators {
+				v.ValidateString(context.Background(), validator.StringRequest{
+					Path:        path.Root("script"),
+					ConfigValue: types.StringValue(tc.script),
+				}, resp)
+			}
+			if resp.Diagnostics.HasError() != tc.wantError {
+				t.Fatalf("wantError=%v, got %v", tc.wantError, resp.Diagnostics)
+			}
+		})
+	}
+}
+
+func TestEventPipelineVrlProcessorWireFormat(t *testing.T) {
+	models := fullEventPipelineProcessorModels()
+	_, body := roundTripEventPipelineProcessors(t, []eventPipelineProcessorModel{models[eventPipelineVrlProcessorAttr]})
+	want := `[{"is_enabled":true,"name":"my processor","script":".title = upcase(string!(.title))\n","type":"vrl-processor"}]`
+	if body != want {
+		t.Fatalf("unexpected wire format\n got: %s\nwant: %s", body, want)
 	}
 }
 
@@ -633,7 +679,7 @@ func TestEventPipelineUnsupportedProcessor(t *testing.T) {
 	var resp datadogV2.EventPipelineResponse
 	raw := `{"data":{"id":"p1","type":"event_pipeline","attributes":{"name":"p","is_enabled":true,"is_read_only":false,` +
 		`"description":"","filter":{"query":"*"},"tags":[],"processors":[` +
-		`{"type":"date-remapper","sources":["timestamp"]},{"type":"vrl-processor","name":"vrl","source":"."}]}}}`
+		`{"type":"date-remapper","sources":["timestamp"]},{"type":"pipeline","name":"nested","filter":{"query":"*"},"processors":[]}]}}}`
 	if err := json.Unmarshal([]byte(raw), &resp); err != nil {
 		t.Fatalf("unmarshal: %v", err)
 	}
@@ -643,7 +689,7 @@ func TestEventPipelineUnsupportedProcessor(t *testing.T) {
 		t.Fatalf("expected one error, got %v", diags)
 	}
 	detail := diags.Errors()[0].Detail()
-	if !strings.Contains(detail, `Event pipeline "p1"`) || !strings.Contains(detail, `index 1 (type "vrl-processor")`) {
+	if !strings.Contains(detail, `Event pipeline "p1"`) || !strings.Contains(detail, `index 1 (type "pipeline")`) {
 		t.Fatalf("unexpected error detail: %s", detail)
 	}
 }

@@ -3,6 +3,7 @@ package fwprovider
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"sort"
 	"strings"
 
@@ -31,6 +32,7 @@ const (
 	eventPipelineServiceRemapperAttr               = "service_remapper"
 	eventPipelineStatusRemapperAttr                = "status_remapper"
 	eventPipelineStringBuilderProcessorAttr        = "string_builder_processor"
+	eventPipelineVrlProcessorAttr                  = "vrl_processor"
 )
 
 var eventPipelineProcessorTypes = []string{
@@ -45,6 +47,7 @@ var eventPipelineProcessorTypes = []string{
 	eventPipelineServiceRemapperAttr,
 	eventPipelineStatusRemapperAttr,
 	eventPipelineStringBuilderProcessorAttr,
+	eventPipelineVrlProcessorAttr,
 }
 
 // Defaults defined by the API specification. They are mirrored in the schema so that
@@ -52,7 +55,13 @@ var eventPipelineProcessorTypes = []string{
 const (
 	eventPipelineDefaultGrokSource    = "message"
 	eventPipelineDefaultRemapperField = "attribute"
+	// The API's limit on a VRL script, in bytes.
+	eventPipelineMaxVrlScriptBytes = 9997
 )
+
+// eventPipelineNonBlankRegexp matches a string with at least one character above U+0020, the
+// API's definition of a non-blank VRL script.
+var eventPipelineNonBlankRegexp = regexp.MustCompile(`[^\x00-\x20]`)
 
 // Models
 
@@ -68,6 +77,7 @@ type eventPipelineProcessorModel struct {
 	ServiceRemapper               *eventPipelineSourcesRemapperModel               `tfsdk:"service_remapper"`
 	StatusRemapper                *eventPipelineSourcesRemapperModel               `tfsdk:"status_remapper"`
 	StringBuilderProcessor        *eventPipelineStringBuilderProcessorModel        `tfsdk:"string_builder_processor"`
+	VrlProcessor                  *eventPipelineVrlProcessorModel                  `tfsdk:"vrl_processor"`
 }
 
 type eventPipelineGrokParserModel struct {
@@ -156,6 +166,12 @@ type eventPipelineStringBuilderProcessorModel struct {
 	Template         types.String `tfsdk:"template"`
 	Target           types.String `tfsdk:"target"`
 	IsReplaceMissing types.Bool   `tfsdk:"is_replace_missing"`
+}
+
+type eventPipelineVrlProcessorModel struct {
+	Name      types.String `tfsdk:"name"`
+	IsEnabled types.Bool   `tfsdk:"is_enabled"`
+	Script    types.String `tfsdk:"script"`
 }
 
 // Schema
@@ -412,6 +428,24 @@ func eventPipelineProcessorsAttribute() schema.ListNestedAttribute {
 							Optional:    true,
 							Computed:    true,
 							Default:     booldefault.StaticBool(false),
+						},
+					},
+				},
+				eventPipelineVrlProcessorAttr: schema.SingleNestedAttribute{
+					Description: "VRL processor, which transforms events with a [Vector Remap Language (VRL)](https://vector.dev/docs/reference/vrl/) program. " +
+						"Available only to organizations that have it enabled; for other organizations, the API rejects pipelines that contain it. " +
+						"The script is compiled when the pipeline is saved, and the API rejects scripts that don't compile or that write to or delete reserved event fields.",
+					Optional: true,
+					Attributes: map[string]schema.Attribute{
+						"name":       eventPipelineProcessorNameAttribute(),
+						"is_enabled": eventPipelineProcessorIsEnabledAttribute(),
+						"script": schema.StringAttribute{
+							Description: "The VRL program to run against each matching event. At most 9997 bytes.",
+							Required:    true,
+							Validators: []validator.String{
+								stringvalidator.LengthAtMost(eventPipelineMaxVrlScriptBytes),
+								stringvalidator.RegexMatches(eventPipelineNonBlankRegexp, "must contain a non-blank character"),
+							},
 						},
 					},
 				},
@@ -673,6 +707,13 @@ func expandEventPipelineProcessor(ctx context.Context, m eventPipelineProcessorM
 		out.IsReplaceMissing = eventPipelineBoolPointer(src.IsReplaceMissing)
 		p = datadogV2.EventPipelineStringBuilderProcessorAsEventPipelineProcessor(out)
 
+	case m.VrlProcessor != nil:
+		src := m.VrlProcessor
+		out := datadogV2.NewEventPipelineVrlProcessor(src.Script.ValueString(), datadogV2.EVENTPIPELINEVRLPROCESSORTYPE_VRL_PROCESSOR)
+		out.Name = eventPipelineStringPointer(src.Name)
+		out.IsEnabled = eventPipelineBoolPointer(src.IsEnabled)
+		p = datadogV2.EventPipelineVrlProcessorAsEventPipelineProcessor(out)
+
 	default:
 		return nil, diags
 	}
@@ -692,7 +733,7 @@ func flattenEventPipelineProcessors(ctx context.Context, processors []datadogV2.
 		diags.Append(d...)
 		if m == nil {
 			diags.AddError("Unsupported event pipeline processor",
-				fmt.Sprintf("The processor at index %d is not supported by this provider version (VRL processors and nested pipelines are not supported). Raw value: %v", i, p.UnparsedObject))
+				fmt.Sprintf("The processor at index %d is not supported by this provider version (nested pipelines are not supported). Raw value: %v", i, p.UnparsedObject))
 			continue
 		}
 		models = append(models, *m)
@@ -813,6 +854,14 @@ func flattenEventPipelineProcessor(ctx context.Context, p datadogV2.EventPipelin
 			Template:         types.StringValue(src.Template),
 			Target:           types.StringValue(src.Target),
 			IsReplaceMissing: eventPipelineBoolOrDefault(src.IsReplaceMissing, false),
+		}
+
+	case p.EventPipelineVrlProcessor != nil:
+		src := p.EventPipelineVrlProcessor
+		m.VrlProcessor = &eventPipelineVrlProcessorModel{
+			Name:      types.StringPointerValue(src.Name),
+			IsEnabled: eventPipelineBoolOrDefault(src.IsEnabled, false),
+			Script:    types.StringValue(src.Script),
 		}
 
 	default:

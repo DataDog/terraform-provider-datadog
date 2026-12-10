@@ -68,8 +68,8 @@ func (r *eventPipelineResource) Schema(_ context.Context, _ resource.SchemaReque
 		Description: "Provides a Datadog event pipeline resource, which processes events that match its filter with an ordered list of processors. " +
 			"Creating or updating a pipeline requires an application key with the `events_write_pipelines` and `events_write_processors` scopes; deleting one requires `events_write_pipelines`. " +
 			"Supported processor types: grok parser, attribute remapper, category processor, aggregation key processor, arithmetic processor, date remapper, " +
-			"lookup processor (manual table or reference table), service remapper, status remapper and string builder processor. " +
-			"VRL processors and nested pipelines are not supported in this version. " +
+			"lookup processor (manual table or reference table), service remapper, status remapper, string builder processor and VRL processor. " +
+			"Nested pipelines are not supported in this version. " +
 			"Datadog-managed integration pipelines are read-only and can't be managed with this resource. " +
 			"All of an organization's event pipelines are stored together, so the provider sends event pipeline and pipeline order writes one at a time; " +
 			"applies with many pipelines take longer than with other resources, but don't conflict with each other. " +
@@ -389,7 +389,7 @@ func eventPipelineOptionalProcessors(v []eventPipelineProcessorModel, prior []ev
 }
 
 // eventPipelineUnsupportedProcessorsDiag returns an error naming the pipeline when it holds
-// processors this resource can't represent, such as VRL processors added in the UI.
+// processors this resource can't represent, such as nested pipelines added in the UI.
 func eventPipelineUnsupportedProcessorsDiag(pipelineID string, processors []datadogV2.EventPipelineProcessor) diag.Diagnostic {
 	var unsupported []string
 	for i, p := range processors {
@@ -409,7 +409,7 @@ func eventPipelineUnsupportedProcessorsDiag(pipelineID string, processors []data
 	}
 	return diag.NewErrorDiagnostic("Unsupported event pipeline processor",
 		fmt.Sprintf("Event pipeline %q contains processors whose type isn't supported by the datadog_event_pipeline resource: %s. "+
-			"VRL processors and nested pipelines can't be managed with Terraform. "+
+			"Nested pipelines can't be managed with Terraform. "+
 			"Remove these processors from the pipeline in Datadog, or stop managing this pipeline with Terraform.",
 			pipelineID, strings.Join(unsupported, ", ")))
 }
