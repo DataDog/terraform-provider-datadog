@@ -10015,3 +10015,104 @@ resource "datadog_synthetics_test" "bar" {
   }
 }`, uniq, childIndex)
 }
+
+// --- Video playback tests ---
+
+func TestAccDatadogSyntheticsBrowserTest_VideoPlayback(t *testing.T) {
+	cleanupSyntheticsTests(t)
+	t.Parallel()
+	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+	accProvider := providers.sdkV2Provider
+	testName := uniqueEntityName(ctx, t)
+	resourceName := "datadog_synthetics_test.video_playback"
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy:             testSyntheticsTestIsDestroyed(accProvider),
+		Steps: []resource.TestStep{
+			{
+				Config: createSyntheticsBrowserTestVideoPlaybackConfig(testName, `
+			keep_playing_for = 10
+			freeze_threshold = 1.5`),
+				Check: resource.ComposeTestCheckFunc(
+					testSyntheticsTestExists(accProvider),
+					resource.TestCheckResourceAttr(resourceName, "browser_step.#", "2"),
+					resource.TestCheckResourceAttr(resourceName, "browser_step.0.type", "assertVideoPlaying"),
+					resource.TestCheckResourceAttr(resourceName, "browser_step.0.params.0.keep_playing_for", "0"),
+					resource.TestCheckResourceAttr(resourceName, "browser_step.0.params.0.freeze_threshold", "0"),
+					resource.TestCheckResourceAttr(resourceName, "browser_step.1.type", "assertVideoPlaying"),
+					resource.TestCheckResourceAttr(resourceName, "browser_step.1.params.0.element_user_locator.0.value.0.value", "video"),
+					resource.TestCheckResourceAttr(resourceName, "browser_step.1.params.0.keep_playing_for", "10"),
+					resource.TestCheckResourceAttr(resourceName, "browser_step.1.params.0.freeze_threshold", "1.5"),
+				),
+			},
+			{
+				ResourceName:            resourceName,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"options_list"},
+			},
+			{
+				Config: createSyntheticsBrowserTestVideoPlaybackConfig(testName, `
+			keep_playing_for = 20`),
+				Check: resource.ComposeTestCheckFunc(
+					testSyntheticsTestExists(accProvider),
+					resource.TestCheckResourceAttr(resourceName, "browser_step.1.params.0.keep_playing_for", "20"),
+					resource.TestCheckResourceAttr(resourceName, "browser_step.1.params.0.freeze_threshold", "0"),
+				),
+			},
+		},
+	})
+}
+
+func createSyntheticsBrowserTestVideoPlaybackConfig(testName string, settings string) string {
+	return fmt.Sprintf(`
+resource "datadog_synthetics_test" "video_playback" {
+	type = "browser"
+
+	request_definition {
+		method = "GET"
+		url    = "https://www.datadoghq.com"
+	}
+
+	device_ids = ["laptop_large"]
+	locations  = ["aws:eu-central-1"]
+
+	options_list {
+		tick_every = 3600
+	}
+
+	name    = "%s"
+	message = ""
+	tags    = []
+	status  = "paused"
+
+	browser_step {
+		name = "Video is playing"
+		type = "assertVideoPlaying"
+		params {
+			element_user_locator {
+				value {
+					type  = "css"
+					value = "video"
+				}
+			}
+		}
+	}
+
+	browser_step {
+		name = "Video keeps playing"
+		type = "assertVideoPlaying"
+		params {
+			element_user_locator {
+				value {
+					type  = "css"
+					value = "video"
+				}
+			}%s
+		}
+	}
+}
+`, testName, settings)
+}

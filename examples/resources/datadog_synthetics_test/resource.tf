@@ -600,6 +600,21 @@ resource "datadog_synthetics_test" "test_browser" {
     }
   }
 
+  browser_step {
+    name = "Check that the video keeps playing"
+    type = "assertVideoPlaying"
+    params {
+      element_user_locator {
+        value {
+          type  = "css"
+          value = "video"
+        }
+      }
+      keep_playing_for = 10
+      freeze_threshold = 1.5
+    }
+  }
+
   browser_variable {
     type    = "text"
     name    = "MY_PATTERN_VAR"
