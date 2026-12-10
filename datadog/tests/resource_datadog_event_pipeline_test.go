@@ -273,15 +273,13 @@ resource "datadog_event_pipeline" "foo" {
 				ExpectError: regexp.MustCompile(`processors list must contain at least 1\s+elements`),
 			},
 			{
-				// VRL processors aren't supported by the resource. Terraform drops the
-				// unknown vrl_processor key from the nested object, so the entry sets no
-				// supported type and the exactly-one validator rejects it.
+				// A blank VRL script is rejected before the API, which would return 400.
 				Config: testAccCheckDatadogEventPipelineProcessorsConfig(uniq, `
 	{
-		vrl_processor = { script = ".foo = \"bar\"" }
+		vrl_processor = { script = " \n " }
 	},`),
 				PlanOnly:    true,
-				ExpectError: regexp.MustCompile(`Missing\s+event\s+pipeline\s+processor\s+type`),
+				ExpectError: regexp.MustCompile(`must contain a non-blank character`),
 			},
 		},
 	})
@@ -305,6 +303,95 @@ func TestAccDatadogEventPipeline_InvalidGrok(t *testing.T) {
 		grok_parser = {
 			grok = { match_rules = "bad rule %%%%{" }
 		}
+	},`),
+				ExpectError: regexp.MustCompile(`(?i)error creating event pipeline[\s\S]*(400|invalid)`),
+			},
+		},
+	})
+}
+
+// TestAccDatadogEventPipeline_VrlProcessor creates a pipeline with a VRL processor, updates
+// its script, imports it and destroys it. VRL writes are gated per organization by the
+// event-management-api-event-pipelines-vrl-processor flag: record it in an org that has the
+// flag on, or the API returns 400.
+func TestAccDatadogEventPipeline_VrlProcessor(t *testing.T) {
+	t.Parallel()
+	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+	uniq := uniqueEntityName(ctx, t)
+	resourceName := "datadog_event_pipeline.foo"
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy:             testAccCheckDatadogEventPipelineDestroy(providers.frameworkProvider),
+		Steps: []resource.TestStep{
+			{
+				// A heredoc script ends with a newline, which must round-trip without a diff.
+				Config: testAccCheckDatadogEventPipelineProcessorsConfig(uniq, `
+	{
+		vrl_processor = {
+			name   = "vrl"
+			script = <<-EOT
+				.title = upcase(string!(.title))
+				.tf_acc_test = true
+			EOT
+		}
+	},`),
+				ConfigPlanChecks: eventPipelineEmptyPlanChecks,
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogEventPipelineExists(providers.frameworkProvider),
+					resource.TestCheckResourceAttr(resourceName, "processors.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "processors.0.vrl_processor.name", "vrl"),
+					resource.TestCheckResourceAttr(resourceName, "processors.0.vrl_processor.is_enabled", "false"),
+					resource.TestCheckResourceAttr(resourceName, "processors.0.vrl_processor.script", ".title = upcase(string!(.title))\n.tf_acc_test = true\n"),
+				),
+			},
+			{
+				Config: testAccCheckDatadogEventPipelineProcessorsConfig(uniq, `
+	{
+		date_remapper = { sources = ["timestamp"] }
+	},
+	{
+		vrl_processor = {
+			name       = "vrl updated"
+			is_enabled = true
+			script     = "del(.tf_acc_test)"
+		}
+	},`),
+				ConfigPlanChecks: eventPipelineEmptyPlanChecks,
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "processors.#", "2"),
+					resource.TestCheckResourceAttr(resourceName, "processors.1.vrl_processor.name", "vrl updated"),
+					resource.TestCheckResourceAttr(resourceName, "processors.1.vrl_processor.is_enabled", "true"),
+					resource.TestCheckResourceAttr(resourceName, "processors.1.vrl_processor.script", "del(.tf_acc_test)"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+// TestAccDatadogEventPipeline_InvalidVrl checks that the API's 400 for a VRL script that
+// doesn't compile is returned to the user. Like TestAccDatadogEventPipeline_VrlProcessor, it
+// needs an org with VRL enabled.
+func TestAccDatadogEventPipeline_InvalidVrl(t *testing.T) {
+	t.Parallel()
+	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+	uniq := uniqueEntityName(ctx, t)
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy:             testAccCheckDatadogEventPipelineDestroy(providers.frameworkProvider),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccCheckDatadogEventPipelineProcessorsConfig(uniq, `
+	{
+		vrl_processor = { script = ".title = " }
 	},`),
 				ExpectError: regexp.MustCompile(`(?i)error creating event pipeline[\s\S]*(400|invalid)`),
 			},
