@@ -261,6 +261,8 @@ datadog/**/*datadog_webhook*                      @DataDog/collaboration-integra
 examples/**/datadog_webhook*                      @DataDog/collaboration-integrations
 datadog/**/*datadog_workflow_automation*          @DataDog/workflow-automation-backend
 examples/**/datadog_workflow_automation*          @DataDog/workflow-automation-backend
+datadog/**/*event_pipeline*                      @DataDog/event-management
+examples/**/datadog_event_pipeline*              @DataDog/event-management
 datadog/**/*fleet_schedule*                       @DataDog/fleet-automation
 examples/**/datadog_fleet_schedule*               @DataDog/fleet-automation
 datadog/**/*github_oidc*                          @DataDog/delegated-auth-login @DataDog/credential-management
@@ -310,6 +312,7 @@ docs/guides/dashboard_resource_names.md                   @DataDog/dashboards-ba
 docs/guides/powerpack_v2_migration.md                     @DataDog/dashboards-backend
 docs/guides/v4-upgrade-guide.md                           @DataDog/api-reliability
 docs/resources/compliance_custom_framework.md             @DataDog/k9-cloud-misconfigs
+docs/resources/event_pipeline*.md                         @DataDog/event-management
 docs/resources/integration_aws_account.md                 @DataDog/aws-integrations
 docs/resources/observability_pipeline.md                  @DataDog/observability-pipelines
 docs/resources/on_call_schedule.md                        @DataDog/on-call
