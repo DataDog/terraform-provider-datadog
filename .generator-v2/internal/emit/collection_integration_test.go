@@ -320,6 +320,7 @@ var _ = ginkgo.Describe("generated collection schemas and lifecycle", func() {
 				filepath.Join(root, "datadog", "fwprovider", "zz_tfgen_collection_ds_singular.go"):      writeTemp("ds_singular.go", rewriteSDKImport(singularSrc)),
 				filepath.Join(root, "datadog", "fwprovider", "zz_tfgen_collection_ds_plural.go"):        writeTemp("ds_plural.go", rewriteSDKImport(pluralSrc)),
 				filepath.Join(root, "datadog", "fwprovider", "zz_tfgen_collection_lifecycle_test.go"):   writeTemp("lifecycle_test.go", []byte(collectionLifecycleTestSource)),
+				filepath.Join(root, "datadog", "fwprovider", "zz_tfgen_collection_acceptance_test.go"):  writeTemp("acceptance_test.go", []byte(collectionAcceptanceTestSource)),
 			},
 		})
 		gomega.Expect(err).NotTo(gomega.HaveOccurred())
@@ -596,7 +597,15 @@ type CollectionWidgetsApi struct {
 	OnList   func(context.Context) (CollectionWidgetsListResponse, *http.Response, error)
 }
 
+// FakeCollectionWidgetsApi, when set, is what NewCollectionWidgetsApi returns,
+// so a resource configured through the provider (as the Terraform CLI does)
+// reaches the test's in-memory API.
+var FakeCollectionWidgetsApi *CollectionWidgetsApi
+
 func NewCollectionWidgetsApi(_ *datadog.APIClient) *CollectionWidgetsApi {
+	if FakeCollectionWidgetsApi != nil {
+		return FakeCollectionWidgetsApi
+	}
 	return &CollectionWidgetsApi{}
 }
 
