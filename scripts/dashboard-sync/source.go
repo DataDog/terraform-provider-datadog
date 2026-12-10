@@ -69,7 +69,7 @@ func indexSource(dir string) (*sourceIndex, error) {
 		if strings.HasSuffix(p, "_test.go") {
 			continue
 		}
-		data, err := os.ReadFile(p)
+		data, err := os.ReadFile(filepath.Clean(p))
 		if err != nil {
 			return nil, err
 		}
@@ -310,7 +310,7 @@ func (ix *sourceIndex) write() error {
 		if err != nil {
 			return fmt.Errorf("%s: %w", file, err)
 		}
-		if err := os.WriteFile(file, out, 0o644); err != nil {
+		if err := os.WriteFile(file, out, 0o600); err != nil {
 			return err
 		}
 	}

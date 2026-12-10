@@ -20,6 +20,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
@@ -125,13 +126,13 @@ func main() {
 	}
 	if *jsonOut != "" {
 		data, _ := json.MarshalIndent(rep, "", "  ")
-		if err := os.WriteFile(*jsonOut, append(data, '\n'), 0o644); err != nil {
+		if err := os.WriteFile(*jsonOut, append(data, '\n'), 0o600); err != nil {
 			log.Fatal(err)
 		}
 	}
 	md := markdown(rep, *apply)
 	if *reportOut != "" {
-		if err := os.WriteFile(*reportOut, []byte(md), 0o644); err != nil {
+		if err := os.WriteFile(*reportOut, []byte(md), 0o600); err != nil {
 			log.Fatal(err)
 		}
 	} else {
@@ -150,11 +151,12 @@ type specDoc struct {
 func loadSpec(src string) (*specDoc, error) {
 	var data []byte
 	if strings.HasPrefix(src, "https://") || strings.HasPrefix(src, "http://") {
-		resp, err := http.Get(src)
+		// The URL comes from the -spec flag, set by whoever runs the script.
+		resp, err := http.Get(src) // #nosec G107
 		if err != nil {
 			return nil, err
 		}
-		defer resp.Body.Close()
+		defer func() { _ = resp.Body.Close() }()
 		if resp.StatusCode != http.StatusOK {
 			return nil, fmt.Errorf("GET %s: %s", src, resp.Status)
 		}
@@ -163,7 +165,7 @@ func loadSpec(src string) (*specDoc, error) {
 		}
 	} else {
 		var err error
-		if data, err = os.ReadFile(src); err != nil {
+		if data, err = os.ReadFile(filepath.Clean(src)); err != nil {
 			return nil, err
 		}
 	}
@@ -179,7 +181,7 @@ func loadSpec(src string) (*specDoc, error) {
 }
 
 func loadKnown(path string) (map[string]string, error) {
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(filepath.Clean(path))
 	if os.IsNotExist(err) {
 		return map[string]string{}, nil
 	}
@@ -187,7 +189,10 @@ func loadKnown(path string) (map[string]string, error) {
 		return nil, err
 	}
 	out := map[string]string{}
-	return out, yaml.Unmarshal(data, &out)
+	if err := yaml.Unmarshal(data, &out); err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func asMap(v interface{}) map[string]interface{} {

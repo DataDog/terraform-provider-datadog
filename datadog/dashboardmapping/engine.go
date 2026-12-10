@@ -125,7 +125,8 @@ type FieldSpec struct {
 	// Sensitive: mask this field in logs and UI
 	Sensitive bool
 
-	// Deprecated: non-empty string = deprecation message
+	// Deprecated holds the deprecation message. A non-empty value marks the
+	// field deprecated.
 	Deprecated string
 
 	// NotEmpty: reject the empty string for a required TypeString field.
