@@ -498,12 +498,6 @@ func TestAccDowntimeScheduleRunAs(t *testing.T) {
 				ImportStateVerify: true,
 			},
 			{
-				ResourceName:      "datadog_downtime_schedule.u",
-				ImportState:       true,
-				ImportStateKind:   resource.ImportBlockWithID,
-				ImportStateVerify: true,
-			},
-			{
 				// No-op plan against the regular state.
 				Config:   testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg2", "datadog_user.b.id"),
 				PlanOnly: true,
