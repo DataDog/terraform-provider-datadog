@@ -3297,6 +3297,47 @@ resource "datadog_monitor" "data_jobs_basic" {
 }`, uniq)
 }
 
+// TestAccDatadogMonitor_SkillTest_Basic tests basic skill-test monitor functionality
+func TestAccDatadogMonitor_SkillTest_Basic(t *testing.T) {
+	t.Parallel()
+	ctx, accProviders := testAccProviders(context.Background(), t)
+	monitorName := uniqueEntityName(ctx, t)
+	accProvider := testAccProvider(t, accProviders)
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:          func() { testAccPreCheck(t) },
+		ProviderFactories: accProviders,
+		CheckDestroy:      testAccCheckDatadogMonitorDestroy(accProvider),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccCheckDatadogSkillTestMonitorBasic(monitorName),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(
+						"datadog_monitor.skill_test_basic", "name", monitorName),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor.skill_test_basic", "type", "skill-test alert"),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor.skill_test_basic", "query", `skill_test("a").last("5m")`),
+				),
+			},
+		},
+	})
+}
+
+func testAccCheckDatadogSkillTestMonitorBasic(uniq string) string {
+	return fmt.Sprintf(`
+resource "datadog_monitor" "skill_test_basic" {
+  name    = "%s"
+  type    = "skill-test alert"
+  message = "Skill test alert triggered"
+  query   = "skill_test(\"a\").last(\"5m\")"
+
+  monitor_thresholds {
+    critical = 1
+  }
+}`, uniq)
+}
+
 // TestAccDatadogMonitor_DataJobs_CustomJobType tests that custom.ol.* job types are accepted
 func TestAccDatadogMonitor_DataJobs_CustomJobType(t *testing.T) {
 	t.Parallel()
