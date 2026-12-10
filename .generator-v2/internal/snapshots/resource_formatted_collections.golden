@@ -782,7 +782,7 @@ func (r *datadogWidgetResource) updateState(ctx context.Context, state *resource
 	var diags diag.Diagnostics
 	attributes := resp.Data.GetAttributes()
 	if expiresAt, ok := attributes.GetExpiresAtOk(); ok && expiresAt != nil {
-		state.ExpiresAt = types.StringValue(expiresAt.String())
+		state.ExpiresAt = types.StringValue(expiresAt.UTC().Format(time.RFC3339Nano))
 	}
 	if externalId, ok := attributes.GetExternalIdOk(); ok && externalId != nil {
 		state.ExternalId = types.StringValue(externalId.String())

@@ -60,7 +60,7 @@ var _ = Describe("BuildDataSourceView", func() {
 		}))
 	})
 
-	It("renders date-time and UUID strings via .String(), a named enum via a string() cast, and avoids shadowing state", func() {
+	It("renders a date-time string as RFC 3339, a UUID via .String(), a named enum via a string() cast, and avoids shadowing state", func() {
 		op := incidentTypeOperation()
 		attrs := op.ResponseSchema.Properties["data"].Properties["attributes"].Properties
 		attrs["resolved_at"] = &model.Schema{Kind: model.SchemaKindPrimitive, Type: "string", Format: "date-time"}
@@ -76,7 +76,8 @@ var _ = Describe("BuildDataSourceView", func() {
 		for _, a := range view.State.Assignments {
 			assign[a.LHS] = a
 		}
-		Expect(assign["state.ResolvedAt"].RHS).To(Equal("types.StringValue(resolvedAt.String())"))
+		Expect(assign["state.ResolvedAt"].RHS).To(Equal("types.StringValue(resolvedAt.UTC().Format(time.RFC3339Nano))"))
+		Expect(view.UsesTime).To(BeTrue())
 		Expect(assign["state.ResolvedAt"].GetterOk).To(Equal("attributes.GetResolvedAtOk()"))
 		Expect(assign["state.OwnerId"].RHS).To(Equal("types.StringValue(ownerId.String())"))
 		// "state" would shadow the updateState receiver, so its local is suffixed.

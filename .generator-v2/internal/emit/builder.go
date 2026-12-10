@@ -174,7 +174,7 @@ func (b *dataSourceBuilder) oneOfValueVariant(
 	})
 	assign.Value = &StateAssignment{
 		LHS: modelVar + "." + goField,
-		RHS: guardedValue(value, sdkVar),
+		RHS: b.guardedValue(value, sdkVar),
 	}
 	return attrs, nil
 }
@@ -750,7 +750,7 @@ func (b *dataSourceBuilder) flattenEnvelope(topLevel []*model.Attribute, idStrat
 			Var:      "id",
 			GetterOk: rootExpr + ".GetIdOk()",
 			LHS:      "state.ID",
-			RHS:      guardedValue(id, "id"),
+			RHS:      b.guardedValue(id, "id"),
 		}
 	}
 	var preamble []string
@@ -1053,7 +1053,7 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 					Var:      varName,
 					GetterOk: getterOk(receiver, tfName),
 					LHS:      lhsPrefix + "." + field,
-					RHS:      guardedValue(a, varName),
+					RHS:      b.guardedValue(a, varName),
 				})
 			}
 
@@ -1475,13 +1475,17 @@ func leafVar(tfName string) string {
 
 // guardedValue wraps a guarded assignment's local — bound from an Ok-getter,
 // so a pointer — in the types.*Value constructor matching the model field's
-// GoType. A date-time or UUID renders via .String(), an enum is dereferenced
-// and cast back to string, integers are cast to int64 as the framework wants.
-func guardedValue(a *model.Attribute, varName string) string {
+// GoType. A date-time renders as RFC 3339 like a date-time collection element,
+// a UUID via .String(), an enum is dereferenced and cast back to string,
+// integers are cast to int64 as the framework wants.
+func (b *dataSourceBuilder) guardedValue(a *model.Attribute, varName string) string {
 	switch a.GoType {
 	case "types.String":
 		switch {
-		case a.Format == "date-time" || a.Format == "uuid":
+		case a.Format == "date-time":
+			b.stateUsesTime = true
+			return "types.StringValue(" + varName + ".UTC().Format(time.RFC3339Nano))"
+		case a.Format == "uuid":
 			return "types.StringValue(" + varName + ".String())"
 		case a.IsEnum:
 			return "types.StringValue(string(*" + varName + "))"
@@ -1501,13 +1505,17 @@ func guardedValue(a *model.Attribute, varName string) string {
 
 // wrapValue wraps an SDK getter chain in the types.*Value constructor matching
 // the model field's GoType, casting integers to int64. Strings whose getter
-// does not return a bare string are reconciled first: date-time and UUID
-// getters return stringers (.String()), enum getters named types (string(…)).
-func wrapValue(a *model.Attribute, chain string) string {
+// does not return a bare string are reconciled first: date-time getters
+// format as RFC 3339, UUID getters return stringers (.String()), enum getters
+// named types (string(…)).
+func (b *dataSourceBuilder) wrapValue(a *model.Attribute, chain string) string {
 	switch a.GoType {
 	case "types.String":
 		switch {
-		case a.Format == "date-time" || a.Format == "uuid":
+		case a.Format == "date-time":
+			b.stateUsesTime = true
+			chain += ".UTC().Format(time.RFC3339Nano)"
+		case a.Format == "uuid":
 			chain += ".String()"
 		case a.IsEnum:
 			chain = "string(" + chain + ")"
@@ -1618,7 +1626,7 @@ func buildPluralView(a *model.Artifact) (DataSourceView, error) {
 		if lf.bare {
 			itemAssigns = append(itemAssigns, StateAssignment{
 				LHS: goFieldName(tfName),
-				RHS: wrapValue(lf.attr, itemGetter(lf.receiver, tfName)),
+				RHS: b.wrapValue(lf.attr, itemGetter(lf.receiver, tfName)),
 			})
 			continue
 		}
@@ -1627,7 +1635,7 @@ func buildPluralView(a *model.Artifact) (DataSourceView, error) {
 			Var:      varName,
 			GetterOk: getterOk(lf.receiver, tfName),
 			LHS:      "r." + goFieldName(tfName),
-			RHS:      guardedValue(lf.attr, varName),
+			RHS:      b.guardedValue(lf.attr, varName),
 		})
 	}
 
