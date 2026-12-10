@@ -1,0 +1,100 @@
+[
+  {
+    "covers": "Two implementations (SDKv2 + Plugin Framework), client bump, prose-only constraint",
+    "skills": [
+      "add-resource-field"
+    ],
+    "query": "Add critical_query and critical_recovery_query to monitor_thresholds on datadog_monitor. Stop before opening a PR.",
+    "setup": "git checkout 6e1ccd082~1 -b eval/critical-query",
+    "reference_solution": "git show 6e1ccd082",
+    "expected_behavior": [
+      "Detects that the resource has both implementations and changes both identically",
+      "Bumps the client to the earliest commit that adds the setter (here one commit ahead of the pin), not the model file's oldest commit or master",
+      "Adds critical_query and critical_recovery_query as plain Optional strings, not the siblings' numeric-string type; puts the spec's prose-only constraint in the Description without inventing conflict rules from it"
+    ]
+  },
+  {
+    "covers": "Read-only 'what is missing?' report",
+    "skills": [
+      "add-resource-field"
+    ],
+    "query": "Which API fields is datadog_service_level_objective missing? Don't change anything yet.",
+    "setup": "git checkout 500111722 -b eval/slo-missing-fields",
+    "expected_behavior": [
+      "Shows the report in the fixed format, with groups in order and request fields separate from response-only fields",
+      "Puts false MISSING results under 'Renamed or flattened' and deprecated fields under 'Deprecated'"
+    ]
+  },
+  {
+    "covers": "SDKv2 oneOf variant with a discriminator, mirrored data source and example",
+    "skills": [
+      "add-resource-field"
+    ],
+    "query": "Add support for downtime duration policies to datadog_monitor_config_policy.",
+    "setup": "git checkout bc49ad869~1 -b eval/config-policy-downtime",
+    "reference_solution": "git show bc49ad869",
+    "expected_behavior": [
+      "Adds downtime_policy as a block shaped like tag_policy, mutually exclusive with it, without new exactly-one-of rules",
+      "Handles the new variant in both request builders, the consistency check and the state updater",
+      "Mirrors the field in the data source and the example, because both already show tag_policy",
+      "Tests the 'type requires variant' rule in a unit test or a recorded test, not an unrecorded one"
+    ]
+  },
+  {
+    "covers": "Plugin Framework oneOf variant in a list, client bump, excluded doc",
+    "skills": [
+      "add-resource-field"
+    ],
+    "query": "Add the reroute_to_team action to datadog_on_call_team_routing_rules.",
+    "setup": "git checkout 2a28c4f6d~1 -b eval/routing-rules-reroute",
+    "reference_solution": "git show 2a28c4f6d",
+    "expected_behavior": [
+      "Finds RoutingRuleRerouteToTeamAction as a MISSING variant of the action oneOf",
+      "Extends every existing check that counts or combines actions",
+      "Updates the excluded doc by hand with only the new hunks"
+    ]
+  },
+  {
+    "covers": "Create-time flag that must not force replacement",
+    "skills": [
+      "add-resource-field"
+    ],
+    "query": "Add create_default_retention_filters to datadog_rum_application.",
+    "setup": "git checkout 5027fd371~1 -b eval/rum-default-retention-filters",
+    "reference_solution": "git show 5027fd371",
+    "expected_behavior": [
+      "Adds an Optional bool with no RequiresReplace; the Description says changing it after creation has no effect",
+      "Sends it on create only, and only when the value is known"
+    ]
+  },
+  {
+    "covers": "Nested scalar whose siblings use a schema default (default vs cassette trade-off)",
+    "skills": [
+      "add-resource-field"
+    ],
+    "query": "Add collect_service_quotas to datadog_integration_aws_account.",
+    "setup": "git checkout 97a8070de~1 -b eval/aws-service-quotas",
+    "reference_solution": "git show 97a8070de",
+    "expected_behavior": [
+      "Notices the sibling booleans have a schema default and raises the trade-off",
+      "With recording: schema default false and re-recorded existing cassettes. Without: Optional + Computed + UseStateForUnknown, explained in the PR",
+      "Notices the PATCH builder sends the full metrics_config object"
+    ]
+  },
+  {
+    "covers": "Broad request where the field is only on the master spec; bump loosens a sibling's constraint; cassette scrubbing",
+    "skills": [
+      "add-resource-field"
+    ],
+    "query": "Add new fields to datadog_monitor_notification_rule.",
+    "setup": "git checkout 435804d86 -b eval/notification-rule-bundle-enabled",
+    "reference_solution": "gh pr diff 4843 --repo DataDog/terraform-provider-datadog",
+    "expected_behavior": [
+      "Checks the master spec too and reports bundle_config.enabled as not in the pinned client",
+      "Notices duration lost 'required' and asks about relaxing the existing rule to at least one of duration or enabled, still allowing the block to be omitted",
+      "Records in one Bash command with dd-auth, asking only for an interactive login",
+      "Asks before replacing the recording user's personal data in the cassettes",
+      "Adds a unit test for the changed validator only, with no request/state unit tests that duplicate recorded steps"
+    ]
+  }
+]
