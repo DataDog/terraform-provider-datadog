@@ -179,13 +179,13 @@ func main() {
 	}
 	if *jsonOut != "" {
 		data, _ := json.MarshalIndent(rep, "", "  ")
-		if err := os.WriteFile(*jsonOut, append(data, '\n'), 0o644); err != nil {
+		if err := os.WriteFile(*jsonOut, append(data, '\n'), 0o600); err != nil {
 			log.Fatal(err)
 		}
 	}
 	md := markdown(rep, *apply)
 	if *reportOut != "" {
-		if err := os.WriteFile(*reportOut, []byte(md), 0o644); err != nil {
+		if err := os.WriteFile(*reportOut, []byte(md), 0o600); err != nil {
 			log.Fatal(err)
 		}
 	} else {
@@ -232,16 +232,17 @@ func gitMasterSpec() (path, from string, err error) {
 	if err != nil {
 		return "", "", err
 	}
-	if out, err := exec.Command("git", "clone", "--quiet", "--depth", "1", "--filter=blob:none", "--no-checkout", apiClientRepo, dir).CombinedOutput(); err != nil {
-		return "", "", fmt.Errorf("git clone %s: %v: %s", apiClientRepo, err, strings.TrimSpace(string(out)))
+	// The arguments are constants and a temp dir this function created.
+	if out, err := exec.Command("git", "clone", "--quiet", "--depth", "1", "--filter=blob:none", "--no-checkout", apiClientRepo, dir).CombinedOutput(); err != nil { // #nosec G204
+		return "", "", fmt.Errorf("git clone %s: %w: %s", apiClientRepo, err, strings.TrimSpace(string(out)))
 	}
-	data, err := exec.Command("git", "-C", dir, "show", "HEAD:"+specPathInRepo).Output()
+	data, err := exec.Command("git", "-C", dir, "show", "HEAD:"+specPathInRepo).Output() // #nosec G204
 	if err != nil {
-		return "", "", fmt.Errorf("git show %s: %v", specPathInRepo, err)
+		return "", "", fmt.Errorf("git show %s: %w", specPathInRepo, err)
 	}
-	sha, _ := exec.Command("git", "-C", dir, "rev-parse", "--short", "HEAD").Output()
+	sha, _ := exec.Command("git", "-C", dir, "rev-parse", "--short", "HEAD").Output() // #nosec G204
 	path = filepath.Join(dir, "openapi.yaml")
-	if err := os.WriteFile(path, data, 0o644); err != nil {
+	if err := os.WriteFile(path, data, 0o600); err != nil {
 		return "", "", err
 	}
 	return path, fmt.Sprintf("%s master (%s), cloned with git", apiClientRepo, strings.TrimSpace(string(sha))), nil
@@ -267,11 +268,12 @@ func pinnedModuleSpec() (path, from string, err error) {
 func readSpec(src string) (*specDoc, error) {
 	var data []byte
 	if strings.HasPrefix(src, "https://") || strings.HasPrefix(src, "http://") {
-		resp, err := http.Get(src)
+		// The URL comes from the -spec flag, set by whoever runs the script.
+		resp, err := http.Get(src) // #nosec G107
 		if err != nil {
 			return nil, err
 		}
-		defer resp.Body.Close()
+		defer func() { _ = resp.Body.Close() }()
 		if resp.StatusCode != http.StatusOK {
 			return nil, fmt.Errorf("GET %s: %s", src, resp.Status)
 		}
@@ -280,7 +282,7 @@ func readSpec(src string) (*specDoc, error) {
 		}
 	} else {
 		var err error
-		if data, err = os.ReadFile(src); err != nil {
+		if data, err = os.ReadFile(filepath.Clean(src)); err != nil {
 			return nil, err
 		}
 	}
@@ -296,7 +298,7 @@ func readSpec(src string) (*specDoc, error) {
 }
 
 func loadKnown(path string) (map[string]string, error) {
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(filepath.Clean(path))
 	if os.IsNotExist(err) {
 		return map[string]string{}, nil
 	}
@@ -304,7 +306,10 @@ func loadKnown(path string) (map[string]string, error) {
 		return nil, err
 	}
 	out := map[string]string{}
-	return out, yaml.Unmarshal(data, &out)
+	if err := yaml.Unmarshal(data, &out); err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func asMap(v interface{}) map[string]interface{} {
@@ -861,7 +866,7 @@ func planPRs(gaps []*Gap, ix *sourceIndex) []*PR {
 	}
 
 	for _, g := range gaps {
-		if !claudeKinds[g.Kind] && !(scriptKinds[g.Kind] && g.loc == nil) {
+		if !claudeKinds[g.Kind] && (!scriptKinds[g.Kind] || g.loc != nil) {
 			continue
 		}
 		base := "design-" + slug(g.Widget)
