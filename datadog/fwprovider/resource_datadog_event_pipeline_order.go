@@ -64,7 +64,7 @@ func (r *eventPipelineOrderResource) Schema(_ context.Context, _ resource.Schema
 			"Deleting this resource only removes it from the Terraform state; the order in Datadog is left unchanged. " +
 			"Requires an application key with the `events_write_pipelines` scope. " +
 			"Order writes are serialised with `datadog_event_pipeline` writes in the provider, so they don't conflict when resources are applied in parallel. " +
-			"VRL processors and nested pipelines are not supported by `datadog_event_pipeline` in this version.",
+			"Nested pipelines are not supported by `datadog_event_pipeline` in this version.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Description: "The ID of the pipeline order. Set to `name`.",
