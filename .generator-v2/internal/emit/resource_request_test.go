@@ -244,31 +244,44 @@ var _ = Describe("BuildResourceView request mapping", func() {
 		Expect(found).To(BeTrue())
 	})
 
-	It("leaves an optional input with a nullable response unset and maps an explicit null back to null", func() {
-		op := widgetResourceOperation()
-		attributes := func(o *model.Operation, body *model.Schema) *model.Schema {
-			return body.Properties["data"].Properties["attributes"]
-		}
-		for _, o := range []*model.Operation{op, op.ResolvedGroup.Update} {
-			attributes(o, o.RequestSchema).Properties["note"] = &model.Schema{Kind: model.SchemaKindPrimitive, Type: "string"}
-		}
-		attributes(op, op.ResolvedGroup.Read.ResponseSchema).Properties["note"] = &model.Schema{Kind: model.SchemaKindPrimitive, Type: "string", Nullable: true}
+	DescribeTable("an optional input with a nullable response",
+		func(updateMethod string, note func(nullable bool) *model.Schema, wantCleared bool) {
+			op := widgetResourceOperation()
+			op.ResolvedGroup.Update.Method = updateMethod
+			attributes := func(body *model.Schema) *model.Schema {
+				return body.Properties["data"].Properties["attributes"]
+			}
+			for _, o := range []*model.Operation{op, op.ResolvedGroup.Update} {
+				attributes(o.RequestSchema).Properties["note"] = note(false)
+			}
+			attributes(op.ResolvedGroup.Read.ResponseSchema).Properties["note"] = note(true)
 
-		art, err := model.BuildArtifact(op)
-		Expect(err).NotTo(HaveOccurred())
-		view, err := BuildResourceView(art)
-		Expect(err).NotTo(HaveOccurred())
+			art, err := model.BuildArtifact(op)
+			Expect(err).NotTo(HaveOccurred())
+			view, err := BuildResourceView(art)
+			Expect(err).NotTo(HaveOccurred())
 
-		note := attrByPath(schemaTree(view), "note")
-		Expect(note.Optional).To(BeTrue())
-		Expect(note.Computed).To(BeFalse())
-		Expect(note.PlanModifiers).To(BeEmpty())
-		retries := attrByPath(schemaTree(view), "retries")
-		Expect(retries.Computed).To(BeTrue())
+			noteAttr := attrByPath(schemaTree(view), "note")
+			Expect(noteAttr.Optional).To(BeTrue())
+			Expect(noteAttr.Computed).To(Equal(!wantCleared))
+			Expect(attrByPath(schemaTree(view), "retries").Computed).To(BeTrue())
 
-		src := string(mustRenderResource(view))
-		Expect(src).To(ContainSubstring("state.Note = types.StringValue(*note)\n\t} else if ok {\n\t\tstate.Note = types.StringNull()\n\t}"))
-	})
+			src := string(mustRenderResource(view))
+			Expect(strings.Contains(src, "state.Note = types.StringValue(*note)\n\t} else if ok {\n\t\tstate.Note = types.StringNull()\n\t}")).To(Equal(wantCleared))
+		},
+		Entry("is left unset and maps an explicit null back to null when Update is a PUT", "PUT",
+			func(nullable bool) *model.Schema {
+				return &model.Schema{Kind: model.SchemaKindPrimitive, Type: "string", Nullable: nullable}
+			}, true),
+		Entry("stays computed when Update is a PATCH, which keeps an omitted value", "PATCH",
+			func(nullable bool) *model.Schema {
+				return &model.Schema{Kind: model.SchemaKindPrimitive, Type: "string", Nullable: nullable}
+			}, false),
+		Entry("stays computed when it is an object", "PUT",
+			func(nullable bool) *model.Schema {
+				return &model.Schema{Kind: model.SchemaKindObject, RefName: "WidgetNote", Nullable: nullable, Properties: map[string]*model.Schema{"text": prim("string", "")}}
+			}, false),
+	)
 
 	It("parses a request-settable array of date-time elements before the setter", func() {
 		op := widgetResourceOperation()

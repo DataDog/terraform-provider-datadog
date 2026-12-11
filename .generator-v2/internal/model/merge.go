@@ -300,6 +300,7 @@ func MergeResourceSchema(group *ResolvedGroup) (*Schema, []Diagnostic, error) {
 	m := &resourceMerger{
 		artifact:        resourceArtifactName(group),
 		warnedWriteOnly: make(map[string]struct{}),
+		updateIsPut:     group.Update != nil && group.Update.Method == "PUT",
 	}
 	merged, err := m.mergeNode(group.Create.RequestSchema, updateRequest, group.Read.ResponseSchema, false, false, "")
 	if err != nil {
@@ -318,6 +319,7 @@ type resourceMerger struct {
 	// list. Beneath one, Create's schema is nil because the whole alternative
 	// is unavailable, not because it omitted a write-only field.
 	createAbsentDepth int
+	updateIsPut       bool
 }
 
 func resourceArtifactName(group *ResolvedGroup) string {
@@ -508,7 +510,7 @@ func (m *resourceMerger) stampCommon(out, create, update, read *Schema, createRe
 	out.RequestRefName = pickRequestRefName(create, update)
 	out.WriteOnlySecret, out.SecretRequiredOnCreate, out.SecretRequiredOnUpdate, out.WriteOnlyDescription =
 		m.writeOnlyMetadata(create, update, read, createRequired, updateRequired, path)
-	out.Provenance = stampProvenance(create, update, read, createRequired, out.WriteOnlySecret)
+	out.Provenance = m.stampProvenance(create, update, read, createRequired, out.WriteOnlySecret)
 	if create != nil {
 		out.HasDefault = create.HasDefault
 		out.Default = cloneSchemaDefault(create.Default)
@@ -668,13 +670,13 @@ func (m *resourceMerger) cosmeticFields(create, update, read *Schema, path strin
 	return refName, description, enum, sensitive
 }
 
-func stampProvenance(create, update, read *Schema, createRequired, writeOnly bool) *SchemaProvenance {
+func (m *resourceMerger) stampProvenance(create, update, read *Schema, createRequired, writeOnly bool) *SchemaProvenance {
 	return &SchemaProvenance{
 		InRequest:        create != nil || update != nil,
 		CreateOnly:       create != nil && update == nil,
 		RequestRequired:  createRequired,
 		InResponse:       read != nil && !writeOnly,
-		ResponseNullable: read != nil && !writeOnly && read.Nullable,
+		ResponseNullable: m.updateIsPut && read != nil && !writeOnly && read.Nullable && read.Kind == SchemaKindPrimitive,
 	}
 }
 

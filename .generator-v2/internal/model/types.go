@@ -524,8 +524,11 @@ type SchemaProvenance struct {
 	RequestRequired bool
 	// InResponse is true when the node is present in the Read response body.
 	InResponse bool
-	// ResponseNullable is true when the Read response marks the node
-	// nullable, so the server can return no value for it.
+	// ResponseNullable is true when the Read response marks a scalar node
+	// nullable and Update is a PUT: a PUT that omits the node clears it, so
+	// the server returns no value for it. A PATCH that omits it keeps the
+	// current value, and a container may hold write-only descendants that
+	// configuration must keep owning.
 	ResponseNullable bool
 }
 
