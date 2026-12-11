@@ -524,6 +524,9 @@ type SchemaProvenance struct {
 	RequestRequired bool
 	// InResponse is true when the node is present in the Read response body.
 	InResponse bool
+	// ResponseNullable is true when the Read response marks the node
+	// nullable, so the server can return no value for it.
+	ResponseNullable bool
 }
 
 // OneOfSpec is the normalized representation of an OpenAPI oneOf. The envelope
@@ -698,6 +701,11 @@ type Attribute struct {
 	// tree. Required alone cannot answer it: a required write-only field and a
 	// required field that is also read back both come out Required.
 	InResponse bool
+	// ClearOnResponseNull marks an Optional, not Computed, attribute whose Read
+	// response is nullable: an explicit null in the response maps it to null,
+	// so removing it from configuration clears it and a clear made outside
+	// Terraform shows as drift.
+	ClearOnResponseNull bool
 	// PreserveConfiguredPresence marks an optional response-backed container
 	// made configuration-owned because it contains a write-only descendant.
 	// Response mapping must not materialize it when configuration omitted it.

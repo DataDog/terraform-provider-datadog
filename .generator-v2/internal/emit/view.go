@@ -427,6 +427,9 @@ type StateAssignment struct {
 	RHS      string
 	Var      string
 	GetterOk string
+	// NullRHS, when set, is assigned when the response carries an explicit
+	// null (the Ok-getter reports the field set with a nil value).
+	NullRHS string
 }
 
 // ListAssignment is one non-scalar state assignment rendered by updateState's

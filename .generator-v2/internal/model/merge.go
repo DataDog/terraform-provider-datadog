@@ -670,10 +670,11 @@ func (m *resourceMerger) cosmeticFields(create, update, read *Schema, path strin
 
 func stampProvenance(create, update, read *Schema, createRequired, writeOnly bool) *SchemaProvenance {
 	return &SchemaProvenance{
-		InRequest:       create != nil || update != nil,
-		CreateOnly:      create != nil && update == nil,
-		RequestRequired: createRequired,
-		InResponse:      read != nil && !writeOnly,
+		InRequest:        create != nil || update != nil,
+		CreateOnly:       create != nil && update == nil,
+		RequestRequired:  createRequired,
+		InResponse:       read != nil && !writeOnly,
+		ResponseNullable: read != nil && !writeOnly && read.Nullable,
 	}
 }
 

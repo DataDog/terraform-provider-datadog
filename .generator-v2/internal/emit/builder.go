@@ -1049,12 +1049,16 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 			fields = append(fields, ModelFieldView{GoField: field, GoType: a.GoType, TFName: tfName})
 			if b.responds(a) {
 				varName := leafVar(tfName)
-				scalars = append(scalars, StateAssignment{
+				assignment := StateAssignment{
 					Var:      varName,
 					GetterOk: getterOk(receiver, tfName),
 					LHS:      lhsPrefix + "." + field,
 					RHS:      guardedValue(a, varName),
-				})
+				}
+				if a.ClearOnResponseNull {
+					assignment.NullRHS = computedNullExpr(a)
+				}
+				scalars = append(scalars, assignment)
 			}
 
 		case "schema.ListAttribute", "schema.SetAttribute", "schema.MapAttribute":

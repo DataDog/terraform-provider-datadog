@@ -244,6 +244,32 @@ var _ = Describe("BuildResourceView request mapping", func() {
 		Expect(found).To(BeTrue())
 	})
 
+	It("leaves an optional input with a nullable response unset and maps an explicit null back to null", func() {
+		op := widgetResourceOperation()
+		attributes := func(o *model.Operation, body *model.Schema) *model.Schema {
+			return body.Properties["data"].Properties["attributes"]
+		}
+		for _, o := range []*model.Operation{op, op.ResolvedGroup.Update} {
+			attributes(o, o.RequestSchema).Properties["note"] = &model.Schema{Kind: model.SchemaKindPrimitive, Type: "string"}
+		}
+		attributes(op, op.ResolvedGroup.Read.ResponseSchema).Properties["note"] = &model.Schema{Kind: model.SchemaKindPrimitive, Type: "string", Nullable: true}
+
+		art, err := model.BuildArtifact(op)
+		Expect(err).NotTo(HaveOccurred())
+		view, err := BuildResourceView(art)
+		Expect(err).NotTo(HaveOccurred())
+
+		note := attrByPath(schemaTree(view), "note")
+		Expect(note.Optional).To(BeTrue())
+		Expect(note.Computed).To(BeFalse())
+		Expect(note.PlanModifiers).To(BeEmpty())
+		retries := attrByPath(schemaTree(view), "retries")
+		Expect(retries.Computed).To(BeTrue())
+
+		src := string(mustRenderResource(view))
+		Expect(src).To(ContainSubstring("state.Note = types.StringValue(*note)\n\t} else if ok {\n\t\tstate.Note = types.StringNull()\n\t}"))
+	})
+
 	It("parses a request-settable array of date-time elements before the setter", func() {
 		op := widgetResourceOperation()
 		attributes := op.RequestSchema.Properties["data"].Properties["attributes"]
