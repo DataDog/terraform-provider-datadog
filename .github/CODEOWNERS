@@ -302,6 +302,7 @@ examples/**/datadog_historical_metrics_configuration* @DataDog/api-reliability
 datadog/tests/api_key_sweep_test.go               @DataDog/credential-management
 datadog/tests/logs_archive_sweep_test.go          @DataDog/logs-backend @DataDog/logs-core @DataDog/logs-forwarding @DataDog/logs-app
 datadog/tests/powerpack_sweep_test.go             @DataDog/dashboards-backend
+datadog/tests/rum_application_sweep_test.go       @DataDog/rum-backend
 datadog/tests/security_findings_*_sweep_test.go   @DataDog/k9-shared-capabilities
 datadog/tests/sensitive_data_scanner_sweep_test.go @DataDog/sensitive-data-scanner
 datadog/tests/synthetics_sweep_test.go            @DataDog/synthetics-orchestrating-managing
