@@ -19,6 +19,7 @@ import (
 
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/fwprovider/observability_pipeline"
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/utils"
+	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/validators"
 )
 
 var (
@@ -1634,6 +1635,9 @@ func (r *observabilityPipelineResource) Schema(_ context.Context, _ resource.Sch
 																		"pattern": schema.ListNestedBlock{
 																			Description: "Pattern detection configuration for identifying sensitive data using either a custom regex or a library reference.",
 																			NestedObject: schema.NestedBlockObject{
+																				Validators: []validator.Object{
+																					validators.ExactlyOneOfNested("custom", "library"),
+																				},
 																				Blocks: map[string]schema.Block{
 																					"custom": schema.ListNestedBlock{
 																						Description: "Pattern detection using a custom regular expression. Exactly one of `custom` or `library` must be specified.",
@@ -1651,7 +1655,6 @@ func (r *observabilityPipelineResource) Schema(_ context.Context, _ resource.Sch
 																						},
 																						Validators: []validator.List{
 																							listvalidator.SizeAtMost(1),
-																							listvalidator.ExactlyOneOf(frameworkPath.MatchRelative().AtParent().AtName("library")),
 																						},
 																					},
 																					"library": schema.ListNestedBlock{
@@ -1687,6 +1690,9 @@ func (r *observabilityPipelineResource) Schema(_ context.Context, _ resource.Sch
 																		"scope": schema.ListNestedBlock{
 																			Description: "Field-level targeting options that determine where the scanner should operate.",
 																			NestedObject: schema.NestedBlockObject{
+																				Validators: []validator.Object{
+																					validators.ExactlyOneOfNested("include", "exclude", "all"),
+																				},
 																				Blocks: map[string]schema.Block{
 																					"include": schema.ListNestedBlock{
 																						Description: "Explicitly include these fields for scanning. Exactly one of `include`, `exclude`, or `all` must be specified.",
@@ -1701,10 +1707,6 @@ func (r *observabilityPipelineResource) Schema(_ context.Context, _ resource.Sch
 																						},
 																						Validators: []validator.List{
 																							listvalidator.SizeAtMost(1),
-																							listvalidator.ExactlyOneOf(
-																								frameworkPath.MatchRelative().AtParent().AtName("exclude"),
-																								frameworkPath.MatchRelative().AtParent().AtName("all"),
-																							),
 																						},
 																					},
 																					"exclude": schema.ListNestedBlock{
@@ -1738,6 +1740,9 @@ func (r *observabilityPipelineResource) Schema(_ context.Context, _ resource.Sch
 																		"on_match": schema.ListNestedBlock{
 																			Description: "The action to take when a sensitive value is found.",
 																			NestedObject: schema.NestedBlockObject{
+																				Validators: []validator.Object{
+																					validators.ExactlyOneOfNested("redact", "hash", "partial_redact"),
+																				},
 																				Blocks: map[string]schema.Block{
 																					"redact": schema.ListNestedBlock{
 																						Description: "Redacts the matched value. Exactly one of `redact`, `hash`, or `partial_redact` must be specified.",
@@ -1751,10 +1756,6 @@ func (r *observabilityPipelineResource) Schema(_ context.Context, _ resource.Sch
 																						},
 																						Validators: []validator.List{
 																							listvalidator.SizeAtMost(1),
-																							listvalidator.ExactlyOneOf(
-																								frameworkPath.MatchRelative().AtParent().AtName("hash"),
-																								frameworkPath.MatchRelative().AtParent().AtName("partial_redact"),
-																							),
 																						},
 																					},
 																					"hash": schema.ListNestedBlock{
