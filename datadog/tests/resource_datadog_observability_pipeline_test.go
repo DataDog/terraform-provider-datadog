@@ -10727,7 +10727,21 @@ func TestAccDatadogObservabilityPipelineUIMetadata(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: accProviders,
-		CheckDestroy:             testAccCheckDatadogPipelinesDestroy(providers.frameworkProvider),
+		CheckDestroy: func(s *terraform.State) error {
+			pipeline, ok := s.RootModule().Resources[resourceName]
+			if !ok || pipeline.Primary == nil {
+				return fmt.Errorf("missing pipeline state for %s", resourceName)
+			}
+			provider := providers.frameworkProvider
+			_, response, err := provider.DatadogApiInstances.GetObsPipelinesV2().GetPipeline(provider.Auth, pipeline.Primary.ID)
+			if response != nil && response.StatusCode == 404 {
+				return nil
+			}
+			if err != nil {
+				return err
+			}
+			return fmt.Errorf("Observability Pipeline %s still exists", pipeline.Primary.ID)
+		},
 		Steps: []resource.TestStep{
 			{
 				Config: testAccObservabilityPipelineUIMetadataConfig("UI metadata pipeline", &metadata),
