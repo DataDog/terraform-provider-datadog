@@ -237,6 +237,10 @@ func (b *treeBuilder) attribute(s *Schema, path string, required bool) (*Attribu
 		}
 		attr.Validators = []ValidatorSpec{{Name: "stringvalidator.OneOf", Args: args}}
 	}
+	if b.kind != responseTree && (attr.Required || attr.Optional) && s.Kind == SchemaKindPrimitive &&
+		s.Type == "string" && s.Format == "date-time" {
+		attr.Validators = append(attr.Validators, ValidatorSpec{Name: "validators.CanonicalRFC3339Validator"})
+	}
 
 	// Recurse into object shapes, or record the element type for a collection
 	// chain terminating in a primitive.
@@ -347,7 +351,8 @@ func (b *treeBuilder) applyElementEnum(attr *Attribute, items *Schema) {
 // applyElementFormatValidators attaches per-element validators to configurable
 // collections whose elements are canonicalized or narrowed in state (uuid,
 // date-time, float, int32), preventing plan-vs-apply inconsistency, float32
-// overflow and int32 wraparound on the request-side cast.
+// overflow and int32 wraparound on the request-side cast. A single date-time
+// input gets the same canonical check in attribute.
 func (b *treeBuilder) applyElementFormatValidators(attr *Attribute, items *Schema) {
 	if b.kind == responseTree || !(attr.Required || attr.Optional) || items == nil || items.Kind != SchemaKindPrimitive {
 		return

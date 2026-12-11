@@ -204,6 +204,25 @@ var _ = Describe("formatted, enum and set collections", func() {
 			"string", "date-time", "ValueStringsAre", "validators.CanonicalRFC3339Validator()"),
 	)
 
+	It("adds the canonical UTC validator to a configurable date-time string, not to a response-only one or a data source", func() {
+		s := formattedSchema("string", "date-time")
+		s.Provenance = &SchemaProvenance{InRequest: true, InResponse: true}
+		attr, err := (&treeBuilder{kind: resourceTree}).attribute(s, "expires_at", true)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(attr.Validators).To(Equal([]ValidatorSpec{{Name: "validators.CanonicalRFC3339Validator"}}))
+
+		ro := formattedSchema("string", "date-time")
+		ro.ReadOnly = true
+		ro.Provenance = &SchemaProvenance{InResponse: true}
+		attr, err = (&treeBuilder{kind: resourceTree}).attribute(ro, "expires_at", false)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(attr.Validators).To(BeEmpty())
+
+		attr, err = (&treeBuilder{kind: responseTree}).attribute(formattedSchema("string", "date-time"), "expires_at", false)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(attr.Validators).To(BeEmpty())
+	})
+
 	It("adds no format validator to identity formats, response-only attributes or data sources", func() {
 		for _, s := range []*Schema{
 			arrSchema(formattedSchema("integer", "int64")),

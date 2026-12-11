@@ -872,7 +872,9 @@ func (b *dataSourceBuilder) validatorViews(a *model.Attribute) (names []string, 
 	names = make([]string, len(a.Validators))
 	for i, v := range a.Validators {
 		names[i] = v.Name + "(" + strings.Join(v.Args, ", ") + ")"
-		if pkg, _, _ := strings.Cut(v.Name, "."); pkg != "stringvalidator" {
+		if pkg, _, _ := strings.Cut(v.Name, "."); pkg == "validators" {
+			b.usesCustomValidators = true
+		} else if pkg != "stringvalidator" {
 			if b.validatorPkgs == nil {
 				b.validatorPkgs = make(map[string]struct{})
 			}
