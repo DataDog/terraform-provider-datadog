@@ -59,16 +59,33 @@ func clearWorkloadIdentityTestEnv(t *testing.T) {
 // Exercise both public provider configuration paths against the same HTTP oracle.
 func configureWorkloadIdentityTestProvider(t *testing.T, implementation string, values map[string]interface{}) (*api.APIClient, context.Context, error) {
 	t.Helper()
+	clients, err := configureTestProvider(t, implementation, values)
+	if err != nil {
+		return nil, nil, err
+	}
+	return clients.api, clients.auth, nil
+}
+
+// configuredTestProvider holds the clients a configured provider uses.
+type configuredTestProvider struct {
+	api       *api.APIClient
+	auth      context.Context
+	community *http.Client
+}
+
+// configureTestProvider configures the SDKv2 ("sdkv2") or framework provider.
+func configureTestProvider(t *testing.T, implementation string, values map[string]interface{}) (*configuredTestProvider, error) {
+	t.Helper()
 	ctx := context.Background()
 	if implementation == "sdkv2" {
 		p := Provider()
 		data := schema.TestResourceDataRaw(t, p.Schema, values)
 		meta, diags := p.ConfigureContextFunc(ctx, data)
 		if diags.HasError() {
-			return nil, nil, fmt.Errorf("%v", diags)
+			return nil, fmt.Errorf("%v", diags)
 		}
 		config := meta.(*ProviderConfiguration)
-		return config.DatadogApiInstances.HttpClient, config.Auth, nil
+		return &configuredTestProvider{config.DatadogApiInstances.HttpClient, config.Auth, config.CommunityClient.HttpClient}, nil
 	}
 	p := fwprovider.New().(*fwprovider.FrameworkProvider)
 	var schemaResponse framework.SchemaResponse
@@ -83,9 +100,9 @@ func configureWorkloadIdentityTestProvider(t *testing.T, implementation string, 
 		Raw: tftypes.NewValue(objectType, attributes), Schema: schemaResponse.Schema,
 	}}, &response)
 	if response.Diagnostics.HasError() {
-		return nil, nil, fmt.Errorf("%v", response.Diagnostics)
+		return nil, fmt.Errorf("%v", response.Diagnostics)
 	}
-	return p.DatadogApiInstances.HttpClient, p.Auth, nil
+	return &configuredTestProvider{p.DatadogApiInstances.HttpClient, p.Auth, p.CommunityClient.HttpClient}, nil
 }
 
 func TestTerraformWorkloadIdentityAuthentication(t *testing.T) {

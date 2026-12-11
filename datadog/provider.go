@@ -407,6 +407,8 @@ func providerConfigure(ctx context.Context, d *schema.ResourceData) (interface{}
 	if orgUUID == "" {
 		orgUUID, _ = utils.GetMultiEnvVar(utils.OrgUUIDEnvVars[:]...)
 	}
+	// The official API client's HTTP client, also used for the workload identity token exchange.
+	datadogHTTPClient := utils.NewHTTPClient()
 	var workloadIdentityConfig *datadog.DelegatedTokenConfig
 	if !hasExplicitAuth {
 		// An unknown selector must not become empty and select the default identity.
@@ -416,7 +418,7 @@ func providerConfigure(ctx context.Context, d *schema.ResourceData) (interface{}
 			return nil, diag.Errorf("workload_identity_token_tag must be known before configuring the provider")
 		}
 		var err error
-		workloadIdentityConfig, err = terraformauth.GetDelegatedTokenConfig(orgUUID, d.Get("workload_identity_token_tag").(string))
+		workloadIdentityConfig, err = terraformauth.GetDelegatedTokenConfig(orgUUID, d.Get("workload_identity_token_tag").(string), datadogHTTPClient)
 		if err != nil {
 			return nil, diag.FromErr(err)
 		}
@@ -484,7 +486,7 @@ func providerConfigure(ctx context.Context, d *schema.ResourceData) (interface{}
 		communityClient.SetBaseUrl(apiURL)
 	}
 
-	c := cleanhttp.DefaultClient()
+	c := utils.WithTLSPolicy(cleanhttp.DefaultClient())
 	communityClient.ExtraHeader["User-Agent"] = utils.GetUserAgent(fmt.Sprintf(
 		"datadog-api-client-go/%s (go %s; os %s; arch %s)",
 		"go-datadog-api",
@@ -495,7 +497,6 @@ func providerConfigure(ctx context.Context, d *schema.ResourceData) (interface{}
 	communityClient.HttpClient = c
 
 	// Initialize the official Datadog V1 API client
-	datadogHTTPClient := utils.NewHTTPClient()
 	auth := context.Background()
 	// Explicit provider authentication wins; otherwise prefer Terraform workload identity over environment credentials.
 	switch {

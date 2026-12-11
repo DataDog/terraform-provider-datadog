@@ -128,9 +128,10 @@ type Resource interface {
 	GetRawConfigAt(cty.Path) (cty.Value, diag.Diagnostics)
 }
 
-// NewTransport returns new transport with default values borrowed from http.DefaultTransport
+// NewTransport returns new transport with default values borrowed from http.DefaultTransport,
+// restricted to Datadog's TLS policy.
 func NewTransport() *http.Transport {
-	return &http.Transport{
+	return ApplyTLSPolicy(&http.Transport{
 		// Default values copied from http.DefaultTransport
 		Proxy: http.ProxyFromEnvironment,
 		DialContext: (&net.Dialer{
@@ -142,7 +143,7 @@ func NewTransport() *http.Transport {
 		IdleConnTimeout:       45 * time.Second, // Reduced idle connection timeout from default of 90s
 		TLSHandshakeTimeout:   10 * time.Second,
 		ExpectContinueTimeout: 1 * time.Second,
-	}
+	})
 }
 
 // NewHTTPClient returns a new http.Client that appends the Terraform resource

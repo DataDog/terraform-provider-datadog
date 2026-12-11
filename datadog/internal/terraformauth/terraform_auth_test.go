@@ -1,11 +1,21 @@
 package terraformauth
 
 import (
+	"context"
+	"crypto/tls"
+	"crypto/x509"
 	"encoding/base64"
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"sync"
 	"testing"
 
+	"github.com/DataDog/datadog-api-client-go/v2/api/datadog"
 	"github.com/stretchr/testify/require"
+
+	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/utils"
 )
 
 func TestTerraformWorkloadIdentityDiscovery(t *testing.T) {
@@ -66,7 +76,7 @@ func TestTerraformWorkloadIdentityDiscovery(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Setenv(TerraformWorkloadIdentityTokenEnv, tt.tagged)
 			t.Setenv(TerraformWorkloadIdentityTokenFallbackEnv, tt.untagged)
-			config, err := GetDelegatedTokenConfig(tt.configuredOrg, "")
+			config, err := GetDelegatedTokenConfig(tt.configuredOrg, "", nil)
 			if tt.wantError {
 				require.ErrorContains(t, err, "does not match configured org_uuid")
 				require.Nil(t, config)
@@ -118,7 +128,7 @@ func TestTerraformWorkloadIdentityExplicitTag(t *testing.T) {
 			t.Setenv(TerraformWorkloadIdentityTokenEnv, makeToken("datadog/"+org))
 			t.Setenv(TerraformWorkloadIdentityTokenFallbackEnv, makeToken("datadog/"+org))
 			t.Setenv(TerraformWorkloadIdentityTokenFallbackEnv+"_"+tt.tag, tt.value)
-			config, err := GetDelegatedTokenConfig(tt.org, tt.tag)
+			config, err := GetDelegatedTokenConfig(tt.org, tt.tag, nil)
 			if tt.wantError != "" {
 				require.ErrorContains(t, err, tt.wantError)
 				require.Nil(t, config)
@@ -132,4 +142,104 @@ func TestTerraformWorkloadIdentityExplicitTag(t *testing.T) {
 			require.Equal(t, selected, config.ProviderAuth.(*terraformWorkloadIdentityAuth).proof)
 		})
 	}
+}
+
+// newExchangeServer starts a TLS 1.2 delegated-token endpoint that accepts only
+// the given suites and records the TLS 1.2 suites each client offered.
+func newExchangeServer(t *testing.T, suites []uint16) (*httptest.Server, func() []uint16) {
+	t.Helper()
+	var mu sync.Mutex
+	var offered []uint16
+	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		require.Equal(t, "/api/v2/delegated-token", r.URL.Path)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"data":{"attributes":{"access_token":"delegated"}}}`))
+	}))
+	srv.TLS = &tls.Config{
+		MaxVersion:   tls.VersionTLS12,
+		CipherSuites: suites,
+		GetConfigForClient: func(hello *tls.ClientHelloInfo) (*tls.Config, error) {
+			mu.Lock()
+			defer mu.Unlock()
+			offered = offered[:0]
+			for _, id := range hello.CipherSuites {
+				if id < tls.TLS_AES_128_GCM_SHA256 || id > tls.TLS_CHACHA20_POLY1305_SHA256 {
+					offered = append(offered, id)
+				}
+			}
+			return nil, nil
+		},
+	}
+	srv.StartTLS()
+	t.Cleanup(srv.Close)
+	return srv, func() []uint16 {
+		mu.Lock()
+		defer mu.Unlock()
+		return append([]uint16(nil), offered...)
+	}
+}
+
+func exchangeContext(t *testing.T, srv *httptest.Server) context.Context {
+	t.Helper()
+	u, err := url.Parse(srv.URL)
+	require.NoError(t, err)
+	ctx := context.WithValue(context.Background(), datadog.ContextServerIndex, 1)
+	return context.WithValue(ctx, datadog.ContextServerVariables, map[string]string{"name": u.Host, "protocol": "https"})
+}
+
+func trustingTransport(base *http.Transport, srv *httptest.Server) *http.Transport {
+	roots := x509.NewCertPool()
+	roots.AddCert(srv.Certificate())
+	if base.TLSClientConfig == nil {
+		base.TLSClientConfig = &tls.Config{}
+	}
+	base.TLSClientConfig.RootCAs = roots
+	return base
+}
+
+// The exchange must use the provider's policy client, not http.DefaultClient,
+// whose Go defaults still offer ECDHE suites with AES-CBC.
+func TestTerraformWorkloadIdentityExchangeUsesTLSPolicy(t *testing.T) {
+	const org = "11111111-1111-4111-8111-111111111111"
+	payload, err := json.Marshal(map[string]string{"iss": "https://app.terraform.io", "aud": "datadog/" + org})
+	require.NoError(t, err)
+	t.Setenv(TerraformWorkloadIdentityTokenEnv, "header."+base64.RawURLEncoding.EncodeToString(payload)+".signature")
+	t.Setenv(TerraformWorkloadIdentityTokenFallbackEnv, "")
+	cbcOnly := []uint16{tls.TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA, tls.TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA}
+	policy := utils.NewTLSConfig().CipherSuites
+	authenticate := func(t *testing.T, srv *httptest.Server, client *http.Client) (*datadog.DelegatedTokenCredentials, error) {
+		t.Helper()
+		config, err := GetDelegatedTokenConfig("", "", client)
+		require.NoError(t, err)
+		return config.ProviderAuth.Authenticate(exchangeContext(t, srv), config)
+	}
+
+	t.Run("control: a client with Go's defaults accepts a CBC-only server", func(t *testing.T) {
+		srv, _ := newExchangeServer(t, cbcOnly)
+		creds, err := authenticate(t, srv, &http.Client{Transport: trustingTransport(&http.Transport{}, srv)})
+		require.NoError(t, err, "the test server must work, or the refusal below proves nothing")
+		require.Equal(t, "delegated", creds.DelegatedToken)
+	})
+
+	t.Run("the policy client refuses a CBC-only server", func(t *testing.T) {
+		srv, offered := newExchangeServer(t, cbcOnly)
+		_, err := authenticate(t, srv, &http.Client{Transport: trustingTransport(utils.NewTransport(), srv)})
+		require.Error(t, err)
+		require.ElementsMatch(t, policy, offered(), "TLS 1.2 suites offered")
+	})
+
+	t.Run("the policy client exchanges with a policy suite", func(t *testing.T) {
+		srv, offered := newExchangeServer(t, append(append([]uint16(nil), cbcOnly...), policy...))
+		creds, err := authenticate(t, srv, &http.Client{Transport: trustingTransport(utils.NewTransport(), srv)})
+		require.NoError(t, err)
+		require.Equal(t, "delegated", creds.DelegatedToken)
+		require.ElementsMatch(t, policy, offered(), "TLS 1.2 suites offered")
+	})
+
+	t.Run("a nil client gets the policy client, not http.DefaultClient", func(t *testing.T) {
+		srv, offered := newExchangeServer(t, cbcOnly)
+		_, err := authenticate(t, srv, nil)
+		require.Error(t, err)
+		require.ElementsMatch(t, policy, offered(), "TLS 1.2 suites offered")
+	})
 }
