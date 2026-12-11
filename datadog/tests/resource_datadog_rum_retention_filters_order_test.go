@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"regexp"
 	"strconv"
-	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -15,49 +14,73 @@ import (
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/fwprovider"
 )
 
-const RumRetentionFiltersOrderResourceTestAppId = "fdb76419-eff5-4344-867a-4b72bad613cb"
+const rumRetentionFiltersOrderResourceName = "datadog_rum_retention_filters_order.testing_rum_retention_filters_order"
 
-func validDatadogRumRetentionFiltersOrder() string {
-	return fmt.Sprintf(`data "datadog_rum_retention_filters" "my_retention_filters" {
-		application_id = %q
+// reversedDatadogRumRetentionFiltersOrder orders three filters the reverse of their creation
+// order, so a passing check shows the order resource changed the API's order.
+func reversedDatadogRumRetentionFiltersOrder(name string) string {
+	return rumTestApplicationConfig(name, false) + fmt.Sprintf(`
+	resource "datadog_rum_retention_filter" "first" {
+		application_id = datadog_rum_application.testing_rum_application.id
+		name           = "%[1]s-first"
+		event_type     = "session"
+		sample_rate    = 10
+	}
+
+	resource "datadog_rum_retention_filter" "second" {
+		application_id = datadog_rum_application.testing_rum_application.id
+		name           = "%[1]s-second"
+		event_type     = "view"
+		sample_rate    = 20
+		depends_on     = [datadog_rum_retention_filter.first]
+	}
+
+	resource "datadog_rum_retention_filter" "third" {
+		application_id = datadog_rum_application.testing_rum_application.id
+		name           = "%[1]s-third"
+		event_type     = "action"
+		sample_rate    = 30
+		depends_on     = [datadog_rum_retention_filter.second]
 	}
 
 	resource "datadog_rum_retention_filters_order" "testing_rum_retention_filters_order" {
-		application_id = %q
-	    retention_filter_ids = concat([
-		    data.datadog_rum_retention_filters.my_retention_filters.retention_filters[0].id
-	    ],[
-		    for rf in slice(data.datadog_rum_retention_filters.my_retention_filters.retention_filters, 1, length(data.datadog_rum_retention_filters.my_retention_filters.retention_filters)) : rf.id
-	    ])
+		application_id       = datadog_rum_application.testing_rum_application.id
+		retention_filter_ids = [
+			datadog_rum_retention_filter.third.id,
+			datadog_rum_retention_filter.second.id,
+			datadog_rum_retention_filter.first.id,
+		]
 	}
-	`, RumRetentionFiltersOrderResourceTestAppId, RumRetentionFiltersOrderResourceTestAppId)
+	`, name)
 }
 
-func unmatchedErrorDatadogRumRetentionFiltersOrder() string {
-	return fmt.Sprintf(`resource "datadog_rum_retention_filters_order" "testing_rum_retention_filters_order_" {
-		application_id = %q
-	    retention_filter_ids = ["not_found_uuid"]
+func unmatchedErrorDatadogRumRetentionFiltersOrder(name string) string {
+	return rumTestApplicationConfig(name, false) + `
+	resource "datadog_rum_retention_filters_order" "testing_rum_retention_filters_order_" {
+		application_id       = datadog_rum_application.testing_rum_application.id
+		retention_filter_ids = ["not_found_uuid"]
 	}
-	`, RumRetentionFiltersOrderResourceTestAppId)
+	`
 }
 
 func TestAccRumRetentionFilterOrder(t *testing.T) {
 	t.Parallel()
-	_, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy: resource.ComposeTestCheckFunc(
+			testAccCheckDatadogRumRetentionFilterDestroy(providers.frameworkProvider),
+			testAccCheckDatadogRUMApplicationDestroy(providers.frameworkProvider),
+		),
 		Steps: []resource.TestStep{
 			{
-				Config: validDatadogRumRetentionFiltersOrder(),
+				Config: reversedDatadogRumRetentionFiltersOrder(uniqueEntityName(ctx, t)),
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestMatchResourceAttr("datadog_rum_retention_filters_order.testing_rum_retention_filters_order", "retention_filter_ids.#", regexp.MustCompile(`3`)),
-					testAccCheckDatadogRumRetentionFiltersOrderResourceMatch(providers.frameworkProvider,
-						"datadog_rum_retention_filters_order.testing_rum_retention_filters_order", "retention_filter_ids.0"),
-					testAccCheckDatadogRumRetentionFiltersOrderResourceMatch(providers.frameworkProvider,
-						"datadog_rum_retention_filters_order.testing_rum_retention_filters_order", "retention_filter_ids.1"),
-					testAccCheckDatadogRumRetentionFiltersOrderResourceMatch(providers.frameworkProvider,
-						"datadog_rum_retention_filters_order.testing_rum_retention_filters_order", "retention_filter_ids.2"),
+					resource.TestCheckResourceAttr(rumRetentionFiltersOrderResourceName, "retention_filter_ids.#", "3"),
+					resource.TestCheckResourceAttrPair(rumRetentionFiltersOrderResourceName, "retention_filter_ids.0", "datadog_rum_retention_filter.third", "id"),
+					resource.TestCheckResourceAttrPair(rumRetentionFiltersOrderResourceName, "retention_filter_ids.2", "datadog_rum_retention_filter.first", "id"),
+					testAccCheckDatadogRumRetentionFiltersOrderMatchesAPI(providers.frameworkProvider, rumRetentionFiltersOrderResourceName),
 				),
 			},
 		},
@@ -66,36 +89,47 @@ func TestAccRumRetentionFilterOrder(t *testing.T) {
 
 func TestAccRumRetentionFilterOrderError(t *testing.T) {
 	t.Parallel()
-	_, _, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy:             testAccCheckDatadogRUMApplicationDestroy(providers.frameworkProvider),
 		Steps: []resource.TestStep{
 			{
-				Config:      unmatchedErrorDatadogRumRetentionFiltersOrder(),
+				Config:      unmatchedErrorDatadogRumRetentionFiltersOrder(uniqueEntityName(ctx, t)),
 				ExpectError: regexp.MustCompile("error re-ordering retention filters"),
 			},
 		},
 	})
 }
 
-func testAccCheckDatadogRumRetentionFiltersOrderResourceMatch(accProvider *fwprovider.FrameworkProvider, name string, key string) resource.TestCheckFunc {
+// testAccCheckDatadogRumRetentionFiltersOrderMatchesAPI checks that the API lists the
+// application's filters in exactly the order the resource holds.
+func testAccCheckDatadogRumRetentionFiltersOrderMatchesAPI(accProvider *fwprovider.FrameworkProvider, name string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		apiInstances := accProvider.DatadogApiInstances
-		auth := accProvider.Auth
+		r, ok := s.RootModule().Resources[name]
+		if !ok {
+			return fmt.Errorf("resource %s not found in state", name)
+		}
+		appID, err := uuid.Parse(r.Primary.Attributes["application_id"])
+		if err != nil {
+			return err
+		}
 
-		resp, _, err := apiInstances.GetRumRetentionFiltersApiV2().ListRetentionFilters(auth, uuid.MustParse(RumRetentionFiltersOrderResourceTestAppId))
+		resp, _, err := accProvider.DatadogApiInstances.GetRumRetentionFiltersApiV2().ListRetentionFilters(accProvider.Auth, appID)
 		if err != nil {
 			return fmt.Errorf("received an error when retrieving RUM retention filters, (%s)", err)
 		}
-		retentionFilters := resp.Data
 
-		elemNo, _ := strconv.Atoi(strings.Split(key, ".")[1])
-
-		if elemNo >= len(retentionFilters) {
-			println("can't match (%s), there are only %s filters", key, strconv.Itoa(len(retentionFilters)))
-			return nil
+		want, _ := strconv.Atoi(r.Primary.Attributes["retention_filter_ids.#"])
+		if len(resp.Data) != want {
+			return fmt.Errorf("the API lists %d retention filters, the resource holds %d", len(resp.Data), want)
 		}
-		return resource.TestCheckResourceAttr(name, key, *retentionFilters[elemNo].Id)(s)
+		for i, rf := range resp.Data {
+			if err := resource.TestCheckResourceAttr(name, fmt.Sprintf("retention_filter_ids.%d", i), rf.GetId())(s); err != nil {
+				return err
+			}
+		}
+		return nil
 	}
 }

@@ -141,6 +141,22 @@ func testAccCheckDatadogRUMApplicationConfig(uniq string) string {
     `, uniq)
 }
 
+// rumTestApplicationResourceName is the application rumTestApplicationConfig declares.
+const rumTestApplicationResourceName = "datadog_rum_application.testing_rum_application"
+
+// rumTestApplicationConfig declares a RUM application for tests of resources scoped to one.
+// Each test creates its own rather than pointing at a fixed application ID, so a test neither
+// depends on that application still existing nor sees what other tests and runs left on it.
+func rumTestApplicationConfig(name string, createDefaultRetentionFilters bool) string {
+	return fmt.Sprintf(`
+  resource "datadog_rum_application" "testing_rum_application" {
+    name                             = %q
+    type                             = "browser"
+    create_default_retention_filters = %t
+  }
+    `, name, createDefaultRetentionFilters)
+}
+
 func testAccCheckDatadogRUMApplicationProductScalesConfig(uniq string, rumEventState string, analyticsRetentionState string) string {
 	return fmt.Sprintf(`
   resource "datadog_rum_application" "product_scales_app" {

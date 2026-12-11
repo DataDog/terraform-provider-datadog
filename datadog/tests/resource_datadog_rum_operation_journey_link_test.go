@@ -25,7 +25,10 @@ func TestAccRumOperationJourneyLink(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: accProviders,
-		CheckDestroy:             testAccCheckDatadogRumOperationJourneyLinkDestroy(providers.frameworkProvider),
+		CheckDestroy: resource.ComposeTestCheckFunc(
+			testAccCheckDatadogRumOperationJourneyLinkDestroy(providers.frameworkProvider),
+			testAccCheckDatadogRUMApplicationDestroy(providers.frameworkProvider),
+		),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccRumOperationJourneyLinkConfig(name),

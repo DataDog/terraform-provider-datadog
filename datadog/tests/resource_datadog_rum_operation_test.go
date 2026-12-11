@@ -22,7 +22,10 @@ func TestAccRumOperation(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: accProviders,
-		CheckDestroy:             testAccCheckDatadogRumOperationDestroy(providers.frameworkProvider),
+		CheckDestroy: resource.ComposeTestCheckFunc(
+			testAccCheckDatadogRumOperationDestroy(providers.frameworkProvider),
+			testAccCheckDatadogRUMApplicationDestroy(providers.frameworkProvider),
+		),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccRumOperationConfig(name),
@@ -30,7 +33,7 @@ func TestAccRumOperation(t *testing.T) {
 					testAccCheckDatadogRumOperationExists(providers.frameworkProvider),
 					resource.TestCheckResourceAttr(rumOperationResourceName, "name", name),
 					resource.TestCheckResourceAttr(rumOperationResourceName, "display_name", name),
-					resource.TestCheckResourceAttr(rumOperationResourceName, "application_id", RumRetentionFilterResourceTestAppId),
+					resource.TestCheckResourceAttrPair(rumOperationResourceName, "application_id", rumTestApplicationResourceName, "id"),
 					resource.TestCheckResourceAttr(rumOperationResourceName, "description", "Checkout flow"),
 					resource.TestCheckResourceAttr(rumOperationResourceName, "category", "form_submission"),
 					resource.TestCheckTypeSetElemAttr(rumOperationResourceName, "tags.*", "team:rum"),
@@ -63,10 +66,10 @@ func TestAccRumOperation(t *testing.T) {
 }
 
 func testAccRumOperationConfig(name string) string {
-	return fmt.Sprintf(`
+	return rumTestApplicationConfig(name, false) + fmt.Sprintf(`
 resource "datadog_rum_operation" "foo" {
   name           = "%s"
-  application_id = "%s"
+  application_id = datadog_rum_application.testing_rum_application.id
   description    = "Checkout flow"
   category       = "form_submission"
   tags           = ["team:rum"]
@@ -81,14 +84,14 @@ resource "datadog_rum_operation" "foo" {
       nodes = [{ query = "@view.name:/checkout/complete" }]
     },
   ]
-}`, name, RumRetentionFilterResourceTestAppId)
+}`, name)
 }
 
 func testAccRumOperationConfigUpdated(name string) string {
-	return fmt.Sprintf(`
+	return rumTestApplicationConfig(name, false) + fmt.Sprintf(`
 resource "datadog_rum_operation" "foo" {
   name           = "%s"
-  application_id = "%s"
+  application_id = datadog_rum_application.testing_rum_application.id
   display_name   = "Checkout"
 
   steps = [
@@ -112,7 +115,7 @@ resource "datadog_rum_operation" "foo" {
       }
     },
   ]
-}`, name, RumRetentionFilterResourceTestAppId)
+}`, name)
 }
 
 func testAccCheckDatadogRumOperationDestroy(accProvider *fwprovider.FrameworkProvider) func(*terraform.State) error {
