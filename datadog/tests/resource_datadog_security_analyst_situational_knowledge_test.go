@@ -23,27 +23,63 @@ func TestAccSecurityAnalystSituationalKnowledge(t *testing.T) {
 		CheckDestroy:             testAccCheckSecurityAnalystSituationalKnowledgeDestroy(providers.frameworkProvider),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccSecurityAnalystSituationalKnowledgeConfig(uniq, uniq+" backup reads are expected.", "enabled", "service:backup"),
+				Config: testAccSecurityAnalystSituationalKnowledgeConfig(fmt.Sprintf(`
+  content = %q
+  status  = "enabled"`, uniq+" backup reads are expected.")),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrSet(resourceName, "id"),
-					resource.TestCheckResourceAttr(resourceName, "title", uniq),
 					resource.TestCheckResourceAttr(resourceName, "content", uniq+" backup reads are expected."),
 					resource.TestCheckResourceAttr(resourceName, "status", "enabled"),
-					resource.TestCheckResourceAttr(resourceName, "tags.#", "1"),
-					resource.TestCheckResourceAttr(resourceName, "tags.0", "service:backup"),
-					resource.TestCheckResourceAttr(resourceName, "applicable_datasource", "cloudtrail"),
-					resource.TestCheckResourceAttr(resourceName, "expiration_time", "2027-06-30T00:00:00Z"),
+					resource.TestCheckNoResourceAttr(resourceName, "title"),
+					resource.TestCheckNoResourceAttr(resourceName, "expiration_time"),
+					resource.TestCheckNoResourceAttr(resourceName, "applicable_datasource"),
+					resource.TestCheckResourceAttr(resourceName, "tags.#", "0"),
 					resource.TestCheckNoResourceAttr(resourceName, "knowledge_source_id"),
 					resource.TestCheckResourceAttrSet(resourceName, "version"),
 					resource.TestCheckResourceAttrSet(resourceName, "author_uuid"),
 				),
 			},
 			{
-				Config: testAccSecurityAnalystSituationalKnowledgeConfig(uniq, uniq+" backup reads and writes are expected.", "disabled", "service:archive"),
+				Config: testAccSecurityAnalystSituationalKnowledgeConfig(fmt.Sprintf(`
+  title                 = %q
+  content               = %q
+  status                = "enabled"
+  tags                  = ["service:backup"]
+  applicable_datasource = "cloudtrail"
+  expiration_time       = "2099-01-01T00:00:00Z"`, uniq, uniq+" backup reads are expected.")),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "title", uniq),
+					resource.TestCheckResourceAttr(resourceName, "tags.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "tags.0", "service:backup"),
+					resource.TestCheckResourceAttr(resourceName, "applicable_datasource", "cloudtrail"),
+					resource.TestCheckResourceAttr(resourceName, "expiration_time", "2099-01-01T00:00:00Z"),
+				),
+			},
+			{
+				Config: testAccSecurityAnalystSituationalKnowledgeConfig(fmt.Sprintf(`
+  title                 = %q
+  content               = %q
+  status                = "disabled"
+  tags                  = ["service:archive"]
+  applicable_datasource = "cloudtrail"
+  expiration_time       = "2099-01-01T00:00:00Z"`, uniq, uniq+" backup reads and writes are expected.")),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr(resourceName, "content", uniq+" backup reads and writes are expected."),
 					resource.TestCheckResourceAttr(resourceName, "status", "disabled"),
 					resource.TestCheckResourceAttr(resourceName, "tags.0", "service:archive"),
+				),
+			},
+			{
+				Config: testAccSecurityAnalystSituationalKnowledgeConfig(fmt.Sprintf(`
+  content               = %q
+  status                = "disabled"
+  tags                  = []
+  applicable_datasource = "cloudtrail"`, uniq+" backup reads and writes are expected.")),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckNoResourceAttr(resourceName, "title"),
+					resource.TestCheckNoResourceAttr(resourceName, "expiration_time"),
+					resource.TestCheckResourceAttr(resourceName, "tags.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "applicable_datasource", "cloudtrail"),
 				),
 			},
 			{
@@ -55,16 +91,10 @@ func TestAccSecurityAnalystSituationalKnowledge(t *testing.T) {
 	})
 }
 
-func testAccSecurityAnalystSituationalKnowledgeConfig(title, content, status, tag string) string {
+func testAccSecurityAnalystSituationalKnowledgeConfig(attributes string) string {
 	return fmt.Sprintf(`
-resource "datadog_security_analyst_situational_knowledge" "foo" {
-  title                 = %q
-  content               = %q
-  status                = %q
-  tags                  = [%q]
-  applicable_datasource = "cloudtrail"
-  expiration_time       = "2027-06-30T00:00:00Z"
-}`, title, content, status, tag)
+resource "datadog_security_analyst_situational_knowledge" "foo" {%s
+}`, attributes)
 }
 
 func testAccCheckSecurityAnalystSituationalKnowledgeDestroy(accProvider *fwprovider.FrameworkProvider) resource.TestCheckFunc {
