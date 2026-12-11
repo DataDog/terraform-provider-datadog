@@ -272,6 +272,68 @@ func TestDeploymentGateBitsDeploymentAnalysisRejectsOtherOptions(t *testing.T) {
 	}
 }
 
+func TestDeploymentGateBitsDeploymentAnalysisResponseDecode(t *testing.T) {
+	ctx := context.Background()
+	rulePayload := []byte(`{
+		"data": {
+			"id": "rule-123",
+			"type": "deployment_rule",
+			"attributes": {
+				"created_at": "2026-11-10T16:00:00Z",
+				"created_by": {"id": "user-1", "name": "Test User"},
+				"dry_run": false,
+				"gate_id": "gate-1",
+				"name": "bda-rule",
+				"options": {"duration": 900},
+				"type": "bits_deployment_analysis"
+			}
+		}
+	}`)
+	var ruleResp datadogV2.DeploymentRuleResponse
+	if err := json.Unmarshal(rulePayload, &ruleResp); err != nil {
+		t.Fatalf("unmarshal DeploymentRuleResponse: %v", err)
+	}
+	rule := deploymentGateRuleModel{Name: types.StringValue("bda-rule"), Type: types.StringValue("bits_deployment_analysis"), Options: testRuleOptions()}
+	(&deploymentGateResource{}).updateRuleState(ctx, &rule, &ruleResp)
+	if rule.ID.ValueString() != "rule-123" || rule.Type.ValueString() != "bits_deployment_analysis" || rule.Options == nil || rule.Options.Duration.ValueInt64() != 900 {
+		t.Fatalf("unexpected rule state after create/update decode: id=%v type=%v options=%#v", rule.ID, rule.Type, rule.Options)
+	}
+
+	listPayload := []byte(`{
+		"data": {
+			"id": "gate-1",
+			"type": "deployment_rules",
+			"attributes": {
+				"rules": [{
+					"id": "rule-123",
+					"created_at": "2026-11-10T16:00:00Z",
+					"created_by": {"id": "user-1", "name": "Test User"},
+					"dry_run": true,
+					"gate_id": "gate-1",
+					"name": "bda-rule",
+					"options": {"duration": 600},
+					"type": "bits_deployment_analysis"
+				}]
+			}
+		}
+	}`)
+	var listResp datadogV2.DeploymentGateRulesResponse
+	if err := json.Unmarshal(listPayload, &listResp); err != nil {
+		t.Fatalf("unmarshal DeploymentGateRulesResponse: %v", err)
+	}
+	listData := listResp.GetData()
+	listAttrs := listData.GetAttributes()
+	rules, ok := listAttrs.GetRulesOk()
+	if !ok || rules == nil || len(*rules) != 1 {
+		t.Fatalf("expected 1 rule in list response, got %#v", rules)
+	}
+	var refreshed deploymentGateRuleModel
+	(&deploymentGateResource{}).updateRuleStateFromAttributes(ctx, &refreshed, &(*rules)[0], true)
+	if refreshed.ID.ValueString() != "rule-123" || refreshed.Type.ValueString() != "bits_deployment_analysis" || !refreshed.DryRun.ValueBool() || refreshed.Options == nil || refreshed.Options.Duration.ValueInt64() != 600 {
+		t.Fatalf("unexpected rule state after list decode: id=%v type=%v dry_run=%v options=%#v", refreshed.ID, refreshed.Type, refreshed.DryRun, refreshed.Options)
+	}
+}
+
 // The API reads `_metadata` as a JSON:API attribute, so it must be nested in
 // `data.attributes` rather than set directly on `data`.
 func TestDeploymentGateRequestMetadataInAttributes(t *testing.T) {

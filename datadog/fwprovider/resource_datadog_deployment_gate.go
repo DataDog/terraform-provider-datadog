@@ -983,8 +983,11 @@ func (r *deploymentGateResource) updateRuleStateFromAttributes(ctx context.Conte
 		rule.Name = types.StringValue(*name)
 	}
 
-	if typeVar, ok := attributes.GetTypeOk(); ok {
+	if typeVar, ok := attributes.GetTypeOk(); ok && *typeVar != "" {
 		rule.Type = types.StringValue(string(*typeVar))
+	} else if rawType, ok := attributes.UnparsedObject["type"].(string); ok && rawType != "" {
+		// Fall back to UnparsedObject when the SDK does not yet recognize the rule type enum.
+		rule.Type = types.StringValue(rawType)
 	}
 
 	if options, ok := attributes.GetOptionsOk(); ok {
