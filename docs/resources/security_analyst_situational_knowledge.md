@@ -32,6 +32,10 @@ return `enabled` or `disabled`: entries awaiting review in Datadog never appear 
 - `id` (String) The ID of this resource.
 - `version` (Number) The version of the entry, incremented by each change.
 
+## Expiration time
+
+Set `expiration_time` in canonical UTC RFC 3339, ending in `Z`, with at most millisecond precision, for example `2027-06-30T00:00:00Z`. The API rejects an `expiration_time` in the past, so an entry whose expiration time has passed cannot be re-created until you change it.
+
 ## Import
 
 After you import an entry whose title was cleared with `title = ""`, the first plan shows `title` once. Applying that plan changes nothing.
