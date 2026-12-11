@@ -156,9 +156,8 @@ func (r *onCallEscalationPolicyResource) Schema(_ context.Context, _ resource.Sc
 												PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 											},
 											"display_name": schema.StringAttribute{
-												Optional:      true,
 												Computed:      true,
-												Description:   "Display name for the agent target. This feature is in preview. Contact Datadog Support for access.",
+												Description:   "Server-defined display name for the agent target. This feature is in preview. Contact Datadog Support for access.",
 												PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 											},
 										},
@@ -639,11 +638,6 @@ func createTarget(plannedTarget *escalationTargetModel, diags *diag.Diagnostics)
 		}
 		if !agent.ID.IsNull() && !agent.ID.IsUnknown() {
 			target.Id = agent.ID.ValueStringPointer()
-		}
-		if !agent.DisplayName.IsNull() && !agent.DisplayName.IsUnknown() {
-			target.Config = &datadogV2.EscalationPolicyStepTargetConfig{
-				Agent: &datadogV2.EscalationPolicyStepTargetConfigAgent{DisplayName: agent.DisplayName.ValueStringPointer()},
-			}
 		}
 		subTargets = append(subTargets, target)
 	}
