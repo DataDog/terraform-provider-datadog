@@ -1,0 +1,19 @@
+---
+# Policy for: .github/workflows/dashboard-terraform-sync-record.yml in DataDog/terraform-provider-datadog
+# Lets the record job push recorded cassettes to a dashboard sync PR's branch
+# and remove the `ci/record-cassettes` label. The job only runs for same-repo
+# PRs after someone with triage access adds that label, and it checks that only
+# datadog/tests/cassettes/ changed before it pushes. On pull_request events the
+# workflow file comes from the PR's merge ref. contents: write covers every
+# branch, so master's branch protection is what stops a direct push.
+issuer: https://token.actions.githubusercontent.com
+subject: repo:DataDog/terraform-provider-datadog:pull_request
+
+claim_pattern:
+  event_name: pull_request
+  job_workflow_ref: DataDog/terraform-provider-datadog/\.github/workflows/dashboard-terraform-sync-record\.yml@refs/pull/[0-9]+/merge
+  repository: DataDog/terraform-provider-datadog
+
+permissions:
+  contents: write
+  pull_requests: write
