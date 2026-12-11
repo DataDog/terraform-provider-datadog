@@ -13,10 +13,12 @@ import (
 // Younger ones may belong to a live run in progress.
 const rumApplicationMinAge = time.Hour
 
-// providerTestRumApplicationName matches the names uniqueEntityName generates,
-// "tf-<TestName>-<buildID>-<unix ts>", plus the short suffix some tests append
-// ("-updated", "-extra"). Applications that do not match are left alone.
-var providerTestRumApplicationName = regexp.MustCompile(`^tf-.+-(local|\d+)-\d{10}(-[a-z]+)?$`)
+// providerTestRumApplicationName matches the names uniqueEntityName generates for
+// acceptance tests, "tf-TestAcc<...>-<buildID>-<unix ts>", plus the suffixes the RUM
+// application tests append. Requiring the TestAcc prefix keeps a real application
+// that happens to follow the tf-<x>-<n>-<ts> shape out of reach, without a list of
+// test names that goes stale when a test is added.
+var providerTestRumApplicationName = regexp.MustCompile(`^tf-TestAcc.+-(local|\d+)-\d{10}(-updated|-extra)?$`)
 
 // TestSweepRumApplications deletes RUM applications left behind by live runs that
 // stopped before destroying them. The org caps RUM applications, so leaked ones
@@ -28,6 +30,9 @@ func TestSweepRumApplications(t *testing.T) {
 	ctx, client := newSweepAPIClient(t)
 	if client == nil {
 		return
+	}
+	if !isTestOrg() {
+		t.Fatal("RUM application sweep: refusing to run, the keys do not belong to the test organization")
 	}
 	api := datadogV2.NewRUMApi(client)
 
@@ -89,6 +94,8 @@ func TestIsStaleTestRumApplication(t *testing.T) {
 		{"%s2", old, false},
 		{"tf-prod-frontend", old, false},
 		{"my-tf-app-local-1796982003", old, false},
+		{"tf-checkout-123-1796982003", old, false},
+		{"tf-TestAccDatadogRUMApplication_Basic-local-1796982003-staging", old, false},
 	} {
 		if got := isStaleTestRumApplication(tc.name, tc.createdAt, cutoff); got != tc.want {
 			t.Errorf("isStaleTestRumApplication(%q) = %v, want %v", tc.name, got, tc.want)
