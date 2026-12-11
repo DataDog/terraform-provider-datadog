@@ -27,10 +27,21 @@ func aiGatewayModelGroupTestJSON(t *testing.T, value interface{}) string {
 
 func TestBuildAiGatewayModelGroupUpdateAttributes(t *testing.T) {
 	ctx := context.Background()
+	unset := aiGatewayModelGroupModel{
+		ModelIDs:         types.SetNull(types.Int64Type),
+		ProviderIDs:      types.SetNull(types.Int64Type),
+		RoutingRuleSlugs: types.SetNull(types.StringType),
+	}
+	selected := aiGatewayModelGroupModel{
+		ModelIDs:         types.SetValueMust(types.Int64Type, []attr.Value{types.Int64Value(101)}),
+		ProviderIDs:      types.SetValueMust(types.Int64Type, []attr.Value{types.Int64Value(3)}),
+		RoutingRuleSlugs: types.SetValueMust(types.StringType, []attr.Value{types.StringValue("coding-route")}),
+	}
 
 	tests := []struct {
 		name  string
 		state aiGatewayModelGroupModel
+		prior aiGatewayModelGroupModel
 		want  map[string]interface{}
 	}{
 		{
@@ -44,6 +55,7 @@ func TestBuildAiGatewayModelGroupUpdateAttributes(t *testing.T) {
 				AllowFastMode:     types.BoolValue(true),
 				MaxReasoningLevel: types.StringNull(),
 			},
+			prior: selected,
 			want: map[string]interface{}{
 				"name":                "coding",
 				"allow_fast_mode":     true,
@@ -64,6 +76,7 @@ func TestBuildAiGatewayModelGroupUpdateAttributes(t *testing.T) {
 				AllowFastMode:     types.BoolValue(false),
 				MaxReasoningLevel: types.StringNull(),
 			},
+			prior: unset,
 			want: map[string]interface{}{
 				"name":                "coding",
 				"allow_fast_mode":     false,
@@ -84,6 +97,7 @@ func TestBuildAiGatewayModelGroupUpdateAttributes(t *testing.T) {
 				AllowFastMode:     types.BoolValue(false),
 				MaxReasoningLevel: types.StringValue("high"),
 			},
+			prior: unset,
 			want: map[string]interface{}{
 				"name":                "coding",
 				"allow_fast_mode":     false,
@@ -93,11 +107,33 @@ func TestBuildAiGatewayModelGroupUpdateAttributes(t *testing.T) {
 				"max_reasoning_level": "high",
 			},
 		},
+		{
+			name: "unchanged selections are omitted so the API keeps members the caller can't view",
+			state: aiGatewayModelGroupModel{
+				ID:                types.StringValue("7"),
+				Name:              types.StringValue("renamed"),
+				ModelIDs:          selected.ModelIDs,
+				ProviderIDs:       selected.ProviderIDs,
+				RoutingRuleSlugs:  types.SetValueMust(types.StringType, []attr.Value{}),
+				AllowFastMode:     types.BoolValue(false),
+				MaxReasoningLevel: types.StringNull(),
+			},
+			prior: aiGatewayModelGroupModel{
+				ModelIDs:         selected.ModelIDs,
+				ProviderIDs:      selected.ProviderIDs,
+				RoutingRuleSlugs: types.SetValueMust(types.StringType, []attr.Value{}),
+			},
+			want: map[string]interface{}{
+				"name":                "renamed",
+				"allow_fast_mode":     false,
+				"max_reasoning_level": nil,
+			},
+		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			attributes, diags := buildAiGatewayModelGroupUpdateAttributes(ctx, &tt.state)
+			attributes, diags := buildAiGatewayModelGroupUpdateAttributes(ctx, &tt.state, &tt.prior)
 			if diags.HasError() {
 				t.Fatalf("unexpected diagnostics: %v", diags)
 			}
@@ -187,6 +223,44 @@ func TestUpdateAiGatewayModelGroupState(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestUpdateAiGatewayModelGroupStateKeepsRestrictedSelections(t *testing.T) {
+	ctx := context.Background()
+	var response datadogV2.AiGatewayModelGroupResponse
+	body := `{"data":{"id":"135","type":"model-groups","attributes":{
+		"name":"agent","allow_fast_mode":false,"max_reasoning_level":null,
+		"model_ids":[],"models":[],"models_restricted":true,
+		"provider_ids":[],"providers":[],"providers_restricted":true,
+		"routing_rules":[{"slug":"visible-route"}],"routing_rules_restricted":true,
+		"created_at":"2026-11-01T00:00:00Z","updated_at":"2026-11-01T00:00:00Z"}}}`
+	if err := json.Unmarshal([]byte(body), &response); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+
+	prior := aiGatewayModelGroupModel{
+		ModelIDs:          types.SetValueMust(types.Int64Type, []attr.Value{types.Int64Value(101)}),
+		ProviderIDs:       types.SetValueMust(types.Int64Type, []attr.Value{types.Int64Value(3)}),
+		RoutingRuleSlugs:  types.SetValueMust(types.StringType, []attr.Value{types.StringValue("visible-route"), types.StringValue("private-route")}),
+		MaxReasoningLevel: types.StringNull(),
+	}
+	state := prior
+	if diags := updateAiGatewayModelGroupState(ctx, &state, response.GetData()); diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+	for _, field := range []struct {
+		name      string
+		got, want attr.Value
+	}{
+		{"model_ids", state.ModelIDs, prior.ModelIDs},
+		{"provider_ids", state.ProviderIDs, prior.ProviderIDs},
+		{"routing_rule_slugs", state.RoutingRuleSlugs, prior.RoutingRuleSlugs},
+		{"name", state.Name, types.StringValue("agent")},
+	} {
+		if !field.got.Equal(field.want) {
+			t.Errorf("%s: got %s, want %s", field.name, field.got, field.want)
+		}
 	}
 }
 
