@@ -135,66 +135,11 @@ retained in state so it can be refreshed or destroyed.
 Update-only descendants inside a shared Create/Update object or collection
 remain unsupported and fail generation with their schema path.
 
-When Create and Update declare different OpenAPI formats for the same scalar
-attribute (for example `format: uuid` on Create and unformatted `string` on
-Update), each request builder uses its own operation's schema format. Configurable
-`format: uuid` string attributes also validate at plan time, before any request
-is sent, that the value is a UUID in canonical lowercase form
-(`validators.CanonicalUUIDValidator`, the same check as `format: uuid`
-collection elements), because state stores `uuid.UUID.String()`.
-
-Top-level Update request properties annotated with `x-terraform-clear-value` (a
-string such as `""`, a number such as `0`, a bool, `{}` for a map, or `[]` for a
-list or set) send that clear value on Update when a previously set field
-is removed from configuration, while fields that were never set (and post-create
-initialization) omit it. Nested `x-terraform-clear-value` properties are
-rejected with a diagnostic at their schema path, as are markers the generator
-cannot use: `null`, a non-empty object or array, and a value whose shape does
-not match the attribute (for example `{}` on a list, `[]` on a map, a string on
-an integer, or a fraction on an integer). The value must also fit the Update
-request's SDK setter: `""` is rejected when the Update property declares a
-`format` such as `uuid` or `date-time` (its setter takes the parsed type), and
-an integer that overflows an `int32` Update format is rejected. Object and
-`oneOf` attributes have no clear value and fail generation when annotated.
-
-The annotation must reach tfgen in the compiled spec. The openapi-transformer
-Terraform export keeps only allowlisted extensions, so `x-terraform-clear-value`
-on inline and `allOf` properties is dropped unless the transformer's
-`terraform` extension allowlist includes it.
-
-For an Optional+Computed attribute, prior state cannot tell a removed value
-from one the server populated or an import adopted. Create and Update therefore
-record in resource private state (`clearable_configured`) which of these
-attributes configuration sets, and the generated `planmodifiers.Clearable*`
-modifiers and Update clear branches read that record:
-
-- removing a value that was configured plans the attribute as unknown, so the
-  plan is not empty even when nothing else changed, and Update sends the clear
-  value;
-- a value that was never configured keeps its prior state value, like
-  `UseStateForUnknown`, and is never cleared — including on an unrelated
-  update.
-
-When such a removal is the only change, the Framework does not mark Computed
-attributes that are null in configuration as unknown: it does that only before
-attribute plan modifiers run, and only for a plan that already differs from
-prior state (hashicorp/terraform-plugin-framework#456). A value Update changes,
-such as a revision, would then stay planned at its prior value and apply would
-fail with "Provider produced inconsistent result after apply". These resources
-therefore also get a generated `ModifyPlan` that calls
-`planmodifiers.MarkComputedUnknownOnClear`: when an attribute is being cleared,
-it applies the Framework's rule (Computed, null in configuration, no default),
-skipping attributes with their own plan modifiers and their descendants.
-
-State without the record (created by an earlier provider version, or imported
-and not yet applied) is treated as never configured: the first apply that sets
-the attribute records it, and only a later removal clears it. A plan with no
-changes does not run Update, so a matching configuration alone does not write
-the record: after an import or an upgrade, removing the attribute before any
-update has been applied leaves the server value unchanged. Each such attribute's
-description carries a note saying so, so it appears in the resource docs. Optional-only
-attributes do not use the record, since a value in their state can only have
-come from configuration.
+Each request uses the scalar format declared by its own operation, so a field
+can be `format: uuid` on Create and a plain `string` on Update. Configurable
+`format: uuid` strings are checked at plan time with
+[`CanonicalUUIDValidator`](../../../datadog/internal/validators/collection_element_validators.go#L23)
+(canonical lowercase only).
 
 **Supported:**
 
@@ -306,6 +251,40 @@ and the element's schema path:
 
 Enum values the API returns that the pinned SDK does not declare are decoded by
 the SDK as it decides; the generator adds no handling for them.
+
+## Clearing removed fields
+
+An Update request property annotated with `x-terraform-clear-value` sends that
+value when the user removes a field they had configured. Fields that were never
+configured, including server-populated or imported values, are not cleared.
+Optional+Computed fields track this in private state, see
+[`clear_on_removal.go`](../../../datadog/internal/planmodifiers/clear_on_removal.go).
+
+**Supported:**
+
+- top-level strings, numbers and bools, with a matching clear value (`""`, `0`,
+  `false`, ...)
+- `{}` on maps and `[]` on lists and sets
+- a removal that is the only change in the plan: the generated `ModifyPlan`
+  calls [`MarkComputedUnknownOnClear`](../../../datadog/internal/planmodifiers/clear_on_removal_modify_plan.go)
+  to work around
+  [terraform-plugin-framework#456](https://github.com/hashicorp/terraform-plugin-framework/issues/456)
+
+**Not supported** (generation fails at the property's schema path):
+
+- nested properties, objects and `oneOf` attributes
+- `null`, non-empty objects or arrays, and values whose shape or type does not
+  match the attribute
+- `""` on an Update property with a `format` (such as `uuid` or `date-time`), and
+  integers that overflow `int32`
+
+**Limitations:**
+
+- After an import or a provider upgrade, a removal is cleared only once an
+  apply has recorded the field as configured. The affected attributes'
+  descriptions say so.
+- The OpenAPI transformer drops `x-terraform-clear-value` until its Terraform
+  extension allowlist includes it.
 
 ## Secrets and sensitivity
 
