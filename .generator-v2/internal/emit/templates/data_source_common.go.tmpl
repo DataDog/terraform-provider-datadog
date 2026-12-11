@@ -179,7 +179,9 @@ Attributes: map[string]schema.Attribute{
 {{- range .State.Assignments }}
 	if {{ .Var }}, ok := {{ .GetterOk }}; ok && {{ .Var }} != nil {
 		{{ .LHS }} = {{ .RHS }}
-	}
+	}{{ if .NullRHS }} else if ok {
+		{{ .LHS }} = {{ .NullRHS }}
+	}{{ end }}
 {{- end }}
 {{- range .State.Lists }}
 	{{ template "renderList" . }}
@@ -253,7 +255,9 @@ if {{ .Var }}, ok := {{ .GetterOk }}; ok && {{ .Var }} != nil{{ if .PreserveConf
 {{- range .Scalars }}
 		if {{ .Var }}, ok := {{ .GetterOk }}; ok && {{ .Var }} != nil {
 			{{ .LHS }} = {{ .RHS }}
-		}
+		}{{ if .NullRHS }} else if ok {
+			{{ .LHS }} = {{ .NullRHS }}
+		}{{ end }}
 {{- end }}
 {{- range .Lists }}
 		{{ template "renderList" . }}
@@ -274,7 +278,9 @@ if {{ .Var }}, ok := {{ .GetterOk }}; ok && {{ .Var }} != nil{{ if .PreserveConf
 {{- range .Scalars }}
 	if {{ .Var }}, ok := {{ .GetterOk }}; ok && {{ .Var }} != nil {
 		{{ .LHS }} = {{ .RHS }}
-	}
+	}{{ if .NullRHS }} else if ok {
+		{{ .LHS }} = {{ .NullRHS }}
+	}{{ end }}
 {{- end }}
 {{- range .Lists }}
 	{{ template "renderList" . }}
@@ -338,7 +344,9 @@ if {{ .SDKVar }} := {{ $.Receiver }}.{{ .SDKField }}; {{ .SDKVar }} != nil {
 {{- range .Scalars }}
 	if {{ .Var }}, ok := {{ .GetterOk }}; ok && {{ .Var }} != nil {
 		{{ .LHS }} = {{ .RHS }}
-	}
+	}{{ if .NullRHS }} else if ok {
+		{{ .LHS }} = {{ .NullRHS }}
+	}{{ end }}
 {{- end }}
 {{- range .Lists }}
 	{{ template "renderList" . }}

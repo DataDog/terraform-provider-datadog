@@ -1,0 +1,247 @@
+# Environment API shapes from API-spec PR #8078, d354751105.
+openapi: 3.0.3
+info:
+  title: Feature flag environment nullable UUID regression
+  version: 1.0.0
+paths:
+  /api/v2/feature-flags/environments:
+    post:
+      operationId: CreateFeatureFlagsEnvironment
+      tags:
+      - Feature Flags
+      summary: Create an environment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateEnvironmentRequest'
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentResponse'
+  /api/v2/feature-flags/environments/{environment_id}:
+    get:
+      operationId: GetFeatureFlagsEnvironment
+      tags:
+      - Feature Flags
+      summary: Get an environment
+      parameters:
+      - $ref: '#/components/parameters/environment_id'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentResponse'
+    put:
+      operationId: UpdateFeatureFlagsEnvironment
+      tags:
+      - Feature Flags
+      summary: Update an environment
+      parameters:
+      - $ref: '#/components/parameters/environment_id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateEnvironmentRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentResponse'
+    delete:
+      operationId: DeleteFeatureFlagsEnvironment
+      tags:
+      - Feature Flags
+      summary: Delete an environment
+      parameters:
+      - $ref: '#/components/parameters/environment_id'
+      responses:
+        '204': {}
+components:
+  schemas:
+    CreateEnvironmentRequest:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          $ref: '#/components/schemas/CreateEnvironmentData'
+    CreateEnvironmentData:
+      type: object
+      required:
+      - type
+      - attributes
+      properties:
+        type:
+          $ref: '#/components/schemas/CreateEnvironmentDataType'
+        attributes:
+          $ref: '#/components/schemas/CreateEnvironmentAttributes'
+    CreateEnvironmentDataType:
+      type: string
+      enum:
+      - environments
+      x-ignore-duplicate-object: true
+      x-enum-varnames:
+      - ENVIRONMENTS
+    CreateEnvironmentAttributes:
+      type: object
+      required:
+      - name
+      - queries
+      properties:
+        subject_authorization_state:
+          $ref: '#/components/schemas/EnvironmentSubjectAuthorizationState'
+        subject_authorization_oidc_provider_id:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+        queries:
+          type: array
+          minItems: 1
+          items:
+            type: string
+        is_production:
+          type: boolean
+          default: false
+        require_feature_flag_approval:
+          type: boolean
+          default: false
+        observe_full_evaluation_data:
+          type: boolean
+    EnvironmentSubjectAuthorizationState:
+      type: string
+      enum:
+      - disabled
+      - enabled
+      x-enum-varnames:
+      - DISABLED
+      - ENABLED
+    EnvironmentResponse:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          $ref: '#/components/schemas/Environment'
+    Environment:
+      type: object
+      required:
+      - id
+      - type
+      - attributes
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          $ref: '#/components/schemas/CreateEnvironmentDataType'
+        attributes:
+          $ref: '#/components/schemas/EnvironmentAttributes'
+    EnvironmentAttributes:
+      type: object
+      required:
+      - name
+      properties:
+        subject_authorization_state:
+          $ref: '#/components/schemas/EnvironmentSubjectAuthorizationState'
+        subject_authorization_oidc_provider_id:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+        queries:
+          type: array
+          minItems: 1
+          items:
+            type: string
+        is_production:
+          type: boolean
+        require_feature_flag_approval:
+          type: boolean
+        observe_full_evaluation_data:
+          type: boolean
+        terraform_managed:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    UpdateEnvironmentRequest:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          $ref: '#/components/schemas/UpdateEnvironmentData'
+    UpdateEnvironmentData:
+      type: object
+      required:
+      - type
+      - attributes
+      properties:
+        type:
+          $ref: '#/components/schemas/UpdateEnvironmentDataType'
+        attributes:
+          $ref: '#/components/schemas/UpdateEnvironmentAttributes'
+    UpdateEnvironmentDataType:
+      type: string
+      enum:
+      - environments
+      x-ignore-duplicate-object: true
+      x-enum-varnames:
+      - ENVIRONMENTS
+    UpdateEnvironmentAttributes:
+      type: object
+      properties:
+        subject_authorization_state:
+          $ref: '#/components/schemas/EnvironmentSubjectAuthorizationState'
+        subject_authorization_oidc_provider_id:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+        queries:
+          type: array
+          minItems: 1
+          items:
+            type: string
+        is_production:
+          type: boolean
+        require_feature_flag_approval:
+          type: boolean
+        observe_full_evaluation_data:
+          type: boolean
+  parameters:
+    environment_id:
+      name: environment_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+tags:
+- name: Feature Flags
+  x-datadog-package: feature-flags
+  x-datadog-tf-generator:
+    feature_flag_environment:
+      resource:
+        tf_description: Provides a Datadog feature flag environment resource.
+        group:
+          create: CreateFeatureFlagsEnvironment
+          read: GetFeatureFlagsEnvironment
+          update: UpdateFeatureFlagsEnvironment
+          delete: DeleteFeatureFlagsEnvironment
