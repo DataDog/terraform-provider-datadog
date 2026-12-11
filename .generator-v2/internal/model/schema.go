@@ -838,6 +838,11 @@ func (b *treeBuilder) applyPresence(a *Attribute, s *Schema, required bool) erro
 			a.Optional, a.Computed = true, true
 		case required && p.InRequest:
 			a.Required = true
+		case s.Kind == SchemaKindPrimitive && s.Type == "string" && s.Format == "uuid" &&
+			p.NullableInCreate && p.NullableInUpdate && !a.WriteOnlySecret:
+			// Optional+Computed would adopt the prior ID when configuration
+			// removes it, preventing an explicit clear from reaching the API.
+			a.Optional, a.ClearOnRemoval = true, true
 		case p.InRequest && p.InResponse:
 			a.Optional, a.Computed = true, true
 		case p.InRequest:

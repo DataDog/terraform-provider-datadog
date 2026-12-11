@@ -109,6 +109,15 @@ it to a source spec; see the [rollout record](../decisions/0006-explicit-resourc
 
 ## Schema shapes
 
+The nullable UUID association behavior proposed in
+[decision 0007](../decisions/0007-nullable-uuid-associations.md) makes an optional
+scalar UUID configuration-owned when both Create and Update accept null and no
+static default applies. Removing it from configuration sends explicit JSON null;
+unknown values do not clear it. Configurable scalar UUID responses preserve a
+known equivalent spelling. Required/defaulted fields, computed-only UUIDs, and
+UUID collection elements keep their existing rules. Review the decision's
+compatibility and release order before regenerating a released resource.
+
 Resource fields writable in Create but absent or `readOnly: true` in the Update
 request require replacement when changed. This is inferred from request properties;
 no field annotation is needed. Mutable siblings continue to update in place,
