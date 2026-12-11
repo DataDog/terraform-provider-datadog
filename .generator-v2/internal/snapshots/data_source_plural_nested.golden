@@ -122,9 +122,12 @@ func (d *datadogWidgetsDataSource) updateState(ctx context.Context, state *datad
 	var diags diag.Diagnostics
 	results := make([]*datadogWidgets_WidgetModel, 0, len(*data))
 	for _, item := range *data {
-		r := datadogWidgets_WidgetModel{
-			ID:   types.StringValue(item.GetId()),
-			Name: types.StringValue(item.Attributes.GetName()),
+		r := datadogWidgets_WidgetModel{}
+		if id, ok := item.GetIdOk(); ok && id != nil {
+			r.ID = types.StringValue(*id)
+		}
+		if name, ok := item.Attributes.GetNameOk(); ok && name != nil {
+			r.Name = types.StringValue(*name)
 		}
 		if parts, ok := item.Attributes.GetPartsOk(); ok && parts != nil {
 			for _, partsItem := range *parts {

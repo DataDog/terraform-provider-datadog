@@ -75,6 +75,14 @@ HTTP server. Install the Terraform CLI on `PATH` or set
 It covers import, initial name adoption, canonical-ID updates, clean subsequent
 plans, and replacement on later name changes.
 
+The collection probe (`TestCollectionTerraformAcceptance`, overlaid into
+`datadog/fwprovider` by `collection_integration_test.go`) runs the same way
+against an in-memory API. It applies formatted, enum and set collections whose
+value is unknown at plan time (from `terraform_data` and from another
+resource's `id`), and Optional and Computed collections left unset, one of
+them defaulted by the API. Each apply, update and import must leave the
+refreshed plan empty.
+
 Then generate into a scratch directory against a real slice and read the output:
 
 ```sh

@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/google/uuid"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
@@ -83,7 +84,7 @@ func testAccCheckDatadogRumRetentionFiltersOrderResourceMatch(accProvider *fwpro
 		apiInstances := accProvider.DatadogApiInstances
 		auth := accProvider.Auth
 
-		resp, _, err := apiInstances.GetRumRetentionFiltersApiV2().ListRetentionFilters(auth, RumRetentionFiltersOrderResourceTestAppId)
+		resp, _, err := apiInstances.GetRumRetentionFiltersApiV2().ListRetentionFilters(auth, uuid.MustParse(RumRetentionFiltersOrderResourceTestAppId))
 		if err != nil {
 			return fmt.Errorf("received an error when retrieving RUM retention filters, (%s)", err)
 		}
