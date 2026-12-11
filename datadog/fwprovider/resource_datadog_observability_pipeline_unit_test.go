@@ -121,3 +121,91 @@ func TestDatadogLogsDestinationRouteNameRoundTrip(t *testing.T) {
 	flattened := flattenDatadogLogsDestination(ctx, &destination)
 	require.Equal(t, src, flattened)
 }
+
+func TestObservabilityPipelineUIMetadataExpand(t *testing.T) {
+	ctx := context.Background()
+	for _, tc := range []struct {
+		name        string
+		metadata    types.String
+		wantPresent bool
+	}{
+		{"null", types.StringNull(), false},
+		{"unknown", types.StringUnknown(), false},
+		{"empty_object", types.StringValue("e30="), true},
+		{"opaque", types.StringValue("eyJzaGFyZWRQcm9jZXNzb3JHcm91cElkIjoiZ3JvdXAtMSJ9\r\n"), true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			state := observabilityPipelineUIMetadataModel(t, tc.metadata)
+			payload, diags := expandPipeline(ctx, state)
+			require.False(t, diags.HasError(), "%v", diags)
+			body, err := json.Marshal(payload)
+			require.NoError(t, err)
+			config := observabilityPipelineUIMetadataWireConfig(t, body)
+			if tc.wantPresent {
+				require.Equal(t, tc.metadata.ValueString(), config["ui_metadata"])
+			} else {
+				require.NotContains(t, config, "ui_metadata")
+			}
+		})
+	}
+}
+
+func TestObservabilityPipelineUIMetadataReadAndUpdate(t *testing.T) {
+	ctx := context.Background()
+	metadata := types.StringValue("eyJzaGFyZWRQcm9jZXNzb3JHcm91cElkIjoiZ3JvdXAtMSJ9\r\n")
+	state := observabilityPipelineUIMetadataModel(t, metadata)
+	payload, diags := expandPipeline(ctx, state)
+	require.False(t, diags.HasError(), "%v", diags)
+	body, err := json.Marshal(payload)
+	require.NoError(t, err)
+	var response datadogV2.ObservabilityPipeline
+	require.NoError(t, json.Unmarshal(body, &response))
+
+	imported := &observabilityPipelineModel{}
+	flattenPipeline(ctx, imported, &response)
+	require.Equal(t, metadata, imported.Config[0].UIMetadata)
+	imported.Name = types.StringValue("renamed pipeline")
+	updated, diags := expandPipeline(ctx, imported)
+	require.False(t, diags.HasError(), "%v", diags)
+	body, err = json.Marshal(updated)
+	require.NoError(t, err)
+	require.Equal(t, metadata.ValueString(), observabilityPipelineUIMetadataWireConfig(t, body)["ui_metadata"])
+}
+
+func TestObservabilityPipelineUIMetadataReadClearsAbsentValue(t *testing.T) {
+	ctx := context.Background()
+	responseState := observabilityPipelineUIMetadataModel(t, types.StringNull())
+	payload, diags := expandPipeline(ctx, responseState)
+	require.False(t, diags.HasError(), "%v", diags)
+	body, err := json.Marshal(payload)
+	require.NoError(t, err)
+	var response datadogV2.ObservabilityPipeline
+	require.NoError(t, json.Unmarshal(body, &response))
+
+	state := observabilityPipelineUIMetadataModel(t, types.StringValue("e30="))
+	flattenPipeline(ctx, state, &response)
+	require.True(t, state.Config[0].UIMetadata.IsNull())
+	updated, diags := expandPipeline(ctx, state)
+	require.False(t, diags.HasError(), "%v", diags)
+	body, err = json.Marshal(updated)
+	require.NoError(t, err)
+	require.NotContains(t, observabilityPipelineUIMetadataWireConfig(t, body), "ui_metadata")
+}
+
+func observabilityPipelineUIMetadataModel(t *testing.T, metadata types.String) *observabilityPipelineModel {
+	t.Helper()
+	inputs, diags := types.ListValueFrom(context.Background(), types.StringType, []string{"source-1"})
+	require.False(t, diags.HasError())
+	return &observabilityPipelineModel{Name: types.StringValue("pipeline"), Config: []configModel{{
+		UIMetadata:   metadata,
+		Sources:      []*sourceModel{{Id: types.StringValue("source-1"), DatadogAgentSource: []*datadogAgentSourceModel{{}}}},
+		Destinations: []*destinationModel{{Id: types.StringValue("destination-1"), Inputs: inputs, DatadogLogsDestination: []*datadogLogsDestinationModel{{}}}},
+	}}}
+}
+
+func observabilityPipelineUIMetadataWireConfig(t *testing.T, body []byte) map[string]interface{} {
+	t.Helper()
+	var wire map[string]interface{}
+	require.NoError(t, json.Unmarshal(body, &wire))
+	return wire["data"].(map[string]interface{})["attributes"].(map[string]interface{})["config"].(map[string]interface{})
+}
