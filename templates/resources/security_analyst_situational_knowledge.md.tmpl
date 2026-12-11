@@ -9,6 +9,10 @@ description: |-
 
 {{ .Description | trimspace }}
 
+## Example Usage
+
+{{ tffile .ExampleFile }}
+
 {{ .SchemaMarkdown | trimspace }}
 
 ## Expiration time
@@ -17,4 +21,8 @@ Set `expiration_time` in canonical UTC RFC 3339, ending in `Z`, with at most mil
 
 ## Import
 
-After you import an entry whose title was cleared with `title = ""`, the first plan shows `title` once. Applying that plan changes nothing.
+Import is supported using the following syntax:
+
+{{ codefile "shell" .ImportFile }}
+
+`content` must be unique across all org context entries in the organization, including situational entries and procedures. Creating an entry whose content already exists fails with a 409 error. Import the existing entry instead.
