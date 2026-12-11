@@ -10,8 +10,9 @@ import (
 )
 
 // rumApplicationMinAge is how old an application must be before the sweeper deletes it.
-// Younger ones may belong to a live run in progress.
-const rumApplicationMinAge = time.Hour
+// Runs from different branches share the test org and `make testacc` allows 180m, so a
+// younger application may still be in use by an overlapping run.
+const rumApplicationMinAge = 3 * time.Hour
 
 // providerTestRumApplicationName matches the names uniqueEntityName generates for
 // acceptance tests, "tf-TestAcc<...>-<buildID>-<unix ts>", plus the suffixes the RUM
@@ -32,7 +33,10 @@ func TestSweepRumApplications(t *testing.T) {
 		return
 	}
 	if !isTestOrg() {
-		t.Fatal("RUM application sweep: refusing to run, the keys do not belong to the test organization")
+		// Skip rather than fail: the sweep step gates the acceptance tests in CI, and a
+		// transient error on the org lookup also reads as "not the test org".
+		// testAccPreCheck still fails the live tests if the keys really are wrong.
+		t.Skip("RUM application sweep: could not verify that the keys belong to the test organization")
 	}
 	api := datadogV2.NewRUMApi(client)
 
@@ -73,8 +77,8 @@ func isStaleTestRumApplication(name string, createdAtMillis int64, cutoff time.T
 func TestIsStaleTestRumApplication(t *testing.T) {
 	now := time.Now()
 	cutoff := now.Add(-rumApplicationMinAge)
-	old := now.Add(-2 * time.Hour).UnixMilli()
-	recent := now.Add(-10 * time.Minute).UnixMilli()
+	old := cutoff.Add(-time.Hour).UnixMilli()
+	recent := cutoff.Add(time.Hour).UnixMilli()
 
 	for _, tc := range []struct {
 		name      string
