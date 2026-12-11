@@ -3,12 +3,12 @@
 page_title: "datadog_security_analyst_global_knowledge Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Provides a Datadog Bits Security Analyst global knowledge resource. Global knowledge is one free-text document per organization that Bits Security Analyst reads in every investigation, so declare this resource at most once per organization. The document always exists: creating the resource overwrites its content, and destroying the resource clears it (sets the content to an empty string). This API is in preview.
+  Provides a Datadog Bits Security Analyst global knowledge resource. Global knowledge is one free-text document per organization that Bits Security Analyst reads in every investigation, so declare this resource at most once per organization. The document always exists: creating the resource overwrites its content, including text written in the Datadog app, and the plan does not show the text it replaces. To see the current text in a plan first, import the resource before the first apply. Destroying the resource clears the document (sets the content to an empty string). This API is in preview.
 ---
 
 # datadog_security_analyst_global_knowledge (Resource)
 
-Provides a Datadog Bits Security Analyst global knowledge resource. Global knowledge is one free-text document per organization that Bits Security Analyst reads in every investigation, so declare this resource at most once per organization. The document always exists: creating the resource overwrites its content, and destroying the resource clears it (sets the content to an empty string). This API is in preview.
+Provides a Datadog Bits Security Analyst global knowledge resource. Global knowledge is one free-text document per organization that Bits Security Analyst reads in every investigation, so declare this resource at most once per organization. The document always exists: creating the resource overwrites its content, including text written in the Datadog app, and the plan does not show the text it replaces. To see the current text in a plan first, import the resource before the first apply. Destroying the resource clears the document (sets the content to an empty string). This API is in preview.
 
 ## Example Usage
 
@@ -42,5 +42,7 @@ The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/c
 
 ```shell
 # The import ID is the ID of your organization.
+# Import before the first apply to see the current text, including text written in the Datadog app, in a plan.
+# Without an import, the first apply overwrites it.
 terraform import datadog_security_analyst_global_knowledge.this "<org_id>"
 ```
