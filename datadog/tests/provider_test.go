@@ -284,6 +284,7 @@ var testFiles2EndpointTags = map[string]string{
 	"tests/resource_datadog_integration_fastly_account_test":                             "integration-fastly-account",
 	"tests/resource_datadog_integration_gcp_sts_test":                                    "integration-gcp",
 	"tests/resource_datadog_integration_gcp_test":                                        "integration-gcp",
+	"tests/data_source_datadog_integration_ms_teams_tenant_based_handle_test":            "integration-microsoft-teams",
 	"tests/resource_datadog_integration_microsoft_teams_handle_test":                     "integration-microsoft-teams",
 	"tests/resource_datadog_integration_ms_teams_workflows_handle_test":                  "integration-microsoft-teams",
 	"tests/resource_datadog_integration_opsgenie_service_object_test":                    "integration-opsgenie-service",

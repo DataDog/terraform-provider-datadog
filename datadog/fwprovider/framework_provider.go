@@ -197,6 +197,7 @@ var Resources = []func() resource.Resource{
 
 var Datasources = []func() datasource.DataSource{
 	NewAPIKeyDataSource,
+	NewTenantBasedHandleDataSource,
 	NewAwsAvailableNamespacesDataSource,
 	NewAwsIntegrationAccountDataSource,
 	NewAwsIntegrationExternalIDDataSource,

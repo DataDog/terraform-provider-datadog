@@ -1,0 +1,334 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/integration/ms-teams/configuration/tenant-based-handles
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 384
+        uncompressed: false
+        body: '{"data":[{"id":"cf492336-f0e0-11f1-822d-da7ad0900002","type":"ms-teams-tenant-based-handle-info","attributes":{"channel_id":"19:4c1749ad792447799a95b3011901196b@thread.tacv2","channel_name":"General","name":"general","team_id":"00000000-0000-0000-0000-000000000001","team_name":"Someorg inc.","tenant_id":"00000000-0000-0000-0000-000000000002","tenant_name":"Someorg inc."}}]}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 45.687458ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/integration/ms-teams/configuration/channel/Someorg%20inc./Someorg%20inc./General
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 230
+        uncompressed: false
+        body: '{"data":{"id":"19:4c1749ad792447799a95b3011901196b@thread.tacv2","type":"ms-teams-channel-info","attributes":{"is_primary":true,"team_id":"00000000-0000-0000-0000-000000000001","tenant_id":"00000000-0000-0000-0000-000000000002"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 38.659ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 297
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"channel_id":"19:4c1749ad792447799a95b3011901196b@thread.tacv2","name":"tf-testaccdatadogmsteamstenantbasedhandledatasource-local-1796736856","team_id":"00000000-0000-0000-0000-000000000001","tenant_id":"00000000-0000-0000-0000-000000000002"},"type":"tenant-based-handle"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/integration/ms-teams/configuration/tenant-based-handles
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 340
+        uncompressed: false
+        body: '{"data":{"id":"11770ab6-f30c-11f1-8b7a-da7ad0900002","type":"tenant-based-handle","attributes":{"channel_id":"19:4c1749ad792447799a95b3011901196b@thread.tacv2","name":"tf-testaccdatadogmsteamstenantbasedhandledatasource-local-1796736856","team_id":"00000000-0000-0000-0000-000000000001","tenant_id":"00000000-0000-0000-0000-000000000002"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 201 Created
+        code: 201
+        duration: 58.122875ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/integration/ms-teams/configuration/tenant-based-handles?name=tf-testaccdatadogmsteamstenantbasedhandledatasource-local-1796736856
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 445
+        uncompressed: false
+        body: '{"data":[{"id":"11770ab6-f30c-11f1-8b7a-da7ad0900002","type":"ms-teams-tenant-based-handle-info","attributes":{"channel_id":"19:4c1749ad792447799a95b3011901196b@thread.tacv2","channel_name":"General","name":"tf-testaccdatadogmsteamstenantbasedhandledatasource-local-1796736856","team_id":"00000000-0000-0000-0000-000000000001","team_name":"Someorg inc.","tenant_id":"00000000-0000-0000-0000-000000000002","tenant_name":"Someorg inc."}}]}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 42.177083ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/integration/ms-teams/configuration/tenant-based-handles?name=tf-testaccdatadogmsteamstenantbasedhandledatasource-local-1796736856&tenant_id=00000000-0000-0000-0000-000000000002
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 445
+        uncompressed: false
+        body: '{"data":[{"id":"11770ab6-f30c-11f1-8b7a-da7ad0900002","type":"ms-teams-tenant-based-handle-info","attributes":{"channel_id":"19:4c1749ad792447799a95b3011901196b@thread.tacv2","channel_name":"General","name":"tf-testaccdatadogmsteamstenantbasedhandledatasource-local-1796736856","team_id":"00000000-0000-0000-0000-000000000001","team_name":"Someorg inc.","tenant_id":"00000000-0000-0000-0000-000000000002","tenant_name":"Someorg inc."}}]}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 42.207958ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/integration/ms-teams/configuration/tenant-based-handles?name=tf-testaccdatadogmsteamstenantbasedhandledatasource-local-1796736856&tenant_id=00000000-0000-0000-0000-000000000002
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 445
+        uncompressed: false
+        body: '{"data":[{"id":"11770ab6-f30c-11f1-8b7a-da7ad0900002","type":"ms-teams-tenant-based-handle-info","attributes":{"channel_id":"19:4c1749ad792447799a95b3011901196b@thread.tacv2","channel_name":"General","name":"tf-testaccdatadogmsteamstenantbasedhandledatasource-local-1796736856","team_id":"00000000-0000-0000-0000-000000000001","team_name":"Someorg inc.","tenant_id":"00000000-0000-0000-0000-000000000002","tenant_name":"Someorg inc."}}]}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 34.990375ms
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/integration/ms-teams/configuration/tenant-based-handles/11770ab6-f30c-11f1-8b7a-da7ad0900002
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 340
+        uncompressed: false
+        body: '{"data":{"id":"11770ab6-f30c-11f1-8b7a-da7ad0900002","type":"tenant-based-handle","attributes":{"channel_id":"19:4c1749ad792447799a95b3011901196b@thread.tacv2","name":"tf-testaccdatadogmsteamstenantbasedhandledatasource-local-1796736856","team_id":"00000000-0000-0000-0000-000000000001","tenant_id":"00000000-0000-0000-0000-000000000002"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 40.577375ms
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/integration/ms-teams/configuration/tenant-based-handles?name=tf-testaccdatadogmsteamstenantbasedhandledatasource-local-1796736856
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 445
+        uncompressed: false
+        body: '{"data":[{"id":"11770ab6-f30c-11f1-8b7a-da7ad0900002","type":"ms-teams-tenant-based-handle-info","attributes":{"channel_id":"19:4c1749ad792447799a95b3011901196b@thread.tacv2","channel_name":"General","name":"tf-testaccdatadogmsteamstenantbasedhandledatasource-local-1796736856","team_id":"00000000-0000-0000-0000-000000000001","team_name":"Someorg inc.","tenant_id":"00000000-0000-0000-0000-000000000002","tenant_name":"Someorg inc."}}]}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 34.65025ms
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/integration/ms-teams/configuration/tenant-based-handles?name=tf-testaccdatadogmsteamstenantbasedhandledatasource-local-1796736856&tenant_id=00000000-0000-0000-0000-000000000002
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 445
+        uncompressed: false
+        body: '{"data":[{"id":"11770ab6-f30c-11f1-8b7a-da7ad0900002","type":"ms-teams-tenant-based-handle-info","attributes":{"channel_id":"19:4c1749ad792447799a95b3011901196b@thread.tacv2","channel_name":"General","name":"tf-testaccdatadogmsteamstenantbasedhandledatasource-local-1796736856","team_id":"00000000-0000-0000-0000-000000000001","team_name":"Someorg inc.","tenant_id":"00000000-0000-0000-0000-000000000002","tenant_name":"Someorg inc."}}]}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 42.229ms
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/integration/ms-teams/configuration/tenant-based-handles/11770ab6-f30c-11f1-8b7a-da7ad0900002
+        method: DELETE
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 53.532208ms
