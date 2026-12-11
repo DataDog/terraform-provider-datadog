@@ -1,0 +1,28 @@
+# JSON paths the gap finder skips, keyed by "<widget JSON type>.<JSON path>".
+# Each entry says why: custom engine code maps the path, or the provider
+# leaves it out on purpose. Remove an entry when that stops being true.
+scatterplot.requests.table: buildScatterplotTableJSON maps it from the scatterplot_table block
+heatmap.requests.query: histogram requests, mapped by the histogram_request block
+group.widgets: the engine builds nested widgets itself
+split_group.source_widget_definition: the engine builds it from source_widget_definition
+# Line settings don't apply to these widgets. The provider leaves them out on
+# purpose (to confirm with the team before relying on this list).
+bar_chart.requests.style.line_type: line settings don't apply to bar charts
+bar_chart.requests.style.line_width: line settings don't apply to bar charts
+toplist.requests.style.line_type: line settings don't apply to toplists
+toplist.requests.style.line_width: line settings don't apply to toplists
+treemap.requests.style.line_type: line settings don't apply to treemaps
+treemap.requests.style.line_width: line settings don't apply to treemaps
+# Baseline from the first run on 2026-12-02: the engine maps these, the spec
+# doesn't list them. Not reviewed yet.
+distribution.requests.style.order_by: baseline, not reviewed yet
+heatmap.requests.style.order_by: baseline, not reviewed yet
+sunburst.requests.style.order_by: baseline, not reviewed yet
+hostmap.requests.fill.queries: baseline, not reviewed yet
+hostmap.requests.fill.formulas: baseline, not reviewed yet
+hostmap.requests.size.queries: baseline, not reviewed yet
+hostmap.requests.size.formulas: baseline, not reviewed yet
+scatterplot.requests.x.queries: baseline, not reviewed yet
+scatterplot.requests.x.formulas: baseline, not reviewed yet
+scatterplot.requests.y.queries: baseline, not reviewed yet
+scatterplot.requests.y.formulas: baseline, not reviewed yet
