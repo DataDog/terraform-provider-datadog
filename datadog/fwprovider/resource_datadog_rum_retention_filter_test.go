@@ -164,22 +164,22 @@ func TestRumRetentionFilterUpdateBodyOnlySendsConfiguredCrossProductSampling(t *
 
 func TestRumRetentionFilterUpdateStateMapsCrossProductSampling(t *testing.T) {
 	r := &rumRetentionFilterResource{}
-	cps := datadogV2.NewRumCrossProductSampling()
+	cps := datadogV2.NewRUMCrossProductSampling()
 	cps.SetTraceEnabled(true)
 	cps.SetTraceSampleRate(33.33)
 	cps.SetSessionReplayEnabled(true)
 	cps.SetSessionReplaySampleRate(100)
 
-	attrs := datadogV2.NewRumRetentionFilterAttributes()
+	attrs := datadogV2.NewRUMRetentionFilterAttributes()
 	attrs.SetName("name")
 	attrs.SetEventType(datadogV2.RUMRETENTIONFILTEREVENTTYPE_SESSION)
 	attrs.SetSampleRate(25)
 	attrs.SetCrossProductSampling(*cps)
 
-	data := datadogV2.NewRumRetentionFilterData()
+	data := datadogV2.NewRUMRetentionFilterData()
 	data.SetId("filter-id")
 	data.SetAttributes(*attrs)
-	resp := datadogV2.NewRumRetentionFilterResponse()
+	resp := datadogV2.NewRUMRetentionFilterResponse()
 	resp.SetData(*data)
 
 	state := rumRetentionFilterTestModel(t, nil)
@@ -197,14 +197,14 @@ func TestRumRetentionFilterUpdateStateMapsCrossProductSampling(t *testing.T) {
 	assert.True(t, got.SessionReplayEnabled.ValueBool())
 
 	// A response without the object must resolve to null, never stay unknown.
-	attrs2 := datadogV2.NewRumRetentionFilterAttributes()
+	attrs2 := datadogV2.NewRUMRetentionFilterAttributes()
 	attrs2.SetName("name")
 	attrs2.SetEventType(datadogV2.RUMRETENTIONFILTEREVENTTYPE_SESSION)
 	attrs2.SetSampleRate(25)
-	data2 := datadogV2.NewRumRetentionFilterData()
+	data2 := datadogV2.NewRUMRetentionFilterData()
 	data2.SetId("filter-id")
 	data2.SetAttributes(*attrs2)
-	resp2 := datadogV2.NewRumRetentionFilterResponse()
+	resp2 := datadogV2.NewRUMRetentionFilterResponse()
 	resp2.SetData(*data2)
 
 	state2 := rumRetentionFilterTestModel(t, nil)

@@ -13,7 +13,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -30,7 +29,6 @@ var (
 
 type resourceDatadogOidcIntakeMapping_Model struct {
 	ID              types.String                                                       `tfsdk:"id"`
-	Capabilities    types.Set                                                          `tfsdk:"capabilities"`
 	ClaimMatchers   []*resourceDatadogOidcIntakeMapping_OIDCCloudAuthClaimMatcherModel `tfsdk:"claim_matchers"`
 	IdentityPattern types.String                                                       `tfsdk:"identity_pattern"`
 	ProviderId      types.String                                                       `tfsdk:"provider_id"`
@@ -67,17 +65,6 @@ func (r *datadogOidcIntakeMappingResource) Schema(_ context.Context, _ resource.
 
 		Attributes: map[string]schema.Attribute{
 			"id": utils.ResourceIDAttribute(),
-			"capabilities": schema.SetAttribute{
-				Description: "Workload capabilities enabled on the intake mapping. The only supported value is `par_enrollment`, which allows Private Action Runner enrollment through this mapping. Adding or removing it requires the `on_prem_runner_write` permission in addition to the permission to edit the mapping. If you omit this field when you create a mapping, no capabilities are enabled. The API rejects unknown and duplicate values.",
-				ElementType: types.StringType,
-				Optional:    true,
-				Computed:    true,
-
-				PlanModifiers: []planmodifier.Set{
-					setplanmodifier.UseStateForUnknown(),
-					setplanmodifier.RequiresReplace(),
-				},
-			},
 			"identity_pattern": schema.StringAttribute{
 				Description: "Legacy glob pattern matched against the provider identity claim. A mapping uses either\n`identity_pattern` or `claim_matchers`.",
 				Optional:    true,
@@ -164,15 +151,6 @@ func (r *datadogOidcIntakeMappingResource) Create(ctx context.Context, request r
 
 	bodyAttributes := datadogV2.NewOIDCCloudAuthIntakeMappingCreateAttributesWithDefaults()
 
-	if !state.Capabilities.IsNull() && !state.Capabilities.IsUnknown() {
-		var capabilitiesElements []string
-		response.Diagnostics.Append(state.Capabilities.ElementsAs(ctx, &capabilitiesElements, false)...)
-		if response.Diagnostics.HasError() {
-			return
-		}
-		bodyAttributes.SetCapabilities(capabilitiesElements)
-	}
-
 	if state.ClaimMatchers != nil {
 		var claimMatchersElements []datadogV2.OIDCCloudAuthClaimMatcherCreate
 		for _, claimMatchersItem := range state.ClaimMatchers {
@@ -220,9 +198,6 @@ func (r *datadogOidcIntakeMappingResource) Create(ctx context.Context, request r
 		return
 	}
 
-	if state.Capabilities.IsUnknown() {
-		state.Capabilities = types.SetNull(types.StringType)
-	}
 	for _, claimMatchersItem := range state.ClaimMatchers {
 		if claimMatchersItem != nil {
 			if claimMatchersItem.Mode.IsUnknown() {
@@ -304,13 +279,6 @@ func (r *datadogOidcIntakeMappingResource) updateState(ctx context.Context, stat
 	}
 	if providerId, ok := attributes.GetProviderIdOk(); ok && providerId != nil {
 		state.ProviderId = types.StringValue(providerId.String())
-	}
-	if capabilities, ok := attributes.GetCapabilitiesOk(); ok && capabilities != nil {
-		var collectionDiags diag.Diagnostics
-		state.Capabilities, collectionDiags = types.SetValueFrom(ctx, types.StringType, *capabilities)
-		diags.Append(collectionDiags...)
-	} else {
-		state.Capabilities = types.SetNull(types.StringType)
 	}
 	if claimMatchers, ok := attributes.GetClaimMatchersOk(); ok && claimMatchers != nil {
 		claimMatchersExisting := state.ClaimMatchers
