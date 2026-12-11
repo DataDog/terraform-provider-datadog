@@ -35,7 +35,7 @@ return `enabled` or `disabled`: entries awaiting review in Datadog never appear 
 ### Optional
 
 - `applicable_datasource` (String) The data source the entry is about. `null` when none is set.
-- `expiration_time` (String) When the entry expires. `null` when it never expires.
+- `expiration_time` (String) When the entry expires. `null` when it never expires. Must have at most millisecond precision.
 - `tags` (List of String) The tags of the entry. Empty when the entry has none.
 - `title` (String) The title of the entry. `null` when the entry has none.
 

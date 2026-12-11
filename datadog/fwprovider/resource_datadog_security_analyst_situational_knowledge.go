@@ -2,6 +2,7 @@ package fwprovider
 
 import (
 	"context"
+	"regexp"
 	"time"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
@@ -78,6 +79,7 @@ func (r *datadogSecurityAnalystSituationalKnowledgeResource) Schema(_ context.Co
 				Optional:    true,
 				Validators: []validator.String{
 					validators.CanonicalRFC3339Validator(),
+					stringvalidator.RegexMatches(regexp.MustCompile(`^[^.]*(\.\d{1,3})?Z$`), "must have at most millisecond precision"),
 				},
 			},
 			"status": schema.StringAttribute{
