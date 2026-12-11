@@ -342,7 +342,7 @@ func RumRetentionFilterDestroyHelper(auth context.Context, s *terraform.State, a
 			_, httpResp, err := apiInstances.GetRumRetentionFiltersApiV2().GetRetentionFilter(auth, uuid.MustParse(r.Primary.Attributes["application_id"]), r.Primary.ID)
 			if err != nil {
 				if httpResp != nil && httpResp.StatusCode == 404 {
-					return nil
+					continue
 				}
 
 				return &utils.RetryableError{Prob: fmt.Sprintf("received an error retrieving RumRetentionFilter %s", err)}
