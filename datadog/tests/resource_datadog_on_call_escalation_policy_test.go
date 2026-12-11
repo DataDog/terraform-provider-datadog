@@ -103,8 +103,8 @@ func testAccCheckDatadogOnCallEscalationPolicyDestroy(accProvider *fwprovider.Fr
 	}
 }
 
-// Agent targets require a preview-enabled sandbox and the backend display-name
-// persistence change. Opt in explicitly so ordinary cassette playback is unchanged.
+// Agent targets require a preview-enabled sandbox. Opt in explicitly so ordinary
+// cassette playback is unchanged.
 func TestAccOnCallEscalationPolicyAgent(t *testing.T) {
 	if os.Getenv("DD_TEST_ON_CALL_AGENT_TARGET") != "true" {
 		t.Skip("set DD_TEST_ON_CALL_AGENT_TARGET=true for a preview-enabled sandbox")
@@ -112,22 +112,43 @@ func TestAccOnCallEscalationPolicyAgent(t *testing.T) {
 	t.Parallel()
 	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
 	name := strings.ToLower(uniqueEntityName(ctx, t))
-	config := func(displayName string) string {
-		return fmt.Sprintf(`resource "datadog_on_call_escalation_policy" "agent" {
+	config := func(retries int) string {
+		return fmt.Sprintf(`resource "datadog_user" "agent_policy" {
+ email = %q
+}
+resource "datadog_on_call_escalation_policy" "agent" {
  name = %q
+ retries = %d
  step {
   escalate_after_seconds = 60
   target {
-   agent = { display_name = %q }
+   agent = {}
   }
  }
-}`, name, displayName)
+ step {
+  escalate_after_seconds = 60
+  target {
+   user = datadog_user.agent_policy.id
+  }
+ }
+}`, name+"@example.com", name, retries)
 	}
 	const resourceName = "datadog_on_call_escalation_policy.agent"
-	check := func(displayName string) resource.TestCheckFunc {
+	var agentID string
+	check := func(retries string) resource.TestCheckFunc {
 		return resource.ComposeTestCheckFunc(
-			resource.TestCheckResourceAttrSet(resourceName, "step.0.target.0.agent.id"),
-			resource.TestCheckResourceAttr(resourceName, "step.0.target.0.agent.display_name", displayName),
+			resource.TestCheckResourceAttrWith(resourceName, "step.0.target.0.agent.id", func(value string) error {
+				if value == "" {
+					return errors.New("agent target ID is empty")
+				}
+				if agentID != "" && agentID != value {
+					return errors.New("agent target ID changed after update")
+				}
+				agentID = value
+				return nil
+			}),
+			resource.TestCheckResourceAttr(resourceName, "step.0.target.0.agent.display_name", "Bits Investigation"),
+			resource.TestCheckResourceAttr(resourceName, "retries", retries),
 		)
 	}
 	resource.Test(t, resource.TestCase{
@@ -147,9 +168,9 @@ func TestAccOnCallEscalationPolicyAgent(t *testing.T) {
 			return errors.New("agent escalation policy still exists")
 		},
 		Steps: []resource.TestStep{
-			{Config: config("Initial investigation"), Check: check("Initial investigation")},
+			{Config: config(0), Check: check("0")},
 			{ResourceName: resourceName, ImportState: true, ImportStateVerify: true},
-			{Config: config("Updated investigation"), Check: check("Updated investigation")},
+			{Config: config(1), Check: check("1")},
 			{ResourceName: resourceName, ImportState: true, ImportStateVerify: true},
 		},
 	})
