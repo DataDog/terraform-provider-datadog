@@ -55,10 +55,6 @@ examples/**/datadog_integration_pagerduty*      @DataDog/collaboration-integrati
 datadog/*datadog_integration_opsgenie*          @Datadog/collaboration-integrations
 examples/**/datadog_integration_opsgenie*       @Datadog/collaboration-integrations
 datadog/*datadog_logs*                          @DataDog/logs-backend @DataDog/logs-core @DataDog/logs-forwarding @DataDog/logs-app
-datadog/*datadog_metric*                        @DataDog/metrics-intake @DataDog/timeseries-query @DataDog/metrics-storage-platform
-datadog/*datadog_metric_tags*                   @DataDog/metrics-index
-datadog/*datadog_metric_metadata*               @DataDog/metrics-experience
-datadog/*datadog_metric_tag_configuration*      @DataDog/metrics-experience
 datadog/*datadog_monitor*                       @DataDog/monitor-app
 datadog/*datadog_screenboard*                   @DataDog/dashboards-backend
 datadog/*datadog_security_monitoring*           @DataDog/cloud-siem
@@ -163,6 +159,8 @@ datadog/**/*datadog_gcp_uc_config*                @DataDog/cloud-cost-management
 examples/**/datadog_gcp_uc_config*                @DataDog/cloud-cost-management
 datadog/**/*datadog_governance_control*           @DataDog/aaa-governance-console
 examples/**/datadog_governance_control*           @DataDog/aaa-governance-console
+datadog/**/*datadog_historical_metrics_configuration* @DataDog/metrics-experience
+examples/**/datadog_historical_metrics_configuration* @DataDog/metrics-experience
 datadog/**/*datadog_hosts*                        @DataDog/redapl-storage @DataDog/redapl-ingest
 examples/**/datadog_hosts*                        @DataDog/redapl-storage @DataDog/redapl-ingest
 datadog/**/*datadog_incident*                     @DataDog/incident-app
@@ -194,11 +192,9 @@ datadog/**/*datadog_logs*                         @DataDog/logs-backend @DataDog
 examples/**/datadog_logs*                         @DataDog/logs-backend @DataDog/logs-core @DataDog/logs-forwarding @DataDog/logs-app
 datadog/**/*datadog_logs_restriction_query*       @DataDog/aaa-granular-access
 examples/**/datadog_logs_restriction_query*       @DataDog/aaa-granular-access
-datadog/**/*datadog_metric*                       @DataDog/metrics-intake @DataDog/timeseries-query @DataDog/metrics-storage-platform
-examples/**/datadog_metric*                       @DataDog/metrics-intake @DataDog/timeseries-query @DataDog/metrics-storage-platform
-examples/**/datadog_metric_metadata*              @DataDog/metrics-experience
-datadog/**/*datadog_metric_tag_configuration*     @DataDog/metrics-experience
-examples/**/datadog_metric_tag_configuration*     @DataDog/metrics-experience
+datadog/**/*datadog_metric*                       @DataDog/metrics-experience
+examples/**/datadog_metric*                       @DataDog/metrics-experience
+datadog/tests/metric_submit_helpers_test.go       @DataDog/metrics-experience
 datadog/**/*datadog_monitor*                      @DataDog/monitor-app
 examples/**/datadog_monitor*                      @DataDog/monitor-app
 datadog/**/*datadog_on_call*                      @DataDog/on-call
@@ -295,8 +291,6 @@ datadog/**/*datadog_oidc_identity_mapping*         @DataDog/api-reliability
 examples/**/datadog_oidc_identity_mapping*         @DataDog/api-reliability
 datadog/**/*datadog_oidc_intake_mapping*           @DataDog/api-reliability
 examples/**/datadog_oidc_intake_mapping*           @DataDog/api-reliability
-datadog/**/*datadog_historical_metrics_configuration* @DataDog/api-reliability
-examples/**/datadog_historical_metrics_configuration* @DataDog/api-reliability
 
 # Resource-specific sweepers
 datadog/tests/api_key_sweep_test.go               @DataDog/credential-management
@@ -326,7 +320,6 @@ docs/resources/status_page*.md                            @DataDog/incident-app
 docs/data-sources/status_page*.md                         @DataDog/incident-app
 docs/resources/fleet_schedule.md                          @DataDog/fleet-automation
 docs/data-sources/fleet_schedule*.md                      @DataDog/fleet-automation
-docs/resources/tag_indexing_rule*.md                      @DataDog/metrics-experience
 docs/resources/tag_rule.md                                @DataDog/aaa-governance-console @DataDog/odp-governance
 docs/resources/team*.md                                   @DataDog/teams-and-ownership
 docs/data-sources/team*.md                                @DataDog/teams-and-ownership
