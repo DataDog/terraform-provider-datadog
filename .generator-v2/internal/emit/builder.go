@@ -1456,14 +1456,14 @@ func stripMarkers(s string) string {
 // leafVar is the local variable a guarded assignment binds the optional getter's
 // value to: the attribute's lowerCamel name, suffixed with "Var" for Go keywords
 // or "Value" when it would shadow an identifier in updateState's scope (state,
-// attributes, the receiver).
+// attributes, the receiver, the time package).
 func leafVar(tfName string) string {
 	v := lowerFirst(model.SdkName(tfName))
 	if token.Lookup(v).IsKeyword() {
 		return v + "Var"
 	}
 	switch v {
-	case "state", "attributes", "ok", "d", "data", "resp", "items", "ctx":
+	case "state", "attributes", "ok", "d", "data", "resp", "items", "ctx", "time":
 		return v + "Value"
 	}
 	// A property named "type" would otherwise emit `if type, ok := ...`, which is

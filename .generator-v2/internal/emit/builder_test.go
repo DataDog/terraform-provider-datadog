@@ -420,6 +420,7 @@ var _ = Describe("leafVar", func() {
 
 		Expect(leafVar("display_name")).To(Equal("displayName"))
 		Expect(leafVar("state")).To(Equal("stateValue"))
+		Expect(leafVar("time")).To(Equal("timeValue"))
 	})
 })
 
