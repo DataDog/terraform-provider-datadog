@@ -577,6 +577,63 @@ func (r *datadogIntegrationOpenaiCodexAccountResource) Update(ctx context.Contex
 		return
 	}
 
+	if state.Authentication != nil {
+		if state.Authentication.OpenAiCodexIntegrationAccountBearerTokenAuth != nil {
+			if state.Authentication.OpenAiCodexIntegrationAccountBearerTokenAuth.AuthType.IsUnknown() {
+				state.Authentication.OpenAiCodexIntegrationAccountBearerTokenAuth.AuthType = types.StringNull()
+			}
+		}
+	}
+	if state.Dataflows != nil {
+		if state.Dataflows.OpenaiCodexDora != nil {
+			if state.Dataflows.OpenaiCodexDora.Enabled.IsUnknown() {
+				state.Dataflows.OpenaiCodexDora.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.OpenaiCodexDora.Status != nil {
+				if state.Dataflows.OpenaiCodexDora.Status.Health.IsUnknown() {
+					state.Dataflows.OpenaiCodexDora.Status.Health = types.StringNull()
+				}
+				if state.Dataflows.OpenaiCodexDora.Status.Message.IsUnknown() {
+					state.Dataflows.OpenaiCodexDora.Status.Message = types.StringNull()
+				}
+				if state.Dataflows.OpenaiCodexDora.Status.UpdatedAt.IsUnknown() {
+					state.Dataflows.OpenaiCodexDora.Status.UpdatedAt = types.StringNull()
+				}
+			}
+		}
+		if state.Dataflows.OpenaiCodexMetrics != nil {
+			if state.Dataflows.OpenaiCodexMetrics.Enabled.IsUnknown() {
+				state.Dataflows.OpenaiCodexMetrics.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.OpenaiCodexMetrics.Status != nil {
+				if state.Dataflows.OpenaiCodexMetrics.Status.Health.IsUnknown() {
+					state.Dataflows.OpenaiCodexMetrics.Status.Health = types.StringNull()
+				}
+				if state.Dataflows.OpenaiCodexMetrics.Status.Message.IsUnknown() {
+					state.Dataflows.OpenaiCodexMetrics.Status.Message = types.StringNull()
+				}
+				if state.Dataflows.OpenaiCodexMetrics.Status.UpdatedAt.IsUnknown() {
+					state.Dataflows.OpenaiCodexMetrics.Status.UpdatedAt = types.StringNull()
+				}
+			}
+		}
+		if state.Dataflows.OpenaiCodexTurnMetrics != nil {
+			if state.Dataflows.OpenaiCodexTurnMetrics.Enabled.IsUnknown() {
+				state.Dataflows.OpenaiCodexTurnMetrics.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.OpenaiCodexTurnMetrics.Status != nil {
+				if state.Dataflows.OpenaiCodexTurnMetrics.Status.Health.IsUnknown() {
+					state.Dataflows.OpenaiCodexTurnMetrics.Status.Health = types.StringNull()
+				}
+				if state.Dataflows.OpenaiCodexTurnMetrics.Status.Message.IsUnknown() {
+					state.Dataflows.OpenaiCodexTurnMetrics.Status.Message = types.StringNull()
+				}
+				if state.Dataflows.OpenaiCodexTurnMetrics.Status.UpdatedAt.IsUnknown() {
+					state.Dataflows.OpenaiCodexTurnMetrics.Status.UpdatedAt = types.StringNull()
+				}
+			}
+		}
+	}
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
 

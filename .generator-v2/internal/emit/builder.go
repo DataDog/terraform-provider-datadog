@@ -2100,6 +2100,7 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 			Envelope: buildRequestEnvelope(a.Name, "Update", primary.GoPackage, lc.Update, updateFields, &b.unsupported),
 			WriteOnlySecrets: writeOnlySecretsForFields(
 				b.writeOnlySecrets, updateFields, "GetSecretForUpdate(ctx, &request.Config, &request)"),
+			NormalizeUnknowns: buildUnknownNormalizations(env.leaves, "state"),
 		}
 		// Keyed on whether the body itself declares an id, and of what type —
 		// not on env.idAssign, which describes only the response side.

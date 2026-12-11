@@ -1329,6 +1329,113 @@ func (r *datadogIntegrationSnowflakeAccountResource) Update(ctx context.Context,
 		return
 	}
 
+	if state.Authentication != nil {
+		if state.Authentication.SnowflakeIntegrationAccountPrivateKeyAuth != nil {
+			if state.Authentication.SnowflakeIntegrationAccountPrivateKeyAuth.AuthType.IsUnknown() {
+				state.Authentication.SnowflakeIntegrationAccountPrivateKeyAuth.AuthType = types.StringNull()
+			}
+		}
+	}
+	if state.Dataflows != nil {
+		if state.Dataflows.SnowflakeAccountUsageMetrics != nil {
+			if state.Dataflows.SnowflakeAccountUsageMetrics.Enabled.IsUnknown() {
+				state.Dataflows.SnowflakeAccountUsageMetrics.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.SnowflakeAccountUsageMetrics.Settings != nil {
+				if state.Dataflows.SnowflakeAccountUsageMetrics.Settings.AccountUsageMetricsAggregateLast24h.IsUnknown() {
+					state.Dataflows.SnowflakeAccountUsageMetrics.Settings.AccountUsageMetricsAggregateLast24h = types.BoolNull()
+				}
+			}
+		}
+		if state.Dataflows.SnowflakeCloudCostMetrics != nil {
+			if state.Dataflows.SnowflakeCloudCostMetrics.Enabled.IsUnknown() {
+				state.Dataflows.SnowflakeCloudCostMetrics.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.SnowflakeCloudCostMetrics.Settings != nil {
+				if state.Dataflows.SnowflakeCloudCostMetrics.Settings.QueryTags.IsUnknown() {
+					state.Dataflows.SnowflakeCloudCostMetrics.Settings.QueryTags = types.StringNull()
+				}
+			}
+		}
+		if state.Dataflows.SnowflakeDataObservabilityQualityMonitoring != nil {
+			if state.Dataflows.SnowflakeDataObservabilityQualityMonitoring.Enabled.IsUnknown() {
+				state.Dataflows.SnowflakeDataObservabilityQualityMonitoring.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.SnowflakeDataObservabilityQualityMonitoring.Settings != nil {
+				if state.Dataflows.SnowflakeDataObservabilityQualityMonitoring.Settings.DoTableCrawlerCron.IsUnknown() {
+					state.Dataflows.SnowflakeDataObservabilityQualityMonitoring.Settings.DoTableCrawlerCron = types.StringNull()
+				}
+				if state.Dataflows.SnowflakeDataObservabilityQualityMonitoring.Settings.SyncSnowflakeSystemDatabase.IsUnknown() {
+					state.Dataflows.SnowflakeDataObservabilityQualityMonitoring.Settings.SyncSnowflakeSystemDatabase = types.BoolNull()
+				}
+			}
+		}
+		if state.Dataflows.SnowflakeEventTableLogs != nil {
+			if state.Dataflows.SnowflakeEventTableLogs.Enabled.IsUnknown() {
+				state.Dataflows.SnowflakeEventTableLogs.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.SnowflakeEventTableLogs.Settings != nil {
+				if state.Dataflows.SnowflakeEventTableLogs.Settings.EventTableEventsEnabled.IsUnknown() {
+					state.Dataflows.SnowflakeEventTableLogs.Settings.EventTableEventsEnabled = types.BoolNull()
+				}
+				if state.Dataflows.SnowflakeEventTableLogs.Settings.EventTableLogsEnabled.IsUnknown() {
+					state.Dataflows.SnowflakeEventTableLogs.Settings.EventTableLogsEnabled = types.BoolNull()
+				}
+				if state.Dataflows.SnowflakeEventTableLogs.Settings.EventTableLogsIntervalMin.IsUnknown() {
+					state.Dataflows.SnowflakeEventTableLogs.Settings.EventTableLogsIntervalMin = types.Int64Null()
+				}
+				if state.Dataflows.SnowflakeEventTableLogs.Settings.EventTableSpanEventsEnabled.IsUnknown() {
+					state.Dataflows.SnowflakeEventTableLogs.Settings.EventTableSpanEventsEnabled = types.BoolNull()
+				}
+				if state.Dataflows.SnowflakeEventTableLogs.Settings.EventTableSpansEnabled.IsUnknown() {
+					state.Dataflows.SnowflakeEventTableLogs.Settings.EventTableSpansEnabled = types.BoolNull()
+				}
+			}
+		}
+		if state.Dataflows.SnowflakeOrganizationUsageMetrics != nil {
+			if state.Dataflows.SnowflakeOrganizationUsageMetrics.Enabled.IsUnknown() {
+				state.Dataflows.SnowflakeOrganizationUsageMetrics.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.SnowflakeOrganizationUsageMetrics.Settings != nil {
+				if state.Dataflows.SnowflakeOrganizationUsageMetrics.Settings.OrganizationUsageMetricsAggregateLast24h.IsUnknown() {
+					state.Dataflows.SnowflakeOrganizationUsageMetrics.Settings.OrganizationUsageMetricsAggregateLast24h = types.BoolNull()
+				}
+			}
+		}
+		if state.Dataflows.SnowflakeQueryHistoryLogs != nil {
+			if state.Dataflows.SnowflakeQueryHistoryLogs.Enabled.IsUnknown() {
+				state.Dataflows.SnowflakeQueryHistoryLogs.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.SnowflakeQueryHistoryLogs.Settings != nil {
+				if state.Dataflows.SnowflakeQueryHistoryLogs.Settings.JoinQueryHistoryWithAccessHistoryEnabled.IsUnknown() {
+					state.Dataflows.SnowflakeQueryHistoryLogs.Settings.JoinQueryHistoryWithAccessHistoryEnabled = types.BoolNull()
+				}
+				if state.Dataflows.SnowflakeQueryHistoryLogs.Settings.QueryHistoryLogsIntervalMin.IsUnknown() {
+					state.Dataflows.SnowflakeQueryHistoryLogs.Settings.QueryHistoryLogsIntervalMin = types.Int64Null()
+				}
+			}
+		}
+		if state.Dataflows.SnowflakeSecurityLogs != nil {
+			if state.Dataflows.SnowflakeSecurityLogs.Enabled.IsUnknown() {
+				state.Dataflows.SnowflakeSecurityLogs.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.SnowflakeSecurityLogs.Settings != nil {
+				if state.Dataflows.SnowflakeSecurityLogs.Settings.SecurityLogsIntervalMin.IsUnknown() {
+					state.Dataflows.SnowflakeSecurityLogs.Settings.SecurityLogsIntervalMin = types.Int64Null()
+				}
+			}
+		}
+		if state.Dataflows.SnowflakeTaskHistoryLogs != nil {
+			if state.Dataflows.SnowflakeTaskHistoryLogs.Enabled.IsUnknown() {
+				state.Dataflows.SnowflakeTaskHistoryLogs.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.SnowflakeTaskHistoryLogs.Settings != nil {
+				if state.Dataflows.SnowflakeTaskHistoryLogs.Settings.TaskHistoryLogsIntervalMin.IsUnknown() {
+					state.Dataflows.SnowflakeTaskHistoryLogs.Settings.TaskHistoryLogsIntervalMin = types.Int64Null()
+				}
+			}
+		}
+	}
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
 

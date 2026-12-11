@@ -511,6 +511,44 @@ func (r *datadogIntegrationChatgptEnterpriseAccountResource) Update(ctx context.
 		return
 	}
 
+	if state.Authentication != nil {
+		if state.Authentication.ChatGptEnterpriseIntegrationAccountBearerTokenAuth != nil {
+			if state.Authentication.ChatGptEnterpriseIntegrationAccountBearerTokenAuth.AuthType.IsUnknown() {
+				state.Authentication.ChatGptEnterpriseIntegrationAccountBearerTokenAuth.AuthType = types.StringNull()
+			}
+		}
+	}
+	if state.Dataflows != nil {
+		if state.Dataflows.ChatgptEnterpriseAgentConsole != nil {
+			if state.Dataflows.ChatgptEnterpriseAgentConsole.Status != nil {
+				if state.Dataflows.ChatgptEnterpriseAgentConsole.Status.Health.IsUnknown() {
+					state.Dataflows.ChatgptEnterpriseAgentConsole.Status.Health = types.StringNull()
+				}
+				if state.Dataflows.ChatgptEnterpriseAgentConsole.Status.Message.IsUnknown() {
+					state.Dataflows.ChatgptEnterpriseAgentConsole.Status.Message = types.StringNull()
+				}
+				if state.Dataflows.ChatgptEnterpriseAgentConsole.Status.UpdatedAt.IsUnknown() {
+					state.Dataflows.ChatgptEnterpriseAgentConsole.Status.UpdatedAt = types.StringNull()
+				}
+			}
+		}
+		if state.Dataflows.ChatgptEnterpriseCloudCostData != nil {
+			if state.Dataflows.ChatgptEnterpriseCloudCostData.Enabled.IsUnknown() {
+				state.Dataflows.ChatgptEnterpriseCloudCostData.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.ChatgptEnterpriseCloudCostData.Status != nil {
+				if state.Dataflows.ChatgptEnterpriseCloudCostData.Status.Health.IsUnknown() {
+					state.Dataflows.ChatgptEnterpriseCloudCostData.Status.Health = types.StringNull()
+				}
+				if state.Dataflows.ChatgptEnterpriseCloudCostData.Status.Message.IsUnknown() {
+					state.Dataflows.ChatgptEnterpriseCloudCostData.Status.Message = types.StringNull()
+				}
+				if state.Dataflows.ChatgptEnterpriseCloudCostData.Status.UpdatedAt.IsUnknown() {
+					state.Dataflows.ChatgptEnterpriseCloudCostData.Status.UpdatedAt = types.StringNull()
+				}
+			}
+		}
+	}
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
 

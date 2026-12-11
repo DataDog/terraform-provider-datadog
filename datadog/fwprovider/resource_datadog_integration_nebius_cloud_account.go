@@ -902,6 +902,67 @@ func (r *datadogIntegrationNebiusCloudAccountResource) Update(ctx context.Contex
 		return
 	}
 
+	if state.Authentication != nil {
+		if state.Authentication.NebiusCloudIntegrationAccountServiceAccountAuth != nil {
+			if state.Authentication.NebiusCloudIntegrationAccountServiceAccountAuth.AuthType.IsUnknown() {
+				state.Authentication.NebiusCloudIntegrationAccountServiceAccountAuth.AuthType = types.StringNull()
+			}
+			if state.Authentication.NebiusCloudIntegrationAccountServiceAccountAuth.PublicKeyId.IsUnknown() {
+				state.Authentication.NebiusCloudIntegrationAccountServiceAccountAuth.PublicKeyId = types.StringNull()
+			}
+		}
+	}
+	if state.Dataflows != nil {
+		if state.Dataflows.NebiusCloudCostCollection != nil {
+			if state.Dataflows.NebiusCloudCostCollection.Enabled.IsUnknown() {
+				state.Dataflows.NebiusCloudCostCollection.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.NebiusCloudCostCollection.Settings != nil {
+				if state.Dataflows.NebiusCloudCostCollection.Settings.AccessKeyId.IsUnknown() {
+					state.Dataflows.NebiusCloudCostCollection.Settings.AccessKeyId = types.StringNull()
+				}
+				if state.Dataflows.NebiusCloudCostCollection.Settings.BucketName.IsUnknown() {
+					state.Dataflows.NebiusCloudCostCollection.Settings.BucketName = types.StringNull()
+				}
+				if state.Dataflows.NebiusCloudCostCollection.Settings.BucketPrefixPath.IsUnknown() {
+					state.Dataflows.NebiusCloudCostCollection.Settings.BucketPrefixPath = types.StringNull()
+				}
+				if state.Dataflows.NebiusCloudCostCollection.Settings.BucketRegion.IsUnknown() {
+					state.Dataflows.NebiusCloudCostCollection.Settings.BucketRegion = types.StringNull()
+				}
+			}
+		}
+		if state.Dataflows.NebiusCloudLogs != nil {
+			if state.Dataflows.NebiusCloudLogs.Enabled.IsUnknown() {
+				state.Dataflows.NebiusCloudLogs.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.NebiusCloudLogs.Settings != nil {
+				if state.Dataflows.NebiusCloudLogs.Settings.EnabledServices.IsUnknown() {
+					state.Dataflows.NebiusCloudLogs.Settings.EnabledServices = types.ListNull(types.StringType)
+				}
+			}
+		}
+		if state.Dataflows.NebiusCloudResources != nil {
+			if state.Dataflows.NebiusCloudResources.Enabled.IsUnknown() {
+				state.Dataflows.NebiusCloudResources.Enabled = types.BoolNull()
+			}
+		}
+		if state.Dataflows.NebiusCloudServiceQuotaCollection != nil {
+			if state.Dataflows.NebiusCloudServiceQuotaCollection.Enabled.IsUnknown() {
+				state.Dataflows.NebiusCloudServiceQuotaCollection.Enabled = types.BoolNull()
+			}
+		}
+	}
+	if state.Settings != nil {
+		if state.Settings.AccountTags.IsUnknown() {
+			state.Settings.AccountTags = types.ListNull(types.StringType)
+		}
+		if state.Settings.MetricsConfig != nil {
+			if state.Settings.MetricsConfig.ClusterFilters.IsUnknown() {
+				state.Settings.MetricsConfig.ClusterFilters = types.ListNull(types.StringType)
+			}
+		}
+	}
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
 
