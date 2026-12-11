@@ -21,3 +21,14 @@ resource "datadog_downtime_schedule" "downtime_schedule_example" {
   notify_end_states                = ["alert", "warn"]
   notify_end_types                 = ["canceled", "expired"]
 }
+
+resource "datadog_downtime_schedule" "downtime_schedule_run_as_example" {
+  scope = "env:us9-prod7"
+  monitor_identifier {
+    monitor_tags = ["test:123"]
+  }
+  one_time_schedule {
+    start = "2050-01-02T03:04:05Z"
+  }
+  run_as = "00000000-0000-0000-0000-000000000000"
+}

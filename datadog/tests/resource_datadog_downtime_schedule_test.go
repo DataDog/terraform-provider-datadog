@@ -4,6 +4,9 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"os"
+	"regexp"
+	"strings"
 	"testing"
 	"time"
 
@@ -451,4 +454,122 @@ func downtimeScheduleExistsHelper(auth context.Context, s *terraform.State, apiI
 		}
 	}
 	return nil
+}
+
+func TestAccDowntimeScheduleRunAs(t *testing.T) {
+	skipIfNoCassette(t)
+	if !isRecording() && !isReplaying() && os.Getenv("DD_TEST_DOWNTIME_DAC_PREVIEW") != "true" {
+		t.Skip("set DD_TEST_DOWNTIME_DAC_PREVIEW=true to run against an org enrolled in downtimes-dac-preview")
+	}
+	t.Parallel()
+	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+	uniq := uniqueEntityName(ctx, t)
+	uuidRe := regexp.MustCompile("^[0-9a-f-]{36}$")
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy:             testAccCheckDatadogDowntimeScheduleDestroy(providers.frameworkProvider),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg1", "upper(datadog_user.a.id)"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogDowntimeScheduleExists(providers.frameworkProvider),
+					testAccCheckRunAsEqualFold("datadog_downtime_schedule.t", "data.datadog_current_user.me"),
+					testAccCheckRunAsEqualFold("datadog_downtime_schedule.u", "datadog_user.a"),
+				),
+			},
+			{
+				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg2", "upper(datadog_user.a.id)"),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestMatchResourceAttr("datadog_downtime_schedule.t", "run_as", uuidRe),
+					testAccCheckRunAsEqualFold("datadog_downtime_schedule.u", "datadog_user.a"),
+				),
+			},
+			{
+				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg2", "datadog_user.b.id"),
+				Check:  testAccCheckRunAsEqualFold("datadog_downtime_schedule.u", "datadog_user.b"),
+			},
+			{
+				ResourceName:      "datadog_downtime_schedule.u",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config:   testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg2", "datadog_user.b.id"),
+				PlanOnly: true,
+			},
+			{
+				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg3", ""),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckRunAsEqualFold("datadog_downtime_schedule.u", "data.datadog_current_user.me"),
+					testAccCheckRunAsNotEqualFold("datadog_downtime_schedule.u", "datadog_user.b"),
+				),
+			},
+			{
+				Config:   testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg3", ""),
+				PlanOnly: true,
+			},
+		},
+	})
+}
+
+func testAccCheckRunAsEqualFold(downtime, user string) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		got := s.RootModule().Resources[downtime].Primary.Attributes["run_as"]
+		want := s.RootModule().Resources[user].Primary.ID
+		if !strings.EqualFold(got, want) {
+			return fmt.Errorf("%s run_as = %q, want %q (case-insensitive)", downtime, got, want)
+		}
+		return nil
+	}
+}
+
+func testAccCheckRunAsNotEqualFold(downtime, user string) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		got := s.RootModule().Resources[downtime].Primary.Attributes["run_as"]
+		if strings.EqualFold(got, s.RootModule().Resources[user].Primary.ID) {
+			return fmt.Errorf("%s run_as still %q after removing it from config", downtime, got)
+		}
+		return nil
+	}
+}
+
+func testAccCheckDatadogDowntimeScheduleRunAs(uniq, message, runAs string) string {
+	if runAs != "" {
+		runAs = "run_as = " + runAs
+	}
+	return fmt.Sprintf(`
+data "datadog_current_user" "me" {}
+
+resource "datadog_user" "a" {
+  email = "%[1]s-a@example.com"
+}
+
+resource "datadog_user" "b" {
+  email = "%[1]s-b@example.com"
+}
+
+resource "datadog_downtime_schedule" "t" {
+  scope   = "env:(staging OR %[1]s)"
+  message = "%[2]s"
+  monitor_identifier {
+    monitor_tags = ["cat:hat"]
+  }
+  one_time_schedule {
+    start = "2050-01-02T03:04:05Z"
+  }
+}
+
+resource "datadog_downtime_schedule" "u" {
+  scope   = "env:(staging OR %[1]s-u)"
+  message = "%[2]s"
+  monitor_identifier {
+    monitor_tags = ["cat:hat"]
+  }
+  one_time_schedule {
+    start = "2050-01-02T03:04:05Z"
+  }
+  %[3]s
+}
+`, uniq, message, runAs)
 }
