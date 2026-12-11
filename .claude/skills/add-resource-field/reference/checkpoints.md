@@ -63,6 +63,12 @@ related rows (a variant and its fields) or ask several questions.
   fields you'd add and why.
 - **More than about three unrelated fields picked**: suggest one PR per field or feature,
   and ask which to do now.
+- **tfgen candidate** (a hand-written v2 resource): add one option to the question: "Onboard
+  this resource on tfgen instead". Explain that the API owner annotates the spec
+  (`.generator-v2/docs/generating/resources.md`, with `overwrites:` to replace the hand-written
+  resource), and tfgen then adds fields like these automatically. If the user picks it, stop
+  and point them to that page. Otherwise continue by hand. If checkpoint 1 would be skipped
+  because the field was named, ask this as its own question instead.
 
 ## Checkpoint 2: shape and decisions
 
