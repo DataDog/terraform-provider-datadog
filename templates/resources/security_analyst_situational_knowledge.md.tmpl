@@ -1,0 +1,32 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.RenderedProviderName}}"
+subcategory: ""
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Name}} ({{.Type}})
+
+{{ .Description | trimspace }}
+
+## Example Usage
+
+{{ tffile .ExampleFile }}
+
+{{ .SchemaMarkdown | trimspace }}
+
+## Clear an attribute
+
+To clear an optional attribute, remove it from the configuration.
+
+## Expiration time
+
+Set `expiration_time` in canonical UTC RFC 3339, ending in `Z`, with at most millisecond precision, for example `2027-06-30T00:00:00Z`. The API rejects an `expiration_time` in the past, so an entry whose expiration time has passed cannot be re-created until you change it.
+
+## Import
+
+Import is supported using the following syntax:
+
+{{ codefile "shell" .ImportFile }}
+
+`content` must be unique across all org context entries in the organization, including situational entries and procedures. Creating an entry whose content already exists fails with a 409 error. Import the existing entry instead.
