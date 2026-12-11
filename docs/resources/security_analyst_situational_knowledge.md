@@ -47,7 +47,7 @@ return `enabled` or `disabled`: entries awaiting review in Datadog never appear 
 
 ## Clear an attribute
 
-To clear `title`, `expiration_time` or `applicable_datasource`, remove it from the configuration. To clear the tags, set `tags = []`: removing `tags` keeps the current tags.
+To clear an optional attribute, remove it from the configuration. The exception is `tags`: removing it keeps the current tags, so set `tags = []` to clear them.
 
 ## Expiration time
 
