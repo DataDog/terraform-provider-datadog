@@ -20,6 +20,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/planmodifiers"
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/utils"
+	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/validators"
 )
 
 var (
@@ -78,6 +79,9 @@ func (r *datadogOidcIntakeMappingResource) Schema(_ context.Context, _ resource.
 			"provider_id": schema.StringAttribute{
 				Description: "UUID of the registered Custom OIDC provider.",
 				Required:    true,
+				Validators: []validator.String{
+					validators.CanonicalUUIDValidator(),
+				},
 
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
