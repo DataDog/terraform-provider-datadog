@@ -310,19 +310,54 @@ func pluralFixture() DataSourceView {
 		State: StateView{
 			ItemStruct: "datadogTeams_TeamModel",
 			ItemField:  "Teams",
+			// Required, non-nullable fields are bare SDK values read in the
+			// literal; optional ones are pointers, guarded so omission stays null.
 			ItemFields: []StateAssignment{
-				{LHS: "Description", RHS: "types.StringValue(item.Attributes.GetDescription())"},
 				{LHS: "Handle", RHS: "types.StringValue(item.Attributes.GetHandle())"},
 				{LHS: "ID", RHS: "types.StringValue(item.GetId())"},
-				{LHS: "LinkCount", RHS: "types.Int64Value(int64(item.Attributes.GetLinkCount()))"},
 				{LHS: "Name", RHS: "types.StringValue(item.Attributes.GetName())"},
-				{LHS: "Summary", RHS: "types.StringValue(item.Attributes.GetSummary())"},
-				{LHS: "UserCount", RHS: "types.Int64Value(int64(item.Attributes.GetUserCount()))"},
+			},
+			ItemScalars: []StateAssignment{
+				{Var: "description", GetterOk: "item.Attributes.GetDescriptionOk()", LHS: "r.Description", RHS: "types.StringValue(*description)"},
+				{Var: "linkCount", GetterOk: "item.Attributes.GetLinkCountOk()", LHS: "r.LinkCount", RHS: "types.Int64Value(int64(*linkCount))"},
+				{Var: "summary", GetterOk: "item.Attributes.GetSummaryOk()", LHS: "r.Summary", RHS: "types.StringValue(*summary)"},
+				{Var: "userCount", GetterOk: "item.Attributes.GetUserCountOk()", LHS: "r.UserCount", RHS: "types.Int64Value(int64(*userCount))"},
 			},
 			ItemLists: []ListAssignment{
 				{Kind: "primitive", ContainerKind: "list", LHS: "r.HiddenModules", GetterOk: "item.Attributes.GetHiddenModulesOk()", Var: "hiddenModules", ElementType: "types.StringType"},
 				{Kind: "primitive", ContainerKind: "list", LHS: "r.VisibleModules", GetterOk: "item.Attributes.GetVisibleModulesOk()", Var: "visibleModules", ElementType: "types.StringType"},
 			},
 		},
+	}
+}
+
+var _ = Describe("resource templates", func() {
+	// Golden coverage for primitive collections whose elements need conversion or
+	// validation: one of each element shape on a list, set and map, so a change to
+	// the schema validators, request conversions or state conversions surfaces as a
+	// reviewable diff.
+	It("renders formatted, enum and set collections to gofmt-canonical golden output", func() {
+		props := formattedCollectionProps()
+		_, first := collectionWidgetView(props)
+		_, second := collectionWidgetView(formattedCollectionProps())
+		Expect(first).To(Equal(second), "render of formatted collections is non-deterministic")
+		matchGolden("resource_formatted_collections.golden", []byte(first))
+	})
+})
+
+// formattedCollectionProps declares one collection per supported element shape:
+// cast (int32, float), parsed (uuid, date-time), SDK enum, and identity (int64,
+// plain string), spread across list, set and map containers.
+func formattedCollectionProps() map[string]*model.Schema {
+	return map[string]*model.Schema{
+		"small_ids":     arrSchema(formatted("integer", "int32")),
+		"ratios":        arrSchema(formatted("number", "float")),
+		"owner_ids":     uniqueArr(formatted("string", "uuid")),
+		"windows":       mapOf(formatted("string", "date-time")),
+		"operations":    arrSchema(stringEnum("WidgetOperation", "read", "write")),
+		"operation_set": uniqueArr(stringEnum("WidgetOperation", "read", "write")),
+		"by_region":     mapOf(stringEnum("WidgetOperation", "read", "write")),
+		"member_ids":    uniqueArr(formatted("integer", "int64")),
+		"tags":          arrSchema(formatted("string", "")),
 	}
 }

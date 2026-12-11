@@ -72,6 +72,7 @@ var Resources = []func() resource.Resource{
 	NewAwsWifIntakeMappingResource,
 	NewGithubOidcIntakeMappingResource,
 	NewGithubOidcIdentityMappingResource,
+	NewHcpTerraformIdentityMappingResource,
 	NewIntegrationCloudflareAccountResource,
 	NewIntegrationConfluentAccountResource,
 	NewIntegrationConfluentResourceResource,
@@ -225,6 +226,7 @@ var Datasources = []func() datasource.DataSource{
 	NewDatadogOrgGroupPoliciesDataSource,
 	NewDatadogOrgGroupPolicyOverridesDataSource,
 	NewHostsDataSource,
+	NewDatadogIntegrationSlackChannelsDataSource,
 	NewIPRangesDataSource,
 	NewRumApplicationDataSource,
 	NewRumRetentionFiltersDataSource,
@@ -808,6 +810,9 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 	}
 	ddClientConfig := datadog.NewConfiguration()
 	ddClientConfig.UserAgent = utils.GetUserAgentFramework(ddClientConfig.UserAgent, request.TerraformVersion)
+	// Used to identify Workflow Automation requests made from Terraform.
+	// Set once here: resource Configure runs concurrently and DefaultHeader is an unsynchronized map.
+	ddClientConfig.AddDefaultHeader("X-Datadog-Workflow-Automation-Source", "terraform")
 	// The SDK debug logger does not redact ContextDelegatedToken credentials.
 	// Suppress raw HTTP dumps for WIT and pup authentication until SDK redaction supports it.
 	ddClientConfig.Debug = logging.IsDebugOrHigher() && workloadIdentityConfig == nil && pupConfig == nil
@@ -840,6 +845,9 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 	ddClientConfig.SetUnstableOperationEnabled("v2.CreateGitHubCloudAuthPersonaMapping", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.GetGitHubCloudAuthPersonaMapping", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteGitHubCloudAuthPersonaMapping", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.CreateTerraformCloudAuthPersonaMapping", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.GetTerraformCloudAuthPersonaMapping", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteTerraformCloudAuthPersonaMapping", true)
 
 	// Enable AI Gateway rate limits
 	ddClientConfig.SetUnstableOperationEnabled("v2.CreateAiGatewayRateLimit", true)

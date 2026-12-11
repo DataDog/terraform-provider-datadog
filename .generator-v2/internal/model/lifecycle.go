@@ -1,6 +1,7 @@
 package model
 
 import (
+	"errors"
 	"fmt"
 	"slices"
 )
@@ -61,19 +62,29 @@ func requireResolvedRoles(op *Operation, roles ...GroupRole) error {
 // every subsequent change destructive.
 func buildResourceLifecycle(op *Operation) (*LifecycleBindings, []Diagnostic, error) {
 	g := op.ResolvedGroup
-	bindings := &LifecycleBindings{
-		Create: bodyCall(g.Create, false),
-		Read:   sdkCall(g.Read, true),
-		// Delete takes the terminal path id and sends no request body. Its
-		// response may have a body, including an unnamed one.
-		Delete:     sdkCall(g.Delete, true),
-		IdStrategy: op.Tracking.IdStrategy,
+	// id_parameter replaces positional inference on these artifact-local calls.
+	// Shared operation bindings remain unchanged, including for siblings that
+	// use the same endpoints without an explicit mapping.
+	create, target := idSelector{mode: selectNoID}, idSelector{mode: selectTerminalID}
+	if parameter := op.Tracking.IdParameter; parameter != "" {
+		create = idSelector{mode: rejectNamedID, parameter: parameter}
+		target = idSelector{mode: selectNamedID, parameter: parameter}
+	}
+	bindings := &LifecycleBindings{IdStrategy: op.Tracking.IdStrategy}
+	var err error
+	if bindings.Create, err = bodyCall(g.Create, create); err != nil {
+		return nil, nil, resourceIDError(op, GroupRoleCreate, create, err)
+	}
+	if bindings.Read, err = sdkCall(g.Read, target); err != nil {
+		return nil, nil, resourceIDError(op, GroupRoleRead, target, err)
 	}
 
 	var diags []Diagnostic
 	switch dangling := g.UnresolvedId(GroupRoleUpdate); {
 	case g.Update != nil:
-		bindings.Update = bodyCall(g.Update, true)
+		if bindings.Update, err = bodyCall(g.Update, target); err != nil {
+			return nil, nil, resourceIDError(op, GroupRoleUpdate, target, err)
+		}
 	case dangling != "":
 		return nil, nil, &MissingRoleError{
 			Artifact:    op.Tracking.ArtifactName,
@@ -90,23 +101,65 @@ func buildResourceLifecycle(op *Operation) (*LifecycleBindings, []Diagnostic, er
 				op.Tracking.ArtifactName),
 		})
 	}
+	// Delete sends no request body. Its response may have a body, including an
+	// unnamed one.
+	if bindings.Delete, err = sdkCall(g.Delete, target); err != nil {
+		return nil, nil, resourceIDError(op, GroupRoleDelete, target, err)
+	}
 
 	return bindings, diags, nil
 }
 
+// IDParameterError reports a resource lifecycle call whose id argument cannot
+// be bound, under id_parameter or, with Inferred set, under positional
+// inference. Selection failures never fall back to the other mode.
+type IDParameterError struct {
+	Artifact    string
+	Role        GroupRole
+	OperationId string
+	Parameter   string
+	Inferred    bool
+	Reason      string
+}
+
+func (e *IDParameterError) Error() string {
+	source := "id_parameter"
+	if e.Inferred {
+		source = "inferred id path argument"
+	}
+	return fmt.Sprintf("model: resource %q: group.%s operation %q: %s %q: %s",
+		e.Artifact, e.Role, e.OperationId, source, e.Parameter, e.Reason)
+}
+
+// resourceIDError adds the artifact and lifecycle role to an id binding failure.
+func resourceIDError(op *Operation, role GroupRole, sel idSelector, err error) error {
+	var failure *idBindingError
+	if !errors.As(err, &failure) {
+		return err
+	}
+	return &IDParameterError{
+		Artifact: op.Tracking.ArtifactName, Role: role,
+		OperationId: op.ResolvedGroup.Op(role).OperationId, Parameter: failure.Parameter,
+		Inferred: sel.mode == selectTerminalID, Reason: failure.Reason,
+	}
+}
+
 // bodyCall resolves the SDK binding for an operation that sends a request body,
-// which a read or a delete never does. aliasTerminalID is false for a create,
-// whose path does not name the new record, and true for an update. The
-// envelope facts it reads come off this operation's own RequestSchema, never the
-// merged tree: a resource's Create and Update components are routinely distinct
-// types declaring different fields, so per-role is the only correct source.
-func bodyCall(op *Operation, aliasTerminalID bool) *SDKCall {
-	call := sdkCall(op, aliasTerminalID)
+// which a read or a delete never does. sel binds no id for a create, whose path
+// does not name the new record. The envelope facts it reads come off this
+// operation's own RequestSchema, never the merged tree: a resource's Create and
+// Update components are routinely distinct types declaring different fields, so
+// per-role is the only correct source.
+func bodyCall(op *Operation, sel idSelector) (*SDKCall, error) {
+	call, err := sdkCall(op, sel)
+	if err != nil {
+		return nil, err
+	}
 	call.GoRequestType = op.RequestRefName
 
 	data := envelopeData(op.RequestSchema)
 	if data == nil {
-		return call
+		return call, nil
 	}
 	// An empty component name means the body left that level inline, so the SDK
 	// generated nothing to construct it from; what that costs is decided
@@ -127,9 +180,8 @@ func bodyCall(op *Operation, aliasTerminalID bool) *SDKCall {
 		call.RequestIDReadOnly = id.ReadOnly
 		call.RequestIDGoType, _ = SDKScalarGoType(id)
 		if len(id.Enum) > 0 {
-			scalarType := call.RequestIDGoType
 			call.RequestIDGoType = ""
-			if scalarType == "string" && IsBareSDKTypeName(id.RefName) {
+			if IsSDKStringEnum(id.RefName, id) {
 				call.RequestIDGoType = id.RefName
 				call.RequestIDEnum = true
 			}
@@ -147,7 +199,7 @@ func bodyCall(op *Operation, aliasTerminalID bool) *SDKCall {
 			SDKDefaulted: discriminator.HasDefault && !discriminator.ReadOnly,
 		}
 	}
-	return call
+	return call, nil
 }
 
 // envelopeData resolves a body's JSON:API "data" member, the level every

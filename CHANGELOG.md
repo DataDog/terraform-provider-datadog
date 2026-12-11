@@ -1,3 +1,64 @@
+## 4.33.0 (December 10, 2026)
+
+### BUGFIXES
+* [datadog_workflow_automation] Fix concurrent map writes on default header by @jleloup in https://github.com/DataDog/terraform-provider-datadog/pull/4573
+* [datadog_dashboard] Send unit_scale type like the legacy implementation by @Jiawen23 in https://github.com/DataDog/terraform-provider-datadog/pull/4540
+* [generated] Match postmortem template timestamp fields to the API response by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4742
+### IMPROVEMENTS
+* [datadog_csm_threats_agent_rule] Add kill and network_filter actions by @Raganof in https://github.com/DataDog/terraform-provider-datadog/pull/4650
+### FEATURES
+* [datadog_observability_pipeline] Add CrowdStrike FDR source by @jackie8c in https://github.com/DataDog/terraform-provider-datadog/pull/4597
+* [datadog_integration_slack_channels] Add data source listing Slack channels by @jleloup in https://github.com/DataDog/terraform-provider-datadog/pull/4580
+* [datadog_status_page] Clarify subscriptions_enabled description by @ryanpeffers in https://github.com/DataDog/terraform-provider-datadog/pull/4675
+* [generated] Generate Terraform resource for Custom OIDC providers by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4682
+* [datadog_observability_pipeline] Add anomaly_detection config block by @taylorchandleryoung in https://github.com/DataDog/terraform-provider-datadog/pull/4668
+* [generated] Generate Terraform resource for Custom OIDC identity mappings by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4684
+* [generated] Generate Terraform resource for Custom OIDC intake mappings by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4691
+* [datadog_ai_gateway_model_group] Support the default model group by @jboolean in https://github.com/DataDog/terraform-provider-datadog/pull/4645
+* [datadog_hcp_terraform_identity_mapping] Add HCP Terraform WIF identity mapping resource by @devand123 in https://github.com/DataDog/terraform-provider-datadog/pull/4728
+* [datadog_gcp_uc_config] Add cud_metadata_config by @Cgg in https://github.com/DataDog/terraform-provider-datadog/pull/4678
+* [generated] Generate Terraform data sources for Custom OIDC resources by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4736
+### DOCUMENTATION
+* [datadog_synthetics_test] Correct retry limits in docs by @Drarig29 in https://github.com/DataDog/terraform-provider-datadog/pull/4785
+
+## New Contributors
+* @St0rmingBr4in made their first contribution in https://github.com/DataDog/terraform-provider-datadog/pull/4644
+* @jleloup made their first contribution in https://github.com/DataDog/terraform-provider-datadog/pull/4580
+* @ryanpeffers made their first contribution in https://github.com/DataDog/terraform-provider-datadog/pull/4675
+* @AliDatadog made their first contribution in https://github.com/DataDog/terraform-provider-datadog/pull/4607
+* @jboolean made their first contribution in https://github.com/DataDog/terraform-provider-datadog/pull/4645
+* @MintsInc made their first contribution in https://github.com/DataDog/terraform-provider-datadog/pull/4756
+* @aalbertjay made their first contribution in https://github.com/DataDog/terraform-provider-datadog/pull/4765
+* @chatagiri made their first contribution in https://github.com/DataDog/terraform-provider-datadog/pull/4395
+
+**Full Changelog**: https://github.com/DataDog/terraform-provider-datadog/compare/v4.32.0...v4.33.0
+
+## 4.32.0 (November 24, 2026)
+
+### BUGFIXES
+* [datadog_csm_threats_agent_rule] Retry on 423 Locked during policy deployments by @Raganof in https://github.com/DataDog/terraform-provider-datadog/pull/4564
+* [datadog_child_organization] Mark API and application keys as sensitive by @TamaraLewis in https://github.com/DataDog/terraform-provider-datadog/pull/4348
+* [datadog_integration_aws_account] Fix tag filter updates and AWS integration tests by @fpighi in https://github.com/DataDog/terraform-provider-datadog/pull/4544
+* [generated] Improve token descriptions for Claude Compliance, ChatGPT Enterprise, and OpenAI Codex by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4591
+### IMPROVEMENTS
+* [datadog_logs_pipeline_order] Allow relative ordering of selected pipelines by @bvolpato-dd in https://github.com/DataDog/terraform-provider-datadog/pull/4523
+### FEATURES
+* [datadog_monitor] Support aastra job status and job duration data-jobs monitors by @pkalmakis in https://github.com/DataDog/terraform-provider-datadog/pull/4492
+* [datadog_deployment_gate] Support cross-environment gates (SDCD-3587) by @GabrielAnca in https://github.com/DataDog/terraform-provider-datadog/pull/4481
+* [datadog_integrations] Add generated integration accounts by @Supam in https://github.com/DataDog/terraform-provider-datadog/pull/4598
+* [datadog_observability_pipeline] add support to configure grok rule name by @jackie8c in https://github.com/DataDog/terraform-provider-datadog/pull/4590
+* [datadog_observability_pipeline] Add UI metadata fields by @20agbekodo in https://github.com/DataDog/terraform-provider-datadog/pull/4585
+* [generated] Add Integration Accounts v2 API for GitHub Costs by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4592
+### DOCUMENTATION
+* [datadog_csm_threats_agent_rule] Add migration guide from datadog_cloud_workload_security_agent_rule by @Raganof in https://github.com/DataDog/terraform-provider-datadog/pull/4593
+
+## New Contributors
+* @TamaraLewis made their first contribution in https://github.com/DataDog/terraform-provider-datadog/pull/4348
+* @bvolpato-dd made their first contribution in https://github.com/DataDog/terraform-provider-datadog/pull/4523
+* @GabrielAnca made their first contribution in https://github.com/DataDog/terraform-provider-datadog/pull/4481
+
+**Full Changelog**: https://github.com/DataDog/terraform-provider-datadog/compare/v4.31.0...v4.32.0
+
 ## 4.31.0 (November 19, 2026)
 
 ### BUGFIXES

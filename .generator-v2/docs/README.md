@@ -39,7 +39,7 @@ openapi-transformer ─── validates the annotation, carries it into the comp
 tfgen generate ──────── parse → model → bind to the Go SDK → emit
   │
   ▼
-generated provider code + example + acceptance-test scaffold + run report
+generated provider code + example + acceptance-test scaffold (currently disabled via --emit-tests) + run report
   │
   ▼
 a human finishes the test, records a cassette, reviews, merges

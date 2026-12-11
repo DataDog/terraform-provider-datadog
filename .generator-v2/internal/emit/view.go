@@ -61,6 +61,17 @@ type DataSourceView struct {
 	// UsesStrconv adds the strconv import for id-bound SDK-input parsing blocks
 	// (e.g. an integer path parameter aliased to the string "id" attribute).
 	UsesStrconv bool
+	// UsesTime adds the time import for a date-time collection element, which
+	// state mapping formats with time.RFC3339Nano.
+	UsesTime bool
+
+	// UsesValidators, UsesStringValidators, and ValidatorPackages add the
+	// validator imports when a singular data source attribute renders
+	// Validators (e.g. a collection validator's ValueStringsAre(OneOf(...))).
+	UsesValidators       bool
+	UsesStringValidators bool
+	UsesCustomValidators bool
+	ValidatorPackages    []string
 
 	// ByID and Searchable select how a singular data source resolves its one
 	// record, driving the Read body and the "id" attribute: ByID only → by-id
@@ -389,8 +400,15 @@ type StateView struct {
 	// "Teams".
 	ItemField string
 	// ItemFields are the item struct's literal fields ("<GoField>: <RHS>"),
-	// evaluated against the loop variable "item".
+	// evaluated against the loop variable "item". Only fields the SDK models
+	// as bare values (model.Attribute.SDKBareValue) sit here: their plain
+	// getter cannot mistake an omitted value for the zero value.
 	ItemFields []StateAssignment
+	// ItemScalars are the item's pointer- or Nullable-backed scalar fields,
+	// each rendered after the struct literal as its own Ok-getter guarded
+	// assignment ("r.<GoField> = <RHS>"), so a field the API omits stays null
+	// rather than becoming "", 0, false or the zero UUID.
+	ItemScalars []StateAssignment
 	// ItemLists are the item's collection-valued assignments, rendered by
 	// "renderList" after the struct literal (they cannot sit in the literal: a
 	// primitive-terminal collection uses a two-value ValueFrom helper, while an
@@ -402,7 +420,8 @@ type StateView struct {
 // full target ("state.Name") for a singular assignment, or just the field name
 // ("Handle") for a plural item field. Var is bound from the SDK optional getter
 // GetterOk and RHS reads through it ("types.StringValue(*name)"); both are
-// empty for plural item fields, which render unguarded.
+// empty for a plural item literal field (StateView.ItemFields), which the SDK
+// models as a bare value and so renders unguarded.
 type StateAssignment struct {
 	LHS      string
 	RHS      string
@@ -420,7 +439,7 @@ type ListAssignment struct {
 	// Kind is "primitive", "object", "object_single" (a single nested object,
 	// assigned once rather than appended in a loop), or "oneof" (see OneOf).
 	Kind string
-	// ContainerKind is "list" or "map" for Kind == "primitive". It selects
+	// ContainerKind is "list", "set" or "map" for Kind == "primitive". It selects
 	// the framework ValueFrom and Null constructors used by the template.
 	ContainerKind string
 	// LHS is the assignment target, e.g. "state.VisibleModules" (top level) or
@@ -435,6 +454,11 @@ type ListAssignment struct {
 	// collection, e.g. "types.ListType{ElemType: types.StringType}". Empty for
 	// an object list.
 	ElementType string
+	// Element converts each SDK element to its native value before the
+	// collection is encoded, for an element the SDK spells differently from
+	// the framework (int32, float32, time.Time, uuid.UUID, a named enum). Nil
+	// when the SDK collection is encoded as is.
+	Element *StateElementView
 	// PreserveExisting is enabled for resource response mapping so fields the
 	// request owns but the API never returns survive a nested-model rebuild.
 	PreserveExisting bool
@@ -463,6 +487,24 @@ type ListAssignment struct {
 
 	// OneOf backs Kind == "oneof" and is nil otherwise.
 	OneOf *OneOfAssignment
+}
+
+// StateElementView is a primitive collection's per-element SDK-to-native
+// conversion on the response side: ElementsVar collects one native value per
+// SDK element, ElemVar is the loop variable Expr reads.
+type StateElementView struct {
+	// NativeType is the framework-side element type ElementsVar holds, e.g.
+	// "string" or "int64".
+	NativeType  string
+	ElementsVar string
+	ElemVar     string
+	// ValueVar receives Expr when Parse is set.
+	ValueVar string
+	// Expr converts ElemVar, e.g. "int64(modelIdsElement)".
+	Expr string
+	// Parse marks Expr as returning (value, error) with an error that cannot
+	// occur for a value the SDK decoded.
+	Parse bool
 }
 
 // OneOfAssignment maps one go-sdk oneOf wrapper into one generated Terraform
@@ -586,10 +628,14 @@ type ResourceView struct {
 	// and Update: either &resp or the shared data object resp.GetData().
 	StateResponseExpr string
 
-	UsesFmt                 bool
-	UsesValidators          bool
-	UsesStringValidators    bool
-	UsesObjectValidators    bool
+	UsesFmt              bool
+	UsesValidators       bool
+	UsesStringValidators bool
+	UsesCustomValidators bool
+	UsesObjectValidators bool
+	// ValidatorPackages are the collection validator subpackages an element
+	// enum's ValueStringsAre needs, e.g. ["listvalidator", "setvalidator"].
+	ValidatorPackages       []string
 	UsesPlanModifiers       bool
 	UsesCustomPlanModifiers bool
 	PlanModifierPackages    []string
@@ -922,4 +968,33 @@ type RequestCollectionView struct {
 	// RequestFieldView the same way RequestNestedView.Fields does. Empty for
 	// Kind == "primitive".
 	Fields []RequestFieldView
+
+	// Element converts each decoded native element into the SDK's element
+	// type for a Kind == "primitive" collection whose SDK element differs
+	// (int32, float32, time.Time, uuid.UUID, a named enum). Nil when the
+	// decoded collection is passed to the setter as is.
+	Element *RequestElementView
+}
+
+// RequestElementView converts a primitive collection's decoded native
+// elements into ValuesVar, the SDK-typed slice or map its setter takes.
+type RequestElementView struct {
+	// TFName names the attribute in a conversion diagnostic.
+	TFName string
+	// Map selects a map[string]<SDKType> keyed like the decoded map.
+	Map bool
+	// ValuesVar is the converted collection handed to Set<GoField>.
+	ValuesVar string
+	// SDKType is the SDK element type, e.g. "int32" or "datadogV2.Operation".
+	SDKType string
+	// KeyVar, ElemVar and ValueVar are the loop's key/index, element and
+	// converted-value locals.
+	KeyVar, ElemVar, ValueVar string
+	// Expr is the infallible conversion of ElemVar, e.g. "int32(idsElement)".
+	// Empty when ParseCall is set.
+	Expr string
+	// ParseCall is the fallible conversion of ElemVar, returning (value,
+	// error); Deref marks a pointer result.
+	ParseCall string
+	Deref     bool
 }

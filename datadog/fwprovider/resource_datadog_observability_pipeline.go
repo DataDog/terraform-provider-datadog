@@ -45,11 +45,16 @@ type observabilityPipelineModel struct {
 }
 
 type configModel struct {
-	PipelineType          types.String           `tfsdk:"pipeline_type"`
-	UseLegacySearchSyntax types.Bool             `tfsdk:"use_legacy_search_syntax"`
-	Sources               []*sourceModel         `tfsdk:"source"`
-	ProcessorGroups       []*processorGroupModel `tfsdk:"processor_group"`
-	Destinations          []*destinationModel    `tfsdk:"destination"`
+	PipelineType          types.String            `tfsdk:"pipeline_type"`
+	UseLegacySearchSyntax types.Bool              `tfsdk:"use_legacy_search_syntax"`
+	AnomalyDetection      []anomalyDetectionModel `tfsdk:"anomaly_detection"`
+	Sources               []*sourceModel          `tfsdk:"source"`
+	ProcessorGroups       []*processorGroupModel  `tfsdk:"processor_group"`
+	Destinations          []*destinationModel     `tfsdk:"destination"`
+}
+
+type anomalyDetectionModel struct {
+	Enabled types.Bool `tfsdk:"enabled"`
 }
 
 type destinationModel struct {
@@ -131,6 +136,7 @@ type sourceModel struct {
 	OpentelemetrySource         []*observability_pipeline.OpentelemetrySourceModel         `tfsdk:"opentelemetry"`
 	WebsocketSource             []*observability_pipeline.WebsocketSourceModel             `tfsdk:"websocket"`
 	PrometheusRemoteWriteSource []*observability_pipeline.PrometheusRemoteWriteSourceModel `tfsdk:"prometheus_remote_write"`
+	CrowdStrikeFdrSource        []*observability_pipeline.CrowdStrikeFdrSourceModel        `tfsdk:"crowdstrike_fdr"`
 }
 
 type logstashSourceModel struct {
@@ -849,6 +855,21 @@ func (r *observabilityPipelineResource) Schema(_ context.Context, _ resource.Sch
 						},
 					},
 					Blocks: map[string]schema.Block{
+						"anomaly_detection": schema.ListNestedBlock{
+							Description: "Anomaly detection settings for the pipeline. " +
+								"Only applies to `logs` pipelines.",
+							NestedObject: schema.NestedBlockObject{
+								Attributes: map[string]schema.Attribute{
+									"enabled": schema.BoolAttribute{
+										Required:    true,
+										Description: "Whether anomaly detection is enabled for the pipeline.",
+									},
+								},
+							},
+							Validators: []validator.List{
+								listvalidator.SizeAtMost(1),
+							},
+						},
 						"source": schema.ListNestedBlock{
 							Description: "List of sources.",
 							NestedObject: schema.NestedBlockObject{
@@ -1256,6 +1277,7 @@ func (r *observabilityPipelineResource) Schema(_ context.Context, _ resource.Sch
 									"opentelemetry":           observability_pipeline.OpentelemetrySourceSchema(),
 									"websocket":               observability_pipeline.WebsocketSourceSchema(),
 									"prometheus_remote_write": observability_pipeline.PrometheusRemoteWriteSourceSchema(),
+									"crowdstrike_fdr":         observability_pipeline.CrowdStrikeFdrSourceSchema(),
 								},
 							},
 						},
@@ -3137,6 +3159,12 @@ func expandPipeline(ctx context.Context, state *observabilityPipelineModel) (*da
 		config.SetUseLegacySearchSyntax(state.Config[0].UseLegacySearchSyntax.ValueBool())
 	}
 
+	if len(state.Config) > 0 && len(state.Config[0].AnomalyDetection) > 0 {
+		ad := datadogV2.NewObservabilityPipelineAnomalyDetectionWithDefaults()
+		ad.SetEnabled(state.Config[0].AnomalyDetection[0].Enabled.ValueBool())
+		config.SetAnomalyDetection(*ad)
+	}
+
 	// Sources
 	for _, sourceBlock := range state.Config[0].Sources {
 		sourceId := sourceBlock.Id.ValueString()
@@ -3206,6 +3234,9 @@ func expandPipeline(ctx context.Context, state *observabilityPipelineModel) (*da
 		}
 		for _, p := range sourceBlock.PrometheusRemoteWriteSource {
 			config.Sources = append(config.Sources, observability_pipeline.ExpandPrometheusRemoteWriteSource(p, sourceId))
+		}
+		for _, c := range sourceBlock.CrowdStrikeFdrSource {
+			config.Sources = append(config.Sources, observability_pipeline.ExpandCrowdStrikeFdrSource(c, sourceId))
 		}
 	}
 
@@ -3346,6 +3377,12 @@ func flattenPipeline(ctx context.Context, state *observabilityPipelineModel, res
 	}
 	outCfg.UseLegacySearchSyntax = useLegacySearchSyntax
 
+	if ad, ok := cfg.GetAnomalyDetectionOk(); ok {
+		outCfg.AnomalyDetection = []anomalyDetectionModel{{
+			Enabled: types.BoolValue(ad.GetEnabled()),
+		}}
+	}
+
 	for _, src := range cfg.GetSources() {
 		sourceBlock := &sourceModel{}
 
@@ -3424,6 +3461,10 @@ func flattenPipeline(ctx context.Context, state *observabilityPipelineModel, res
 		} else if p := observability_pipeline.FlattenPrometheusRemoteWriteSource(src.ObservabilityPipelinePrometheusRemoteWriteSource); p != nil {
 			sourceBlock.Id = types.StringValue(src.ObservabilityPipelinePrometheusRemoteWriteSource.GetId())
 			sourceBlock.PrometheusRemoteWriteSource = append(sourceBlock.PrometheusRemoteWriteSource, p)
+			outCfg.Sources = append(outCfg.Sources, sourceBlock)
+		} else if c := observability_pipeline.FlattenCrowdStrikeFdrSource(src.ObservabilityPipelineCrowdStrikeFdrSource); c != nil {
+			sourceBlock.Id = types.StringValue(src.ObservabilityPipelineCrowdStrikeFdrSource.GetId())
+			sourceBlock.CrowdStrikeFdrSource = append(sourceBlock.CrowdStrikeFdrSource, c)
 			outCfg.Sources = append(outCfg.Sources, sourceBlock)
 		}
 	}

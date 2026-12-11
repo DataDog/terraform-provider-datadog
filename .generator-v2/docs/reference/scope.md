@@ -57,6 +57,56 @@ types. Existing string, named string-enum, and UUID response mappings are retain
 Request-body ID conversion is separate from this response restriction; it does
 not relax the existing schema-merge checks between lifecycle operations.
 
+### Explicit resource ID path binding
+
+Resource blocks may set `id_parameter` to an exact, nonempty OpenAPI path
+parameter name. `id_strategy` selects where the Terraform ID comes from
+(emission currently supports response `data.id`); `id_parameter` selects which
+path argument receives that computed ID. It does not change extraction. For
+example:
+
+```yaml
+x-datadog-tf-generator:
+  feature_flag:
+    resource:
+      id_parameter: feature_flag_id
+      group:
+        create: CreateFeatureFlag
+        read: GetFeatureFlag
+        update: UpdateFeatureFlag
+        delete: ArchiveFeatureFlag
+```
+
+Every declared Read, Update, and Delete must accept that same named path
+parameter. Its URL position does not matter: both
+`/feature-flags/{feature_flag_id}/archive` and
+`/feature-flags/{feature_flag_id}/environments/{environment_id}` bind
+`feature_flag_id` to computed `id`. Other parameters remain required inputs;
+they retain their SDK order and conversions, and import retains those parent
+components followed by the API ID. A resource without other path inputs imports
+with the API ID alone. The selected parameter contributes no separate input or
+extra import component. Omitting the annotation preserves existing positional
+inference, including for sibling artifacts sharing the same operations.
+
+Supported path conversions are Go strings, UUIDs, integers (`int`, `int32`,
+`int64`), floating-point values (`float32`, `float64`), booleans, and named SDK
+string enums with a validating constructor. UUIDs and numeric/boolean values
+are parsed from Terraform's string ID. Collections, objects, date-time values,
+and other unsupported conversions fail the artifact. Invalid selection never
+falls back to inference: a missing parameter, a competing argument named `id`,
+or a Create operation requiring the selected parameter fails with the artifact,
+lifecycle role, operation ID, and parameter name. Positional inference shares the
+ambiguity and competing-`id` checks; an inferred argument of an unsupported type
+is still reported per argument by the emitter, from the same conversion table.
+
+The annotation is resource-only. Different names per lifecycle, new extraction
+strategies, and a response-derived ID required during Create are unsupported.
+The author asserts that response `data.id` is semantically valid for this path
+parameter; the generator cannot verify that relationship. Local mock-API tests
+verify routing and conversion, and do not establish live-API behavior. Release
+both the generator and OpenAPI transformer with annotation support before adding
+it to a source spec; see the [rollout record](../decisions/0006-explicit-resource-id-parameter.md).
+
 ## Schema shapes
 
 Resource fields writable in Create but absent or `readOnly: true` in the Update
@@ -89,6 +139,8 @@ remain unsupported and fail generation with their schema path.
 
 - scalars, nested objects, lists, and sets
 - object maps, via `additionalProperties`
+- primitive collections (lists, sets and maps) whose elements carry a format or
+  are a named string enum; see [Primitive collections](#primitive-collections)
 - `allOf`: compatible branches are merged during normalization; conflicting
   intersections are recorded as unsupported at the affected node
 - `oneOf`: discriminated unions, at their own position or inside a list
@@ -103,6 +155,96 @@ remain unsupported and fail generation with their schema path.
 An unsupported shape fails its artifact with a diagnostic instead of emitting a
 partial schema. Independent artifacts in the same run are unaffected, unless the
 failure prevented the spec from loading at all.
+
+## Primitive collections
+
+An array whose element is a primitive becomes a `schema.ListAttribute`, or a
+`schema.SetAttribute` when the array declares `uniqueItems: true`.
+`additionalProperties` with a primitive value becomes a `schema.MapAttribute`.
+This applies to resources and data sources alike. Nested primitive collections
+(such as a list of lists or a map of lists ending in an identity-format
+primitive, `int32`, or `float`) are supported on data sources and response-only
+resource attributes; they are currently unsupported on resource requests, even
+for identity formats.
+
+For a resource, a set is emitted only when every body that declares the array
+(Create request, Update request, Read response) also declares
+`uniqueItems: true`. A disagreement keeps a list and records an info
+diagnostic naming the path: a response that may contain duplicates cannot be
+stored in a Terraform set. The generator does not compare against a
+hand-written resource: when it models an attribute as a set and the spec array
+does not declare `uniqueItems: true`, the generated list is a breaking schema
+change. Do not take that resource over until the spec declares `uniqueItems` or
+the change is accepted explicitly.
+
+An element format should be declared on every body or on none. When some
+bodies declare one and others do not (for example, Create and Update send plain
+strings while Read returns `format: uuid`), generation records a warning naming
+the path and the bodies on each side. It still uses the declared format for
+every body, which may not match the SDK type for the bodies without it.
+
+Supported element formats, converted on the request and back into state:
+
+| Element | Terraform element | SDK element | Conversion |
+|---|---|---|---|
+| `integer`, unformatted or `int64` | `types.Int64Type` | `int64` | none |
+| `integer`, `int32` | `types.Int64Type` | `int32` | cast each element; configured values must fit in an `int32` |
+| `number`, unformatted or `double` | `types.Float64Type` | `float64` | none |
+| `number`, `float` | `types.Float64Type` | `float32` | cast; state reads back the shortest float32 decimal; configured values must round-trip through `float32` |
+| `string`, `date-time` | `types.StringType` | `time.Time` | RFC 3339 parse; state converts to UTC and formats with `time.RFC3339Nano`; configured values must already be in that canonical UTC form |
+| `string`, `uuid` | `types.StringType` | `uuid.UUID` | `uuid.Parse`; state writes the canonical lower-case form; configured values must already be canonical |
+| `string`, any other format the SDK keeps as a Go string (`email`, `uri`, ...) | `types.StringType` | `string` | none |
+| named string enum | `types.StringType` | the SDK enum | `New<Enum>FromValue` on the request; `string(...)` in state |
+| named integer enum, unformatted, `int32` or `int64` | `types.Int64Type` | the SDK enum (a named `int32` for unformatted and `int32`, `int64` for `int64`) | `New<Enum>FromValue` on the request, casting to `int32` first for an `int32` enum; `int64(...)` in state; every member must fit the SDK enum's type |
+| `boolean` | `types.BoolType` | `bool` | none |
+
+A configurable enum collection also gets a per-element validator, e.g.
+`listvalidator.ValueStringsAre(stringvalidator.OneOf(...))` or
+`setvalidator.ValueInt64sAre(int64validator.OneOf(...))`, so an invalid
+member is reported at its own element path during validation. For an `int32`
+integer enum the validator checks the configured `int64` before the narrowing
+cast, so a value that would wrap onto a member is rejected; the enum elements
+get no separate format validator.
+
+A configurable collection whose elements are narrowed or canonicalized on the
+way into state gets a per-element validator from
+`datadog/internal/validators`, so a value Terraform would read back differently
+is rejected at plan time instead of failing apply with an inconsistent result:
+
+| Element | Validator | Rejects |
+|---|---|---|
+| `integer`, `int32` | `ValueInt64sAre(validators.Int32RangeValidator())` | values outside `[-2147483648, 2147483647]`, which the cast would wrap |
+| `number`, `float` | `ValueFloat64sAre(validators.Float32RoundTripValidator())` | values that overflow or lose precision as a `float32`, e.g. `0.123456789` |
+| `string`, `date-time` | `ValueStringsAre(validators.CanonicalRFC3339Validator())` | anything other than canonical UTC `time.RFC3339Nano`, e.g. `+02:00` or `+00:00` offsets and `.000Z` |
+| `string`, `uuid` | `ValueStringsAre(validators.CanonicalUUIDValidator())` | upper-case, braced or otherwise non-canonical forms |
+
+These validators are only added to configurable resource attributes; data
+sources and response-only attributes have no configured values to check. A
+value that still fails conversion during apply (an unparsable date-time or
+uuid) fails the request with an error naming the attribute and the element
+index or key.
+
+**Not supported**, each failing its artifact with a diagnostic naming the format
+and the element's schema path:
+
+- `date`, `binary` and any other format without a conversion above. The SDK
+  spells a `date` element as `time.Time`, which serializes as a full RFC 3339
+  timestamp and fails to decode a date-only value, so it cannot round-trip
+  until the SDK gains a date type; a `binary` element is an `io.Reader`
+- a `number` or `boolean` enum element, an integer enum with a member outside
+  its SDK type, an enum with a `date-time` or `uuid` format, and an inline enum
+  element on a resource request (the SDK has no named type for it)
+- a nested primitive collection (such as a list of lists or a map of lists) on a
+  resource request, even for identity formats
+- a formatted (non-identity) or enum element inside a nested collection on a
+  resource request, or `date-time`, `uuid`, or enum elements inside a nested
+  collection on a data source or response-only resource attribute (`int32`,
+  `float`, and identity formats are accepted there via framework reflection)
+- a set of objects or unions: `uniqueItems` on an object array still emits a
+  `ListNestedAttribute`
+
+Enum values the API returns that the pinned SDK does not declare are decoded by
+the SDK as it decides; the generator adds no handling for them.
 
 ## Secrets and sensitivity
 

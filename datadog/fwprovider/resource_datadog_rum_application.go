@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
+	"github.com/google/uuid"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	frameworkPath "github.com/hashicorp/terraform-plugin-framework/path"
@@ -114,7 +115,10 @@ func (r *rumApplicationResource) Read(ctx context.Context, request resource.Read
 		return
 	}
 
-	id := state.ID.ValueString()
+	id, ok := parseRUMApplicationID(state.ID, &response.Diagnostics)
+	if !ok {
+		return
+	}
 	resp, httpResp, err := r.Api.GetRUMApplication(r.Auth, id)
 	if err != nil {
 		if httpResp != nil && httpResp.StatusCode == 404 {
@@ -170,7 +174,10 @@ func (r *rumApplicationResource) Update(ctx context.Context, request resource.Up
 		return
 	}
 
-	id := state.ID.ValueString()
+	id, ok := parseRUMApplicationID(state.ID, &response.Diagnostics)
+	if !ok {
+		return
+	}
 
 	body, diags := r.buildRumApplicationUpdateRequestBody(ctx, &state)
 	response.Diagnostics.Append(diags...)
@@ -200,7 +207,10 @@ func (r *rumApplicationResource) Delete(ctx context.Context, request resource.De
 		return
 	}
 
-	id := state.ID.ValueString()
+	id, ok := parseRUMApplicationID(state.ID, &response.Diagnostics)
+	if !ok {
+		return
+	}
 
 	httpResp, err := r.Api.DeleteRUMApplication(r.Auth, id)
 	if err != nil {
@@ -213,7 +223,7 @@ func (r *rumApplicationResource) Delete(ctx context.Context, request resource.De
 }
 
 func (r *rumApplicationResource) updateState(ctx context.Context, state *rumApplicationModel, resp *datadogV2.RUMApplicationResponse) {
-	state.ID = types.StringValue(resp.Data.GetId())
+	state.ID = types.StringValue(resp.Data.GetId().String())
 
 	data := resp.GetData()
 	attributes := data.GetAttributes()
@@ -301,7 +311,20 @@ func (r *rumApplicationResource) buildRumApplicationUpdateRequestBody(ctx contex
 
 	req := datadogV2.NewRUMApplicationUpdateRequestWithDefaults()
 	req.Data = *datadogV2.NewRUMApplicationUpdateWithDefaults()
-	req.Data.SetId(state.ID.ValueString())
+	id, ok := parseRUMApplicationID(state.ID, &diags)
+	if !ok {
+		return nil, diags
+	}
+	req.Data.SetId(id)
 	req.Data.SetAttributes(*attributes)
 	return req, diags
+}
+
+func parseRUMApplicationID(id types.String, diags *diag.Diagnostics) (uuid.UUID, bool) {
+	appID, err := uuid.Parse(id.ValueString())
+	if err != nil {
+		diags.AddError("error parsing RUM application ID as UUID", err.Error())
+		return uuid.Nil, false
+	}
+	return appID, true
 }

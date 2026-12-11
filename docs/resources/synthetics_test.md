@@ -1397,8 +1397,8 @@ Optional:
 
 Optional:
 
-- `count` (Number) Number of retries needed to consider a location as failed before sending a notification alert. Maximum value: `3` for `api` tests, `2` for `browser` and `mobile` tests. Defaults to `0`.
-- `interval` (Number) Interval between a failed test and the next retry in milliseconds. Maximum value: `5000`. Defaults to `300`.
+- `count` (Number) Number of times to retry the step if it fails. Maximum value: `5`. Defaults to `0`.
+- `interval` (Number) Interval between a failed step and the next retry in milliseconds. Maximum value: `5000`. Defaults to `300`.
 
 
 
@@ -1688,7 +1688,7 @@ Optional:
 Optional:
 
 - `count` (Number) Number of retries needed to consider a location as failed before sending a notification alert. Maximum value: `3` for `api` tests, `2` for `browser` and `mobile` tests. Defaults to `0`.
-- `interval` (Number) Interval between a failed test and the next retry in milliseconds. Maximum value: `5000`. Defaults to `300`.
+- `interval` (Number) Interval between a failed test and the next retry in milliseconds. Maximum value: `900000`. Defaults to `300`.
 
 
 <a id="nestedblock--mobile_options_list--scheduling"></a>
@@ -1873,7 +1873,7 @@ Optional:
 Optional:
 
 - `count` (Number) Number of retries needed to consider a location as failed before sending a notification alert. Maximum value: `3` for `api` tests, `2` for `browser` and `mobile` tests. Defaults to `0`.
-- `interval` (Number) Interval between a failed test and the next retry in milliseconds. Maximum value: `5000`. Defaults to `300`.
+- `interval` (Number) Interval between a failed test and the next retry in milliseconds. Maximum value: `900000`. Defaults to `300`.
 
 
 <a id="nestedblock--options_list--rum_settings"></a>
