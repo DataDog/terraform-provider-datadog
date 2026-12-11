@@ -841,7 +841,7 @@ func (r *observabilityPipelineResource) Schema(_ context.Context, _ resource.Sch
 						"ui_metadata": schema.StringAttribute{
 							Optional:      true,
 							Computed:      true,
-							Description:   "Base64-encoded metadata used for UI rendering. This field should not be updated manually.",
+							Description:   "Optional base64-encoded metadata used for UI rendering. Treat this value as opaque and do not edit it manually. Metadata returned by the API is preserved in state and sent unchanged during subsequent updates when this attribute is not configured.",
 							PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 						},
 						"pipeline_type": schema.StringAttribute{

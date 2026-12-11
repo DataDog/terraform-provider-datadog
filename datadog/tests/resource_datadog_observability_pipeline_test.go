@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -10716,4 +10717,60 @@ resource "datadog_observability_pipeline" "anomaly_detection" {
     }
   }
 }`, enabled)
+}
+
+func TestAccDatadogObservabilityPipelineUIMetadata(t *testing.T) {
+	_, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+	resourceName := "datadog_observability_pipeline.basic"
+	metadata := "eyJzaGFyZWRQcm9jZXNzb3JHcm91cElkIjoicGFyc2VyLWdyb3VwLTEifQ=="
+	emptyObject := "e30="
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy: func(s *terraform.State) error {
+			pipeline, ok := s.RootModule().Resources[resourceName]
+			if !ok || pipeline.Primary == nil {
+				return fmt.Errorf("missing pipeline state for %s", resourceName)
+			}
+			provider := providers.frameworkProvider
+			_, response, err := provider.DatadogApiInstances.GetObsPipelinesV2().GetPipeline(provider.Auth, pipeline.Primary.ID)
+			if response != nil && response.StatusCode == 404 {
+				return nil
+			}
+			if err != nil {
+				return err
+			}
+			return fmt.Errorf("Observability Pipeline %s still exists", pipeline.Primary.ID)
+		},
+		Steps: []resource.TestStep{
+			{
+				Config: testAccObservabilityPipelineUIMetadataConfig("UI metadata pipeline", &metadata),
+				Check:  resource.TestCheckResourceAttr(resourceName, "config.0.ui_metadata", metadata),
+			},
+			{
+				Config: testAccObservabilityPipelineUIMetadataConfig("renamed UI metadata pipeline", nil),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "name", "renamed UI metadata pipeline"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.ui_metadata", metadata),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccObservabilityPipelineUIMetadataConfig("renamed UI metadata pipeline", &emptyObject),
+				Check:  resource.TestCheckResourceAttr(resourceName, "config.0.ui_metadata", emptyObject),
+			},
+		},
+	})
+}
+
+func testAccObservabilityPipelineUIMetadataConfig(name string, metadata *string) string {
+	config := strings.Replace(testAccObservabilityPipelineBasicConfig(), `name = "test pipeline"`, fmt.Sprintf("name = %q", name), 1)
+	if metadata != nil {
+		config = strings.Replace(config, "config {", fmt.Sprintf("config {\n    ui_metadata = %q", *metadata), 1)
+	}
+	return config
 }
