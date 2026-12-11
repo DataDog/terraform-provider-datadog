@@ -786,6 +786,7 @@ type dataSourceBuilder struct {
 	// type has no Get<Field>Ok to call. Its schema attribute and model field are
 	// emitted either way. False assigns every attribute unconditionally.
 	filterByResponse bool
+	usesUUIDValues   bool
 	// planModifierPkgs collects the distinct planmodifier subpackages
 	// (e.g. "stringplanmodifier") any attribute's PlanModifiers reference.
 	planModifierPkgs map[string]struct{}
@@ -1049,12 +1050,20 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 			fields = append(fields, ModelFieldView{GoField: field, GoType: a.GoType, TFName: tfName})
 			if b.responds(a) {
 				varName := leafVar(tfName)
-				scalars = append(scalars, StateAssignment{
+				assignment := StateAssignment{
 					Var:      varName,
 					GetterOk: getterOk(receiver, tfName),
 					LHS:      lhsPrefix + "." + field,
 					RHS:      guardedValue(a, varName),
-				})
+				}
+				if b.filterByResponse && a.Format == "uuid" && !a.IsEnum && (a.Required || a.Optional) {
+					b.usesUUIDValues = true
+					assignment.RHS = "fwutils.UUIDStringValue(" + assignment.LHS + ", " + varName + ")"
+				}
+				if a.ClearOnRemoval {
+					assignment.NullRHS = "types.StringNull()"
+				}
+				scalars = append(scalars, assignment)
 			}
 
 		case "schema.ListAttribute", "schema.SetAttribute", "schema.MapAttribute":
@@ -2237,6 +2246,7 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 		UsesStringValidators:    b.usesStringValidators,
 		UsesCustomValidators:    b.usesCustomValidators,
 		UsesObjectValidators:    b.usesObjectValidators,
+		UsesUUIDValues:          b.usesUUIDValues,
 		UsesPlanModifiers:       len(planModifierPkgs) > 0 || b.usesCustomPlanModifiers,
 		UsesCustomPlanModifiers: b.usesCustomPlanModifiers,
 		PlanModifierPackages:    planModifierPkgs,
@@ -2515,6 +2525,9 @@ func buildRequestFields(attrs []*model.Attribute, role *model.Schema, stateExpr,
 		}
 		if !a.Required {
 			rf.NullCheck = notNullOrUnknown(childState)
+		}
+		if a.ClearOnRemoval && roleChildSchema != nil && roleChildSchema.Nullable {
+			rf.NullCheckToClear = childState + ".IsNull()"
 		}
 		fields = append(fields, rf)
 		u, _, t := parseCallImports(parseCall)

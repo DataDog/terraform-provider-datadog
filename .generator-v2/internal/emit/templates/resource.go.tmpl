@@ -54,7 +54,7 @@ import (
 	"github.com/google/uuid"
 {{- end }}
 
-{{- if .UsesWriteOnly }}
+{{- if or .UsesWriteOnly .UsesUUIDValues }}
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/fwutils"
 {{- end }}
 {{- if .UsesCustomPlanModifiers }}
@@ -432,7 +432,9 @@ response omitted from reaching final Create state. */}}
 {{- else }}
 	if {{ .NullCheck }} {
 {{ template "requestFieldBody" . }}
-	}
+	}{{ if .NullCheckToClear }} else if {{ .NullCheckToClear }} {
+		{{ .Target }}.Set{{ .GoField }}Nil()
+	}{{ end }}
 {{- end }}
 {{- end -}}
 

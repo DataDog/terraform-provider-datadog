@@ -427,6 +427,9 @@ type StateAssignment struct {
 	RHS      string
 	Var      string
 	GetterOk string
+	// NullRHS handles an explicit SDK nullable null (ok with a nil value).
+	// A missing field (ok=false) still preserves sparse-response state.
+	NullRHS string
 }
 
 // ListAssignment is one non-scalar state assignment rendered by updateState's
@@ -650,6 +653,9 @@ type ResourceView struct {
 	// time.Parse call (see RequestFieldView.ParseCall).
 	UsesTime bool
 
+	// UsesUUIDValues enables the shared configured UUID spelling mapper.
+	UsesUUIDValues bool
+
 	// WriteOnlySecrets is the deterministic resource-wide list used by request
 	// routing. UsesWriteOnly controls the fwutils import; schema placement is
 	// carried independently by the placeholder AttrViews at each nesting level.
@@ -760,6 +766,9 @@ type RequestEnvelopeView struct {
 // Collection is populated: a leaf sets the parent's field directly, an object
 // field builds Nested's own value first, a list/map field Collection's.
 type RequestFieldView struct {
+	// NullCheckToClear sends SDK explicit null only for a known null value.
+	// Unknown values must never be interpreted as a request to clear.
+	NullCheckToClear string
 	// GoField is the SDK setter suffix, e.g. "Name" for SetName.
 	GoField string
 	// Target is the expression Set<GoField> is called on: the constructed

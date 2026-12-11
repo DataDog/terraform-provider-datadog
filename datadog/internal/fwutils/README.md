@@ -2,6 +2,14 @@
 
 Shared utilities for Terraform Plugin Framework resources.
 
+## UUID state values (`uuid.go`)
+
+`UUIDStringValue(prior, returned)` preserves the prior string when it parses to
+the UUID returned by the API. This keeps uppercase or otherwise equivalent
+configured spelling consistent with Terraform's plan. A different returned UUID
+uses its canonical spelling; a nil UUID becomes null. Null or unknown prior state
+also uses the returned canonical value, including during import.
+
 ## Write-Only Secret Helpers (`writeonly_helpers.go`)
 
 Helpers for adding write-only attributes (Terraform 1.11+) to resources while maintaining backwards compatibility with plaintext attributes.

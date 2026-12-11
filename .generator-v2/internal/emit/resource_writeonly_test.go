@@ -248,7 +248,9 @@ var _ = Describe("generated resource write-only contract", func() {
 			Expect(regexp.MustCompile("types\\.String\\s+`tfsdk:\"credential\"`").MatchString(source)).To(BeTrue())
 			Expect(source).NotTo(ContainSubstring("credential_wo"))
 			Expect(source).NotTo(ContainSubstring("WriteOnlySecretHandler"))
-			Expect(source).NotTo(ContainSubstring("datadog/internal/fwutils"))
+			// UUID state mapping may also use fwutils; sensitivity must not
+			// enable its write-only request/configuration helpers.
+			Expect(source).NotTo(ContainSubstring("WriteOnlySecretConfig"))
 		},
 		Entry("x-secret:true only", "x-secret"),
 		Entry("display sensitivity only", "display-sensitive"),
