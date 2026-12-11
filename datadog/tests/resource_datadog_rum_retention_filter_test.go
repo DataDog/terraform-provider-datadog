@@ -163,6 +163,91 @@ func TestAccRumRetentionFilterAttributes(t *testing.T) {
 	})
 }
 
+func TestAccRumRetentionFilterCrossProductSampling(t *testing.T) {
+	t.Parallel()
+	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+	name := uniqueEntityName(ctx, t)
+	resourceName := "datadog_rum_retention_filter.testing_rum_retention_filter"
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy: resource.ComposeTestCheckFunc(
+			testAccCheckDatadogRumRetentionFilterDestroy(providers.frameworkProvider),
+			testAccCheckDatadogRUMApplicationDestroy(providers.frameworkProvider),
+		),
+		Steps: []resource.TestStep{
+			{
+				// Only trace_enabled: trace_sample_rate keeps the API default, and the replay settings keep theirs.
+				Config: crossProductSamplingDatadogRumRetentionFilter(name, 25, `cross_product_sampling = {
+					trace_enabled = true
+				}`),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogRumRetentionFilterExists(providers.frameworkProvider),
+					resource.TestCheckResourceAttr(resourceName, "cross_product_sampling.trace_enabled", "true"),
+					resource.TestCheckResourceAttr(resourceName, "cross_product_sampling.trace_sample_rate", "100"),
+					resource.TestCheckResourceAttr(resourceName, "cross_product_sampling.session_replay_enabled", "true"),
+					resource.TestCheckResourceAttr(resourceName, "cross_product_sampling.session_replay_sample_rate", "100"),
+				),
+			},
+			{
+				Config: crossProductSamplingDatadogRumRetentionFilter(name, 25, `cross_product_sampling = {
+					trace_enabled     = false
+					trace_sample_rate = 33.33
+				}`),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "cross_product_sampling.trace_enabled", "false"),
+					resource.TestCheckResourceAttr(resourceName, "cross_product_sampling.trace_sample_rate", "33.33"),
+					resource.TestCheckResourceAttr(resourceName, "cross_product_sampling.session_replay_enabled", "true"),
+					resource.TestCheckResourceAttr(resourceName, "cross_product_sampling.session_replay_sample_rate", "100"),
+				),
+			},
+			{
+				// Omitting the block leaves the live settings untouched, so the plan must be empty.
+				Config:   crossProductSamplingDatadogRumRetentionFilter(name, 25, ""),
+				PlanOnly: true,
+			},
+			{
+				// An update with the block omitted must not send cross_product_sampling.
+				Config: crossProductSamplingDatadogRumRetentionFilter(name, 30, ""),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "sample_rate", "30"),
+					resource.TestCheckResourceAttr(resourceName, "cross_product_sampling.trace_enabled", "false"),
+					resource.TestCheckResourceAttr(resourceName, "cross_product_sampling.trace_sample_rate", "33.33"),
+				),
+			},
+			{
+				ResourceName: resourceName,
+				ImportStateIdFunc: func(state *terraform.State) (string, error) {
+					resources := state.RootModule().Resources
+					return resources[resourceName].Primary.Attributes["application_id"] + ":" + resources[resourceName].Primary.Attributes["id"], nil
+				},
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+// crossProductSamplingDatadogRumRetentionFilter creates its own RUM application rather than using
+// RumRetentionFilterResourceTestAppId, which no longer exists in the test org, so the test can be re-recorded.
+func crossProductSamplingDatadogRumRetentionFilter(name string, sampleRate int, crossProductSampling string) string {
+	return fmt.Sprintf(`resource "datadog_rum_application" "testing_rum_application" {
+		name = %q
+		type = "browser"
+		create_default_retention_filters = false
+	}
+
+	resource "datadog_rum_retention_filter" "testing_rum_retention_filter" {
+		application_id = datadog_rum_application.testing_rum_application.id
+		name = %q
+	    event_type = "session"
+		sample_rate = %d
+		%s
+	}
+	`, name, name, sampleRate, crossProductSampling)
+}
+
 func minimalDatadogRumRetentionFilterForImport(name string) string {
 	return fmt.Sprintf(`resource "datadog_rum_retention_filter" "testing_rum_retention_filter_for_import" {
 		application_id = %q
@@ -249,7 +334,7 @@ func RumRetentionFilterDestroyHelper(auth context.Context, s *terraform.State, a
 				continue
 			}
 
-			_, httpResp, err := apiInstances.GetRumRetentionFiltersApiV2().GetRetentionFilter(auth, uuid.MustParse(RumRetentionFilterResourceTestAppId), r.Primary.ID)
+			_, httpResp, err := apiInstances.GetRumRetentionFiltersApiV2().GetRetentionFilter(auth, uuid.MustParse(r.Primary.Attributes["application_id"]), r.Primary.ID)
 			if err != nil {
 				if httpResp != nil && httpResp.StatusCode == 404 {
 					return nil
@@ -282,7 +367,7 @@ func rumRetentionFilterExistsHelper(auth context.Context, s *terraform.State, ap
 			continue
 		}
 
-		res, httpResp, err := apiInstances.GetRumRetentionFiltersApiV2().GetRetentionFilter(auth, uuid.MustParse(RumRetentionFilterResourceTestAppId), r.Primary.ID)
+		res, httpResp, err := apiInstances.GetRumRetentionFiltersApiV2().GetRetentionFilter(auth, uuid.MustParse(r.Primary.Attributes["application_id"]), r.Primary.ID)
 		if err != nil {
 			return utils.TranslateClientError(err, httpResp, "error retrieving RumRetentionFilter")
 		}

@@ -43,7 +43,7 @@ resource "datadog_rum_retention_filter" "testing_rum_retention_filter" {
 
 ### Optional
 
-- `cross_product_sampling` (Attributes) Cross-product sampling settings for the retention filter. The API returns this object for every retention filter, so it is computed when unset. Omitting it leaves the live settings untouched. When set on creation, `trace_sample_rate` is required. (see [below for nested schema](#nestedatt--cross_product_sampling))
+- `cross_product_sampling` (Attributes) Cross-product sampling settings for the retention filter. Omitting the block, or leaving one of its fields unset, keeps the live value. A new retention filter starts with `trace_enabled = false` and `trace_sample_rate = 100`. (see [below for nested schema](#nestedatt--cross_product_sampling))
 - `enabled` (Boolean) Whether the retention filter is to be enabled. Defaults to `true`.
 - `query` (String) The Query string for a RUM retention filter. Defaults to `""`.
 
@@ -57,12 +57,12 @@ resource "datadog_rum_retention_filter" "testing_rum_retention_filter" {
 Optional:
 
 - `trace_enabled` (Boolean) Whether the cross-product retention filter for APM traces is enabled.
-- `trace_sample_rate` (Number) The sample rate for the APM cross-product retention filter, between 0 and 100. The API rounds values to two decimal places. Value must be between 0.000000 and 100.000000.
+- `trace_sample_rate` (Number) The percentage of retained sessions with ingested traces whose traces are indexed. Supports up to two decimal places. Value must be between 0.000000 and 100.000000.
 
 Read-Only:
 
-- `session_replay_enabled` (Boolean) Whether the cross-product retention filter for Session Replay is enabled. This value is read-only because the API does not accept it on create or update.
-- `session_replay_sample_rate` (Number) The percentage (0-100) of retained sessions with an ingested replay that keep their replay data. This value is read-only because the API does not accept it on create or update.
+- `session_replay_enabled` (Boolean) Whether the cross-product retention filter for Session Replay is enabled. Read-only: the public API does not expose this setting for writes.
+- `session_replay_sample_rate` (Number) The percentage (0-100) of retained sessions with an ingested replay that keep their replay data. Read-only: the public API does not expose this setting for writes.
 
 ## Import
 

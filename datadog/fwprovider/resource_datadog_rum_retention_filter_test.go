@@ -5,11 +5,12 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
-	"strings"
 	"testing"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadog"
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
+	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/stretchr/testify/assert"
@@ -79,9 +80,7 @@ func rumRetentionFilterTestModel(t *testing.T, cps *rumRetentionFilterCrossProdu
 	obj := types.ObjectUnknown(rumRetentionFilterCrossProductSamplingAttrTypes)
 	if cps != nil {
 		v, d := types.ObjectValueFrom(context.Background(), rumRetentionFilterCrossProductSamplingAttrTypes, *cps)
-		if d.HasError() {
-			t.Fatalf("building object: %v", d)
-		}
+		require.False(t, d.HasError(), "building object: %v", d)
 		obj = v
 	}
 
@@ -97,19 +96,7 @@ func rumRetentionFilterTestModel(t *testing.T, cps *rumRetentionFilterCrossProdu
 	}
 }
 
-func TestRumRetentionFilterCreateBodyOmitsUnsetCrossProductSampling(t *testing.T) {
-	r := &rumRetentionFilterResource{}
-	body, diags := r.buildRumRetentionFilterCreateRequestBody(context.Background(), rumRetentionFilterTestModel(t, nil))
-	if diags.HasError() {
-		t.Fatalf("unexpected diagnostics: %v", diags)
-	}
-	attrs := body.Data.GetAttributes()
-	if _, ok := attrs.GetCrossProductSamplingOk(); ok {
-		t.Fatal("cross_product_sampling must not be sent when it is not configured")
-	}
-}
-
-func TestRumRetentionFilterCreateBodySendsCrossProductSampling(t *testing.T) {
+func TestRumRetentionFilterCreateBodyNeverSendsCrossProductSampling(t *testing.T) {
 	r := &rumRetentionFilterResource{}
 	model := rumRetentionFilterTestModel(t, &rumRetentionFilterCrossProductSamplingModel{
 		TraceEnabled:            types.BoolValue(true),
@@ -117,35 +104,33 @@ func TestRumRetentionFilterCreateBodySendsCrossProductSampling(t *testing.T) {
 		SessionReplayEnabled:    types.BoolUnknown(),
 		SessionReplaySampleRate: types.Float64Unknown(),
 	})
-	body, diags := r.buildRumRetentionFilterCreateRequestBody(context.Background(), model)
-	if diags.HasError() {
-		t.Fatalf("unexpected diagnostics: %v", diags)
-	}
+	// Even when configured: the create endpoint would also require session_replay_sample_rate, so Create applies
+	// cross_product_sampling with a follow-up update.
+	body, diags := r.buildRumRetentionFilterCreateRequestBody(model)
+	require.False(t, diags.HasError(), "unexpected diagnostics: %v", diags)
 	attrs := body.Data.GetAttributes()
-	cps, ok := attrs.GetCrossProductSamplingOk()
-	if !ok {
-		t.Fatal("cross_product_sampling must be sent when configured")
-	}
-	if cps.TraceSampleRate != 40.5 {
-		t.Errorf("trace_sample_rate = %v, want 40.5", cps.TraceSampleRate)
-	}
-	if !cps.GetTraceEnabled() {
-		t.Error("trace_enabled = false, want true")
-	}
+	_, ok := attrs.GetCrossProductSamplingOk()
+	assert.False(t, ok, "cross_product_sampling must not be sent on create")
 }
 
-func TestRumRetentionFilterCreateBodyRequiresTraceSampleRate(t *testing.T) {
+func TestRumRetentionFilterUpdateBodySendsPartialCrossProductSampling(t *testing.T) {
 	r := &rumRetentionFilterResource{}
+	// Only trace_enabled configured on a new filter: trace_sample_rate is unknown in the plan and must be left out,
+	// so the API keeps its current value.
 	model := rumRetentionFilterTestModel(t, &rumRetentionFilterCrossProductSamplingModel{
-		TraceEnabled:            types.BoolValue(false),
+		TraceEnabled:            types.BoolValue(true),
 		TraceSampleRate:         types.Float64Unknown(),
 		SessionReplayEnabled:    types.BoolUnknown(),
 		SessionReplaySampleRate: types.Float64Unknown(),
 	})
-	_, diags := r.buildRumRetentionFilterCreateRequestBody(context.Background(), model)
-	if !diags.HasError() {
-		t.Fatal("expected an error when trace_sample_rate is unknown on create")
-	}
+	body, diags := r.buildRumRetentionFilterUpdateRequestBody(context.Background(), model, true)
+	require.False(t, diags.HasError(), "unexpected diagnostics: %v", diags)
+	attrs := body.Data.GetAttributes()
+	cps, ok := attrs.GetCrossProductSamplingOk()
+	require.True(t, ok, "cross_product_sampling must be sent when configured")
+	assert.True(t, cps.GetTraceEnabled())
+	_, ok = cps.GetTraceSampleRateOk()
+	assert.False(t, ok, "trace_sample_rate must not be sent when it is not configured")
 }
 
 func TestRumRetentionFilterUpdateBodyOnlySendsConfiguredCrossProductSampling(t *testing.T) {
@@ -159,34 +144,22 @@ func TestRumRetentionFilterUpdateBodyOnlySendsConfiguredCrossProductSampling(t *
 
 	// Omitted from configuration: the plan holds refreshed live values, which must not be written back.
 	body, diags := r.buildRumRetentionFilterUpdateRequestBody(context.Background(), model, false)
-	if diags.HasError() {
-		t.Fatalf("unexpected diagnostics: %v", diags)
-	}
+	require.False(t, diags.HasError(), "unexpected diagnostics: %v", diags)
 	attrs := body.Data.GetAttributes()
-	if _, ok := attrs.GetCrossProductSamplingOk(); ok {
-		t.Fatal("cross_product_sampling must not be sent when it is not configured")
-	}
+	_, ok := attrs.GetCrossProductSamplingOk()
+	assert.False(t, ok, "cross_product_sampling must not be sent when it is not configured")
 
 	// Configured: send only the writable fields. The API does not accept session_replay_*.
 	body, diags = r.buildRumRetentionFilterUpdateRequestBody(context.Background(), model, true)
-	if diags.HasError() {
-		t.Fatalf("unexpected diagnostics: %v", diags)
-	}
+	require.False(t, diags.HasError(), "unexpected diagnostics: %v", diags)
 	attrs = body.Data.GetAttributes()
 	cps, ok := attrs.GetCrossProductSamplingOk()
-	if !ok {
-		t.Fatal("cross_product_sampling must be sent when configured")
-	}
-	if cps.GetTraceSampleRate() != 12 || !cps.GetTraceEnabled() {
-		t.Errorf("unexpected cross_product_sampling: %+v", cps)
-	}
+	require.True(t, ok, "cross_product_sampling must be sent when configured")
+	assert.Equal(t, 12.0, cps.GetTraceSampleRate())
+	assert.True(t, cps.GetTraceEnabled())
 	payload, err := json.Marshal(cps)
-	if err != nil {
-		t.Fatalf("marshalling cross_product_sampling: %v", err)
-	}
-	if strings.Contains(string(payload), "session_replay") {
-		t.Errorf("session_replay_* must not be sent, got %s", payload)
-	}
+	require.NoError(t, err)
+	assert.NotContains(t, string(payload), "session_replay", "session_replay_* must not be sent")
 }
 
 func TestRumRetentionFilterUpdateStateMapsCrossProductSampling(t *testing.T) {
@@ -210,21 +183,18 @@ func TestRumRetentionFilterUpdateStateMapsCrossProductSampling(t *testing.T) {
 	resp.SetData(*data)
 
 	state := rumRetentionFilterTestModel(t, nil)
-	if diags := r.updateState(context.Background(), state, resp); diags.HasError() {
-		t.Fatalf("unexpected diagnostics: %v", diags)
-	}
+	diags := r.updateState(context.Background(), state, resp)
+	require.False(t, diags.HasError(), "unexpected diagnostics: %v", diags)
 
-	if state.CrossProductSampling.IsNull() || state.CrossProductSampling.IsUnknown() {
-		t.Fatal("cross_product_sampling must be known after a response that contains it")
-	}
+	require.False(t, state.CrossProductSampling.IsNull() || state.CrossProductSampling.IsUnknown(),
+		"cross_product_sampling must be known after a response that contains it")
 	var got rumRetentionFilterCrossProductSamplingModel
-	if diags := state.CrossProductSampling.As(context.Background(), &got, basetypes.ObjectAsOptions{}); diags.HasError() {
-		t.Fatalf("unexpected diagnostics: %v", diags)
-	}
-	if got.TraceSampleRate.ValueFloat64() != 33.33 || !got.TraceEnabled.ValueBool() ||
-		got.SessionReplaySampleRate.ValueFloat64() != 100 || !got.SessionReplayEnabled.ValueBool() {
-		t.Errorf("unexpected state: %+v", got)
-	}
+	diags = state.CrossProductSampling.As(context.Background(), &got, basetypes.ObjectAsOptions{})
+	require.False(t, diags.HasError(), "unexpected diagnostics: %v", diags)
+	assert.Equal(t, 33.33, got.TraceSampleRate.ValueFloat64())
+	assert.True(t, got.TraceEnabled.ValueBool())
+	assert.Equal(t, 100.0, got.SessionReplaySampleRate.ValueFloat64())
+	assert.True(t, got.SessionReplayEnabled.ValueBool())
 
 	// A response without the object must resolve to null, never stay unknown.
 	attrs2 := datadogV2.NewRumRetentionFilterAttributes()
@@ -238,10 +208,33 @@ func TestRumRetentionFilterUpdateStateMapsCrossProductSampling(t *testing.T) {
 	resp2.SetData(*data2)
 
 	state2 := rumRetentionFilterTestModel(t, nil)
-	if diags := r.updateState(context.Background(), state2, resp2); diags.HasError() {
-		t.Fatalf("unexpected diagnostics: %v", diags)
+	diags = r.updateState(context.Background(), state2, resp2)
+	require.False(t, diags.HasError(), "unexpected diagnostics: %v", diags)
+	assert.True(t, state2.CrossProductSampling.IsNull(), "cross_product_sampling must be null when the API does not return it")
+}
+
+func TestFloat64MaxDecimalPlaces(t *testing.T) {
+	cases := []struct {
+		name      string
+		value     types.Float64
+		wantError bool
+	}{
+		{name: "integer", value: types.Float64Value(25), wantError: false},
+		{name: "one decimal", value: types.Float64Value(50.5), wantError: false},
+		{name: "two decimals not exact in binary", value: types.Float64Value(33.33), wantError: false},
+		{name: "two decimals near the upper bound", value: types.Float64Value(99.99), wantError: false},
+		{name: "three decimals", value: types.Float64Value(33.333), wantError: true},
+		{name: "tiny fraction", value: types.Float64Value(0.001), wantError: true},
+		{name: "null", value: types.Float64Null(), wantError: false},
+		{name: "unknown", value: types.Float64Unknown(), wantError: false},
 	}
-	if !state2.CrossProductSampling.IsNull() {
-		t.Fatal("cross_product_sampling must be null when the API does not return it")
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			req := validator.Float64Request{Path: path.Root("rate"), ConfigValue: tc.value}
+			resp := &validator.Float64Response{}
+			float64MaxDecimalPlaces{places: 2}.ValidateFloat64(context.Background(), req, resp)
+			assert.Equal(t, tc.wantError, resp.Diagnostics.HasError(), "diagnostics: %v", resp.Diagnostics)
+		})
 	}
 }

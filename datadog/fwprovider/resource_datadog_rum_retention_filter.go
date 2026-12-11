@@ -3,6 +3,8 @@ package fwprovider
 import (
 	"context"
 	"errors"
+	"fmt"
+	"math"
 	"net/http"
 	"strings"
 	"time"
@@ -22,6 +24,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
@@ -119,11 +122,11 @@ func (r *rumRetentionFilterResource) Schema(_ context.Context, _ resource.Schema
 				Default:     booldefault.StaticBool(true),
 			},
 			"cross_product_sampling": schema.SingleNestedAttribute{
-				Description: "Cross-product sampling settings for the retention filter. The API returns this object for every retention filter, so it is computed when unset. Omitting it leaves the live settings untouched. When set on creation, `trace_sample_rate` is required.",
+				Description: "Cross-product sampling settings for the retention filter. Omitting the block, or leaving one of its fields unset, keeps the live value. A new retention filter starts with `trace_enabled = false` and `trace_sample_rate = 100`.",
 				Optional:    true,
 				Computed:    true,
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Attributes: map[string]schema.Attribute{
 					"trace_enabled": schema.BoolAttribute{
@@ -131,32 +134,33 @@ func (r *rumRetentionFilterResource) Schema(_ context.Context, _ resource.Schema
 						Optional:    true,
 						Computed:    true,
 						PlanModifiers: []planmodifier.Bool{
-							boolplanmodifier.UseStateForUnknown(),
+							boolplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"trace_sample_rate": schema.Float64Attribute{
-						Description: "The sample rate for the APM cross-product retention filter, between 0 and 100. The API rounds values to two decimal places.",
+						Description: "The percentage of retained sessions with ingested traces whose traces are indexed. Supports up to two decimal places.",
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.Float64{
 							float64validator.Between(0, 100),
+							float64MaxDecimalPlaces{places: 2},
 						},
 						PlanModifiers: []planmodifier.Float64{
-							float64planmodifier.UseStateForUnknown(),
+							float64planmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"session_replay_enabled": schema.BoolAttribute{
-						Description: "Whether the cross-product retention filter for Session Replay is enabled. This value is read-only because the API does not accept it on create or update.",
+						Description: "Whether the cross-product retention filter for Session Replay is enabled. Read-only: the public API does not expose this setting for writes.",
 						Computed:    true,
 						PlanModifiers: []planmodifier.Bool{
-							boolplanmodifier.UseStateForUnknown(),
+							boolplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"session_replay_sample_rate": schema.Float64Attribute{
-						Description: "The percentage (0-100) of retained sessions with an ingested replay that keep their replay data. This value is read-only because the API does not accept it on create or update.",
+						Description: "The percentage (0-100) of retained sessions with an ingested replay that keep their replay data. Read-only: the public API does not expose this setting for writes.",
 						Computed:    true,
 						PlanModifiers: []planmodifier.Float64{
-							float64planmodifier.UseStateForUnknown(),
+							float64planmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 				},
@@ -212,12 +216,16 @@ func (r *rumRetentionFilterResource) Read(ctx context.Context, request resource.
 }
 
 func (r *rumRetentionFilterResource) Create(ctx context.Context, request resource.CreateRequest, response *resource.CreateResponse) {
-	var state rumRetentionFilterModel
-	response.Diagnostics.Append(request.Plan.Get(ctx, &state)...)
+	var plan rumRetentionFilterModel
+	response.Diagnostics.Append(request.Plan.Get(ctx, &plan)...)
+	crossProductSamplingConfigured, diags := isCrossProductSamplingConfigured(ctx, request.Config)
+	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
 		return
 	}
-	body, diags := r.buildRumRetentionFilterCreateRequestBody(ctx, &state)
+
+	state := plan
+	body, diags := r.buildRumRetentionFilterCreateRequestBody(&state)
 	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
 		return
@@ -249,6 +257,60 @@ func (r *rumRetentionFilterResource) Create(ctx context.Context, request resourc
 
 	// Save data into Terraform state
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
+	if response.Diagnostics.HasError() || !crossProductSamplingConfigured {
+		return
+	}
+
+	// cross_product_sampling is applied in a second call, not by preference: when the object is present, the create
+	// endpoint also requires session_replay_sample_rate, which the public API doesn't expose. The update endpoint
+	// accepts the trace fields alone and keeps the other fields. If it fails, the state saved above keeps the filter
+	// tracked, and Terraform marks it tainted.
+	plan.ID = state.ID
+	response.Diagnostics.Append(r.updateFilter(ctx, &plan, true, &state)...)
+	if response.Diagnostics.HasError() {
+		return
+	}
+	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
+}
+
+// updateFilter writes plan to the existing filter and refreshes state from the response.
+func (r *rumRetentionFilterResource) updateFilter(ctx context.Context, plan *rumRetentionFilterModel, sendCrossProductSampling bool, state *rumRetentionFilterModel) diag.Diagnostics {
+	var diags diag.Diagnostics
+	appID, ok := parseRUMApplicationID(plan.ApplicationID, &diags)
+	if !ok {
+		return diags
+	}
+	body, bodyDiags := r.buildRumRetentionFilterUpdateRequestBody(ctx, plan, sendCrossProductSampling)
+	diags.Append(bodyDiags...)
+	if diags.HasError() {
+		return diags
+	}
+	var resp datadogV2.RumRetentionFilterResponse
+	err := retryRumRetentionFilterOperation(ctx, func() (*http.Response, error) {
+		var httpResp *http.Response
+		var err error
+		resp, httpResp, err = r.Api.UpdateRetentionFilter(r.Auth, appID, plan.ID.ValueString(), *body)
+		return httpResp, err
+	})
+	if err != nil {
+		diags.Append(utils.FrameworkErrorDiag(err, "error updating RumRetentionFilter"))
+		return diags
+	}
+	if err := utils.CheckForUnparsed(resp); err != nil {
+		diags.AddError("response contains unparsedObject", err.Error())
+		return diags
+	}
+	diags.Append(r.updateState(ctx, state, &resp)...)
+	return diags
+}
+
+// isCrossProductSamplingConfigured reports whether cross_product_sampling is set in the configuration. The plan can't
+// tell: when the block is omitted, it holds the refreshed live values, or unknown on create, and those must not be
+// written back.
+func isCrossProductSamplingConfigured(ctx context.Context, config tfsdk.Config) (bool, diag.Diagnostics) {
+	var configured types.Object
+	diags := config.GetAttribute(ctx, path.Root("cross_product_sampling"), &configured)
+	return !configured.IsNull(), diags
 }
 
 func retryRumRetentionFilterOperation(ctx context.Context, operation func() (*http.Response, error)) error {
@@ -283,42 +345,13 @@ func (r *rumRetentionFilterResource) Update(ctx context.Context, request resourc
 		return
 	}
 
-	appID, ok := parseRUMApplicationID(state.ApplicationID, &response.Diagnostics)
-	if !ok {
-		return
-	}
-
-	// Only send cross_product_sampling when it is in the configuration. When it is
-	// omitted, the plan carries the refreshed live values, which must not be
-	// written back.
-	var configuredCrossProductSampling types.Object
-	response.Diagnostics.Append(request.Config.GetAttribute(ctx, path.Root("cross_product_sampling"), &configuredCrossProductSampling)...)
-	if response.Diagnostics.HasError() {
-		return
-	}
-
-	body, diags := r.buildRumRetentionFilterUpdateRequestBody(ctx, &state, !configuredCrossProductSampling.IsNull())
+	crossProductSamplingConfigured, diags := isCrossProductSamplingConfigured(ctx, request.Config)
 	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
 		return
 	}
 
-	var resp datadogV2.RumRetentionFilterResponse
-	err := retryRumRetentionFilterOperation(ctx, func() (*http.Response, error) {
-		var httpResp *http.Response
-		var err error
-		resp, httpResp, err = r.Api.UpdateRetentionFilter(r.Auth, appID, state.ID.ValueString(), *body)
-		return httpResp, err
-	})
-	if err != nil {
-		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error retrieving RumRetentionFilter"))
-		return
-	}
-	if err := utils.CheckForUnparsed(resp); err != nil {
-		response.Diagnostics.AddError("response contains unparsedObject", err.Error())
-		return
-	}
-	response.Diagnostics.Append(r.updateState(ctx, &state, &resp)...)
+	response.Diagnostics.Append(r.updateFilter(ctx, &state, crossProductSamplingConfigured, &state)...)
 	if response.Diagnostics.HasError() {
 		return
 	}
@@ -366,36 +399,25 @@ func (r *rumRetentionFilterResource) updateState(ctx context.Context, state *rum
 	state.Query = types.StringValue(attributes.GetQuery())
 	state.Enabled = types.BoolValue(attributes.GetEnabled())
 
-	if cps, ok := attributes.GetCrossProductSamplingOk(); ok && cps != nil {
-		model := rumRetentionFilterCrossProductSamplingModel{
-			TraceEnabled:            types.BoolNull(),
-			TraceSampleRate:         types.Float64Null(),
-			SessionReplayEnabled:    types.BoolNull(),
-			SessionReplaySampleRate: types.Float64Null(),
-		}
-		if v, ok := cps.GetTraceEnabledOk(); ok {
-			model.TraceEnabled = types.BoolValue(*v)
-		}
-		if v, ok := cps.GetTraceSampleRateOk(); ok {
-			model.TraceSampleRate = types.Float64Value(*v)
-		}
-		if v, ok := cps.GetSessionReplayEnabledOk(); ok {
-			model.SessionReplayEnabled = types.BoolValue(*v)
-		}
-		if v, ok := cps.GetSessionReplaySampleRateOk(); ok {
-			model.SessionReplaySampleRate = types.Float64Value(*v)
-		}
-		obj, d := types.ObjectValueFrom(ctx, rumRetentionFilterCrossProductSamplingAttrTypes, model)
-		diags.Append(d...)
-		state.CrossProductSampling = obj
-	} else {
-		state.CrossProductSampling = types.ObjectNull(rumRetentionFilterCrossProductSamplingAttrTypes)
-	}
-
+	state.CrossProductSampling, diags = crossProductSamplingState(ctx, attributes)
 	return diags
 }
 
-func (r *rumRetentionFilterResource) buildRumRetentionFilterCreateRequestBody(ctx context.Context, state *rumRetentionFilterModel) (*datadogV2.RumRetentionFilterCreateRequest, diag.Diagnostics) {
+func crossProductSamplingState(ctx context.Context, attributes datadogV2.RumRetentionFilterAttributes) (types.Object, diag.Diagnostics) {
+	cps, ok := attributes.GetCrossProductSamplingOk()
+	if !ok {
+		return types.ObjectNull(rumRetentionFilterCrossProductSamplingAttrTypes), nil
+	}
+	model := rumRetentionFilterCrossProductSamplingModel{
+		TraceEnabled:            types.BoolPointerValue(cps.TraceEnabled),
+		TraceSampleRate:         types.Float64PointerValue(cps.TraceSampleRate),
+		SessionReplayEnabled:    types.BoolPointerValue(cps.SessionReplayEnabled),
+		SessionReplaySampleRate: types.Float64PointerValue(cps.SessionReplaySampleRate),
+	}
+	return types.ObjectValueFrom(ctx, rumRetentionFilterCrossProductSamplingAttrTypes, model)
+}
+
+func (r *rumRetentionFilterResource) buildRumRetentionFilterCreateRequestBody(state *rumRetentionFilterModel) (*datadogV2.RumRetentionFilterCreateRequest, diag.Diagnostics) {
 	diags := diag.Diagnostics{}
 
 	attributes := datadogV2.NewRumRetentionFilterCreateAttributesWithDefaults()
@@ -409,28 +431,6 @@ func (r *rumRetentionFilterResource) buildRumRetentionFilterCreateRequestBody(ct
 
 	if !state.Enabled.IsNull() {
 		attributes.SetEnabled(state.Enabled.ValueBool())
-	}
-
-	// The plan holds an unknown object when cross_product_sampling is not configured.
-	if !state.CrossProductSampling.IsNull() && !state.CrossProductSampling.IsUnknown() {
-		var cps rumRetentionFilterCrossProductSamplingModel
-		diags.Append(state.CrossProductSampling.As(ctx, &cps, basetypes.ObjectAsOptions{})...)
-		if diags.HasError() {
-			return nil, diags
-		}
-		if cps.TraceSampleRate.IsNull() || cps.TraceSampleRate.IsUnknown() {
-			diags.AddAttributeError(
-				path.Root("cross_product_sampling").AtName("trace_sample_rate"),
-				"Missing trace_sample_rate",
-				"trace_sample_rate is required when cross_product_sampling is set on a new retention filter.",
-			)
-			return nil, diags
-		}
-		createCps := datadogV2.NewRumCrossProductSamplingCreate(cps.TraceSampleRate.ValueFloat64())
-		if !cps.TraceEnabled.IsNull() && !cps.TraceEnabled.IsUnknown() {
-			createCps.SetTraceEnabled(cps.TraceEnabled.ValueBool())
-		}
-		attributes.SetCrossProductSampling(*createCps)
 	}
 
 	req := datadogV2.NewRumRetentionFilterCreateRequestWithDefaults()
@@ -462,17 +462,10 @@ func (r *rumRetentionFilterResource) buildRumRetentionFilterUpdateRequestBody(ct
 	}
 
 	if sendCrossProductSampling && !state.CrossProductSampling.IsNull() && !state.CrossProductSampling.IsUnknown() {
-		var cps rumRetentionFilterCrossProductSamplingModel
-		diags.Append(state.CrossProductSampling.As(ctx, &cps, basetypes.ObjectAsOptions{})...)
+		updateCps, cpsDiags := crossProductSamplingUpdate(ctx, state.CrossProductSampling)
+		diags.Append(cpsDiags...)
 		if diags.HasError() {
 			return nil, diags
-		}
-		updateCps := datadogV2.NewRumCrossProductSamplingUpdate()
-		if !cps.TraceEnabled.IsNull() && !cps.TraceEnabled.IsUnknown() {
-			updateCps.SetTraceEnabled(cps.TraceEnabled.ValueBool())
-		}
-		if !cps.TraceSampleRate.IsNull() && !cps.TraceSampleRate.IsUnknown() {
-			updateCps.SetTraceSampleRate(cps.TraceSampleRate.ValueFloat64())
 		}
 		attributes.SetCrossProductSampling(*updateCps)
 	}
@@ -490,6 +483,23 @@ func (r *rumRetentionFilterResource) buildRumRetentionFilterUpdateRequestBody(ct
 	return req, diags
 }
 
+// crossProductSamplingUpdate keeps only the writable fields the plan knows, so the API leaves the others as they are.
+func crossProductSamplingUpdate(ctx context.Context, planned types.Object) (*datadogV2.RumCrossProductSamplingUpdate, diag.Diagnostics) {
+	var cps rumRetentionFilterCrossProductSamplingModel
+	diags := planned.As(ctx, &cps, basetypes.ObjectAsOptions{})
+	if diags.HasError() {
+		return nil, diags
+	}
+	update := datadogV2.NewRumCrossProductSamplingUpdate()
+	if !cps.TraceEnabled.IsNull() && !cps.TraceEnabled.IsUnknown() {
+		update.SetTraceEnabled(cps.TraceEnabled.ValueBool())
+	}
+	if !cps.TraceSampleRate.IsNull() && !cps.TraceSampleRate.IsUnknown() {
+		update.SetTraceSampleRate(cps.TraceSampleRate.ValueFloat64())
+	}
+	return update, diags
+}
+
 func (r *rumRetentionFilterResource) composeMeta() map[string]any {
 	meta := make(map[string]any)
 	meta["source"] = "terraform"
@@ -502,4 +512,36 @@ func ParseRumRetentionFilterImportId(id string) (appId string, retentionFilterId
 		return "", "", errors.New("error parsing id into application_id and retention_filter_id")
 	}
 	return result[0], result[1], nil
+}
+
+// float64MaxDecimalPlaces rejects values with more decimal places than the API keeps: it rounds rates on write, so a
+// more precise value read back would differ from the configuration.
+type float64MaxDecimalPlaces struct {
+	places int
+}
+
+// float64DecimalPlacesTolerance absorbs binary rounding: 33.33 * 100 is 3332.9999999999995, not 3333.
+const float64DecimalPlacesTolerance = 1e-6
+
+func (v float64MaxDecimalPlaces) Description(context.Context) string {
+	return fmt.Sprintf("value must have at most %d decimal places", v.places)
+}
+
+func (v float64MaxDecimalPlaces) MarkdownDescription(ctx context.Context) string {
+	return v.Description(ctx)
+}
+
+func (v float64MaxDecimalPlaces) ValidateFloat64(ctx context.Context, req validator.Float64Request, resp *validator.Float64Response) {
+	if req.ConfigValue.IsNull() || req.ConfigValue.IsUnknown() {
+		return
+	}
+	value := req.ConfigValue.ValueFloat64()
+	scaled := value * math.Pow10(v.places)
+	if math.Abs(scaled-math.Round(scaled)) > float64DecimalPlacesTolerance {
+		resp.Diagnostics.AddAttributeError(
+			req.Path,
+			"Too many decimal places",
+			fmt.Sprintf("%s must have at most %d decimal places, got %v", req.Path, v.places, value),
+		)
+	}
 }

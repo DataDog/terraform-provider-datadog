@@ -1,0 +1,773 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 191
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"create_default_retention_filters":false,"name":"tf-TestAccRumRetentionFilterCrossProductSampling-local-1796982003","type":"browser"},"type":"rum_application_create"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/rum/applications
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 960
+        uncompressed: false
+        body: '{"data":{"id":"d21b2ac6-13c9-4d89-a203-f35d92eb3215","type":"rum_application","attributes":{"api_key_id":2474167,"apm_rum_flat_sampling_replay_enabled":true,"apm_rum_flat_sampling_replay_sample_rate":1,"application_id":"d21b2ac6-13c9-4d89-a203-f35d92eb3215","client_token":"pubc873b34a99b28de70f42864c791726ca","created_at":1796982006428,"created_by_handle":"frog@datadoghq.com","error_tracking_exclusion_filter_enabled":false,"external_feeds":[],"is_active":false,"name":"tf-TestAccRumRetentionFilterCrossProductSampling-local-1796982003","ootb_metrics_installed":false,"org_id":321813,"product_analytics_replay_sample_rate":100,"product_scales":{"rum_event_processing_scale":{"state":"ALL","last_modified_at":1796982006428},"product_analytics_retention_scale":{"state":"NONE","last_modified_at":1796982006428}},"short_name":"tf_testaccrumretentionfiltercros_1","tags":[],"type":"browser","updated_at":1796982006428,"updated_by_handle":"frog@datadoghq.com"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 201 Created
+        code: 201
+        duration: 612.00425ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 224
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"enabled":true,"event_type":"session","name":"tf-TestAccRumRetentionFilterCrossProductSampling-local-1796982003","query":"","sample_rate":25},"meta":{"source":"terraform"},"type":"retention_filters"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/rum/applications/d21b2ac6-13c9-4d89-a203-f35d92eb3215/retention_filters
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 511
+        uncompressed: false
+        body: '{"data":{"id":"8116da7f-578c-4743-85fb-14599ba11b65","type":"retention_filters","attributes":{"cross_product_sampling":{"session_replay_sample_rate":100,"trace_sample_rate":100,"session_replay_enabled":true,"trace_enabled":false},"enabled":true,"event_type":"session","name":"tf-TestAccRumRetentionFilterCrossProductSampling-local-1796982003","query":"","sample_rate":25,"track":"rum"},"meta":{"source":"terraform","updated_at":1796982006699,"updated_by_handle":"frog@datadoghq.com","edition_mode":"complete"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 201 Created
+        code: 201
+        duration: 125.313292ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 316
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"cross_product_sampling":{"trace_enabled":true},"enabled":true,"event_type":"session","name":"tf-TestAccRumRetentionFilterCrossProductSampling-local-1796982003","query":"","sample_rate":25},"id":"8116da7f-578c-4743-85fb-14599ba11b65","meta":{"source":"terraform"},"type":"retention_filters"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/rum/applications/d21b2ac6-13c9-4d89-a203-f35d92eb3215/retention_filters/8116da7f-578c-4743-85fb-14599ba11b65
+        method: PATCH
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 510
+        uncompressed: false
+        body: '{"data":{"id":"8116da7f-578c-4743-85fb-14599ba11b65","type":"retention_filters","attributes":{"cross_product_sampling":{"session_replay_sample_rate":100,"trace_sample_rate":100,"session_replay_enabled":true,"trace_enabled":true},"enabled":true,"event_type":"session","name":"tf-TestAccRumRetentionFilterCrossProductSampling-local-1796982003","query":"","sample_rate":25,"track":"rum"},"meta":{"source":"terraform","updated_at":1796982006851,"updated_by_handle":"frog@datadoghq.com","edition_mode":"complete"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 146.692292ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/rum/applications/d21b2ac6-13c9-4d89-a203-f35d92eb3215/retention_filters/8116da7f-578c-4743-85fb-14599ba11b65
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 510
+        uncompressed: false
+        body: '{"data":{"id":"8116da7f-578c-4743-85fb-14599ba11b65","type":"retention_filters","attributes":{"cross_product_sampling":{"session_replay_sample_rate":100,"trace_sample_rate":100,"session_replay_enabled":true,"trace_enabled":true},"enabled":true,"event_type":"session","name":"tf-TestAccRumRetentionFilterCrossProductSampling-local-1796982003","query":"","sample_rate":25,"track":"rum"},"meta":{"source":"terraform","updated_at":1796982006851,"updated_by_handle":"frog@datadoghq.com","edition_mode":"complete"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 106.001291ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/rum/applications/d21b2ac6-13c9-4d89-a203-f35d92eb3215
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 960
+        uncompressed: false
+        body: '{"data":{"id":"d21b2ac6-13c9-4d89-a203-f35d92eb3215","type":"rum_application","attributes":{"api_key_id":2474167,"apm_rum_flat_sampling_replay_enabled":true,"apm_rum_flat_sampling_replay_sample_rate":1,"application_id":"d21b2ac6-13c9-4d89-a203-f35d92eb3215","client_token":"pubc873b34a99b28de70f42864c791726ca","created_at":1796982006428,"created_by_handle":"frog@datadoghq.com","error_tracking_exclusion_filter_enabled":false,"external_feeds":[],"is_active":false,"name":"tf-TestAccRumRetentionFilterCrossProductSampling-local-1796982003","ootb_metrics_installed":false,"org_id":321813,"product_analytics_replay_sample_rate":100,"product_scales":{"rum_event_processing_scale":{"state":"ALL","last_modified_at":1796982006428},"product_analytics_retention_scale":{"state":"NONE","last_modified_at":1796982006428}},"short_name":"tf_testaccrumretentionfiltercros_1","tags":[],"type":"browser","updated_at":1796982006428,"updated_by_handle":"frog@datadoghq.com"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 123.341292ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/rum/applications/d21b2ac6-13c9-4d89-a203-f35d92eb3215/retention_filters/8116da7f-578c-4743-85fb-14599ba11b65
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 510
+        uncompressed: false
+        body: '{"data":{"id":"8116da7f-578c-4743-85fb-14599ba11b65","type":"retention_filters","attributes":{"cross_product_sampling":{"session_replay_sample_rate":100,"trace_sample_rate":100,"session_replay_enabled":true,"trace_enabled":true},"enabled":true,"event_type":"session","name":"tf-TestAccRumRetentionFilterCrossProductSampling-local-1796982003","query":"","sample_rate":25,"track":"rum"},"meta":{"source":"terraform","updated_at":1796982006851,"updated_by_handle":"frog@datadoghq.com","edition_mode":"complete"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 104.151042ms
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/rum/applications/d21b2ac6-13c9-4d89-a203-f35d92eb3215
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 960
+        uncompressed: false
+        body: '{"data":{"id":"d21b2ac6-13c9-4d89-a203-f35d92eb3215","type":"rum_application","attributes":{"api_key_id":2474167,"apm_rum_flat_sampling_replay_enabled":true,"apm_rum_flat_sampling_replay_sample_rate":1,"application_id":"d21b2ac6-13c9-4d89-a203-f35d92eb3215","client_token":"pubc873b34a99b28de70f42864c791726ca","created_at":1796982006428,"created_by_handle":"frog@datadoghq.com","error_tracking_exclusion_filter_enabled":false,"external_feeds":[],"is_active":false,"name":"tf-TestAccRumRetentionFilterCrossProductSampling-local-1796982003","ootb_metrics_installed":false,"org_id":321813,"product_analytics_replay_sample_rate":100,"product_scales":{"rum_event_processing_scale":{"state":"ALL","last_modified_at":1796982006428},"product_analytics_retention_scale":{"state":"NONE","last_modified_at":1796982006428}},"short_name":"tf_testaccrumretentionfiltercros_1","tags":[],"type":"browser","updated_at":1796982006428,"updated_by_handle":"frog@datadoghq.com"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 116.502542ms
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/rum/applications/d21b2ac6-13c9-4d89-a203-f35d92eb3215/retention_filters/8116da7f-578c-4743-85fb-14599ba11b65
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 510
+        uncompressed: false
+        body: '{"data":{"id":"8116da7f-578c-4743-85fb-14599ba11b65","type":"retention_filters","attributes":{"cross_product_sampling":{"session_replay_sample_rate":100,"trace_sample_rate":100,"session_replay_enabled":true,"trace_enabled":true},"enabled":true,"event_type":"session","name":"tf-TestAccRumRetentionFilterCrossProductSampling-local-1796982003","query":"","sample_rate":25,"track":"rum"},"meta":{"source":"terraform","updated_at":1796982006851,"updated_by_handle":"frog@datadoghq.com","edition_mode":"complete"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 110.300375ms
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 343
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"cross_product_sampling":{"trace_enabled":false,"trace_sample_rate":33.33},"enabled":true,"event_type":"session","name":"tf-TestAccRumRetentionFilterCrossProductSampling-local-1796982003","query":"","sample_rate":25},"id":"8116da7f-578c-4743-85fb-14599ba11b65","meta":{"source":"terraform"},"type":"retention_filters"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/rum/applications/d21b2ac6-13c9-4d89-a203-f35d92eb3215/retention_filters/8116da7f-578c-4743-85fb-14599ba11b65
+        method: PATCH
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 513
+        uncompressed: false
+        body: '{"data":{"id":"8116da7f-578c-4743-85fb-14599ba11b65","type":"retention_filters","attributes":{"cross_product_sampling":{"session_replay_sample_rate":100,"trace_sample_rate":33.33,"session_replay_enabled":true,"trace_enabled":false},"enabled":true,"event_type":"session","name":"tf-TestAccRumRetentionFilterCrossProductSampling-local-1796982003","query":"","sample_rate":25,"track":"rum"},"meta":{"source":"terraform","updated_at":1796982009575,"updated_by_handle":"frog@datadoghq.com","edition_mode":"complete"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 135.254666ms
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/rum/applications/d21b2ac6-13c9-4d89-a203-f35d92eb3215
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 960
+        uncompressed: false
+        body: '{"data":{"id":"d21b2ac6-13c9-4d89-a203-f35d92eb3215","type":"rum_application","attributes":{"api_key_id":2474167,"apm_rum_flat_sampling_replay_enabled":true,"apm_rum_flat_sampling_replay_sample_rate":1,"application_id":"d21b2ac6-13c9-4d89-a203-f35d92eb3215","client_token":"pubc873b34a99b28de70f42864c791726ca","created_at":1796982006428,"created_by_handle":"frog@datadoghq.com","error_tracking_exclusion_filter_enabled":false,"external_feeds":[],"is_active":false,"name":"tf-TestAccRumRetentionFilterCrossProductSampling-local-1796982003","ootb_metrics_installed":false,"org_id":321813,"product_analytics_replay_sample_rate":100,"product_scales":{"rum_event_processing_scale":{"state":"ALL","last_modified_at":1796982006428},"product_analytics_retention_scale":{"state":"NONE","last_modified_at":1796982006428}},"short_name":"tf_testaccrumretentionfiltercros_1","tags":[],"type":"browser","updated_at":1796982006428,"updated_by_handle":"frog@datadoghq.com"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 113.69725ms
+    - id: 10
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/rum/applications/d21b2ac6-13c9-4d89-a203-f35d92eb3215/retention_filters/8116da7f-578c-4743-85fb-14599ba11b65
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 513
+        uncompressed: false
+        body: '{"data":{"id":"8116da7f-578c-4743-85fb-14599ba11b65","type":"retention_filters","attributes":{"cross_product_sampling":{"session_replay_sample_rate":100,"trace_sample_rate":33.33,"session_replay_enabled":true,"trace_enabled":false},"enabled":true,"event_type":"session","name":"tf-TestAccRumRetentionFilterCrossProductSampling-local-1796982003","query":"","sample_rate":25,"track":"rum"},"meta":{"source":"terraform","updated_at":1796982009575,"updated_by_handle":"frog@datadoghq.com","edition_mode":"complete"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 104.639542ms
+    - id: 11
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/rum/applications/d21b2ac6-13c9-4d89-a203-f35d92eb3215
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 960
+        uncompressed: false
+        body: '{"data":{"id":"d21b2ac6-13c9-4d89-a203-f35d92eb3215","type":"rum_application","attributes":{"api_key_id":2474167,"apm_rum_flat_sampling_replay_enabled":true,"apm_rum_flat_sampling_replay_sample_rate":1,"application_id":"d21b2ac6-13c9-4d89-a203-f35d92eb3215","client_token":"pubc873b34a99b28de70f42864c791726ca","created_at":1796982006428,"created_by_handle":"frog@datadoghq.com","error_tracking_exclusion_filter_enabled":false,"external_feeds":[],"is_active":false,"name":"tf-TestAccRumRetentionFilterCrossProductSampling-local-1796982003","ootb_metrics_installed":false,"org_id":321813,"product_analytics_replay_sample_rate":100,"product_scales":{"rum_event_processing_scale":{"state":"ALL","last_modified_at":1796982006428},"product_analytics_retention_scale":{"state":"NONE","last_modified_at":1796982006428}},"short_name":"tf_testaccrumretentionfiltercros_1","tags":[],"type":"browser","updated_at":1796982006428,"updated_by_handle":"frog@datadoghq.com"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 128.156ms
+    - id: 12
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/rum/applications/d21b2ac6-13c9-4d89-a203-f35d92eb3215/retention_filters/8116da7f-578c-4743-85fb-14599ba11b65
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 513
+        uncompressed: false
+        body: '{"data":{"id":"8116da7f-578c-4743-85fb-14599ba11b65","type":"retention_filters","attributes":{"cross_product_sampling":{"session_replay_sample_rate":100,"trace_sample_rate":33.33,"session_replay_enabled":true,"trace_enabled":false},"enabled":true,"event_type":"session","name":"tf-TestAccRumRetentionFilterCrossProductSampling-local-1796982003","query":"","sample_rate":25,"track":"rum"},"meta":{"source":"terraform","updated_at":1796982009575,"updated_by_handle":"frog@datadoghq.com","edition_mode":"complete"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 117.512666ms
+    - id: 13
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/rum/applications/d21b2ac6-13c9-4d89-a203-f35d92eb3215
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 960
+        uncompressed: false
+        body: '{"data":{"id":"d21b2ac6-13c9-4d89-a203-f35d92eb3215","type":"rum_application","attributes":{"api_key_id":2474167,"apm_rum_flat_sampling_replay_enabled":true,"apm_rum_flat_sampling_replay_sample_rate":1,"application_id":"d21b2ac6-13c9-4d89-a203-f35d92eb3215","client_token":"pubc873b34a99b28de70f42864c791726ca","created_at":1796982006428,"created_by_handle":"frog@datadoghq.com","error_tracking_exclusion_filter_enabled":false,"external_feeds":[],"is_active":false,"name":"tf-TestAccRumRetentionFilterCrossProductSampling-local-1796982003","ootb_metrics_installed":false,"org_id":321813,"product_analytics_replay_sample_rate":100,"product_scales":{"rum_event_processing_scale":{"state":"ALL","last_modified_at":1796982006428},"product_analytics_retention_scale":{"state":"NONE","last_modified_at":1796982006428}},"short_name":"tf_testaccrumretentionfiltercros_1","tags":[],"type":"browser","updated_at":1796982006428,"updated_by_handle":"frog@datadoghq.com"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 104.533292ms
+    - id: 14
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/rum/applications/d21b2ac6-13c9-4d89-a203-f35d92eb3215/retention_filters/8116da7f-578c-4743-85fb-14599ba11b65
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 513
+        uncompressed: false
+        body: '{"data":{"id":"8116da7f-578c-4743-85fb-14599ba11b65","type":"retention_filters","attributes":{"cross_product_sampling":{"session_replay_sample_rate":100,"trace_sample_rate":33.33,"session_replay_enabled":true,"trace_enabled":false},"enabled":true,"event_type":"session","name":"tf-TestAccRumRetentionFilterCrossProductSampling-local-1796982003","query":"","sample_rate":25,"track":"rum"},"meta":{"source":"terraform","updated_at":1796982009575,"updated_by_handle":"frog@datadoghq.com","edition_mode":"complete"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 122.994792ms
+    - id: 15
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 268
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"enabled":true,"event_type":"session","name":"tf-TestAccRumRetentionFilterCrossProductSampling-local-1796982003","query":"","sample_rate":30},"id":"8116da7f-578c-4743-85fb-14599ba11b65","meta":{"source":"terraform"},"type":"retention_filters"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/rum/applications/d21b2ac6-13c9-4d89-a203-f35d92eb3215/retention_filters/8116da7f-578c-4743-85fb-14599ba11b65
+        method: PATCH
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 513
+        uncompressed: false
+        body: '{"data":{"id":"8116da7f-578c-4743-85fb-14599ba11b65","type":"retention_filters","attributes":{"cross_product_sampling":{"session_replay_sample_rate":100,"trace_sample_rate":33.33,"session_replay_enabled":true,"trace_enabled":false},"enabled":true,"event_type":"session","name":"tf-TestAccRumRetentionFilterCrossProductSampling-local-1796982003","query":"","sample_rate":30,"track":"rum"},"meta":{"source":"terraform","updated_at":1796982013408,"updated_by_handle":"frog@datadoghq.com","edition_mode":"complete"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 133.040542ms
+    - id: 16
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/rum/applications/d21b2ac6-13c9-4d89-a203-f35d92eb3215
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 960
+        uncompressed: false
+        body: '{"data":{"id":"d21b2ac6-13c9-4d89-a203-f35d92eb3215","type":"rum_application","attributes":{"api_key_id":2474167,"apm_rum_flat_sampling_replay_enabled":true,"apm_rum_flat_sampling_replay_sample_rate":1,"application_id":"d21b2ac6-13c9-4d89-a203-f35d92eb3215","client_token":"pubc873b34a99b28de70f42864c791726ca","created_at":1796982006428,"created_by_handle":"frog@datadoghq.com","error_tracking_exclusion_filter_enabled":false,"external_feeds":[],"is_active":false,"name":"tf-TestAccRumRetentionFilterCrossProductSampling-local-1796982003","ootb_metrics_installed":false,"org_id":321813,"product_analytics_replay_sample_rate":100,"product_scales":{"rum_event_processing_scale":{"state":"ALL","last_modified_at":1796982006428},"product_analytics_retention_scale":{"state":"NONE","last_modified_at":1796982006428}},"short_name":"tf_testaccrumretentionfiltercros_1","tags":[],"type":"browser","updated_at":1796982006428,"updated_by_handle":"frog@datadoghq.com"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 105.943417ms
+    - id: 17
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/rum/applications/d21b2ac6-13c9-4d89-a203-f35d92eb3215/retention_filters/8116da7f-578c-4743-85fb-14599ba11b65
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 513
+        uncompressed: false
+        body: '{"data":{"id":"8116da7f-578c-4743-85fb-14599ba11b65","type":"retention_filters","attributes":{"cross_product_sampling":{"session_replay_sample_rate":100,"trace_sample_rate":33.33,"session_replay_enabled":true,"trace_enabled":false},"enabled":true,"event_type":"session","name":"tf-TestAccRumRetentionFilterCrossProductSampling-local-1796982003","query":"","sample_rate":30,"track":"rum"},"meta":{"source":"terraform","updated_at":1796982013408,"updated_by_handle":"frog@datadoghq.com","edition_mode":"complete"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 102.795667ms
+    - id: 18
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/rum/applications/d21b2ac6-13c9-4d89-a203-f35d92eb3215/retention_filters/8116da7f-578c-4743-85fb-14599ba11b65
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 513
+        uncompressed: false
+        body: '{"data":{"id":"8116da7f-578c-4743-85fb-14599ba11b65","type":"retention_filters","attributes":{"cross_product_sampling":{"session_replay_sample_rate":100,"trace_sample_rate":33.33,"session_replay_enabled":true,"trace_enabled":false},"enabled":true,"event_type":"session","name":"tf-TestAccRumRetentionFilterCrossProductSampling-local-1796982003","query":"","sample_rate":30,"track":"rum"},"meta":{"source":"terraform","updated_at":1796982013408,"updated_by_handle":"frog@datadoghq.com","edition_mode":"complete"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 111.0135ms
+    - id: 19
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/rum/applications/d21b2ac6-13c9-4d89-a203-f35d92eb3215/retention_filters/8116da7f-578c-4743-85fb-14599ba11b65
+        method: DELETE
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 125.718125ms
+    - id: 20
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/rum/applications/d21b2ac6-13c9-4d89-a203-f35d92eb3215
+        method: DELETE
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 140.36ms
+    - id: 21
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/rum/applications/d21b2ac6-13c9-4d89-a203-f35d92eb3215/retention_filters/8116da7f-578c-4743-85fb-14599ba11b65
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 162
+        uncompressed: false
+        body: '{"errors":[{"status":"404","title":"Not Found","detail":"rpc error: code = NotFound desc = retention filter \"8116da7f-578c-4743-85fb-14599ba11b65\" not found"}]}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 404 Not Found
+        code: 404
+        duration: 111.149792ms
+    - id: 22
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/rum/applications
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"data":[{"id":"6ae18142-192f-4582-9633-95121c2a01d7","type":"rum_application","attributes":{"api_key_id":79920,"apm_rum_flat_sampling_replay_enabled":true,"apm_rum_flat_sampling_replay_sample_rate":1,"application_id":"6ae18142-192f-4582-9633-95121c2a01d7","created_at":1646148352095,"created_by_handle":"frog@datadoghq.com","error_tracking_exclusion_filter_enabled":false,"external_feeds":[],"is_active":true,"name":"S8-integration-tests","ootb_metrics_installed":true,"org_id":321813,"product_analytics_replay_sample_rate":100,"product_scales":{"rum_event_processing_scale":{"state":"ALL","last_modified_at":1646148352095},"product_analytics_retention_scale":{"state":"NONE","last_modified_at":1646148352095}},"short_name":"s8_integration_tests","tags":[],"type":"browser","updated_at":1796776956655,"updated_by_handle":"Datadog"}},{"id":"ce9843b0-7a45-453c-a831-55dd15f85141","type":"rum_application","attributes":{"api_key_id":82597,"apm_rum_flat_sampling_replay_enabled":true,"apm_rum_flat_sampling_replay_sample_rate":1,"application_id":"ce9843b0-7a45-453c-a831-55dd15f85141","created_at":1648568515456,"created_by_handle":"frog@datadoghq.com","error_tracking_exclusion_filter_enabled":false,"external_feeds":[],"is_active":true,"name":"Synthetic Tests Default Application","ootb_metrics_installed":true,"org_id":321813,"product_analytics_replay_sample_rate":100,"product_scales":{"rum_event_processing_scale":{"state":"ALL","last_modified_at":1648568515456},"product_analytics_retention_scale":{"state":"NONE","last_modified_at":1648568515456}},"short_name":"synthetic_tests_default_applicat","tags":[],"type":"browser","updated_at":1796776956664,"updated_by_handle":"Datadog"}},{"id":"aaf8455b-23c6-4ec8-9bd8-9bc45fe90aa5","type":"rum_application","attributes":{"api_key_id":289111,"apm_rum_flat_sampling_replay_enabled":true,"apm_rum_flat_sampling_replay_sample_rate":1,"application_id":"aaf8455b-23c6-4ec8-9bd8-9bc45fe90aa5","created_at":1721327950211,"created_by_handle":"anika.maskara@datadoghq.com","error_tracking_exclusion_filter_enabled":false,"external_feeds":[],"is_active":false,"name":"%s2","ootb_metrics_installed":true,"org_id":321813,"product_analytics_replay_sample_rate":100,"product_scales":{"rum_event_processing_scale":{"state":"ALL","last_modified_at":1721327950211},"product_analytics_retention_scale":{"state":"NONE","last_modified_at":1721327950211}},"short_name":"s2","tags":[],"type":"browser","updated_at":1796776956674,"updated_by_handle":"Datadog"}},{"id":"47e19fb5-6c6a-4bd1-aee8-25f6709833e0","type":"rum_application","attributes":{"api_key_id":494724,"apm_rum_flat_sampling_replay_enabled":true,"apm_rum_flat_sampling_replay_sample_rate":1,"application_id":"47e19fb5-6c6a-4bd1-aee8-25f6709833e0","created_at":1750736321451,"created_by_handle":"frog@datadoghq.com","error_tracking_exclusion_filter_enabled":false,"external_feeds":[],"is_active":false,"name":"updated_name_for_my_existing_rum_application","ootb_metrics_installed":true,"org_id":321813,"product_analytics_replay_sample_rate":100,"product_scales":{"rum_event_processing_scale":{"state":"ALL","last_modified_at":1750736321451},"product_analytics_retention_scale":{"state":"NONE","last_modified_at":1750736321451}},"short_name":"test_rum_f0773756afef952b_175073","tags":[],"type":"browser","updated_at":1796776956683,"updated_by_handle":"Datadog"}}]}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 456.950958ms
