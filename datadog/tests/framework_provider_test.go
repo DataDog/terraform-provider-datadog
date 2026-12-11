@@ -286,6 +286,15 @@ func buildFrameworkDatadogClient(ctx context.Context, httpClient *http.Client) *
 	config.SetUnstableOperationEnabled("v2.GetAiGatewayBudget", true)
 	config.SetUnstableOperationEnabled("v2.UpdateAiGatewayBudget", true)
 	config.SetUnstableOperationEnabled("v2.DeleteAiGatewayBudget", true)
+
+	// Enable signal grouping strategies
+	config.SetUnstableOperationEnabled("v2.CreateSignalGroupingStrategy", true)
+	config.SetUnstableOperationEnabled("v2.GetSignalGroupingStrategy", true)
+	config.SetUnstableOperationEnabled("v2.UpdateSignalGroupingStrategy", true)
+	config.SetUnstableOperationEnabled("v2.DeleteSignalGroupingStrategy", true)
+	config.SetUnstableOperationEnabled("v2.GetSignalGroupingStrategyConfiguration", true)
+	config.SetUnstableOperationEnabled("v2.UpdateSignalGroupingStrategyConfiguration", true)
+	config.SetUnstableOperationEnabled("v2.DeleteSignalGroupingStrategyConfiguration", true)
 	fwprovider.EnableGeneratedUnstableOperations(config)
 
 	// Invalid retry env vars fail test setup instead of silently changing retry behavior.
