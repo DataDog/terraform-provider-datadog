@@ -276,6 +276,8 @@ type ResolvedGroup struct {
 	// Unresolved lists the declared references whose operationId matches no
 	// operation in the spec, in create/read/search/update/delete order.
 	Unresolved []GroupReference
+	// ClearOnOmit copies the artifact's clear_on_omit declaration.
+	ClearOnOmit bool
 }
 
 // GroupReference is one (role, operationId) pair exactly as the annotation
@@ -524,12 +526,11 @@ type SchemaProvenance struct {
 	RequestRequired bool
 	// InResponse is true when the node is present in the Read response body.
 	InResponse bool
-	// ResponseNullable is true when the Read response marks a scalar node
-	// nullable and Update is a PUT: a PUT that omits the node clears it, so
-	// the server returns no value for it. A PATCH that omits it keeps the
-	// current value, and a container may hold write-only descendants that
-	// configuration must keep owning.
-	ResponseNullable bool
+	// ClearsOnOmit is true when the resource declares clear_on_omit, Update
+	// accepts the node as an optional writable scalar, and the Read response
+	// marks it nullable. A container is excluded: it may hold write-only
+	// descendants that configuration must keep owning.
+	ClearsOnOmit bool
 }
 
 // OneOfSpec is the normalized representation of an OpenAPI oneOf. The envelope

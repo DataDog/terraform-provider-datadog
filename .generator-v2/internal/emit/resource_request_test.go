@@ -245,15 +245,16 @@ var _ = Describe("BuildResourceView request mapping", func() {
 	})
 
 	DescribeTable("an optional input with a nullable response",
-		func(updateMethod string, note func(nullable bool) *model.Schema, wantCleared bool) {
+		func(clearOnOmit bool, note func(nullable bool) *model.Schema, requiredOnUpdate []string, wantCleared bool) {
 			op := widgetResourceOperation()
-			op.ResolvedGroup.Update.Method = updateMethod
+			op.ResolvedGroup.ClearOnOmit = clearOnOmit
 			attributes := func(body *model.Schema) *model.Schema {
 				return body.Properties["data"].Properties["attributes"]
 			}
 			for _, o := range []*model.Operation{op, op.ResolvedGroup.Update} {
 				attributes(o.RequestSchema).Properties["note"] = note(false)
 			}
+			attributes(op.ResolvedGroup.Update.RequestSchema).Required = requiredOnUpdate
 			attributes(op.ResolvedGroup.Read.ResponseSchema).Properties["note"] = note(true)
 
 			art, err := model.BuildArtifact(op)
@@ -269,18 +270,22 @@ var _ = Describe("BuildResourceView request mapping", func() {
 			src := string(mustRenderResource(view))
 			Expect(strings.Contains(src, "state.Note = types.StringValue(*note)\n\t} else if ok {\n\t\tstate.Note = types.StringNull()\n\t}")).To(Equal(wantCleared))
 		},
-		Entry("is left unset and maps an explicit null back to null when Update is a PUT", "PUT",
+		Entry("is left unset and maps an explicit null back to null when the resource declares clear_on_omit", true,
 			func(nullable bool) *model.Schema {
 				return &model.Schema{Kind: model.SchemaKindPrimitive, Type: "string", Nullable: nullable}
-			}, true),
-		Entry("stays computed when Update is a PATCH, which keeps an omitted value", "PATCH",
+			}, nil, true),
+		Entry("stays computed when the resource does not declare clear_on_omit", false,
 			func(nullable bool) *model.Schema {
 				return &model.Schema{Kind: model.SchemaKindPrimitive, Type: "string", Nullable: nullable}
-			}, false),
-		Entry("stays computed when it is an object", "PUT",
+			}, nil, false),
+		Entry("stays computed when it is an object", true,
 			func(nullable bool) *model.Schema {
 				return &model.Schema{Kind: model.SchemaKindObject, RefName: "WidgetNote", Nullable: nullable, Properties: map[string]*model.Schema{"text": prim("string", "")}}
-			}, false),
+			}, nil, false),
+		Entry("stays computed when Update requires it", true,
+			func(nullable bool) *model.Schema {
+				return &model.Schema{Kind: model.SchemaKindPrimitive, Type: "string", Nullable: nullable}
+			}, []string{"note"}, false),
 	)
 
 	It("parses a request-settable array of date-time elements before the setter", func() {

@@ -52,6 +52,10 @@
             "minLength": 1,
             "description": "Exact OpenAPI path parameter name receiving Terraform's computed id in every declared Read, Update, and Delete operation. Resource-only. Overrides positional ID inference without changing id_strategy or response ID extraction. The selected parameter must not be required during Create; other path inputs remain configurable. The author asserts that the response ID is valid for this parameter. Omit to preserve existing inference."
           },
+          "clear_on_omit": {
+            "type": "boolean",
+            "description": "Resource-only. The author asserts that the Update request clears an optional field it omits, and that Read then returns null for that field: neither the SDK nor the server fills in a value. Each scalar input that Update accepts as optional and Read marks nullable then becomes Optional without Computed, so removing it from the configuration clears it and a clear made outside Terraform shows as drift. Omit to keep such inputs Optional and Computed."
+          },
           "overwrites": { "$ref": "#/$defs/overwrites" },
           "skip": { "$ref": "#/$defs/block_skip" },
           "group": {

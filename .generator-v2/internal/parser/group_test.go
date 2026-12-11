@@ -170,6 +170,7 @@ var _ = Describe("ResolveOperationGroups", func() {
 			Expect(g.Update).To(BeIdenticalTo(opByID(spec, "UpdateThing")))
 			Expect(g.Delete).To(BeIdenticalTo(opByID(spec, "DeleteThing")))
 			Expect(g.Unresolved).To(BeEmpty())
+			Expect(g.ClearOnOmit).To(BeTrue())
 		})
 
 		It("leaves Update nil when the annotation omits it", func() {

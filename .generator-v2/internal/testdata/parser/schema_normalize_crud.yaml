@@ -67,6 +67,7 @@ tags:
     thing:
       resource:
         artifact_name: thing
+        clear_on_omit: true
         group:
           create: CreateThing
           read: GetThing

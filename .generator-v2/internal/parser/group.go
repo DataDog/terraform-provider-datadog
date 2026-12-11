@@ -19,6 +19,7 @@ func ResolveOperationGroups(spec *model.Spec) {
 			continue
 		}
 		op.ResolvedGroup = resolveGroup(op.Tracking.Group, byID)
+		op.ResolvedGroup.ClearOnOmit = op.Tracking.ClearOnOmit
 	}
 }
 

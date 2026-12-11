@@ -838,7 +838,7 @@ func (b *treeBuilder) applyPresence(a *Attribute, s *Schema, required bool) erro
 			a.Optional, a.Computed = true, true
 		case required && p.InRequest:
 			a.Required = true
-		case p.InRequest && p.InResponse && p.ResponseNullable:
+		case p.InRequest && p.InResponse && p.ClearsOnOmit:
 			a.Optional, a.ClearOnResponseNull = true, true
 		case p.InRequest && p.InResponse:
 			a.Optional, a.Computed = true, true

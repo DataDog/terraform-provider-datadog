@@ -41,6 +41,9 @@ type TrackingFieldMetadata struct {
 	// removed from the FrameworkProvider Datasources slice, and the generated one
 	// is registered in generatedDatasources. Empty when purely additive.
 	Overwrites string `json:"overwrites,omitempty"`
+	// ClearOnOmit is the author's assertion that Update clears an optional
+	// field it omits and Read then returns null for it. Resource-only.
+	ClearOnOmit bool `json:"clear_on_omit,omitempty"`
 }
 
 // OperationGroup references, by operationId, the OpenAPI operations backing an
