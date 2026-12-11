@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/terraform-providers/terraform-provider-datadog/generator/internal/model"
@@ -83,7 +84,8 @@ func TestEnvironmentNullableUUIDRuntime(t *testing.T) {
 	overlayPath := write("overlay.json", overlay)
 	cmd := exec.Command("make", "test", "UNIT_PKGS=./datadog/fwprovider", "TESTARGS=-run ^TestGeneratedEnvironmentNullableUUID -count=1 -vet=off")
 	cmd.Dir = root
-	cmd.Env = append(os.Environ(), "GOFLAGS=-overlay="+overlayPath, "GOPROXY=off")
+	// Retain CI's compiler limits when adding the probe's source overlay.
+	cmd.Env = append(os.Environ(), "GOFLAGS="+strings.TrimSpace(os.Getenv("GOFLAGS")+" -overlay="+overlayPath), "GOPROXY=off")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("generated resource lifecycle: %v\n%s", err, out)
