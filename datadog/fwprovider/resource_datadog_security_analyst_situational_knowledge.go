@@ -13,11 +13,11 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/utils"
+	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/validators"
 )
 
 var (
@@ -65,11 +65,6 @@ func (r *datadogSecurityAnalystSituationalKnowledgeResource) Schema(_ context.Co
 			"applicable_datasource": schema.StringAttribute{
 				Description: "The data source the entry is about. `null` when none is set.",
 				Optional:    true,
-				Computed:    true,
-
-				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
-				},
 			},
 			"author_uuid": schema.StringAttribute{
 				Description: "The UUID of the user who saved this version.",
@@ -82,10 +77,8 @@ func (r *datadogSecurityAnalystSituationalKnowledgeResource) Schema(_ context.Co
 			"expiration_time": schema.StringAttribute{
 				Description: "When the entry expires. `null` when it never expires.",
 				Optional:    true,
-				Computed:    true,
-
-				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+				Validators: []validator.String{
+					validators.CanonicalRFC3339Validator(),
 				},
 			},
 			"status": schema.StringAttribute{
@@ -108,11 +101,6 @@ func (r *datadogSecurityAnalystSituationalKnowledgeResource) Schema(_ context.Co
 			"title": schema.StringAttribute{
 				Description: "The title of the entry. `null` when the entry has none.",
 				Optional:    true,
-				Computed:    true,
-
-				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
-				},
 			},
 			"version": schema.Int64Attribute{
 				Description: "The version of the entry, incremented by each change.",
@@ -184,20 +172,11 @@ func (r *datadogSecurityAnalystSituationalKnowledgeResource) Create(ctx context.
 		return
 	}
 
-	if state.ApplicableDatasource.IsUnknown() {
-		state.ApplicableDatasource = types.StringNull()
-	}
 	if state.AuthorUuid.IsUnknown() {
 		state.AuthorUuid = types.StringNull()
 	}
-	if state.ExpirationTime.IsUnknown() {
-		state.ExpirationTime = types.StringNull()
-	}
 	if state.Tags.IsUnknown() {
 		state.Tags = types.ListNull(types.StringType)
-	}
-	if state.Title.IsUnknown() {
-		state.Title = types.StringNull()
 	}
 	if state.Version.IsUnknown() {
 		state.Version = types.Int64Null()
@@ -288,6 +267,15 @@ func (r *datadogSecurityAnalystSituationalKnowledgeResource) Update(ctx context.
 		return
 	}
 
+	if state.AuthorUuid.IsUnknown() {
+		state.AuthorUuid = types.StringNull()
+	}
+	if state.Tags.IsUnknown() {
+		state.Tags = types.ListNull(types.StringType)
+	}
+	if state.Version.IsUnknown() {
+		state.Version = types.Int64Null()
+	}
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
 
@@ -318,6 +306,8 @@ func (r *datadogSecurityAnalystSituationalKnowledgeResource) updateState(ctx con
 	}
 	if applicableDatasource, ok := attributes.GetApplicableDatasourceOk(); ok && applicableDatasource != nil {
 		state.ApplicableDatasource = types.StringValue(*applicableDatasource)
+	} else if ok {
+		state.ApplicableDatasource = types.StringNull()
 	}
 	if authorUuid, ok := attributes.GetAuthorUuidOk(); ok && authorUuid != nil {
 		state.AuthorUuid = types.StringValue(*authorUuid)
@@ -326,13 +316,17 @@ func (r *datadogSecurityAnalystSituationalKnowledgeResource) updateState(ctx con
 		state.Content = types.StringValue(*content)
 	}
 	if expirationTime, ok := attributes.GetExpirationTimeOk(); ok && expirationTime != nil {
-		state.ExpirationTime = types.StringValue(expirationTime.String())
+		state.ExpirationTime = types.StringValue(expirationTime.UTC().Format(time.RFC3339Nano))
+	} else if ok {
+		state.ExpirationTime = types.StringNull()
 	}
 	if status, ok := attributes.GetStatusOk(); ok && status != nil {
 		state.Status = types.StringValue(string(*status))
 	}
 	if title, ok := attributes.GetTitleOk(); ok && title != nil {
 		state.Title = types.StringValue(*title)
+	} else if ok {
+		state.Title = types.StringNull()
 	}
 	if version, ok := attributes.GetVersionOk(); ok && version != nil {
 		state.Version = types.Int64Value(int64(*version))
