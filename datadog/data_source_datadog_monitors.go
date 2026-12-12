@@ -3,6 +3,7 @@ package datadog
 import (
 	"context"
 	"fmt"
+	"sort"
 	"strings"
 
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/utils"
@@ -59,6 +60,18 @@ func dataSourceDatadogMonitors() *schema.Resource {
 								Type:        schema.TypeString,
 								Computed:    true,
 							},
+							"creator": {
+								Description: "Object describing the creator of the monitor.",
+								Type:        schema.TypeList,
+								Computed:    true,
+								Elem:        dataSourceMonitorCreatorSchema(),
+							},
+							"tags": {
+								Description: "List of tags associated with the monitor.",
+								Type:        schema.TypeSet,
+								Computed:    true,
+								Elem:        &schema.Schema{Type: schema.TypeString},
+							},
 						},
 					},
 				},
@@ -102,10 +115,21 @@ func dataSourceDatadogMonitorsRead(ctx context.Context, d *schema.ResourceData, 
 			continue
 		}
 
+		creator := []interface{}{}
+		if c, ok := m.GetCreatorOk(); ok && c != nil {
+			creator = append(creator, dataSourceMonitorCreatorToMap(c))
+		}
+
+		var tags []string
+		tags = append(tags, m.GetTags()...)
+		sort.Strings(tags)
+
 		tfMonitors[i] = map[string]interface{}{
-			"id":   m.GetId(),
-			"name": m.GetName(),
-			"type": m.GetType(),
+			"id":      m.GetId(),
+			"name":    m.GetName(),
+			"type":    m.GetType(),
+			"creator": creator,
+			"tags":    tags,
 		}
 	}
 	if err := d.Set("monitors", tfMonitors); err != nil {
