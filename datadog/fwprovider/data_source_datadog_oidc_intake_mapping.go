@@ -20,6 +20,7 @@ var (
 
 type datadogOidcIntakeMapping_Model struct {
 	ID              types.String                                               `tfsdk:"id"`
+	Capabilities    types.Set                                                  `tfsdk:"capabilities"`
 	ClaimMatchers   []*datadogOidcIntakeMapping_OIDCCloudAuthClaimMatcherModel `tfsdk:"claim_matchers"`
 	IdentityPattern types.String                                               `tfsdk:"identity_pattern"`
 	ProviderId      types.String                                               `tfsdk:"provider_id"`
@@ -57,6 +58,11 @@ func (d *datadogOidcIntakeMappingDataSource) Schema(_ context.Context, _ datasou
 			"id": schema.StringAttribute{
 				Description: "The ID of this oidc_intake_mapping data source.",
 				Required:    true,
+			},
+			"capabilities": schema.SetAttribute{
+				Description: "Workload capabilities enabled on the intake mapping. The only supported value is `par_enrollment`, which allows Private Action Runner enrollment through this mapping. Adding or removing it requires the `on_prem_runner_write` permission in addition to the permission to edit the mapping. If you omit this field when you create a mapping, no capabilities are enabled. The API rejects unknown and duplicate values.",
+				ElementType: types.StringType,
+				Computed:    true,
 			},
 			"identity_pattern": schema.StringAttribute{
 				Description: "Legacy glob pattern matched against the provider identity claim. A mapping uses either\n`identity_pattern` or `claim_matchers`.",
@@ -139,6 +145,13 @@ func (d *datadogOidcIntakeMappingDataSource) updateState(ctx context.Context, st
 	}
 	if providerId, ok := attributes.GetProviderIdOk(); ok && providerId != nil {
 		state.ProviderId = types.StringValue(providerId.String())
+	}
+	if capabilities, ok := attributes.GetCapabilitiesOk(); ok && capabilities != nil {
+		var collectionDiags diag.Diagnostics
+		state.Capabilities, collectionDiags = types.SetValueFrom(ctx, types.StringType, *capabilities)
+		diags.Append(collectionDiags...)
+	} else {
+		state.Capabilities = types.SetNull(types.StringType)
 	}
 	if claimMatchers, ok := attributes.GetClaimMatchersOk(); ok && claimMatchers != nil {
 		for _, claimMatchersItem := range *claimMatchers {
