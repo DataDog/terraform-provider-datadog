@@ -51,7 +51,7 @@ To clear an optional attribute, remove it from the configuration.
 
 ## Expiration time
 
-Set `expiration_time` in canonical UTC RFC 3339, ending in `Z`, with at most millisecond precision, for example `2027-06-30T00:00:00Z`. The API rejects an `expiration_time` in the past, so an entry whose expiration time has passed cannot be re-created until you change it.
+Set `expiration_time` in canonical UTC RFC 3339, ending in `Z`, with at most millisecond precision, for example `2027-06-30T00:00:00Z`. Creating an entry with an `expiration_time` in the past fails, so an entry whose expiration time has passed cannot be re-created until you change it. Updating an expired entry works.
 
 ## Import
 
