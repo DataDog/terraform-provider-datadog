@@ -193,6 +193,7 @@ var Resources = []func() resource.Resource{
 	NewStatusPageDegradationTemplateResource,
 	NewStatusPageEmailAccessPolicyResource,
 	NewStatusPageMaintenanceTemplateResource,
+	NewDatadogSecurityAnalystSituationalKnowledgeResource,
 }
 
 var Datasources = []func() datasource.DataSource{
@@ -1077,6 +1078,12 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 	ddClientConfig.SetUnstableOperationEnabled("v2.GetAiGatewayBudget", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateAiGatewayBudget", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteAiGatewayBudget", true)
+
+	// Enable Bits Security Analyst situational knowledge
+	ddClientConfig.SetUnstableOperationEnabled("v2.CreateSecurityAgentSituationalKnowledge", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.GetSecurityAgentSituationalKnowledge", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateSecurityAgentSituationalKnowledge", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteSecurityAgentSituationalKnowledge", true)
 
 	EnableGeneratedUnstableOperations(ddClientConfig)
 
