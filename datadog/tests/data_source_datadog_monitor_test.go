@@ -58,6 +58,10 @@ func checkDatasourceAttrs(accProvider func() (*schema.Provider, error), uniq str
 		resource.TestCheckResourceAttr(
 			"data.datadog_monitor.foo", "query", fmt.Sprintf("avg(last_4h):anomalies(avg:aws.ec2.cpu{environment:foo,host:foo,test_datasource_monitor_scope:%s} by {host}, 'basic', 2, direction='both', alert_window='last_15m', interval=60, count_default_zero='true') >= 1", uniq)),
 		resource.TestCheckResourceAttr(
+			"data.datadog_monitor.foo", "creator.#", "1"),
+		resource.TestCheckResourceAttrSet(
+			"data.datadog_monitor.foo", "creator.0.handle"),
+		resource.TestCheckResourceAttr(
 			"data.datadog_monitor.foo", "notify_no_data", "false"),
 		resource.TestCheckResourceAttr(
 			"data.datadog_monitor.foo", "new_group_delay", "500"),
