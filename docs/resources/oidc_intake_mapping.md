@@ -21,6 +21,7 @@ Manages a Custom OIDC intake mapping for Datadog workload identity federation. A
 
 ### Optional
 
+- `capabilities` (Set of String) Workload capabilities enabled on the intake mapping. The only supported value is `par_enrollment`, which allows Private Action Runner enrollment through this mapping. Adding or removing it requires the `on_prem_runner_write` permission in addition to the permission to edit the mapping. If you omit this field when you create a mapping, no capabilities are enabled. The API rejects unknown and duplicate values.
 - `claim_matchers` (Attributes List) Claim conditions that a token must match. A mapping uses either `claim_matchers` or `identity_pattern`. (see [below for nested schema](#nestedatt--claim_matchers))
 - `identity_pattern` (String) Legacy glob pattern matched against the provider identity claim. A mapping uses either
 `identity_pattern` or `claim_matchers`.
