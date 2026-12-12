@@ -63,7 +63,7 @@ func (r *securityAnalystGlobalKnowledgeResource) Schema(_ context.Context, _ res
 				},
 			},
 			"content": schema.StringAttribute{
-				Description: "The content of the global knowledge document, in Markdown or plain text (at most 10,000 bytes).",
+				Description: "The content of the global knowledge document, in Markdown or plain text (at most 10,000 characters).",
 				Required:    true,
 			},
 			"version": schema.Int64Attribute{

@@ -26,7 +26,7 @@ resource "datadog_security_analyst_global_knowledge" "this" {
 
 ### Required
 
-- `content` (String) The content of the global knowledge document, in Markdown or plain text (at most 10,000 bytes).
+- `content` (String) The content of the global knowledge document, in Markdown or plain text (at most 10,000 characters).
 
 ### Read-Only
 
