@@ -27,7 +27,7 @@ interactions:
     headers:
       Accept:
       - application/json
-    url: https://api.datadoghq.com/api/v2/downtime/79b7cef6-2be3-11ee-9bdf-da7ad0900002
+    url: https://api.datadoghq.com/api/v2/downtime/79b7cef6-2be3-11ee-9bdf-da7ad0900002?with_run_as=true
     method: GET
     id: 1
   response:
@@ -45,7 +45,7 @@ interactions:
     headers:
       Accept:
       - application/json
-    url: https://api.datadoghq.com/api/v2/downtime/79b7cef6-2be3-11ee-9bdf-da7ad0900002
+    url: https://api.datadoghq.com/api/v2/downtime/79b7cef6-2be3-11ee-9bdf-da7ad0900002?with_run_as=true
     method: GET
     id: 2
   response:
@@ -84,7 +84,7 @@ interactions:
     headers:
       Accept:
       - application/json
-    url: https://api.datadoghq.com/api/v2/downtime/79b7cef6-2be3-11ee-9bdf-da7ad0900002
+    url: https://api.datadoghq.com/api/v2/downtime/79b7cef6-2be3-11ee-9bdf-da7ad0900002?with_run_as=true
     method: GET
     id: 4
   response:
@@ -102,7 +102,7 @@ interactions:
     headers:
       Accept:
       - application/json
-    url: https://api.datadoghq.com/api/v2/downtime/79b7cef6-2be3-11ee-9bdf-da7ad0900002
+    url: https://api.datadoghq.com/api/v2/downtime/79b7cef6-2be3-11ee-9bdf-da7ad0900002?with_run_as=true
     method: GET
     id: 5
   response:
@@ -141,7 +141,7 @@ interactions:
     headers:
       Accept:
       - application/json
-    url: https://api.datadoghq.com/api/v2/downtime/79b7cef6-2be3-11ee-9bdf-da7ad0900002
+    url: https://api.datadoghq.com/api/v2/downtime/79b7cef6-2be3-11ee-9bdf-da7ad0900002?with_run_as=true
     method: GET
     id: 7
   response:

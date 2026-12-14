@@ -276,7 +276,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/downtime/7044ed63-b463-4544-96c8-8749942f7647
+        url: https://api.datadoghq.com/api/v2/downtime/7044ed63-b463-4544-96c8-8749942f7647?with_run_as=true
         method: GET
       response:
         proto: HTTP/1.1

@@ -205,7 +205,7 @@ func (r *DowntimeScheduleResource) Read(ctx context.Context, request resource.Re
 	}
 
 	id := state.ID.ValueString()
-	resp, httpResp, err := r.Api.GetDowntime(r.Auth, id)
+	resp, httpResp, err := r.Api.GetDowntime(r.Auth, id, *datadogV2.NewGetDowntimeOptionalParameters().WithWithRunAs(true))
 	if err != nil {
 		if httpResp != nil && httpResp.StatusCode == 404 {
 			response.State.RemoveResource(ctx)
