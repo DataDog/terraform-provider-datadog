@@ -838,6 +838,11 @@ func (b *treeBuilder) applyPresence(a *Attribute, s *Schema, required bool) erro
 			a.Optional, a.Computed = true, true
 		case required && p.InRequest:
 			a.Required = true
+		case s.Kind == SchemaKindPrimitive && s.Type == "string" && s.Format == "uuid" &&
+			p.NullableInCreate && p.NullableInUpdate && !a.WriteOnlySecret:
+			// Optional+Computed would adopt the prior ID when configuration
+			// removes it, preventing an explicit clear from reaching the API.
+			a.Optional, a.ClearOnRemoval = true, true
 		case p.InRequest && p.InResponse:
 			a.Optional, a.Computed = true, true
 		case p.InRequest:
@@ -847,6 +852,13 @@ func (b *treeBuilder) applyPresence(a *Attribute, s *Schema, required bool) erro
 		}
 		a.InResponse = p.InResponse
 		a.PlanModifiers = b.resourcePlanModifiers(a, s, p)
+	}
+	// UUID responses use canonical lowercase spelling. Require the same input
+	// contract as UUID collection elements before sending a configured value.
+	// Enum metadata is attached after applyPresence, so inspect the schema here.
+	if s.Kind == SchemaKindPrimitive && s.Type == "string" && s.Format == "uuid" &&
+		!isStringEnum(s) && !a.WriteOnlySecret && (a.Required || a.Optional) {
+		a.Validators = append(a.Validators, ValidatorSpec{Name: "validators.CanonicalUUIDValidator"})
 	}
 	return nil
 }

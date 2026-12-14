@@ -140,7 +140,7 @@ tfgen-update-goldens:
 # any directory called testdata from a ./... expansion. T080 wires this into CI.
 tfgen-test-integration:
 	$(GO) mod download
-	cd .generator-v2 && $(GO) test -tags=integration ./internal/... ./internal/testdata/ -count=1
+	cd .generator-v2 && $(GO) test -tags=integration ./internal/... ./internal/testdata/ -count=1 $(TESTARGS)
 	@echo "tfgen integration tests passed"
 
 update-go-client:

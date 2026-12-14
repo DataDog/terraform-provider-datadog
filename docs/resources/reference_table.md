@@ -73,6 +73,7 @@ resource "datadog_reference_table" "s3_table" {
 
 ### Optional
 
+- `additional_properties` (Map of String) Additional string attributes to send when creating the reference table. Entries cannot override modeled request attributes or be added, changed, or removed after creation. The API does not return these values, so Terraform retains the configured map in state and leaves it unset when importing a table.
 - `description` (String) The description of the reference table.
 - `file_metadata` (Block, Optional) Configuration for cloud storage file access and sync settings. (see [below for nested schema](#nestedblock--file_metadata))
 - `schema` (Block, Optional) The schema definition for the reference table, including field definitions and primary keys. This block is required. Schema is only set on create; updates are derived from the file asynchronously. (see [below for nested schema](#nestedblock--schema))

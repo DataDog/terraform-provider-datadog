@@ -1552,7 +1552,7 @@ func syntheticsBrowserStepParams() schema.Schema {
 					Optional:    true,
 				},
 				"element": {
-					Description: "Element to use for the step, JSON encoded string. Refer to the examples for a usage example showing the schema.",
+					Description: "Element to use for the step, as a JSON encoded string. Use it to import an element recorded with the browser test recorder, including its `multiLocator`. Steps that interact with an element (for example `click`, `typeText`, `hover`, `assertElementContent`, `assertElementPresent`) require a locator: set either `element` or `element_user_locator`. Refer to the examples for a usage example showing the schema.",
 					Type:        schema.TypeString,
 					Optional:    true,
 					DiffSuppressFunc: func(key, old, new string, d *schema.ResourceData) bool {
@@ -1575,7 +1575,7 @@ func syntheticsBrowserStepParams() schema.Schema {
 					},
 				},
 				"element_user_locator": {
-					Description: "Custom user selector to use for the step.",
+					Description: "Custom user selector (CSS or XPath) to use for the step. This is a shortcut to target an element with your own selector, without a recorded element. Steps that interact with an element (for example `click`, `typeText`, `hover`, `assertElementContent`, `assertElementPresent`) require a locator: set either `element_user_locator` or `element`.",
 					Type:        schema.TypeList,
 					MaxItems:    1,
 					Optional:    true,
@@ -1625,6 +1625,18 @@ func syntheticsBrowserStepParams() schema.Schema {
 					Description: `Details of the files for an "upload files" step, JSON encoded string. Refer to the examples for a usage example showing the schema.`,
 					Type:        schema.TypeString,
 					Optional:    true,
+				},
+				"freeze_threshold": {
+					Description:  "For an \"assert video playing\" step, how long in seconds the video can stay frozen before the step fails, from 0.5 to 60. Only used when `keep_playing_for` is greater than 0. Defaults to 1 second.",
+					Type:         schema.TypeFloat,
+					Optional:     true,
+					ValidateFunc: validation.FloatBetween(0.5, 60),
+				},
+				"keep_playing_for": {
+					Description:  "For an \"assert video playing\" step, how long in whole seconds the video must keep playing, from 0 to 60. When 0 or unset, the step only checks that the video is playing.",
+					Type:         schema.TypeInt,
+					Optional:     true,
+					ValidateFunc: validation.IntBetween(0, 60),
 				},
 				"modifiers": {
 					Description: `Modifier to use for a "press key" step.`,
@@ -6166,6 +6178,17 @@ func convertStepParamsValueForConfig(stepType interface{}, key string, value int
 		}
 		return result, diags
 
+	case "keep_playing_for":
+		if v, ok := value.(int); ok && v != 0 {
+			return v, diags
+		}
+		return nil, diags
+
+	case "freeze_threshold":
+		if v, ok := value.(float64); ok && v != 0 {
+			return v, diags
+		}
+		return nil, diags
 	}
 
 	return value, diags
@@ -6265,6 +6288,18 @@ func convertStepParamsKey(key string) string {
 
 	case "options":
 		return "drag_drop_options"
+
+	case "keep_playing_for":
+		return "keepPlayingFor"
+
+	case "keepPlayingFor":
+		return "keep_playing_for"
+
+	case "freeze_threshold":
+		return "freezeThreshold"
+
+	case "freezeThreshold":
+		return "freeze_threshold"
 	}
 
 	return key
@@ -6507,6 +6542,9 @@ func getParamsKeysForStepType(stepType datadogV1.SyntheticsStepType) []string {
 
 	case datadogV1.SYNTHETICSSTEPTYPE_ASSERT_REQUESTS:
 		return []string{"requests"}
+
+	case datadogV1.SYNTHETICSSTEPTYPE_ASSERT_VIDEO_PLAYING:
+		return []string{"element", "freeze_threshold", "keep_playing_for"}
 
 	case datadogV1.SYNTHETICSSTEPTYPE_CLICK:
 		return []string{"click_type", "click_with_javascript", "element"}

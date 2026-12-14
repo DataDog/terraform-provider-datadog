@@ -420,11 +420,14 @@ type StateView struct {
 // full target ("state.Name") for a singular assignment, or just the field name
 // ("Handle") for a plural item field. Var is bound from the SDK optional getter
 // GetterOk and RHS reads through it ("types.StringValue(*name)"); both are
-// empty for a plural item literal field (StateView.ItemFields), which the SDK
-// models as a bare value and so renders unguarded.
+// empty for plural item fields, which render unguarded. NullExpr is the
+// Terraform null value ("types.StringNull()") assigned when GetterOk reports
+// an explicit null (ok && var == nil); it is set for computed-only attributes
+// and configuration-owned nullable UUID associations (see explicitNullExpr).
 type StateAssignment struct {
 	LHS      string
 	RHS      string
+	NullExpr string
 	Var      string
 	GetterOk string
 }
@@ -680,8 +683,7 @@ type CRUDCallView struct {
 	// request body, in deterministic resource-tree order.
 	WriteOnlySecrets []WriteOnlySecretView
 	// NormalizeUnknowns contains the computed Framework values that may remain
-	// unknown after a sparse Create response. It is populated only for Create;
-	// Read begins from state and Update preserves its planned values.
+	// unknown after a sparse Create or Update response. Read begins from state.
 	NormalizeUnknowns []UnknownNormalizationView
 }
 
@@ -760,6 +762,9 @@ type RequestEnvelopeView struct {
 // Collection is populated: a leaf sets the parent's field directly, an object
 // field builds Nested's own value first, a list/map field Collection's.
 type RequestFieldView struct {
+	// NullCheckToClear sends SDK explicit null only for a known null value.
+	// Unknown values must never be interpreted as a request to clear.
+	NullCheckToClear string
 	// GoField is the SDK setter suffix, e.g. "Name" for SetName.
 	GoField string
 	// Target is the expression Set<GoField> is called on: the constructed

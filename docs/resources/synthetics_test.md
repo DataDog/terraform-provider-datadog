@@ -508,6 +508,52 @@ resource "datadog_synthetics_test" "test_browser" {
     }
   }
 
+  # Steps that interact with an element (click, typeText, hover, assertElementContent, ...)
+  # need a locator: set either `element_user_locator` (your own CSS or XPath selector)
+  # or `element` (an element recorded with the browser test recorder).
+  browser_step {
+    name = "Click on the login button"
+    type = "click"
+    params {
+      element_user_locator {
+        fail_test_on_cannot_locate = true
+        value {
+          type  = "css"
+          value = "#login-button"
+        }
+      }
+    }
+  }
+
+  browser_step {
+    name = "Type a username"
+    type = "typeText"
+    params {
+      value = "john.doe"
+      element_user_locator {
+        value {
+          type  = "xpath"
+          value = "//input[@name='username']"
+        }
+      }
+    }
+  }
+
+  browser_step {
+    name = "Click on the submit button"
+    type = "click"
+    params {
+      # `element` is a JSON string holding an element recorded with the browser
+      # test recorder, including its `multiLocator`.
+      element = jsonencode({
+        "multiLocator" : {
+          "ab" : "/*[local-name()=\"html\"][1]/*[local-name()=\"body\"][1]/*[local-name()=\"button\"][1]",
+          "co" : "[{\"text\":\"submit\",\"textType\":\"directText\"}]"
+        }
+      })
+    }
+  }
+
   browser_step {
     name = "Test a downloaded file"
     type = "assertFileDownload"
@@ -548,17 +594,6 @@ resource "datadog_synthetics_test" "test_browser" {
           value = "#simple-file-upload"
         }
       }
-      element = jsonencode({
-        "userLocator" : {
-          "failTestOnCannotLocate" : true,
-          "values" : [
-            {
-              "type" : "css",
-              "value" : "#simple-file-upload"
-            }
-          ]
-        }
-      })
     }
   }
 
@@ -638,6 +673,21 @@ resource "datadog_synthetics_test" "test_browser" {
       drag_drop_options {
         delay = 100
       }
+    }
+  }
+
+  browser_step {
+    name = "Check that the video keeps playing"
+    type = "assertVideoPlaying"
+    params {
+      element_user_locator {
+        value {
+          type  = "css"
+          value = "video"
+        }
+      }
+      keep_playing_for = 10
+      freeze_threshold = 1.5
     }
   }
 
@@ -1476,7 +1526,7 @@ Required:
 
 - `name` (String) Name of the step.
 - `params` (Block List, Min: 1, Max: 1) Parameters for the step. (see [below for nested schema](#nestedblock--browser_step--params))
-- `type` (String) Type of the step. Valid values are `assertCurrentUrl`, `assertElementAttribute`, `assertElementContent`, `assertElementPresent`, `assertEmail`, `assertFileDownload`, `assertFromJavascript`, `assertPageContains`, `assertPageLacks`, `assertRequests`, `click`, `drag`, `drop`, `extractFromJavascript`, `extractFromEmailBody`, `extractVariable`, `goToEmailLink`, `goToUrl`, `goToUrlAndMeasureTti`, `hover`, `playSubTest`, `pressKey`, `refresh`, `runApiTest`, `scroll`, `selectOption`, `typeText`, `uploadFiles`, `wait`.
+- `type` (String) Type of the step. Valid values are `assertCurrentUrl`, `assertElementAttribute`, `assertElementContent`, `assertElementPresent`, `assertEmail`, `assertFileDownload`, `assertFromJavascript`, `assertPageContains`, `assertPageLacks`, `assertRequests`, `assertVideoPlaying`, `click`, `drag`, `drop`, `extractFromJavascript`, `extractFromEmailBody`, `extractVariable`, `goToEmailLink`, `goToUrl`, `goToUrlAndMeasureTti`, `hover`, `playSubTest`, `pressKey`, `refresh`, `runApiTest`, `scroll`, `selectOption`, `typeText`, `uploadFiles`, `wait`.
 
 Optional:
 
@@ -1506,11 +1556,13 @@ Optional:
 - `code` (String) Javascript code to use for the step.
 - `delay` (Number) Delay between each key stroke for a "type test" step.
 - `drag_drop_options` (Block List, Max: 1) Options for a "drag" or "drop" step. (see [below for nested schema](#nestedblock--browser_step--params--drag_drop_options))
-- `element` (String) Element to use for the step, JSON encoded string. Refer to the examples for a usage example showing the schema.
-- `element_user_locator` (Block List, Max: 1) Custom user selector to use for the step. (see [below for nested schema](#nestedblock--browser_step--params--element_user_locator))
+- `element` (String) Element to use for the step, as a JSON encoded string. Use it to import an element recorded with the browser test recorder, including its `multiLocator`. Steps that interact with an element (for example `click`, `typeText`, `hover`, `assertElementContent`, `assertElementPresent`) require a locator: set either `element` or `element_user_locator`. Refer to the examples for a usage example showing the schema.
+- `element_user_locator` (Block List, Max: 1) Custom user selector (CSS or XPath) to use for the step. This is a shortcut to target an element with your own selector, without a recorded element. Steps that interact with an element (for example `click`, `typeText`, `hover`, `assertElementContent`, `assertElementPresent`) require a locator: set either `element_user_locator` or `element`. (see [below for nested schema](#nestedblock--browser_step--params--element_user_locator))
 - `email` (String) Details of the email for an "assert email" step, JSON encoded string.
 - `file` (String) JSON encoded string used for an "assert download" step. Refer to the examples for a usage example showing the schema.
 - `files` (String) Details of the files for an "upload files" step, JSON encoded string. Refer to the examples for a usage example showing the schema.
+- `freeze_threshold` (Number) For an "assert video playing" step, how long in seconds the video can stay frozen before the step fails, from 0.5 to 60. Only used when `keep_playing_for` is greater than 0. Defaults to 1 second.
+- `keep_playing_for` (Number) For an "assert video playing" step, how long in whole seconds the video must keep playing, from 0 to 60. When 0 or unset, the step only checks that the video is playing.
 - `modifiers` (List of String) Modifier to use for a "press key" step.
 - `pattern` (Block List, Max: 1) Pattern to use for an "extractFromEmailBody" step. (see [below for nested schema](#nestedblock--browser_step--params--pattern))
 - `playing_tab_id` (String) ID of the tab to play the subtest.

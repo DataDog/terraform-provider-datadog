@@ -522,6 +522,63 @@ func (r *datadogIntegrationAnthropicUsageAndCostsAccountResource) Update(ctx con
 		return
 	}
 
+	if state.Authentication != nil {
+		if state.Authentication.AnthropicUsageAndCostsIntegrationAccountBearerTokenAuth != nil {
+			if state.Authentication.AnthropicUsageAndCostsIntegrationAccountBearerTokenAuth.AuthType.IsUnknown() {
+				state.Authentication.AnthropicUsageAndCostsIntegrationAccountBearerTokenAuth.AuthType = types.StringNull()
+			}
+		}
+	}
+	if state.Dataflows != nil {
+		if state.Dataflows.AnthropicCloudCostMetrics != nil {
+			if state.Dataflows.AnthropicCloudCostMetrics.Enabled.IsUnknown() {
+				state.Dataflows.AnthropicCloudCostMetrics.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.AnthropicCloudCostMetrics.Status != nil {
+				if state.Dataflows.AnthropicCloudCostMetrics.Status.Health.IsUnknown() {
+					state.Dataflows.AnthropicCloudCostMetrics.Status.Health = types.StringNull()
+				}
+				if state.Dataflows.AnthropicCloudCostMetrics.Status.Message.IsUnknown() {
+					state.Dataflows.AnthropicCloudCostMetrics.Status.Message = types.StringNull()
+				}
+				if state.Dataflows.AnthropicCloudCostMetrics.Status.UpdatedAt.IsUnknown() {
+					state.Dataflows.AnthropicCloudCostMetrics.Status.UpdatedAt = types.StringNull()
+				}
+			}
+		}
+		if state.Dataflows.AnthropicUsageMetrics != nil {
+			if state.Dataflows.AnthropicUsageMetrics.Enabled.IsUnknown() {
+				state.Dataflows.AnthropicUsageMetrics.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.AnthropicUsageMetrics.Status != nil {
+				if state.Dataflows.AnthropicUsageMetrics.Status.Health.IsUnknown() {
+					state.Dataflows.AnthropicUsageMetrics.Status.Health = types.StringNull()
+				}
+				if state.Dataflows.AnthropicUsageMetrics.Status.Message.IsUnknown() {
+					state.Dataflows.AnthropicUsageMetrics.Status.Message = types.StringNull()
+				}
+				if state.Dataflows.AnthropicUsageMetrics.Status.UpdatedAt.IsUnknown() {
+					state.Dataflows.AnthropicUsageMetrics.Status.UpdatedAt = types.StringNull()
+				}
+			}
+		}
+		if state.Dataflows.ClaudeDailyUsageDoraMetrics != nil {
+			if state.Dataflows.ClaudeDailyUsageDoraMetrics.Enabled.IsUnknown() {
+				state.Dataflows.ClaudeDailyUsageDoraMetrics.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.ClaudeDailyUsageDoraMetrics.Status != nil {
+				if state.Dataflows.ClaudeDailyUsageDoraMetrics.Status.Health.IsUnknown() {
+					state.Dataflows.ClaudeDailyUsageDoraMetrics.Status.Health = types.StringNull()
+				}
+				if state.Dataflows.ClaudeDailyUsageDoraMetrics.Status.Message.IsUnknown() {
+					state.Dataflows.ClaudeDailyUsageDoraMetrics.Status.Message = types.StringNull()
+				}
+				if state.Dataflows.ClaudeDailyUsageDoraMetrics.Status.UpdatedAt.IsUnknown() {
+					state.Dataflows.ClaudeDailyUsageDoraMetrics.Status.UpdatedAt = types.StringNull()
+				}
+			}
+		}
+	}
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
 
@@ -602,12 +659,18 @@ func (r *datadogIntegrationAnthropicUsageAndCostsAccountResource) updateState(ct
 				}
 				if health, ok := status.GetHealthOk(); ok && health != nil {
 					statusModel.Health = types.StringValue(string(*health))
+				} else if ok {
+					statusModel.Health = types.StringNull()
 				}
 				if message, ok := status.GetMessageOk(); ok && message != nil {
 					statusModel.Message = types.StringValue(*message)
+				} else if ok {
+					statusModel.Message = types.StringNull()
 				}
 				if updatedAt, ok := status.GetUpdatedAtOk(); ok && updatedAt != nil {
 					statusModel.UpdatedAt = types.StringValue(updatedAt.String())
+				} else if ok {
+					statusModel.UpdatedAt = types.StringNull()
 				}
 				anthropicCloudCostMetricsModel.Status = statusModel
 			}
@@ -620,6 +683,8 @@ func (r *datadogIntegrationAnthropicUsageAndCostsAccountResource) updateState(ct
 			}
 			if enabled, ok := anthropicUsageMetrics.GetEnabledOk(); ok && enabled != nil {
 				anthropicUsageMetricsModel.Enabled = types.BoolValue(*enabled)
+			} else if ok {
+				anthropicUsageMetricsModel.Enabled = types.BoolNull()
 			}
 			if status, ok := anthropicUsageMetrics.GetStatusOk(); ok && status != nil {
 				statusModel := anthropicUsageMetricsModel.Status
@@ -628,12 +693,18 @@ func (r *datadogIntegrationAnthropicUsageAndCostsAccountResource) updateState(ct
 				}
 				if health, ok := status.GetHealthOk(); ok && health != nil {
 					statusModel.Health = types.StringValue(string(*health))
+				} else if ok {
+					statusModel.Health = types.StringNull()
 				}
 				if message, ok := status.GetMessageOk(); ok && message != nil {
 					statusModel.Message = types.StringValue(*message)
+				} else if ok {
+					statusModel.Message = types.StringNull()
 				}
 				if updatedAt, ok := status.GetUpdatedAtOk(); ok && updatedAt != nil {
 					statusModel.UpdatedAt = types.StringValue(updatedAt.String())
+				} else if ok {
+					statusModel.UpdatedAt = types.StringNull()
 				}
 				anthropicUsageMetricsModel.Status = statusModel
 			}
@@ -646,6 +717,8 @@ func (r *datadogIntegrationAnthropicUsageAndCostsAccountResource) updateState(ct
 			}
 			if enabled, ok := claudeDailyUsageDoraMetrics.GetEnabledOk(); ok && enabled != nil {
 				claudeDailyUsageDoraMetricsModel.Enabled = types.BoolValue(*enabled)
+			} else if ok {
+				claudeDailyUsageDoraMetricsModel.Enabled = types.BoolNull()
 			}
 			if status, ok := claudeDailyUsageDoraMetrics.GetStatusOk(); ok && status != nil {
 				statusModel := claudeDailyUsageDoraMetricsModel.Status
@@ -654,12 +727,18 @@ func (r *datadogIntegrationAnthropicUsageAndCostsAccountResource) updateState(ct
 				}
 				if health, ok := status.GetHealthOk(); ok && health != nil {
 					statusModel.Health = types.StringValue(string(*health))
+				} else if ok {
+					statusModel.Health = types.StringNull()
 				}
 				if message, ok := status.GetMessageOk(); ok && message != nil {
 					statusModel.Message = types.StringValue(*message)
+				} else if ok {
+					statusModel.Message = types.StringNull()
 				}
 				if updatedAt, ok := status.GetUpdatedAtOk(); ok && updatedAt != nil {
 					statusModel.UpdatedAt = types.StringValue(updatedAt.String())
+				} else if ok {
+					statusModel.UpdatedAt = types.StringNull()
 				}
 				claudeDailyUsageDoraMetricsModel.Status = statusModel
 			}

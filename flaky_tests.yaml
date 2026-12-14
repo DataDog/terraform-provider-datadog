@@ -39,28 +39,6 @@ skipped_tests:
     added: "2026-03-04"
     author: LiuVII
 
-  # RUM quota — 403 Reached maximum applications (5 tests)
-  - test: TestAccDatadogRUMApplication_Basic
-    reason: "403 Forbidden: Reached the maximum amount of RUM applications in org"
-    added: "2026-03-04"
-    author: LiuVII
-  - test: TestAccDatadogRUMApplication_ProductScales
-    reason: "403 Forbidden: Reached the maximum amount of RUM applications in org"
-    added: "2026-03-04"
-    author: LiuVII
-  - test: TestAccDatadogRUMApplicationDatasourceErrorMultiple
-    reason: "403 Forbidden: Reached the maximum amount of RUM applications in org"
-    added: "2026-03-04"
-    author: LiuVII
-  - test: TestAccDatadogRUMApplicationDatasourceIDFilter
-    reason: "403 Forbidden: Reached the maximum amount of RUM applications in org"
-    added: "2026-03-04"
-    author: LiuVII
-  - test: TestAccDatadogRUMApplicationDatasourceNameFilter
-    reason: "403 Forbidden: Reached the maximum amount of RUM applications in org"
-    added: "2026-03-04"
-    author: LiuVII
-
   # Non-empty plan after apply — provider read bug (3 tests)
   - test: TestAccDatadogAuthNMapping_CreateUpdate
     reason: "Non-empty plan after apply + 404 on destroy — provider read returns empty state after create"

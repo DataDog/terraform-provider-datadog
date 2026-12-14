@@ -419,6 +419,36 @@ func (r *datadogIntegrationGithubCostsAccountResource) Update(ctx context.Contex
 		return
 	}
 
+	if state.Authentication != nil {
+		if state.Authentication.GitHubCostsIntegrationAccountBearerTokenAuth != nil {
+			if state.Authentication.GitHubCostsIntegrationAccountBearerTokenAuth.AuthType.IsUnknown() {
+				state.Authentication.GitHubCostsIntegrationAccountBearerTokenAuth.AuthType = types.StringNull()
+			}
+		}
+	}
+	if state.Dataflows != nil {
+		if state.Dataflows.GithubCloudCostMetrics != nil {
+			if state.Dataflows.GithubCloudCostMetrics.Enabled.IsUnknown() {
+				state.Dataflows.GithubCloudCostMetrics.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.GithubCloudCostMetrics.Status != nil {
+				if state.Dataflows.GithubCloudCostMetrics.Status.Health.IsUnknown() {
+					state.Dataflows.GithubCloudCostMetrics.Status.Health = types.StringNull()
+				}
+				if state.Dataflows.GithubCloudCostMetrics.Status.Message.IsUnknown() {
+					state.Dataflows.GithubCloudCostMetrics.Status.Message = types.StringNull()
+				}
+				if state.Dataflows.GithubCloudCostMetrics.Status.UpdatedAt.IsUnknown() {
+					state.Dataflows.GithubCloudCostMetrics.Status.UpdatedAt = types.StringNull()
+				}
+			}
+		}
+	}
+	if state.Settings != nil {
+		if state.Settings.Tags.IsUnknown() {
+			state.Settings.Tags = types.StringNull()
+		}
+	}
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
 
@@ -491,6 +521,8 @@ func (r *datadogIntegrationGithubCostsAccountResource) updateState(ctx context.C
 			}
 			if enabled, ok := githubCloudCostMetrics.GetEnabledOk(); ok && enabled != nil {
 				githubCloudCostMetricsModel.Enabled = types.BoolValue(*enabled)
+			} else if ok {
+				githubCloudCostMetricsModel.Enabled = types.BoolNull()
 			}
 			if status, ok := githubCloudCostMetrics.GetStatusOk(); ok && status != nil {
 				statusModel := githubCloudCostMetricsModel.Status
@@ -499,12 +531,18 @@ func (r *datadogIntegrationGithubCostsAccountResource) updateState(ctx context.C
 				}
 				if health, ok := status.GetHealthOk(); ok && health != nil {
 					statusModel.Health = types.StringValue(string(*health))
+				} else if ok {
+					statusModel.Health = types.StringNull()
 				}
 				if message, ok := status.GetMessageOk(); ok && message != nil {
 					statusModel.Message = types.StringValue(*message)
+				} else if ok {
+					statusModel.Message = types.StringNull()
 				}
 				if updatedAt, ok := status.GetUpdatedAtOk(); ok && updatedAt != nil {
 					statusModel.UpdatedAt = types.StringValue(updatedAt.String())
+				} else if ok {
+					statusModel.UpdatedAt = types.StringNull()
 				}
 				githubCloudCostMetricsModel.Status = statusModel
 			}

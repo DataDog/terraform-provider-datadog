@@ -88,7 +88,7 @@ func (d *RumApplicationDataSource) Schema(_ context.Context, _ datasource.Schema
 			},
 			"type": schema.StringAttribute{
 				Computed:    true,
-				Description: "Type of the RUM application. Supported values are `browser`, `ios`, `android`, `react-native`, `flutter`.",
+				Description: "Type of the RUM application. Supported values are `browser`, `ios`, `android`, `react-native`, `flutter`, `roku`, `electron`, `unity`, `kotlin-multiplatform`, `react`, `nextjs`, `angular`, `vuejs`, `nuxt`, `tanstack`, `maui`, `salesforce-lwc`, `shopify`, `cpp`, `unreal`.",
 			},
 			"client_token": schema.StringAttribute{
 				Computed:    true,

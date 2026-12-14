@@ -109,6 +109,17 @@ it to a source spec; see the [rollout record](../decisions/0006-explicit-resourc
 
 ## Schema shapes
 
+The nullable UUID association behavior proposed in
+[decision 0007](../decisions/0007-nullable-uuid-associations.md) makes an optional
+scalar UUID configuration-owned when both Create and Update accept null and no
+static default applies. Removing it from configuration sends explicit JSON null;
+unknown values do not clear it. Configurable scalar UUIDs use the existing
+`validators.CanonicalUUIDValidator()` to require canonical lowercase input,
+matching UUID collection elements and the response mapping. Required/defaulted
+fields keep their existing presence rules; computed-only UUIDs and UUID collection
+elements keep their existing behavior. Review the decision's compatibility and
+release order before regenerating a released resource.
+
 Resource fields writable in Create but absent or `readOnly: true` in the Update
 request require replacement when changed. This is inferred from request properties;
 no field annotation is needed. Mutable siblings continue to update in place,
@@ -134,6 +145,20 @@ If initialization fails, the created resource ID is
 retained in state so it can be refreshed or destroyed.
 Update-only descendants inside a shared Create/Update object or collection
 remain unsupported and fail generation with their schema path.
+
+An explicit `null` returned for a nullable scalar response field (the SDK
+`Get<Field>Ok()` getter reports `ok == true` with a `nil` pointer) is mapped to
+Terraform `null` for computed-only attributes, clearing any prior non-null
+value. Response mapping is shared by `Create`, `Read`, and `Update`, so this
+applies on every lifecycle call. Required and optional+computed attributes keep
+their current value on an explicit `null`, because `Create` and `Update` start
+from the plan and Terraform requires a known planned value to survive apply.
+The configuration-owned nullable UUID associations described above also map an
+explicit null to Terraform null, so refresh observes a cleared association.
+The resource or singular data source `id` is never cleared by a response.
+Omitted scalar fields (`ok == false`), non-nullable fields, and request-only
+fields are left untouched by response mapping. `Create` and `Update` normalize
+any computed value still `Unknown` after mapping to `null` before saving state.
 
 **Supported:**
 

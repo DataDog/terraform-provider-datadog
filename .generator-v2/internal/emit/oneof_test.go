@@ -295,6 +295,7 @@ var _ = Describe("oneOf envelope emission", func() {
 				GetterOk: "webhookNotificationVariant.GetUrlOk()",
 				LHS:      "webhookNotificationModel.Url",
 				RHS:      "types.StringValue(*url)",
+				NullExpr: "types.StringNull()",
 			}))
 		})
 

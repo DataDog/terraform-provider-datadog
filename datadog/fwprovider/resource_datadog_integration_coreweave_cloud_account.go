@@ -511,6 +511,33 @@ func (r *datadogIntegrationCoreweaveCloudAccountResource) Update(ctx context.Con
 		return
 	}
 
+	if state.Authentication != nil {
+		if state.Authentication.CoreWeaveCloudIntegrationAccountApiTokenAuth != nil {
+			if state.Authentication.CoreWeaveCloudIntegrationAccountApiTokenAuth.AuthType.IsUnknown() {
+				state.Authentication.CoreWeaveCloudIntegrationAccountApiTokenAuth.AuthType = types.StringNull()
+			}
+		}
+	}
+	if state.Dataflows != nil {
+		if state.Dataflows.CoreweaveCloudLogs != nil {
+			if state.Dataflows.CoreweaveCloudLogs.Enabled.IsUnknown() {
+				state.Dataflows.CoreweaveCloudLogs.Enabled = types.BoolNull()
+			}
+		}
+		if state.Dataflows.CoreweaveCloudMetrics != nil {
+			if state.Dataflows.CoreweaveCloudMetrics.Enabled.IsUnknown() {
+				state.Dataflows.CoreweaveCloudMetrics.Enabled = types.BoolNull()
+			}
+		}
+	}
+	if state.Settings != nil {
+		if state.Settings.AccountTags.IsUnknown() {
+			state.Settings.AccountTags = types.ListNull(types.StringType)
+		}
+		if state.Settings.ClusterFilters.IsUnknown() {
+			state.Settings.ClusterFilters = types.ListNull(types.StringType)
+		}
+	}
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
 
