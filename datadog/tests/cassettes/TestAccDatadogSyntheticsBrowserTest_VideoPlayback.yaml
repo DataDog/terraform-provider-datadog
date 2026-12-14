@@ -1,0 +1,536 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 1025
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"config":{"assertions":[],"configVariables":[],"request":{"method":"GET","url":"https://www.datadoghq.com"},"variables":[]},"locations":["aws:eu-central-1"],"message":"","name":"tf-TestAccDatadogSyntheticsBrowserTest_VideoPlayback-local-1796889160","options":{"device_ids":["laptop_large"],"httpVersion":"any","min_location_failed":1,"tick_every":3600},"status":"paused","steps":[{"allowFailure":false,"alwaysExecute":false,"exitIfSucceed":false,"isCritical":false,"name":"Video is playing","noScreenshot":false,"params":{"element":{"userLocator":{"failTestOnCannotLocate":false,"values":[{"type":"css","value":"video"}]}}},"timeout":0,"type":"assertVideoPlaying"},{"allowFailure":false,"alwaysExecute":false,"exitIfSucceed":false,"isCritical":false,"name":"Video keeps playing","noScreenshot":false,"params":{"element":{"userLocator":{"failTestOnCannotLocate":false,"values":[{"type":"css","value":"video"}]}},"freezeThreshold":1.5,"keepPlayingFor":10},"timeout":0,"type":"assertVideoPlaying"}],"tags":[],"type":"browser"}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/synthetics/tests/browser
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: |
+            {"public_id":"q37-mjf-eeg","name":"tf-TestAccDatadogSyntheticsBrowserTest_VideoPlayback-local-1796889160","status":"paused","type":"browser","tags":[],"created_at":"2026-12-10T07:52:42.901068+00:00","modified_at":"2026-12-10T07:52:42.901068+00:00","config":{"assertions":[],"configVariables":[],"request":{"method":"GET","url":"https://www.datadoghq.com"},"variables":[]},"message":"","options":{"device_ids":["laptop_large"],"httpVersion":"any","min_location_failed":1,"tick_every":3600,"bits_ai_auto_investigate":false},"locations":["aws:eu-central-1"],"created_by":{"name":"Sami Taider","handle":"sami.taider@datadoghq.com","email":"sami.taider@datadoghq.com"},"deleted_at":null,"monitor_id":353145197,"org_id":321813,"modified_by":{"name":"Sami Taider","handle":"sami.taider@datadoghq.com","email":"sami.taider@datadoghq.com"},"creation_source":"terraform","steps":[{"name":"Video is playing","params":{"element":{"userLocator":{"failTestOnCannotLocate":false,"values":[{"type":"css","value":"video"}]}}},"timeout":0,"type":"assertVideoPlaying","public_id":"tbq-d93-3ca","allowFailure":false,"isCritical":false,"noScreenshot":false,"exitIfSucceed":false,"alwaysExecute":false},{"name":"Video keeps playing","params":{"element":{"userLocator":{"failTestOnCannotLocate":false,"values":[{"type":"css","value":"video"}]}},"freezeThreshold":1.5,"keepPlayingFor":10},"timeout":0,"type":"assertVideoPlaying","public_id":"694-vky-r5d","allowFailure":false,"isCritical":false,"noScreenshot":false,"exitIfSucceed":false,"alwaysExecute":false}],"stepCount":{"assertions":2,"subtests":0,"total":2,"nested_steps":0}}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 481.479209ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/synthetics/tests/browser/q37-mjf-eeg
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: |
+            {"public_id":"q37-mjf-eeg","name":"tf-TestAccDatadogSyntheticsBrowserTest_VideoPlayback-local-1796889160","status":"paused","type":"browser","tags":[],"created_at":"2026-12-10T07:52:42.901068+00:00","modified_at":"2026-12-10T07:52:42.901068+00:00","config":{"assertions":[],"configVariables":[],"request":{"method":"GET","url":"https://www.datadoghq.com"},"variables":[]},"message":"","options":{"device_ids":["laptop_large"],"httpVersion":"any","min_location_failed":1,"tick_every":3600,"bits_ai_auto_investigate":false},"locations":["aws:eu-central-1"],"monitor_id":353145197,"creator":{"name":"Sami Taider","handle":"sami.taider@datadoghq.com","email":"sami.taider@datadoghq.com"},"steps":[{"name":"Video is playing","params":{"element":{"userLocator":{"failTestOnCannotLocate":false,"values":[{"type":"css","value":"video"}]}}},"timeout":0,"type":"assertVideoPlaying","public_id":"tbq-d93-3ca","allowFailure":false,"isCritical":false,"noScreenshot":false,"exitIfSucceed":false,"alwaysExecute":false},{"name":"Video keeps playing","params":{"element":{"userLocator":{"failTestOnCannotLocate":false,"values":[{"type":"css","value":"video"}]}},"freezeThreshold":1.5,"keepPlayingFor":10},"timeout":0,"type":"assertVideoPlaying","public_id":"694-vky-r5d","allowFailure":false,"isCritical":false,"noScreenshot":false,"exitIfSucceed":false,"alwaysExecute":false}]}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 242.317167ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/synthetics/tests/q37-mjf-eeg
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: |
+            {"public_id":"q37-mjf-eeg","name":"tf-TestAccDatadogSyntheticsBrowserTest_VideoPlayback-local-1796889160","status":"paused","type":"browser","tags":[],"created_at":"2026-12-10T07:52:42.901068+00:00","modified_at":"2026-12-10T07:52:42.901068+00:00","config":{"assertions":[],"configVariables":[],"request":{"method":"GET","url":"https://www.datadoghq.com"},"variables":[]},"message":"","options":{"device_ids":["laptop_large"],"httpVersion":"any","min_location_failed":1,"tick_every":3600,"bits_ai_auto_investigate":false},"locations":["aws:eu-central-1"],"monitor_id":353145197,"creator":{"name":"Sami Taider","handle":"sami.taider@datadoghq.com","email":"sami.taider@datadoghq.com"}}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 206.346167ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/synthetics/tests/q37-mjf-eeg
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: |
+            {"public_id":"q37-mjf-eeg","name":"tf-TestAccDatadogSyntheticsBrowserTest_VideoPlayback-local-1796889160","status":"paused","type":"browser","tags":[],"created_at":"2026-12-10T07:52:42.901068+00:00","modified_at":"2026-12-10T07:52:42.901068+00:00","config":{"assertions":[],"configVariables":[],"request":{"method":"GET","url":"https://www.datadoghq.com"},"variables":[]},"message":"","options":{"device_ids":["laptop_large"],"httpVersion":"any","min_location_failed":1,"tick_every":3600,"bits_ai_auto_investigate":false},"locations":["aws:eu-central-1"],"monitor_id":353145197,"creator":{"name":"Sami Taider","handle":"sami.taider@datadoghq.com","email":"sami.taider@datadoghq.com"}}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 204.623458ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/synthetics/tests/browser/q37-mjf-eeg
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: |
+            {"public_id":"q37-mjf-eeg","name":"tf-TestAccDatadogSyntheticsBrowserTest_VideoPlayback-local-1796889160","status":"paused","type":"browser","tags":[],"created_at":"2026-12-10T07:52:42.901068+00:00","modified_at":"2026-12-10T07:52:42.901068+00:00","config":{"assertions":[],"configVariables":[],"request":{"method":"GET","url":"https://www.datadoghq.com"},"variables":[]},"message":"","options":{"device_ids":["laptop_large"],"httpVersion":"any","min_location_failed":1,"tick_every":3600,"bits_ai_auto_investigate":false},"locations":["aws:eu-central-1"],"monitor_id":353145197,"creator":{"name":"Sami Taider","handle":"sami.taider@datadoghq.com","email":"sami.taider@datadoghq.com"},"steps":[{"name":"Video is playing","params":{"element":{"userLocator":{"failTestOnCannotLocate":false,"values":[{"type":"css","value":"video"}]}}},"timeout":0,"type":"assertVideoPlaying","public_id":"tbq-d93-3ca","allowFailure":false,"isCritical":false,"noScreenshot":false,"exitIfSucceed":false,"alwaysExecute":false},{"name":"Video keeps playing","params":{"element":{"userLocator":{"failTestOnCannotLocate":false,"values":[{"type":"css","value":"video"}]}},"freezeThreshold":1.5,"keepPlayingFor":10},"timeout":0,"type":"assertVideoPlaying","public_id":"694-vky-r5d","allowFailure":false,"isCritical":false,"noScreenshot":false,"exitIfSucceed":false,"alwaysExecute":false}]}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 200.714292ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/synthetics/tests/q37-mjf-eeg
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: |
+            {"public_id":"q37-mjf-eeg","name":"tf-TestAccDatadogSyntheticsBrowserTest_VideoPlayback-local-1796889160","status":"paused","type":"browser","tags":[],"created_at":"2026-12-10T07:52:42.901068+00:00","modified_at":"2026-12-10T07:52:42.901068+00:00","config":{"assertions":[],"configVariables":[],"request":{"method":"GET","url":"https://www.datadoghq.com"},"variables":[]},"message":"","options":{"device_ids":["laptop_large"],"httpVersion":"any","min_location_failed":1,"tick_every":3600,"bits_ai_auto_investigate":false},"locations":["aws:eu-central-1"],"monitor_id":353145197,"creator":{"name":"Sami Taider","handle":"sami.taider@datadoghq.com","email":"sami.taider@datadoghq.com"}}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 226.839125ms
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/synthetics/tests/browser/q37-mjf-eeg
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: |
+            {"public_id":"q37-mjf-eeg","name":"tf-TestAccDatadogSyntheticsBrowserTest_VideoPlayback-local-1796889160","status":"paused","type":"browser","tags":[],"created_at":"2026-12-10T07:52:42.901068+00:00","modified_at":"2026-12-10T07:52:42.901068+00:00","config":{"assertions":[],"configVariables":[],"request":{"method":"GET","url":"https://www.datadoghq.com"},"variables":[]},"message":"","options":{"device_ids":["laptop_large"],"httpVersion":"any","min_location_failed":1,"tick_every":3600,"bits_ai_auto_investigate":false},"locations":["aws:eu-central-1"],"monitor_id":353145197,"creator":{"name":"Sami Taider","handle":"sami.taider@datadoghq.com","email":"sami.taider@datadoghq.com"},"steps":[{"name":"Video is playing","params":{"element":{"userLocator":{"failTestOnCannotLocate":false,"values":[{"type":"css","value":"video"}]}}},"timeout":0,"type":"assertVideoPlaying","public_id":"tbq-d93-3ca","allowFailure":false,"isCritical":false,"noScreenshot":false,"exitIfSucceed":false,"alwaysExecute":false},{"name":"Video keeps playing","params":{"element":{"userLocator":{"failTestOnCannotLocate":false,"values":[{"type":"css","value":"video"}]}},"freezeThreshold":1.5,"keepPlayingFor":10},"timeout":0,"type":"assertVideoPlaying","public_id":"694-vky-r5d","allowFailure":false,"isCritical":false,"noScreenshot":false,"exitIfSucceed":false,"alwaysExecute":false}]}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 211.332209ms
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/synthetics/tests/q37-mjf-eeg
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: |
+            {"public_id":"q37-mjf-eeg","name":"tf-TestAccDatadogSyntheticsBrowserTest_VideoPlayback-local-1796889160","status":"paused","type":"browser","tags":[],"created_at":"2026-12-10T07:52:42.901068+00:00","modified_at":"2026-12-10T07:52:42.901068+00:00","config":{"assertions":[],"configVariables":[],"request":{"method":"GET","url":"https://www.datadoghq.com"},"variables":[]},"message":"","options":{"device_ids":["laptop_large"],"httpVersion":"any","min_location_failed":1,"tick_every":3600,"bits_ai_auto_investigate":false},"locations":["aws:eu-central-1"],"monitor_id":353145197,"creator":{"name":"Sami Taider","handle":"sami.taider@datadoghq.com","email":"sami.taider@datadoghq.com"}}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 254.542333ms
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/synthetics/tests/browser/q37-mjf-eeg
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: |
+            {"public_id":"q37-mjf-eeg","name":"tf-TestAccDatadogSyntheticsBrowserTest_VideoPlayback-local-1796889160","status":"paused","type":"browser","tags":[],"created_at":"2026-12-10T07:52:42.901068+00:00","modified_at":"2026-12-10T07:52:42.901068+00:00","config":{"assertions":[],"configVariables":[],"request":{"method":"GET","url":"https://www.datadoghq.com"},"variables":[]},"message":"","options":{"device_ids":["laptop_large"],"httpVersion":"any","min_location_failed":1,"tick_every":3600,"bits_ai_auto_investigate":false},"locations":["aws:eu-central-1"],"monitor_id":353145197,"creator":{"name":"Sami Taider","handle":"sami.taider@datadoghq.com","email":"sami.taider@datadoghq.com"},"steps":[{"name":"Video is playing","params":{"element":{"userLocator":{"failTestOnCannotLocate":false,"values":[{"type":"css","value":"video"}]}}},"timeout":0,"type":"assertVideoPlaying","public_id":"tbq-d93-3ca","allowFailure":false,"isCritical":false,"noScreenshot":false,"exitIfSucceed":false,"alwaysExecute":false},{"name":"Video keeps playing","params":{"element":{"userLocator":{"failTestOnCannotLocate":false,"values":[{"type":"css","value":"video"}]}},"freezeThreshold":1.5,"keepPlayingFor":10},"timeout":0,"type":"assertVideoPlaying","public_id":"694-vky-r5d","allowFailure":false,"isCritical":false,"noScreenshot":false,"exitIfSucceed":false,"alwaysExecute":false}]}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 210.667292ms
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 1003
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"config":{"assertions":[],"configVariables":[],"request":{"method":"GET","url":"https://www.datadoghq.com"},"variables":[]},"locations":["aws:eu-central-1"],"message":"","name":"tf-TestAccDatadogSyntheticsBrowserTest_VideoPlayback-local-1796889160","options":{"device_ids":["laptop_large"],"httpVersion":"any","min_location_failed":1,"tick_every":3600},"status":"paused","steps":[{"allowFailure":false,"alwaysExecute":false,"exitIfSucceed":false,"isCritical":false,"name":"Video is playing","noScreenshot":false,"params":{"element":{"userLocator":{"failTestOnCannotLocate":false,"values":[{"type":"css","value":"video"}]}}},"timeout":0,"type":"assertVideoPlaying"},{"allowFailure":false,"alwaysExecute":false,"exitIfSucceed":false,"isCritical":false,"name":"Video keeps playing","noScreenshot":false,"params":{"element":{"userLocator":{"failTestOnCannotLocate":false,"values":[{"type":"css","value":"video"}]}},"keepPlayingFor":20},"timeout":0,"type":"assertVideoPlaying"}],"tags":[],"type":"browser"}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/synthetics/tests/browser/q37-mjf-eeg
+        method: PUT
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: |
+            {"org_id":321813,"public_id":"q37-mjf-eeg","name":"tf-TestAccDatadogSyntheticsBrowserTest_VideoPlayback-local-1796889160","status":"paused","type":"browser","tags":[],"message":"","options":{"device_ids":["laptop_large"],"httpVersion":"any","min_location_failed":1,"tick_every":3600,"bits_ai_auto_investigate":false},"locations":["aws:eu-central-1"],"created_at":"2026-12-10T07:52:42.901068+00:00","modified_at":"2026-12-10T07:52:47.452783+00:00","config":{"assertions":[],"configVariables":[],"request":{"method":"GET","url":"https://www.datadoghq.com"},"variables":[]},"overall_state_modified":"1970-01-01T00:00:00+00:00","monitor_id":353145197,"created_by":{"name":"Sami Taider","handle":"sami.taider@datadoghq.com","email":"sami.taider@datadoghq.com"},"modified_by":{"name":"Sami Taider","handle":"sami.taider@datadoghq.com","email":"sami.taider@datadoghq.com"},"overall_state":2,"creation_source":"terraform","steps":[{"name":"Video is playing","params":{"element":{"userLocator":{"failTestOnCannotLocate":false,"values":[{"type":"css","value":"video"}]}}},"timeout":0,"type":"assertVideoPlaying","public_id":"6hy-t5q-wih","allowFailure":false,"isCritical":false,"noScreenshot":false,"exitIfSucceed":false,"alwaysExecute":false},{"name":"Video keeps playing","params":{"element":{"userLocator":{"failTestOnCannotLocate":false,"values":[{"type":"css","value":"video"}]}},"keepPlayingFor":20},"timeout":0,"type":"assertVideoPlaying","public_id":"4t2-jzw-nu6","allowFailure":false,"isCritical":false,"noScreenshot":false,"exitIfSucceed":false,"alwaysExecute":false}],"stepCount":{"assertions":2,"subtests":0,"total":2,"nested_steps":0}}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 813.855458ms
+    - id: 10
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/synthetics/tests/q37-mjf-eeg
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: |
+            {"public_id":"q37-mjf-eeg","name":"tf-TestAccDatadogSyntheticsBrowserTest_VideoPlayback-local-1796889160","status":"paused","type":"browser","tags":[],"created_at":"2026-12-10T07:52:42.901068+00:00","modified_at":"2026-12-10T07:52:47.452783+00:00","config":{"assertions":[],"configVariables":[],"request":{"method":"GET","url":"https://www.datadoghq.com"},"variables":[]},"message":"","options":{"device_ids":["laptop_large"],"httpVersion":"any","min_location_failed":1,"tick_every":3600,"bits_ai_auto_investigate":false},"locations":["aws:eu-central-1"],"monitor_id":353145197,"creator":{"name":"Sami Taider","handle":"sami.taider@datadoghq.com","email":"sami.taider@datadoghq.com"}}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 204.345333ms
+    - id: 11
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/synthetics/tests/q37-mjf-eeg
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: |
+            {"public_id":"q37-mjf-eeg","name":"tf-TestAccDatadogSyntheticsBrowserTest_VideoPlayback-local-1796889160","status":"paused","type":"browser","tags":[],"created_at":"2026-12-10T07:52:42.901068+00:00","modified_at":"2026-12-10T07:52:47.452783+00:00","config":{"assertions":[],"configVariables":[],"request":{"method":"GET","url":"https://www.datadoghq.com"},"variables":[]},"message":"","options":{"device_ids":["laptop_large"],"httpVersion":"any","min_location_failed":1,"tick_every":3600,"bits_ai_auto_investigate":false},"locations":["aws:eu-central-1"],"monitor_id":353145197,"creator":{"name":"Sami Taider","handle":"sami.taider@datadoghq.com","email":"sami.taider@datadoghq.com"}}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 207.172625ms
+    - id: 12
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/synthetics/tests/browser/q37-mjf-eeg
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: |
+            {"public_id":"q37-mjf-eeg","name":"tf-TestAccDatadogSyntheticsBrowserTest_VideoPlayback-local-1796889160","status":"paused","type":"browser","tags":[],"created_at":"2026-12-10T07:52:42.901068+00:00","modified_at":"2026-12-10T07:52:47.452783+00:00","config":{"assertions":[],"configVariables":[],"request":{"method":"GET","url":"https://www.datadoghq.com"},"variables":[]},"message":"","options":{"device_ids":["laptop_large"],"httpVersion":"any","min_location_failed":1,"tick_every":3600,"bits_ai_auto_investigate":false},"locations":["aws:eu-central-1"],"monitor_id":353145197,"creator":{"name":"Sami Taider","handle":"sami.taider@datadoghq.com","email":"sami.taider@datadoghq.com"},"steps":[{"name":"Video is playing","params":{"element":{"userLocator":{"failTestOnCannotLocate":false,"values":[{"type":"css","value":"video"}]}}},"timeout":0,"type":"assertVideoPlaying","public_id":"6hy-t5q-wih","allowFailure":false,"isCritical":false,"noScreenshot":false,"exitIfSucceed":false,"alwaysExecute":false},{"name":"Video keeps playing","params":{"element":{"userLocator":{"failTestOnCannotLocate":false,"values":[{"type":"css","value":"video"}]}},"keepPlayingFor":20},"timeout":0,"type":"assertVideoPlaying","public_id":"4t2-jzw-nu6","allowFailure":false,"isCritical":false,"noScreenshot":false,"exitIfSucceed":false,"alwaysExecute":false}]}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 215.025042ms
+    - id: 13
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 31
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"public_ids":["q37-mjf-eeg"]}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/synthetics/tests/delete
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: |
+            {"deleted_tests":[{"public_id":"q37-mjf-eeg","deleted_at":"2026-12-10T07:52:50.131212+00:00"}]}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 746.365333ms
+    - id: 14
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/synthetics/tests/q37-mjf-eeg
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"errors":["Synthetics test not found"]}'
+        headers:
+            Content-Type:
+                - application/json
+        status: 404 Not Found
+        code: 404
+        duration: 119.846875ms
