@@ -1552,7 +1552,7 @@ func syntheticsBrowserStepParams() schema.Schema {
 					Optional:    true,
 				},
 				"element": {
-					Description: "Element to use for the step, JSON encoded string. Refer to the examples for a usage example showing the schema.",
+					Description: "Element to use for the step, as a JSON encoded string. Use it to import an element recorded with the browser test recorder, including its `multiLocator`. Steps that interact with an element (for example `click`, `typeText`, `hover`, `assertElementContent`, `assertElementPresent`) require a locator: set either `element` or `element_user_locator`. Refer to the examples for a usage example showing the schema.",
 					Type:        schema.TypeString,
 					Optional:    true,
 					DiffSuppressFunc: func(key, old, new string, d *schema.ResourceData) bool {
@@ -1575,7 +1575,7 @@ func syntheticsBrowserStepParams() schema.Schema {
 					},
 				},
 				"element_user_locator": {
-					Description: "Custom user selector to use for the step.",
+					Description: "Custom user selector (CSS or XPath) to use for the step. This is a shortcut to target an element with your own selector, without a recorded element. Steps that interact with an element (for example `click`, `typeText`, `hover`, `assertElementContent`, `assertElementPresent`) require a locator: set either `element_user_locator` or `element`.",
 					Type:        schema.TypeList,
 					MaxItems:    1,
 					Optional:    true,
