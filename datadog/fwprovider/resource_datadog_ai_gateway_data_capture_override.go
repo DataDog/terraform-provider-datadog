@@ -339,18 +339,39 @@ func (r *aiGatewayDataCaptureOverrideResource) readOverride(id uuid.UUID) (strin
 		diags.Append(utils.FrameworkErrorDiag(err, "error retrieving AI Gateway data capture configuration"))
 		return "", nil, diags
 	}
-	if err := utils.CheckForUnparsed(resp); err != nil {
+	configurationRevision, override, err := findAiGatewayDataCaptureOverride(resp, id)
+	if err != nil {
 		diags.AddError("response contains unparsed object", err.Error())
 		return "", nil, diags
 	}
+	return configurationRevision, override, diags
+}
+
+// findAiGatewayDataCaptureOverride returns the configuration revision and the override with this ID. Values this
+// client doesn't know yet, such as a newer metadata capture item, are rejected only in that override: the
+// configuration also carries the organization default and every other override, which this resource doesn't manage.
+func findAiGatewayDataCaptureOverride(resp datadogV2.AiGatewayCaptureConfigurationResponse, id uuid.UUID) (string, *datadogV2.AiGatewayCaptureOverride, error) {
 	data := resp.GetData()
 	attributes := data.GetAttributes()
-	for _, override := range attributes.GetOverrides() {
-		if override.GetId() == id {
-			return attributes.GetConfigurationRevision(), &override, diags
-		}
+	// The response, its data and its attributes are flagged when they can't be decoded, and then the overrides can't
+	// be trusted to be complete. Unknown items in a metadata capture list don't flag them.
+	if resp.UnparsedObject != nil {
+		return "", nil, fmt.Errorf("object contains unparsed element: %+v", resp.UnparsedObject)
 	}
-	return attributes.GetConfigurationRevision(), nil, diags
+	for _, override := range attributes.GetOverrides() {
+		// An override that couldn't be decoded at all has no ID, so it might be this one.
+		if override.UnparsedObject != nil && override.GetId() == uuid.Nil {
+			return "", nil, fmt.Errorf("object contains unparsed element: %+v", override.UnparsedObject)
+		}
+		if override.GetId() != id {
+			continue
+		}
+		if err := utils.CheckForUnparsed(override); err != nil {
+			return "", nil, err
+		}
+		return attributes.GetConfigurationRevision(), &override, nil
+	}
+	return attributes.GetConfigurationRevision(), nil, nil
 }
 
 // writeWithCurrentRevision reads the current configuration revision and runs write with it. Any change to the
