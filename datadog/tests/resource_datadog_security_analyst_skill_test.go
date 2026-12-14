@@ -23,11 +23,26 @@ func TestAccSecurityAnalystSkill(t *testing.T) {
 		CheckDestroy:             testAccCheckSecurityAnalystSkillDestroy(providers.frameworkProvider),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccSecurityAnalystSkillConfig(uniq, "Check the source IP.", "enabled", "source:okta"),
+				Config: fmt.Sprintf(`
+resource "datadog_security_analyst_skill" "foo" {
+  name    = %q
+  content = %q
+  status  = "enabled"
+}`, uniq, uniq+": check the source IP."),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrSet(resourceName, "id"),
 					resource.TestCheckResourceAttr(resourceName, "name", uniq),
-					resource.TestCheckResourceAttr(resourceName, "content", "Check the source IP."),
+					resource.TestCheckResourceAttr(resourceName, "content", uniq+": check the source IP."),
+					resource.TestCheckResourceAttr(resourceName, "tags.#", "0"),
+					resource.TestCheckResourceAttrSet(resourceName, "version"),
+					resource.TestCheckResourceAttrSet(resourceName, "author_uuid"),
+				),
+			},
+			{
+				Config: testAccSecurityAnalystSkillConfig(uniq, uniq+": check the source IP.", "enabled", "source:okta"),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "name", uniq),
+					resource.TestCheckResourceAttr(resourceName, "content", uniq+": check the source IP."),
 					resource.TestCheckResourceAttr(resourceName, "status", "enabled"),
 					resource.TestCheckResourceAttr(resourceName, "tags.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "tags.0", "source:okta"),
@@ -36,9 +51,9 @@ func TestAccSecurityAnalystSkill(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccSecurityAnalystSkillConfig(uniq, "Check the source IP and the device.", "disabled", "source:cloudtrail"),
+				Config: testAccSecurityAnalystSkillConfig(uniq, uniq+": check the source IP and the device.", "disabled", "source:cloudtrail"),
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestCheckResourceAttr(resourceName, "content", "Check the source IP and the device."),
+					resource.TestCheckResourceAttr(resourceName, "content", uniq+": check the source IP and the device."),
 					resource.TestCheckResourceAttr(resourceName, "status", "disabled"),
 					resource.TestCheckResourceAttr(resourceName, "tags.0", "source:cloudtrail"),
 				),
