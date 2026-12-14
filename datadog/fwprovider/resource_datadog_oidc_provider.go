@@ -260,12 +260,12 @@ func (r *datadogOidcProviderResource) Create(ctx context.Context, request resour
 				requiredClaimsElement.SetMode(datadogV2.OIDCCloudAuthClaimMatchMode(requiredClaimsItem.Mode.ValueString()))
 			}
 
-			var valuesElements []string
-			response.Diagnostics.Append(requiredClaimsItem.Values.ElementsAs(ctx, &valuesElements, false)...)
+			var requiredClaimsItemNestedValuesElements []string
+			response.Diagnostics.Append(requiredClaimsItem.Values.ElementsAs(ctx, &requiredClaimsItemNestedValuesElements, false)...)
 			if response.Diagnostics.HasError() {
 				return
 			}
-			requiredClaimsElement.SetValues(valuesElements)
+			requiredClaimsElement.SetValues(requiredClaimsItemNestedValuesElements)
 			requiredClaimsElements = append(requiredClaimsElements, *requiredClaimsElement)
 		}
 		bodyAttributes.SetRequiredClaims(requiredClaimsElements)

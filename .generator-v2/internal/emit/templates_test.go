@@ -330,3 +330,34 @@ func pluralFixture() DataSourceView {
 		},
 	}
 }
+
+var _ = Describe("resource templates", func() {
+	// Golden coverage for primitive collections whose elements need conversion or
+	// validation: one of each element shape on a list, set and map, so a change to
+	// the schema validators, request conversions or state conversions surfaces as a
+	// reviewable diff.
+	It("renders formatted, enum and set collections to gofmt-canonical golden output", func() {
+		props := formattedCollectionProps()
+		_, first := collectionWidgetView(props)
+		_, second := collectionWidgetView(formattedCollectionProps())
+		Expect(first).To(Equal(second), "render of formatted collections is non-deterministic")
+		matchGolden("resource_formatted_collections.golden", []byte(first))
+	})
+})
+
+// formattedCollectionProps declares one collection per supported element shape:
+// cast (int32, float), parsed (uuid, date-time), SDK enum, and identity (int64,
+// plain string), spread across list, set and map containers.
+func formattedCollectionProps() map[string]*model.Schema {
+	return map[string]*model.Schema{
+		"small_ids":     arrSchema(formatted("integer", "int32")),
+		"ratios":        arrSchema(formatted("number", "float")),
+		"owner_ids":     uniqueArr(formatted("string", "uuid")),
+		"windows":       mapOf(formatted("string", "date-time")),
+		"operations":    arrSchema(stringEnum("WidgetOperation", "read", "write")),
+		"operation_set": uniqueArr(stringEnum("WidgetOperation", "read", "write")),
+		"by_region":     mapOf(stringEnum("WidgetOperation", "read", "write")),
+		"member_ids":    uniqueArr(formatted("integer", "int64")),
+		"tags":          arrSchema(formatted("string", "")),
+	}
+}

@@ -13,7 +13,7 @@ interactions:
         remote_addr: ""
         request_uri: ""
         body: |
-            {"data":{"attributes":{"domain_prefix":"test-sp-maint-tmpl-updated-1787184443","name":"test-sp-maint-tmpl-updated-1787184443","type":"internal","visualization_type":"bars_and_uptime_percentage"},"type":"status_pages"}}
+            {"data":{"attributes":{"domain_prefix":"test-sp-maint-tmpl-updated-1796916743","name":"test-sp-maint-tmpl-updated-1796916743","type":"internal","visualization_type":"bars_and_uptime_percentage"},"type":"status_pages"}}
         form: {}
         headers:
             Accept:
@@ -28,15 +28,15 @@ interactions:
         proto_minor: 1
         transfer_encoding: []
         trailer: {}
-        content_length: 876
-        uncompressed: false
-        body: '{"data":{"id":"367fd52c-17a6-45be-a8fd-c6ab465c0873","type":"status_pages","attributes":{"company_logo":null,"components":[],"created_at":"2026-08-20T00:07:25.703104Z","custom_domain":null,"custom_domain_enabled":false,"domain_prefix":"test-sp-maint-tmpl-updated-1787184443","email_header_image":null,"enabled":false,"favicon":null,"modified_at":"2026-08-20T00:07:25.703104Z","name":"test-sp-maint-tmpl-updated-1787184443","page_url":"https://frog.datadoghq.com/status-pages/367fd52c-17a6-45be-a8fd-c6ab465c0873/view","slack_app_icon":null,"slack_subscriptions_enabled":false,"subscriptions_enabled":false,"type":"internal","visualization_type":"bars_and_uptime_percentage"},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}}}}}'
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"d79c7a2a-1d4c-4f49-8a21-c68f611795ec","type":"status_pages","attributes":{"company_logo":null,"components":[],"created_at":"2026-12-10T15:32:24.045467Z","custom_domain":null,"custom_domain_enabled":false,"domain_prefix":"test-sp-maint-tmpl-updated-1796916743","email_header_image":null,"email_notifications_enabled":true,"enabled":false,"favicon":null,"modified_at":"2026-12-10T15:32:24.045467Z","ms_teams_subscriptions_enabled":false,"name":"test-sp-maint-tmpl-updated-1796916743","page_url":"https://frog.datadoghq.com/status-pages/d79c7a2a-1d4c-4f49-8a21-c68f611795ec/view","rss_feed_enabled":false,"slack_app_icon":null,"slack_subscriptions_enabled":false,"subscriptions_enabled":false,"type":"internal","visualization_layout":"list","visualization_type":"bars_and_uptime_percentage","webhooks_subscriptions_enabled":false},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 201 Created
         code: 201
-        duration: 519.734417ms
+        duration: 774.0425ms
     - id: 1
       request:
         proto: HTTP/1.1
@@ -56,7 +56,7 @@ interactions:
                 - application/json
             Content-Type:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/statuspages/367fd52c-17a6-45be-a8fd-c6ab465c0873/components
+        url: https://api.datadoghq.com/api/v2/statuspages/d79c7a2a-1d4c-4f49-8a21-c68f611795ec/components
         method: POST
       response:
         proto: HTTP/1.1
@@ -66,13 +66,13 @@ interactions:
         trailer: {}
         content_length: 557
         uncompressed: false
-        body: '{"data":{"id":"72178b00-a541-42ee-a3bb-a94dd8ebd2fe","type":"components","attributes":{"created_at":"2026-08-20T00:07:26.304198Z","modified_at":"2026-08-20T00:07:26.304198Z","name":"API","position":0,"status":"operational","type":"component"},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"group":{"data":null},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"status_page":{"data":{"id":"367fd52c-17a6-45be-a8fd-c6ab465c0873","type":"status_pages"}}}}}'
+        body: '{"data":{"id":"72f35c7a-00aa-42c0-adee-2149200a7e9f","type":"components","attributes":{"created_at":"2026-12-10T15:32:24.853222Z","modified_at":"2026-12-10T15:32:24.853222Z","name":"API","position":0,"status":"operational","type":"component"},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"group":{"data":null},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"status_page":{"data":{"id":"d79c7a2a-1d4c-4f49-8a21-c68f611795ec","type":"status_pages"}}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 201 Created
         code: 201
-        duration: 128.324375ms
+        duration: 113.496ms
     - id: 2
       request:
         proto: HTTP/1.1
@@ -85,14 +85,14 @@ interactions:
         remote_addr: ""
         request_uri: ""
         body: |
-            {"data":{"attributes":{"completed_description":"Maintenance is complete.","component_ids":["72178b00-a541-42ee-a3bb-a94dd8ebd2fe"],"in_progress_description":"Maintenance is in progress.","maintenance_title":"Scheduled API maintenance","name":"test-sp-maint-tmpl-updated-1787184443","scheduled_description":"Maintenance is scheduled."},"type":"maintenance_templates"}}
+            {"data":{"attributes":{"completed_description":"Maintenance is complete.","component_ids":["72f35c7a-00aa-42c0-adee-2149200a7e9f"],"in_progress_description":"Maintenance is in progress.","maintenance_title":"Scheduled API maintenance","name":"test-sp-maint-tmpl-updated-1796916743","scheduled_description":"Maintenance is scheduled."},"type":"maintenance_templates"}}
         form: {}
         headers:
             Accept:
                 - application/json
             Content-Type:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/statuspages/367fd52c-17a6-45be-a8fd-c6ab465c0873/maintenance_templates
+        url: https://api.datadoghq.com/api/v2/statuspages/d79c7a2a-1d4c-4f49-8a21-c68f611795ec/maintenance_templates
         method: POST
       response:
         proto: HTTP/1.1
@@ -102,13 +102,13 @@ interactions:
         trailer: {}
         content_length: 789
         uncompressed: false
-        body: '{"data":{"id":"5fa13862-26bc-4c2a-86b7-c8dd3c26d5ea","type":"maintenance_templates","attributes":{"completed_description":"Maintenance is complete.","component_ids":["72178b00-a541-42ee-a3bb-a94dd8ebd2fe"],"created_at":"2026-08-20T00:07:26.402722Z","in_progress_description":"Maintenance is in progress.","maintenance_title":"Scheduled API maintenance","modified_at":"2026-08-20T00:07:26.402722Z","name":"test-sp-maint-tmpl-updated-1787184443","scheduled_description":"Maintenance is scheduled."},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"status_page":{"data":{"id":"367fd52c-17a6-45be-a8fd-c6ab465c0873","type":"status_pages"}}}}}'
+        body: '{"data":{"id":"0276c7b7-83d0-4678-bd34-b0aa8071f320","type":"maintenance_templates","attributes":{"completed_description":"Maintenance is complete.","component_ids":["72f35c7a-00aa-42c0-adee-2149200a7e9f"],"created_at":"2026-12-10T15:32:24.973484Z","in_progress_description":"Maintenance is in progress.","maintenance_title":"Scheduled API maintenance","modified_at":"2026-12-10T15:32:24.973484Z","name":"test-sp-maint-tmpl-updated-1796916743","scheduled_description":"Maintenance is scheduled."},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"status_page":{"data":{"id":"d79c7a2a-1d4c-4f49-8a21-c68f611795ec","type":"status_pages"}}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 201 Created
         code: 201
-        duration: 89.015292ms
+        duration: 92.100666ms
     - id: 3
       request:
         proto: HTTP/1.1
@@ -125,7 +125,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/statuspages/367fd52c-17a6-45be-a8fd-c6ab465c0873/maintenance_templates/5fa13862-26bc-4c2a-86b7-c8dd3c26d5ea
+        url: https://api.datadoghq.com/api/v2/statuspages/d79c7a2a-1d4c-4f49-8a21-c68f611795ec/maintenance_templates/0276c7b7-83d0-4678-bd34-b0aa8071f320
         method: GET
       response:
         proto: HTTP/1.1
@@ -135,13 +135,13 @@ interactions:
         trailer: {}
         content_length: 789
         uncompressed: false
-        body: '{"data":{"id":"5fa13862-26bc-4c2a-86b7-c8dd3c26d5ea","type":"maintenance_templates","attributes":{"completed_description":"Maintenance is complete.","component_ids":["72178b00-a541-42ee-a3bb-a94dd8ebd2fe"],"created_at":"2026-08-20T00:07:26.402722Z","in_progress_description":"Maintenance is in progress.","maintenance_title":"Scheduled API maintenance","modified_at":"2026-08-20T00:07:26.402722Z","name":"test-sp-maint-tmpl-updated-1787184443","scheduled_description":"Maintenance is scheduled."},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"status_page":{"data":{"id":"367fd52c-17a6-45be-a8fd-c6ab465c0873","type":"status_pages"}}}}}'
+        body: '{"data":{"id":"0276c7b7-83d0-4678-bd34-b0aa8071f320","type":"maintenance_templates","attributes":{"completed_description":"Maintenance is complete.","component_ids":["72f35c7a-00aa-42c0-adee-2149200a7e9f"],"created_at":"2026-12-10T15:32:24.973484Z","in_progress_description":"Maintenance is in progress.","maintenance_title":"Scheduled API maintenance","modified_at":"2026-12-10T15:32:24.973484Z","name":"test-sp-maint-tmpl-updated-1796916743","scheduled_description":"Maintenance is scheduled."},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"status_page":{"data":{"id":"d79c7a2a-1d4c-4f49-8a21-c68f611795ec","type":"status_pages"}}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 63.655292ms
+        duration: 56.809958ms
     - id: 4
       request:
         proto: HTTP/1.1
@@ -158,7 +158,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/statuspages/367fd52c-17a6-45be-a8fd-c6ab465c0873
+        url: https://api.datadoghq.com/api/v2/statuspages/d79c7a2a-1d4c-4f49-8a21-c68f611795ec
         method: GET
       response:
         proto: HTTP/1.1
@@ -166,15 +166,15 @@ interactions:
         proto_minor: 1
         transfer_encoding: []
         trailer: {}
-        content_length: 989
-        uncompressed: false
-        body: '{"data":{"id":"367fd52c-17a6-45be-a8fd-c6ab465c0873","type":"status_pages","attributes":{"company_logo":null,"components":[{"id":"72178b00-a541-42ee-a3bb-a94dd8ebd2fe","name":"API","type":"component","status":"operational","position":0}],"created_at":"2026-08-20T00:07:25.703104Z","custom_domain":null,"custom_domain_enabled":false,"domain_prefix":"test-sp-maint-tmpl-updated-1787184443","email_header_image":null,"enabled":false,"favicon":null,"modified_at":"2026-08-20T00:07:25.703104Z","name":"test-sp-maint-tmpl-updated-1787184443","page_url":"https://frog.datadoghq.com/status-pages/367fd52c-17a6-45be-a8fd-c6ab465c0873/view","slack_app_icon":null,"slack_subscriptions_enabled":false,"subscriptions_enabled":false,"type":"internal","visualization_type":"bars_and_uptime_percentage"},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}}}}}'
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"d79c7a2a-1d4c-4f49-8a21-c68f611795ec","type":"status_pages","attributes":{"company_logo":null,"components":[{"id":"72f35c7a-00aa-42c0-adee-2149200a7e9f","name":"API","type":"component","status":"operational","position":0}],"created_at":"2026-12-10T15:32:24.045467Z","custom_domain":null,"custom_domain_enabled":false,"domain_prefix":"test-sp-maint-tmpl-updated-1796916743","email_header_image":null,"email_notifications_enabled":true,"enabled":false,"favicon":null,"modified_at":"2026-12-10T15:32:24.045467Z","ms_teams_subscriptions_enabled":false,"name":"test-sp-maint-tmpl-updated-1796916743","page_url":"https://frog.datadoghq.com/status-pages/d79c7a2a-1d4c-4f49-8a21-c68f611795ec/view","rss_feed_enabled":false,"slack_app_icon":null,"slack_subscriptions_enabled":false,"subscriptions_enabled":false,"type":"internal","visualization_layout":"list","visualization_type":"bars_and_uptime_percentage","webhooks_subscriptions_enabled":false},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 44.887834ms
+        duration: 118.807708ms
     - id: 5
       request:
         proto: HTTP/1.1
@@ -191,7 +191,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/statuspages/367fd52c-17a6-45be-a8fd-c6ab465c0873/components/72178b00-a541-42ee-a3bb-a94dd8ebd2fe
+        url: https://api.datadoghq.com/api/v2/statuspages/d79c7a2a-1d4c-4f49-8a21-c68f611795ec/components
         method: GET
       response:
         proto: HTTP/1.1
@@ -199,15 +199,15 @@ interactions:
         proto_minor: 1
         transfer_encoding: []
         trailer: {}
-        content_length: 557
+        content_length: 559
         uncompressed: false
-        body: '{"data":{"id":"72178b00-a541-42ee-a3bb-a94dd8ebd2fe","type":"components","attributes":{"created_at":"2026-08-20T00:07:26.304198Z","modified_at":"2026-08-20T00:07:26.304198Z","name":"API","position":0,"status":"operational","type":"component"},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"group":{"data":null},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"status_page":{"data":{"id":"367fd52c-17a6-45be-a8fd-c6ab465c0873","type":"status_pages"}}}}}'
+        body: '{"data":[{"id":"72f35c7a-00aa-42c0-adee-2149200a7e9f","type":"components","attributes":{"created_at":"2026-12-10T15:32:24.853222Z","modified_at":"2026-12-10T15:32:24.853222Z","name":"API","position":0,"status":"operational","type":"component"},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"group":{"data":null},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"status_page":{"data":{"id":"d79c7a2a-1d4c-4f49-8a21-c68f611795ec","type":"status_pages"}}}}]}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 56.433291ms
+        duration: 113.861791ms
     - id: 6
       request:
         proto: HTTP/1.1
@@ -224,7 +224,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/statuspages/367fd52c-17a6-45be-a8fd-c6ab465c0873/maintenance_templates/5fa13862-26bc-4c2a-86b7-c8dd3c26d5ea
+        url: https://api.datadoghq.com/api/v2/statuspages/d79c7a2a-1d4c-4f49-8a21-c68f611795ec/maintenance_templates/0276c7b7-83d0-4678-bd34-b0aa8071f320
         method: GET
       response:
         proto: HTTP/1.1
@@ -234,13 +234,13 @@ interactions:
         trailer: {}
         content_length: 789
         uncompressed: false
-        body: '{"data":{"id":"5fa13862-26bc-4c2a-86b7-c8dd3c26d5ea","type":"maintenance_templates","attributes":{"completed_description":"Maintenance is complete.","component_ids":["72178b00-a541-42ee-a3bb-a94dd8ebd2fe"],"created_at":"2026-08-20T00:07:26.402722Z","in_progress_description":"Maintenance is in progress.","maintenance_title":"Scheduled API maintenance","modified_at":"2026-08-20T00:07:26.402722Z","name":"test-sp-maint-tmpl-updated-1787184443","scheduled_description":"Maintenance is scheduled."},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"status_page":{"data":{"id":"367fd52c-17a6-45be-a8fd-c6ab465c0873","type":"status_pages"}}}}}'
+        body: '{"data":{"id":"0276c7b7-83d0-4678-bd34-b0aa8071f320","type":"maintenance_templates","attributes":{"completed_description":"Maintenance is complete.","component_ids":["72f35c7a-00aa-42c0-adee-2149200a7e9f"],"created_at":"2026-12-10T15:32:24.973484Z","in_progress_description":"Maintenance is in progress.","maintenance_title":"Scheduled API maintenance","modified_at":"2026-12-10T15:32:24.973484Z","name":"test-sp-maint-tmpl-updated-1796916743","scheduled_description":"Maintenance is scheduled."},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"status_page":{"data":{"id":"d79c7a2a-1d4c-4f49-8a21-c68f611795ec","type":"status_pages"}}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 49.13825ms
+        duration: 93.129458ms
     - id: 7
       request:
         proto: HTTP/1.1
@@ -257,7 +257,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/statuspages/367fd52c-17a6-45be-a8fd-c6ab465c0873
+        url: https://api.datadoghq.com/api/v2/statuspages/d79c7a2a-1d4c-4f49-8a21-c68f611795ec
         method: GET
       response:
         proto: HTTP/1.1
@@ -265,15 +265,15 @@ interactions:
         proto_minor: 1
         transfer_encoding: []
         trailer: {}
-        content_length: 989
-        uncompressed: false
-        body: '{"data":{"id":"367fd52c-17a6-45be-a8fd-c6ab465c0873","type":"status_pages","attributes":{"company_logo":null,"components":[{"id":"72178b00-a541-42ee-a3bb-a94dd8ebd2fe","name":"API","type":"component","status":"operational","position":0}],"created_at":"2026-08-20T00:07:25.703104Z","custom_domain":null,"custom_domain_enabled":false,"domain_prefix":"test-sp-maint-tmpl-updated-1787184443","email_header_image":null,"enabled":false,"favicon":null,"modified_at":"2026-08-20T00:07:25.703104Z","name":"test-sp-maint-tmpl-updated-1787184443","page_url":"https://frog.datadoghq.com/status-pages/367fd52c-17a6-45be-a8fd-c6ab465c0873/view","slack_app_icon":null,"slack_subscriptions_enabled":false,"subscriptions_enabled":false,"type":"internal","visualization_type":"bars_and_uptime_percentage"},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}}}}}'
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"d79c7a2a-1d4c-4f49-8a21-c68f611795ec","type":"status_pages","attributes":{"company_logo":null,"components":[{"id":"72f35c7a-00aa-42c0-adee-2149200a7e9f","name":"API","type":"component","status":"operational","position":0}],"created_at":"2026-12-10T15:32:24.045467Z","custom_domain":null,"custom_domain_enabled":false,"domain_prefix":"test-sp-maint-tmpl-updated-1796916743","email_header_image":null,"email_notifications_enabled":true,"enabled":false,"favicon":null,"modified_at":"2026-12-10T15:32:24.045467Z","ms_teams_subscriptions_enabled":false,"name":"test-sp-maint-tmpl-updated-1796916743","page_url":"https://frog.datadoghq.com/status-pages/d79c7a2a-1d4c-4f49-8a21-c68f611795ec/view","rss_feed_enabled":false,"slack_app_icon":null,"slack_subscriptions_enabled":false,"subscriptions_enabled":false,"type":"internal","visualization_layout":"list","visualization_type":"bars_and_uptime_percentage","webhooks_subscriptions_enabled":false},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 72.201167ms
+        duration: 48.762084ms
     - id: 8
       request:
         proto: HTTP/1.1
@@ -290,7 +290,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/statuspages/367fd52c-17a6-45be-a8fd-c6ab465c0873/components/72178b00-a541-42ee-a3bb-a94dd8ebd2fe
+        url: https://api.datadoghq.com/api/v2/statuspages/d79c7a2a-1d4c-4f49-8a21-c68f611795ec/maintenance_templates/0276c7b7-83d0-4678-bd34-b0aa8071f320
         method: GET
       response:
         proto: HTTP/1.1
@@ -298,16 +298,52 @@ interactions:
         proto_minor: 1
         transfer_encoding: []
         trailer: {}
-        content_length: 557
+        content_length: 789
         uncompressed: false
-        body: '{"data":{"id":"72178b00-a541-42ee-a3bb-a94dd8ebd2fe","type":"components","attributes":{"created_at":"2026-08-20T00:07:26.304198Z","modified_at":"2026-08-20T00:07:26.304198Z","name":"API","position":0,"status":"operational","type":"component"},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"group":{"data":null},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"status_page":{"data":{"id":"367fd52c-17a6-45be-a8fd-c6ab465c0873","type":"status_pages"}}}}}'
+        body: '{"data":{"id":"0276c7b7-83d0-4678-bd34-b0aa8071f320","type":"maintenance_templates","attributes":{"completed_description":"Maintenance is complete.","component_ids":["72f35c7a-00aa-42c0-adee-2149200a7e9f"],"created_at":"2026-12-10T15:32:24.973484Z","in_progress_description":"Maintenance is in progress.","maintenance_title":"Scheduled API maintenance","modified_at":"2026-12-10T15:32:24.973484Z","name":"test-sp-maint-tmpl-updated-1796916743","scheduled_description":"Maintenance is scheduled."},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"status_page":{"data":{"id":"d79c7a2a-1d4c-4f49-8a21-c68f611795ec","type":"status_pages"}}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 62.884791ms
+        duration: 60.492125ms
     - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 432
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"completed_description":"Maintenance has completed.","component_ids":["72f35c7a-00aa-42c0-adee-2149200a7e9f"],"in_progress_description":"Maintenance is in progress.","maintenance_title":"Scheduled API maintenance (updated)","name":"test-sp-maint-tmpl-updated-1796916743-updated","scheduled_description":"Maintenance is scheduled."},"id":"0276c7b7-83d0-4678-bd34-b0aa8071f320","type":"maintenance_templates"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/statuspages/d79c7a2a-1d4c-4f49-8a21-c68f611795ec/maintenance_templates/0276c7b7-83d0-4678-bd34-b0aa8071f320
+        method: PATCH
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 809
+        uncompressed: false
+        body: '{"data":{"id":"0276c7b7-83d0-4678-bd34-b0aa8071f320","type":"maintenance_templates","attributes":{"completed_description":"Maintenance has completed.","component_ids":["72f35c7a-00aa-42c0-adee-2149200a7e9f"],"created_at":"2026-12-10T15:32:24.973484Z","in_progress_description":"Maintenance is in progress.","maintenance_title":"Scheduled API maintenance (updated)","modified_at":"2026-12-10T15:32:26.929441Z","name":"test-sp-maint-tmpl-updated-1796916743-updated","scheduled_description":"Maintenance is scheduled."},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"status_page":{"data":{"id":"d79c7a2a-1d4c-4f49-8a21-c68f611795ec","type":"status_pages"}}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 71.914375ms
+    - id: 10
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -323,44 +359,8 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/statuspages/367fd52c-17a6-45be-a8fd-c6ab465c0873/maintenance_templates/5fa13862-26bc-4c2a-86b7-c8dd3c26d5ea
+        url: https://api.datadoghq.com/api/v2/statuspages/d79c7a2a-1d4c-4f49-8a21-c68f611795ec/maintenance_templates/0276c7b7-83d0-4678-bd34-b0aa8071f320
         method: GET
-      response:
-        proto: HTTP/1.1
-        proto_major: 1
-        proto_minor: 1
-        transfer_encoding: []
-        trailer: {}
-        content_length: 789
-        uncompressed: false
-        body: '{"data":{"id":"5fa13862-26bc-4c2a-86b7-c8dd3c26d5ea","type":"maintenance_templates","attributes":{"completed_description":"Maintenance is complete.","component_ids":["72178b00-a541-42ee-a3bb-a94dd8ebd2fe"],"created_at":"2026-08-20T00:07:26.402722Z","in_progress_description":"Maintenance is in progress.","maintenance_title":"Scheduled API maintenance","modified_at":"2026-08-20T00:07:26.402722Z","name":"test-sp-maint-tmpl-updated-1787184443","scheduled_description":"Maintenance is scheduled."},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"status_page":{"data":{"id":"367fd52c-17a6-45be-a8fd-c6ab465c0873","type":"status_pages"}}}}}'
-        headers:
-            Content-Type:
-                - application/vnd.api+json
-        status: 200 OK
-        code: 200
-        duration: 73.808459ms
-    - id: 10
-      request:
-        proto: HTTP/1.1
-        proto_major: 1
-        proto_minor: 1
-        content_length: 432
-        transfer_encoding: []
-        trailer: {}
-        host: api.datadoghq.com
-        remote_addr: ""
-        request_uri: ""
-        body: |
-            {"data":{"attributes":{"completed_description":"Maintenance has completed.","component_ids":["72178b00-a541-42ee-a3bb-a94dd8ebd2fe"],"in_progress_description":"Maintenance is in progress.","maintenance_title":"Scheduled API maintenance (updated)","name":"test-sp-maint-tmpl-updated-1787184443-updated","scheduled_description":"Maintenance is scheduled."},"id":"5fa13862-26bc-4c2a-86b7-c8dd3c26d5ea","type":"maintenance_templates"}}
-        form: {}
-        headers:
-            Accept:
-                - application/json
-            Content-Type:
-                - application/json
-        url: https://api.datadoghq.com/api/v2/statuspages/367fd52c-17a6-45be-a8fd-c6ab465c0873/maintenance_templates/5fa13862-26bc-4c2a-86b7-c8dd3c26d5ea
-        method: PATCH
       response:
         proto: HTTP/1.1
         proto_major: 1
@@ -369,13 +369,13 @@ interactions:
         trailer: {}
         content_length: 809
         uncompressed: false
-        body: '{"data":{"id":"5fa13862-26bc-4c2a-86b7-c8dd3c26d5ea","type":"maintenance_templates","attributes":{"completed_description":"Maintenance has completed.","component_ids":["72178b00-a541-42ee-a3bb-a94dd8ebd2fe"],"created_at":"2026-08-20T00:07:26.402722Z","in_progress_description":"Maintenance is in progress.","maintenance_title":"Scheduled API maintenance (updated)","modified_at":"2026-08-20T00:07:29.379635Z","name":"test-sp-maint-tmpl-updated-1787184443-updated","scheduled_description":"Maintenance is scheduled."},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"status_page":{"data":{"id":"367fd52c-17a6-45be-a8fd-c6ab465c0873","type":"status_pages"}}}}}'
+        body: '{"data":{"id":"0276c7b7-83d0-4678-bd34-b0aa8071f320","type":"maintenance_templates","attributes":{"completed_description":"Maintenance has completed.","component_ids":["72f35c7a-00aa-42c0-adee-2149200a7e9f"],"created_at":"2026-12-10T15:32:24.973484Z","in_progress_description":"Maintenance is in progress.","maintenance_title":"Scheduled API maintenance (updated)","modified_at":"2026-12-10T15:32:26.929441Z","name":"test-sp-maint-tmpl-updated-1796916743-updated","scheduled_description":"Maintenance is scheduled."},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"status_page":{"data":{"id":"d79c7a2a-1d4c-4f49-8a21-c68f611795ec","type":"status_pages"}}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 87.671542ms
+        duration: 52.701583ms
     - id: 11
       request:
         proto: HTTP/1.1
@@ -392,7 +392,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/statuspages/367fd52c-17a6-45be-a8fd-c6ab465c0873/maintenance_templates/5fa13862-26bc-4c2a-86b7-c8dd3c26d5ea
+        url: https://api.datadoghq.com/api/v2/statuspages/d79c7a2a-1d4c-4f49-8a21-c68f611795ec
         method: GET
       response:
         proto: HTTP/1.1
@@ -400,15 +400,15 @@ interactions:
         proto_minor: 1
         transfer_encoding: []
         trailer: {}
-        content_length: 809
-        uncompressed: false
-        body: '{"data":{"id":"5fa13862-26bc-4c2a-86b7-c8dd3c26d5ea","type":"maintenance_templates","attributes":{"completed_description":"Maintenance has completed.","component_ids":["72178b00-a541-42ee-a3bb-a94dd8ebd2fe"],"created_at":"2026-08-20T00:07:26.402722Z","in_progress_description":"Maintenance is in progress.","maintenance_title":"Scheduled API maintenance (updated)","modified_at":"2026-08-20T00:07:29.379635Z","name":"test-sp-maint-tmpl-updated-1787184443-updated","scheduled_description":"Maintenance is scheduled."},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"status_page":{"data":{"id":"367fd52c-17a6-45be-a8fd-c6ab465c0873","type":"status_pages"}}}}}'
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"d79c7a2a-1d4c-4f49-8a21-c68f611795ec","type":"status_pages","attributes":{"company_logo":null,"components":[{"id":"72f35c7a-00aa-42c0-adee-2149200a7e9f","name":"API","type":"component","status":"operational","position":0}],"created_at":"2026-12-10T15:32:24.045467Z","custom_domain":null,"custom_domain_enabled":false,"domain_prefix":"test-sp-maint-tmpl-updated-1796916743","email_header_image":null,"email_notifications_enabled":true,"enabled":false,"favicon":null,"modified_at":"2026-12-10T15:32:24.045467Z","ms_teams_subscriptions_enabled":false,"name":"test-sp-maint-tmpl-updated-1796916743","page_url":"https://frog.datadoghq.com/status-pages/d79c7a2a-1d4c-4f49-8a21-c68f611795ec/view","rss_feed_enabled":false,"slack_app_icon":null,"slack_subscriptions_enabled":false,"subscriptions_enabled":false,"type":"internal","visualization_layout":"list","visualization_type":"bars_and_uptime_percentage","webhooks_subscriptions_enabled":false},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 84.433625ms
+        duration: 50.4595ms
     - id: 12
       request:
         proto: HTTP/1.1
@@ -425,7 +425,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/statuspages/367fd52c-17a6-45be-a8fd-c6ab465c0873
+        url: https://api.datadoghq.com/api/v2/statuspages/d79c7a2a-1d4c-4f49-8a21-c68f611795ec/maintenance_templates/0276c7b7-83d0-4678-bd34-b0aa8071f320
         method: GET
       response:
         proto: HTTP/1.1
@@ -433,15 +433,15 @@ interactions:
         proto_minor: 1
         transfer_encoding: []
         trailer: {}
-        content_length: 989
+        content_length: 809
         uncompressed: false
-        body: '{"data":{"id":"367fd52c-17a6-45be-a8fd-c6ab465c0873","type":"status_pages","attributes":{"company_logo":null,"components":[{"id":"72178b00-a541-42ee-a3bb-a94dd8ebd2fe","name":"API","type":"component","status":"operational","position":0}],"created_at":"2026-08-20T00:07:25.703104Z","custom_domain":null,"custom_domain_enabled":false,"domain_prefix":"test-sp-maint-tmpl-updated-1787184443","email_header_image":null,"enabled":false,"favicon":null,"modified_at":"2026-08-20T00:07:25.703104Z","name":"test-sp-maint-tmpl-updated-1787184443","page_url":"https://frog.datadoghq.com/status-pages/367fd52c-17a6-45be-a8fd-c6ab465c0873/view","slack_app_icon":null,"slack_subscriptions_enabled":false,"subscriptions_enabled":false,"type":"internal","visualization_type":"bars_and_uptime_percentage"},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}}}}}'
+        body: '{"data":{"id":"0276c7b7-83d0-4678-bd34-b0aa8071f320","type":"maintenance_templates","attributes":{"completed_description":"Maintenance has completed.","component_ids":["72f35c7a-00aa-42c0-adee-2149200a7e9f"],"created_at":"2026-12-10T15:32:24.973484Z","in_progress_description":"Maintenance is in progress.","maintenance_title":"Scheduled API maintenance (updated)","modified_at":"2026-12-10T15:32:26.929441Z","name":"test-sp-maint-tmpl-updated-1796916743-updated","scheduled_description":"Maintenance is scheduled."},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"status_page":{"data":{"id":"d79c7a2a-1d4c-4f49-8a21-c68f611795ec","type":"status_pages"}}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 61.808917ms
+        duration: 77.69625ms
     - id: 13
       request:
         proto: HTTP/1.1
@@ -457,24 +457,22 @@ interactions:
         form: {}
         headers:
             Accept:
-                - application/json
-        url: https://api.datadoghq.com/api/v2/statuspages/367fd52c-17a6-45be-a8fd-c6ab465c0873/components/72178b00-a541-42ee-a3bb-a94dd8ebd2fe
-        method: GET
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/statuspages/d79c7a2a-1d4c-4f49-8a21-c68f611795ec/maintenance_templates/0276c7b7-83d0-4678-bd34-b0aa8071f320
+        method: DELETE
       response:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
         transfer_encoding: []
         trailer: {}
-        content_length: 557
+        content_length: 0
         uncompressed: false
-        body: '{"data":{"id":"72178b00-a541-42ee-a3bb-a94dd8ebd2fe","type":"components","attributes":{"created_at":"2026-08-20T00:07:26.304198Z","modified_at":"2026-08-20T00:07:26.304198Z","name":"API","position":0,"status":"operational","type":"component"},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"group":{"data":null},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"status_page":{"data":{"id":"367fd52c-17a6-45be-a8fd-c6ab465c0873","type":"status_pages"}}}}}'
-        headers:
-            Content-Type:
-                - application/vnd.api+json
-        status: 200 OK
-        code: 200
-        duration: 63.234958ms
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 78.956792ms
     - id: 14
       request:
         proto: HTTP/1.1
@@ -490,24 +488,22 @@ interactions:
         form: {}
         headers:
             Accept:
-                - application/json
-        url: https://api.datadoghq.com/api/v2/statuspages/367fd52c-17a6-45be-a8fd-c6ab465c0873/maintenance_templates/5fa13862-26bc-4c2a-86b7-c8dd3c26d5ea
-        method: GET
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/statuspages/d79c7a2a-1d4c-4f49-8a21-c68f611795ec/components/72f35c7a-00aa-42c0-adee-2149200a7e9f
+        method: DELETE
       response:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
         transfer_encoding: []
         trailer: {}
-        content_length: 809
+        content_length: 0
         uncompressed: false
-        body: '{"data":{"id":"5fa13862-26bc-4c2a-86b7-c8dd3c26d5ea","type":"maintenance_templates","attributes":{"completed_description":"Maintenance has completed.","component_ids":["72178b00-a541-42ee-a3bb-a94dd8ebd2fe"],"created_at":"2026-08-20T00:07:26.402722Z","in_progress_description":"Maintenance is in progress.","maintenance_title":"Scheduled API maintenance (updated)","modified_at":"2026-08-20T00:07:29.379635Z","name":"test-sp-maint-tmpl-updated-1787184443-updated","scheduled_description":"Maintenance is scheduled."},"relationships":{"created_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"last_modified_by_user":{"data":{"id":"3ad549bf-eba0-11e9-a77a-0705486660d0","type":"users"}},"status_page":{"data":{"id":"367fd52c-17a6-45be-a8fd-c6ab465c0873","type":"status_pages"}}}}}'
-        headers:
-            Content-Type:
-                - application/vnd.api+json
-        status: 200 OK
-        code: 200
-        duration: 71.116ms
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 74.226083ms
     - id: 15
       request:
         proto: HTTP/1.1
@@ -524,7 +520,7 @@ interactions:
         headers:
             Accept:
                 - '*/*'
-        url: https://api.datadoghq.com/api/v2/statuspages/367fd52c-17a6-45be-a8fd-c6ab465c0873/maintenance_templates/5fa13862-26bc-4c2a-86b7-c8dd3c26d5ea
+        url: https://api.datadoghq.com/api/v2/statuspages/d79c7a2a-1d4c-4f49-8a21-c68f611795ec
         method: DELETE
       response:
         proto: HTTP/1.1
@@ -538,7 +534,7 @@ interactions:
         headers: {}
         status: 204 No Content
         code: 204
-        duration: 65.584333ms
+        duration: 590.762584ms
     - id: 16
       request:
         proto: HTTP/1.1
@@ -554,70 +550,8 @@ interactions:
         form: {}
         headers:
             Accept:
-                - '*/*'
-        url: https://api.datadoghq.com/api/v2/statuspages/367fd52c-17a6-45be-a8fd-c6ab465c0873/components/72178b00-a541-42ee-a3bb-a94dd8ebd2fe
-        method: DELETE
-      response:
-        proto: HTTP/1.1
-        proto_major: 1
-        proto_minor: 1
-        transfer_encoding: []
-        trailer: {}
-        content_length: 0
-        uncompressed: false
-        body: ""
-        headers: {}
-        status: 204 No Content
-        code: 204
-        duration: 85.852916ms
-    - id: 17
-      request:
-        proto: HTTP/1.1
-        proto_major: 1
-        proto_minor: 1
-        content_length: 0
-        transfer_encoding: []
-        trailer: {}
-        host: api.datadoghq.com
-        remote_addr: ""
-        request_uri: ""
-        body: ""
-        form: {}
-        headers:
-            Accept:
-                - '*/*'
-        url: https://api.datadoghq.com/api/v2/statuspages/367fd52c-17a6-45be-a8fd-c6ab465c0873
-        method: DELETE
-      response:
-        proto: HTTP/1.1
-        proto_major: 1
-        proto_minor: 1
-        transfer_encoding: []
-        trailer: {}
-        content_length: 0
-        uncompressed: false
-        body: ""
-        headers: {}
-        status: 204 No Content
-        code: 204
-        duration: 561.8325ms
-    - id: 18
-      request:
-        proto: HTTP/1.1
-        proto_major: 1
-        proto_minor: 1
-        content_length: 0
-        transfer_encoding: []
-        trailer: {}
-        host: api.datadoghq.com
-        remote_addr: ""
-        request_uri: ""
-        body: ""
-        form: {}
-        headers:
-            Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/statuspages/367fd52c-17a6-45be-a8fd-c6ab465c0873/maintenance_templates/5fa13862-26bc-4c2a-86b7-c8dd3c26d5ea
+        url: https://api.datadoghq.com/api/v2/statuspages/d79c7a2a-1d4c-4f49-8a21-c68f611795ec/maintenance_templates/0276c7b7-83d0-4678-bd34-b0aa8071f320
         method: GET
       response:
         proto: HTTP/1.1
@@ -633,4 +567,4 @@ interactions:
                 - application/vnd.api+json
         status: 404 Not Found
         code: 404
-        duration: 43.3755ms
+        duration: 59.359625ms

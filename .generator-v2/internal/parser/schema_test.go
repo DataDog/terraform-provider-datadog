@@ -150,6 +150,31 @@ var _ = Describe("NormalizeSchemas unsupported classification", func() {
 		Entry("map-of-array", "CreateMapOfArray", model.SchemaKindMap, model.SchemaKindArray),
 		Entry("map-of-map", "CreateMapOfMap", model.SchemaKindMap, model.SchemaKindMap),
 	)
+
+	It("carries uniqueItems on an array and leaves it false where undeclared", func() {
+		op := opByID(spec, "CreateUniqueArray")
+		Expect(op.RequestSchema.Kind).To(Equal(model.SchemaKindArray))
+		Expect(op.RequestSchema.UniqueItems).To(BeTrue())
+		Expect(op.RequestSchema.Items.Format).To(Equal("int64"))
+		Expect(op.ResponseSchema.UniqueItems).To(BeFalse())
+		Expect(opByID(spec, "CreateArrayOfArray").RequestSchema.UniqueItems).To(BeFalse())
+	})
+
+	It("preserves outer uniqueItems on a single-branch allOf array", func() {
+		op := opByID(spec, "CreateUniqueAllOfArray")
+		Expect(op.RequestSchema.Kind).To(Equal(model.SchemaKindArray))
+		Expect(op.RequestSchema.UniqueItems).To(BeTrue())
+	})
+
+	It("preserves outer uniqueItems on a oneOf array without outer items", func() {
+		op := opByID(spec, "CreateUniqueOneOfArray")
+		Expect(op.RequestSchema.Kind).To(Equal(model.SchemaKindOneOf), op.RequestSchema.UnsupportedReason)
+		Expect(op.RequestSchema.OneOf.Variants).To(HaveLen(2))
+		for _, v := range op.RequestSchema.OneOf.Variants {
+			Expect(v.Schema.Kind).To(Equal(model.SchemaKindArray))
+			Expect(v.Schema.UniqueItems).To(BeTrue())
+		}
+	})
 })
 
 // -------------------------------------------------------------------

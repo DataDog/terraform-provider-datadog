@@ -66,5 +66,14 @@ jobs:
             go.sum
             .generator-v2/go.sum
 
+      - name: Setup terraform CLI
+        uses: hashicorp/setup-terraform@633666f66e0061ca3b725c73b2ec20cd13a8fdd1
+        with:
+          terraform_version: "1.13.1"
+          terraform_wrapper: false
+
+      - name: Set TF_ACC_TERRAFORM_PATH env var
+        run: echo "TF_ACC_TERRAFORM_PATH=$(which terraform)" >> $GITHUB_ENV
+
       - name: Integration test
         run: make tfgen-test-integration

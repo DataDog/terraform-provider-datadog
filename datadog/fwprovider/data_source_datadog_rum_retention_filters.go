@@ -21,7 +21,7 @@ func NewRumRetentionFiltersDataSource() datasource.DataSource {
 }
 
 type rumRetentionFiltersDataSource struct {
-	Api  *datadogV2.RumRetentionFiltersApi
+	Api  *datadogV2.RUMRetentionFiltersApi
 	Auth context.Context
 }
 
@@ -84,7 +84,12 @@ func (r *rumRetentionFiltersDataSource) Read(ctx context.Context, request dataso
 	}
 	state.ID = state.ApplicationID
 
-	resp, _, err := r.Api.ListRetentionFilters(r.Auth, state.ApplicationID.ValueString())
+	appID, ok := parseRUMApplicationID(state.ApplicationID, &response.Diagnostics)
+	if !ok {
+		return
+	}
+
+	resp, _, err := r.Api.ListRetentionFilters(r.Auth, appID)
 	if err != nil {
 		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error listing RUM retention filters"))
 		return
@@ -95,7 +100,7 @@ func (r *rumRetentionFiltersDataSource) Read(ctx context.Context, request dataso
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
 
-func (r *rumRetentionFiltersDataSource) updateState(state *rumRetentionFiltersDataSourceModel, resp *datadogV2.RumRetentionFiltersResponse) {
+func (r *rumRetentionFiltersDataSource) updateState(state *rumRetentionFiltersDataSourceModel, resp *datadogV2.RUMRetentionFiltersResponse) {
 	retentionFilters := make([]rumRetentionFilterDataSourceModel, len(resp.GetData()))
 	for i, retentionFilter := range resp.GetData() {
 		retentionFilters[i] = rumRetentionFilterDataSourceModel{

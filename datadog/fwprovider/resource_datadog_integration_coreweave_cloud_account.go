@@ -308,21 +308,21 @@ func (r *datadogIntegrationCoreweaveCloudAccountResource) Create(ctx context.Con
 	settingsValue := datadogV2.NewCoreWeaveCloudIntegrationAccountSettingsRequestWithDefaults()
 
 	if !state.Settings.AccountTags.IsNull() && !state.Settings.AccountTags.IsUnknown() {
-		var accountTagsElements []string
-		response.Diagnostics.Append(state.Settings.AccountTags.ElementsAs(ctx, &accountTagsElements, false)...)
+		var settingsNestedAccountTagsElements []string
+		response.Diagnostics.Append(state.Settings.AccountTags.ElementsAs(ctx, &settingsNestedAccountTagsElements, false)...)
 		if response.Diagnostics.HasError() {
 			return
 		}
-		settingsValue.SetAccountTags(accountTagsElements)
+		settingsValue.SetAccountTags(settingsNestedAccountTagsElements)
 	}
 
 	if !state.Settings.ClusterFilters.IsNull() && !state.Settings.ClusterFilters.IsUnknown() {
-		var clusterFiltersElements []string
-		response.Diagnostics.Append(state.Settings.ClusterFilters.ElementsAs(ctx, &clusterFiltersElements, false)...)
+		var settingsNestedClusterFiltersElements []string
+		response.Diagnostics.Append(state.Settings.ClusterFilters.ElementsAs(ctx, &settingsNestedClusterFiltersElements, false)...)
 		if response.Diagnostics.HasError() {
 			return
 		}
-		settingsValue.SetClusterFilters(clusterFiltersElements)
+		settingsValue.SetClusterFilters(settingsNestedClusterFiltersElements)
 	}
 	bodyAttributes.SetSettings(*settingsValue)
 	bodyData := datadogV2.NewCoreWeaveCloudIntegrationAccountCreateDataWithDefaults()
@@ -478,21 +478,21 @@ func (r *datadogIntegrationCoreweaveCloudAccountResource) Update(ctx context.Con
 	settingsValue := datadogV2.NewCoreWeaveCloudIntegrationAccountSettingsUpdateWithDefaults()
 
 	if !state.Settings.AccountTags.IsNull() && !state.Settings.AccountTags.IsUnknown() {
-		var accountTagsElements []string
-		response.Diagnostics.Append(state.Settings.AccountTags.ElementsAs(ctx, &accountTagsElements, false)...)
+		var settingsNestedAccountTagsElements []string
+		response.Diagnostics.Append(state.Settings.AccountTags.ElementsAs(ctx, &settingsNestedAccountTagsElements, false)...)
 		if response.Diagnostics.HasError() {
 			return
 		}
-		settingsValue.SetAccountTags(accountTagsElements)
+		settingsValue.SetAccountTags(settingsNestedAccountTagsElements)
 	}
 
 	if !state.Settings.ClusterFilters.IsNull() && !state.Settings.ClusterFilters.IsUnknown() {
-		var clusterFiltersElements []string
-		response.Diagnostics.Append(state.Settings.ClusterFilters.ElementsAs(ctx, &clusterFiltersElements, false)...)
+		var settingsNestedClusterFiltersElements []string
+		response.Diagnostics.Append(state.Settings.ClusterFilters.ElementsAs(ctx, &settingsNestedClusterFiltersElements, false)...)
 		if response.Diagnostics.HasError() {
 			return
 		}
-		settingsValue.SetClusterFilters(clusterFiltersElements)
+		settingsValue.SetClusterFilters(settingsNestedClusterFiltersElements)
 	}
 	bodyAttributes.SetSettings(*settingsValue)
 	bodyData := datadogV2.NewCoreWeaveCloudIntegrationAccountUpdateDataWithDefaults()

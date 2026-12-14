@@ -529,12 +529,12 @@ func (r *datadogIntegrationNebiusCloudAccountResource) Create(ctx context.Contex
 				settingsValue := datadogV2.NewNebiusCloudLogsIntegrationDataflowSettingsRequestWithDefaults()
 
 				if !state.Dataflows.NebiusCloudLogs.Settings.EnabledServices.IsNull() && !state.Dataflows.NebiusCloudLogs.Settings.EnabledServices.IsUnknown() {
-					var enabledServicesElements []string
-					response.Diagnostics.Append(state.Dataflows.NebiusCloudLogs.Settings.EnabledServices.ElementsAs(ctx, &enabledServicesElements, false)...)
+					var dataflowsNestedNebiusCloudLogsNestedSettingsNestedEnabledServicesElements []string
+					response.Diagnostics.Append(state.Dataflows.NebiusCloudLogs.Settings.EnabledServices.ElementsAs(ctx, &dataflowsNestedNebiusCloudLogsNestedSettingsNestedEnabledServicesElements, false)...)
 					if response.Diagnostics.HasError() {
 						return
 					}
-					settingsValue.SetEnabledServices(enabledServicesElements)
+					settingsValue.SetEnabledServices(dataflowsNestedNebiusCloudLogsNestedSettingsNestedEnabledServicesElements)
 				}
 				nebiusCloudLogsValue.SetSettings(*settingsValue)
 			}
@@ -566,24 +566,24 @@ func (r *datadogIntegrationNebiusCloudAccountResource) Create(ctx context.Contex
 	settingsValue := datadogV2.NewNebiusCloudIntegrationAccountSettingsRequestWithDefaults()
 
 	if !state.Settings.AccountTags.IsNull() && !state.Settings.AccountTags.IsUnknown() {
-		var accountTagsElements []string
-		response.Diagnostics.Append(state.Settings.AccountTags.ElementsAs(ctx, &accountTagsElements, false)...)
+		var settingsNestedAccountTagsElements []string
+		response.Diagnostics.Append(state.Settings.AccountTags.ElementsAs(ctx, &settingsNestedAccountTagsElements, false)...)
 		if response.Diagnostics.HasError() {
 			return
 		}
-		settingsValue.SetAccountTags(accountTagsElements)
+		settingsValue.SetAccountTags(settingsNestedAccountTagsElements)
 	}
 
 	if state.Settings.MetricsConfig != nil {
 		metricsConfigValue := datadogV2.NewNebiusCloudIntegrationAccountMetricsConfigRequestWithDefaults()
 
 		if !state.Settings.MetricsConfig.ClusterFilters.IsNull() && !state.Settings.MetricsConfig.ClusterFilters.IsUnknown() {
-			var clusterFiltersElements []string
-			response.Diagnostics.Append(state.Settings.MetricsConfig.ClusterFilters.ElementsAs(ctx, &clusterFiltersElements, false)...)
+			var settingsNestedMetricsConfigNestedClusterFiltersElements []string
+			response.Diagnostics.Append(state.Settings.MetricsConfig.ClusterFilters.ElementsAs(ctx, &settingsNestedMetricsConfigNestedClusterFiltersElements, false)...)
 			if response.Diagnostics.HasError() {
 				return
 			}
-			metricsConfigValue.SetClusterFilters(clusterFiltersElements)
+			metricsConfigValue.SetClusterFilters(settingsNestedMetricsConfigNestedClusterFiltersElements)
 		}
 		settingsValue.SetMetricsConfig(*metricsConfigValue)
 	}
@@ -825,12 +825,12 @@ func (r *datadogIntegrationNebiusCloudAccountResource) Update(ctx context.Contex
 				settingsValue := datadogV2.NewNebiusCloudLogsIntegrationDataflowSettingsRequestWithDefaults()
 
 				if !state.Dataflows.NebiusCloudLogs.Settings.EnabledServices.IsNull() && !state.Dataflows.NebiusCloudLogs.Settings.EnabledServices.IsUnknown() {
-					var enabledServicesElements []string
-					response.Diagnostics.Append(state.Dataflows.NebiusCloudLogs.Settings.EnabledServices.ElementsAs(ctx, &enabledServicesElements, false)...)
+					var dataflowsNestedNebiusCloudLogsNestedSettingsNestedEnabledServicesElements []string
+					response.Diagnostics.Append(state.Dataflows.NebiusCloudLogs.Settings.EnabledServices.ElementsAs(ctx, &dataflowsNestedNebiusCloudLogsNestedSettingsNestedEnabledServicesElements, false)...)
 					if response.Diagnostics.HasError() {
 						return
 					}
-					settingsValue.SetEnabledServices(enabledServicesElements)
+					settingsValue.SetEnabledServices(dataflowsNestedNebiusCloudLogsNestedSettingsNestedEnabledServicesElements)
 				}
 				nebiusCloudLogsValue.SetSettings(*settingsValue)
 			}
@@ -862,24 +862,24 @@ func (r *datadogIntegrationNebiusCloudAccountResource) Update(ctx context.Contex
 	settingsValue := datadogV2.NewNebiusCloudIntegrationAccountSettingsUpdateWithDefaults()
 
 	if !state.Settings.AccountTags.IsNull() && !state.Settings.AccountTags.IsUnknown() {
-		var accountTagsElements []string
-		response.Diagnostics.Append(state.Settings.AccountTags.ElementsAs(ctx, &accountTagsElements, false)...)
+		var settingsNestedAccountTagsElements []string
+		response.Diagnostics.Append(state.Settings.AccountTags.ElementsAs(ctx, &settingsNestedAccountTagsElements, false)...)
 		if response.Diagnostics.HasError() {
 			return
 		}
-		settingsValue.SetAccountTags(accountTagsElements)
+		settingsValue.SetAccountTags(settingsNestedAccountTagsElements)
 	}
 
 	if state.Settings.MetricsConfig != nil {
 		metricsConfigValue := datadogV2.NewNebiusCloudIntegrationAccountMetricsConfigUpdateWithDefaults()
 
 		if !state.Settings.MetricsConfig.ClusterFilters.IsNull() && !state.Settings.MetricsConfig.ClusterFilters.IsUnknown() {
-			var clusterFiltersElements []string
-			response.Diagnostics.Append(state.Settings.MetricsConfig.ClusterFilters.ElementsAs(ctx, &clusterFiltersElements, false)...)
+			var settingsNestedMetricsConfigNestedClusterFiltersElements []string
+			response.Diagnostics.Append(state.Settings.MetricsConfig.ClusterFilters.ElementsAs(ctx, &settingsNestedMetricsConfigNestedClusterFiltersElements, false)...)
 			if response.Diagnostics.HasError() {
 				return
 			}
-			metricsConfigValue.SetClusterFilters(clusterFiltersElements)
+			metricsConfigValue.SetClusterFilters(settingsNestedMetricsConfigNestedClusterFiltersElements)
 		}
 		settingsValue.SetMetricsConfig(*metricsConfigValue)
 	}

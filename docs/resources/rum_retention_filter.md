@@ -22,6 +22,12 @@ resource "datadog_rum_retention_filter" "testing_rum_retention_filter" {
   sample_rate    = 41
   query          = "@session.has_replay:true"
   enabled        = false
+
+  # Optional. Omit to leave the live cross-product settings untouched.
+  cross_product_sampling = {
+    trace_enabled     = true
+    trace_sample_rate = 25
+  }
 }
 ```
 
@@ -37,12 +43,26 @@ resource "datadog_rum_retention_filter" "testing_rum_retention_filter" {
 
 ### Optional
 
+- `cross_product_sampling` (Attributes) Cross-product sampling settings for the retention filter. Omitting the block, or leaving one of its fields unset, keeps the live value. A new retention filter starts with `trace_enabled = false` and `trace_sample_rate = 100`. (see [below for nested schema](#nestedatt--cross_product_sampling))
 - `enabled` (Boolean) Whether the retention filter is to be enabled. Defaults to `true`.
 - `query` (String) The Query string for a RUM retention filter. Defaults to `""`.
 
 ### Read-Only
 
 - `id` (String) The ID of this resource.
+
+<a id="nestedatt--cross_product_sampling"></a>
+### Nested Schema for `cross_product_sampling`
+
+Optional:
+
+- `trace_enabled` (Boolean) Whether the cross-product retention filter for APM traces is enabled.
+- `trace_sample_rate` (Number) The percentage of retained sessions with ingested traces whose traces are indexed. Supports up to two decimal places. Value must be between 0.000000 and 100.000000.
+
+Read-Only:
+
+- `session_replay_enabled` (Boolean) Whether the cross-product retention filter for Session Replay is enabled. Read-only: the public API does not expose this setting for writes.
+- `session_replay_sample_rate` (Number) The percentage (0-100) of retained sessions with an ingested replay that keep their replay data. Read-only: the public API does not expose this setting for writes.
 
 ## Import
 

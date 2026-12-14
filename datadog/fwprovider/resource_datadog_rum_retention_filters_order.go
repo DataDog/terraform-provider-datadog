@@ -22,7 +22,7 @@ var (
 )
 
 type rumRetentionFiltersOrderResource struct {
-	Api  *datadogV2.RumRetentionFiltersApi
+	Api  *datadogV2.RUMRetentionFiltersApi
 	Auth context.Context
 }
 
@@ -79,7 +79,12 @@ func (r *rumRetentionFiltersOrderResource) Read(ctx context.Context, request res
 		return
 	}
 
-	resp, httpResp, err := r.Api.ListRetentionFilters(r.Auth, state.ApplicationID.ValueString())
+	appID, ok := parseRUMApplicationID(state.ApplicationID, &response.Diagnostics)
+	if !ok {
+		return
+	}
+
+	resp, httpResp, err := r.Api.ListRetentionFilters(r.Auth, appID)
 	if err != nil {
 		if httpResp != nil && httpResp.StatusCode == 404 {
 			response.State.RemoveResource(ctx)
@@ -137,12 +142,16 @@ func (r *rumRetentionFiltersOrderResource) orderRetentionFiltersAndUpdateState(c
 		return
 	}
 	state.ID = state.ApplicationID
+	appID, ok := parseRUMApplicationID(state.ApplicationID, diagnostics)
+	if !ok {
+		return
+	}
 
-	var resp datadogV2.RumRetentionFiltersOrderResponse
+	var resp datadogV2.RUMRetentionFiltersOrderResponse
 	err := retryRumRetentionFilterOperation(ctx, func() (*http.Response, error) {
 		var httpResp *http.Response
 		var err error
-		resp, httpResp, err = r.Api.OrderRetentionFilters(r.Auth, state.ApplicationID.ValueString(), *body)
+		resp, httpResp, err = r.Api.OrderRetentionFilters(r.Auth, appID, *body)
 		return httpResp, err
 	})
 	if err != nil {
@@ -167,13 +176,13 @@ func (r *rumRetentionFiltersOrderResource) updateState(state *rumRetentionFilter
 	state.RetentionFilterID = retentionFilterIds
 }
 
-func (r *rumRetentionFiltersOrderResource) buildRetentionFiltersOrderRequestBody(state *rumRetentionFiltersOrderResourceModel) (*datadogV2.RumRetentionFiltersOrderRequest, diag.Diagnostics) {
+func (r *rumRetentionFiltersOrderResource) buildRetentionFiltersOrderRequestBody(state *rumRetentionFiltersOrderResourceModel) (*datadogV2.RUMRetentionFiltersOrderRequest, diag.Diagnostics) {
 	diags := diag.Diagnostics{}
-	orderReq := datadogV2.NewRumRetentionFiltersOrderRequestWithDefaults()
+	orderReq := datadogV2.NewRUMRetentionFiltersOrderRequestWithDefaults()
 
-	dataList := make([]datadogV2.RumRetentionFiltersOrderData, len(state.RetentionFilterID))
+	dataList := make([]datadogV2.RUMRetentionFiltersOrderData, len(state.RetentionFilterID))
 	for i, id := range state.RetentionFilterID {
-		dataList[i] = datadogV2.RumRetentionFiltersOrderData{
+		dataList[i] = datadogV2.RUMRetentionFiltersOrderData{
 			Id:   id.ValueString(),
 			Type: "retention_filters",
 		}
