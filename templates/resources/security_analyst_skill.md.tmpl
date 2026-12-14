@@ -15,6 +15,10 @@ description: |-
 
 {{ .SchemaMarkdown | trimspace }}
 
+## Clear the tags
+
+To clear the tags, set `tags = []`: removing `tags` keeps the current tags.
+
 ## Tags
 
 Tags must be lowercase. The plan does not check the case: the API rejects a tag with an uppercase letter, such as `source:Okta`, when you apply.

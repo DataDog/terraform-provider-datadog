@@ -46,6 +46,10 @@ applies to every investigation.
 - `modified_at` (String) When this version was saved.
 - `version` (Number) The version of the skill, incremented by each change.
 
+## Clear the tags
+
+To clear the tags, set `tags = []`: removing `tags` keeps the current tags.
+
 ## Tags
 
 Tags must be lowercase. The plan does not check the case: the API rejects a tag with an uppercase letter, such as `source:Okta`, when you apply.
