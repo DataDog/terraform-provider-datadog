@@ -554,8 +554,8 @@ func testAccDowntimeServiceAccountAuth(ctx context.Context, t *testing.T, uniq s
 		}
 	})
 
-	apiKey, _ := utils.GetMultiEnvVar(utils.APIKeyEnvVars[:]...)
-	apiURL, _ := utils.GetMultiEnvVar(utils.APIUrlEnvVars[:]...)
+	apiKey, _ := utils.GetMultiEnvVar(utils.APIKeyEnvVars...)
+	apiURL, _ := utils.GetMultiEnvVar(utils.APIUrlEnvVars...)
 	auth, err := buildContext(ctx, apiKey, key.Data.Attributes.GetKey(), apiURL)
 	if err != nil {
 		t.Fatalf("building service account auth: %v", err)
