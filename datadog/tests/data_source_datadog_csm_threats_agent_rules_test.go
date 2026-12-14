@@ -21,7 +21,7 @@ func TestAccCSMThreatsAgentRulesDataSource(t *testing.T) {
 	policyConfig := fmt.Sprintf(`
 	resource "datadog_csm_threats_policy" "policy_for_test" {
 		name              = "%s"
-		enabled           = true
+		enabled           = false
 		description       = "im a policy"
 		tags              = ["host_name:test_host"]
 	}

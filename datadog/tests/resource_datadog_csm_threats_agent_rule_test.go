@@ -24,7 +24,7 @@ func TestAccCSMThreatsAgentRule_CreateAndUpdate(t *testing.T) {
 	policyConfig := fmt.Sprintf(`
 	resource "datadog_csm_threats_policy" "policy_for_test" {
 		name              = "%s"
-		enabled           = true
+		enabled           = false
 		description       = "im a policy"
 		tags              = ["host_name:test_host"]
 	}
@@ -164,8 +164,8 @@ func TestAccCSMThreatsAgentRule_CreateAndUpdate(t *testing.T) {
 	})
 }
 
-// Create an agent rule with a kill action, then update the action
-func TestAccCSMThreatsAgentRule_Kill(t *testing.T) {
+// Create an agent rule with kill and network_filter actions, then update both actions
+func TestAccCSMThreatsAgentRule_KillAndNetworkFilter(t *testing.T) {
 	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
 
 	agentRuleName := uniqueAgentRuleName(ctx)
@@ -181,7 +181,7 @@ func TestAccCSMThreatsAgentRule_Kill(t *testing.T) {
 	}
 	`, policyName)
 
-	ruleConfig := func(signal, killScope string) string {
+	ruleConfig := func(signal, killScope, filter, filterPolicy, filterScope string) string {
 		return fmt.Sprintf(`
 		%s
 		resource "datadog_csm_threats_agent_rule" "agent_rule_test" {
@@ -197,7 +197,14 @@ func TestAccCSMThreatsAgentRule_Kill(t *testing.T) {
 					scope  = "%s"
 				}
 			}
-		}`, policyConfig, agentRuleName, signal, killScope)
+			actions {
+				network_filter {
+					filter = "%s"
+					policy = "%s"
+					scope  = "%s"
+				}
+			}
+		}`, policyConfig, agentRuleName, signal, killScope, filter, filterPolicy, filterScope)
 	}
 
 	resource.Test(t, resource.TestCase{
@@ -206,21 +213,27 @@ func TestAccCSMThreatsAgentRule_Kill(t *testing.T) {
 		CheckDestroy:             testAccCheckCSMThreatsAgentRuleDestroy(providers.frameworkProvider),
 		Steps: []resource.TestStep{
 			{
-				Config: ruleConfig("SIGKILL", "process"),
+				Config: ruleConfig("SIGKILL", "process", "tcp port 4444", "drop", "cgroup"),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckCSMThreatsAgentRuleExists(providers.frameworkProvider, resourceName),
-					resource.TestCheckResourceAttr(resourceName, "actions.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "actions.#", "2"),
 					resource.TestCheckResourceAttr(resourceName, "actions.0.kill.signal", "SIGKILL"),
 					resource.TestCheckResourceAttr(resourceName, "actions.0.kill.scope", "process"),
+					resource.TestCheckResourceAttr(resourceName, "actions.1.network_filter.filter", "tcp port 4444"),
+					resource.TestCheckResourceAttr(resourceName, "actions.1.network_filter.policy", "drop"),
+					resource.TestCheckResourceAttr(resourceName, "actions.1.network_filter.scope", "cgroup"),
 				),
 			},
 			{
-				Config: ruleConfig("SIGTERM", "cgroup"),
+				Config: ruleConfig("SIGTERM", "cgroup", "udp port 53", "allow", "process"),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckCSMThreatsAgentRuleExists(providers.frameworkProvider, resourceName),
-					resource.TestCheckResourceAttr(resourceName, "actions.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "actions.#", "2"),
 					resource.TestCheckResourceAttr(resourceName, "actions.0.kill.signal", "SIGTERM"),
 					resource.TestCheckResourceAttr(resourceName, "actions.0.kill.scope", "cgroup"),
+					resource.TestCheckResourceAttr(resourceName, "actions.1.network_filter.filter", "udp port 53"),
+					resource.TestCheckResourceAttr(resourceName, "actions.1.network_filter.policy", "allow"),
+					resource.TestCheckResourceAttr(resourceName, "actions.1.network_filter.scope", "process"),
 				),
 			},
 		},
