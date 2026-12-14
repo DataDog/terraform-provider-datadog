@@ -9,8 +9,20 @@ description: |-
 
 {{ .Description | trimspace }}
 
+## Example Usage
+
+{{ tffile .ExampleFile }}
+
 {{ .SchemaMarkdown | trimspace }}
 
 ## Tags
 
 Tags must be lowercase. The plan does not check the case: the API rejects a tag with an uppercase letter, such as `source:Okta`, when you apply.
+
+## Import
+
+Import is supported using the following syntax:
+
+{{ codefile "shell" .ImportFile }}
+
+`content` must be unique across all org context entries in the organization, including situational entries and skills. Creating an entry whose content already exists fails with a 409 error. Import the existing entry instead.
