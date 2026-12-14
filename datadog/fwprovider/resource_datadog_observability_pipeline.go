@@ -3063,6 +3063,7 @@ func (r *observabilityPipelineResource) Create(ctx context.Context, req resource
 
 	flattenPipeline(ctx, &state, &result)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...) // Save to state
+	resp.Diagnostics.Append(pipelineUIMetadataResponseDiags(body.Data.Attributes.GetConfig(), result.Data.Attributes.GetConfig())...)
 }
 
 func (r *observabilityPipelineResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
@@ -3123,6 +3124,7 @@ func (r *observabilityPipelineResource) Update(ctx context.Context, req resource
 
 	flattenPipeline(ctx, &state, &result)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...) // Save to state
+	resp.Diagnostics.Append(pipelineUIMetadataResponseDiags(body.Data.Attributes.GetConfig(), result.Data.Attributes.GetConfig())...)
 }
 
 func (r *observabilityPipelineResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
@@ -3365,6 +3367,22 @@ func expandPipeline(ctx context.Context, state *observabilityPipelineModel) (*da
 	data.SetAttributes(*attrs)
 	req.SetData(*data)
 	return req, diags
+}
+
+func pipelineUIMetadataResponseDiags(request, response datadogV2.ObservabilityPipelineConfig) diag.Diagnostics {
+	expected, configured := request.GetUiMetadataOk()
+	if !configured {
+		return nil
+	}
+	actual, present := response.GetUiMetadataOk()
+	if present && *actual == *expected {
+		return nil
+	}
+	return diag.Diagnostics{diag.NewAttributeErrorDiagnostic(
+		frameworkPath.Root("config").AtListIndex(0).AtName("ui_metadata"),
+		"UI metadata was not accepted",
+		"The Datadog API did not return the requested ui_metadata value. Pipeline changes may already have been applied. Supply a valid base64-encoded UI metadata object, or omit ui_metadata to use the value returned by the API.",
+	)}
 }
 
 // --- Flattening - converting API model to TF state ---

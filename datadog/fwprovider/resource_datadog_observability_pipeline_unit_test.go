@@ -192,6 +192,40 @@ func TestObservabilityPipelineUIMetadataReadClearsAbsentValue(t *testing.T) {
 	require.NotContains(t, observabilityPipelineUIMetadataWireConfig(t, body), "ui_metadata")
 }
 
+func TestObservabilityPipelineUIMetadataResponseDiags(t *testing.T) {
+	metadata, changed := "private-invalid-ui-hint", "changed-ui-hint"
+	for _, tc := range []struct {
+		name      string
+		requested *string
+		returned  *string
+		wantError bool
+	}{
+		{"omitted", nil, nil, false},
+		{"computed", nil, &metadata, false},
+		{"preserved", &metadata, &metadata, false},
+		{"discarded", &metadata, nil, true},
+		{"changed", &metadata, &changed, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			request := datadogV2.NewObservabilityPipelineConfigWithDefaults()
+			response := datadogV2.NewObservabilityPipelineConfigWithDefaults()
+			if tc.requested != nil {
+				request.SetUiMetadata(*tc.requested)
+			}
+			if tc.returned != nil {
+				response.SetUiMetadata(*tc.returned)
+			}
+			diags := pipelineUIMetadataResponseDiags(*request, *response)
+			require.Equal(t, tc.wantError, diags.HasError())
+			if tc.wantError {
+				require.Equal(t, "UI metadata was not accepted", diags[0].Summary())
+				require.NotContains(t, diags[0].Detail(), metadata)
+				require.NotContains(t, diags[0].Detail(), changed)
+			}
+		})
+	}
+}
+
 func observabilityPipelineUIMetadataModel(t *testing.T, metadata types.String) *observabilityPipelineModel {
 	t.Helper()
 	inputs, diags := types.ListValueFrom(context.Background(), types.StringType, []string{"source-1"})
