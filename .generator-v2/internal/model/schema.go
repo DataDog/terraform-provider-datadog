@@ -236,6 +236,10 @@ func (b *treeBuilder) attribute(s *Schema, path string, required bool) (*Attribu
 			args[i] = strconv.Quote(v)
 		}
 		attr.Validators = []ValidatorSpec{{Name: "stringvalidator.OneOf", Args: args}}
+	} else if s.Kind == SchemaKindPrimitive && s.Type == "string" && s.Format == "uuid" {
+		// Same canonical check as uuid collection elements: request mapping
+		// parses the value and state stores uuid.UUID.String().
+		attr.Validators = []ValidatorSpec{{Name: "validators.CanonicalUUIDValidator"}}
 	}
 
 	// Recurse into object shapes, or record the element type for a collection
@@ -803,7 +807,8 @@ func markWriteOnlyAncestorsConfigurationOwned(attributes []*Attribute) bool {
 			attribute.PreserveConfiguredPresence = attribute.Optional && attribute.Computed && attribute.InResponse
 			attribute.Computed = false
 			attribute.PlanModifiers = slices.DeleteFunc(attribute.PlanModifiers, func(modifier PlanModifierSpec) bool {
-				return strings.HasSuffix(modifier.Name, ".UseStateForUnknown")
+				return strings.HasSuffix(modifier.Name, ".UseStateForUnknown") ||
+					strings.HasPrefix(modifier.Name, "planmodifiers.Clearable")
 			})
 		}
 		containsWriteOnly = containsWriteOnly || attribute.WriteOnlySecret || descendantWriteOnly
@@ -864,7 +869,11 @@ func (b *treeBuilder) resourcePlanModifiers(a *Attribute, s *Schema, provenance 
 	}
 	var modifiers []PlanModifierSpec
 	if useStateForUnknown {
-		modifiers = append(modifiers, PlanModifierSpec{Name: PlanModifierPackage(a.GoType) + ".UseStateForUnknown"})
+		if provenance.UpdateClear {
+			modifiers = append(modifiers, PlanModifierSpec{Name: "planmodifiers.Clearable" + FrameworkTypeName(a.GoType)})
+		} else {
+			modifiers = append(modifiers, PlanModifierSpec{Name: PlanModifierPackage(a.GoType) + ".UseStateForUnknown"})
+		}
 	}
 	if requiresReplace {
 		modifier := RequiresReplaceSpec(a.GoType)

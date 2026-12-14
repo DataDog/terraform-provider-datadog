@@ -135,6 +135,12 @@ retained in state so it can be refreshed or destroyed.
 Update-only descendants inside a shared Create/Update object or collection
 remain unsupported and fail generation with their schema path.
 
+Each request uses the scalar format declared by its own operation, so a field
+can be `format: uuid` on Create and a plain `string` on Update. Configurable
+`format: uuid` strings are checked at plan time with
+[`CanonicalUUIDValidator`](../../../datadog/internal/validators/collection_element_validators.go#L23)
+(canonical lowercase only).
+
 **Supported:**
 
 - scalars, nested objects, lists, and sets
@@ -245,6 +251,40 @@ and the element's schema path:
 
 Enum values the API returns that the pinned SDK does not declare are decoded by
 the SDK as it decides; the generator adds no handling for them.
+
+## Clearing removed fields
+
+An Update request property annotated with `x-terraform-clear-value` sends that
+value when the user removes a field they had configured. Fields that were never
+configured, including server-populated or imported values, are not cleared.
+Optional+Computed fields track this in private state, see
+[`clear_on_removal.go`](../../../datadog/internal/planmodifiers/clear_on_removal.go).
+
+**Supported:**
+
+- top-level strings, numbers and bools, with a matching clear value (`""`, `0`,
+  `false`, ...)
+- `{}` on maps and `[]` on lists and sets
+- a removal that is the only change in the plan: the generated `ModifyPlan`
+  calls [`MarkComputedUnknownOnClear`](../../../datadog/internal/planmodifiers/clear_on_removal_modify_plan.go)
+  to work around
+  [terraform-plugin-framework#456](https://github.com/hashicorp/terraform-plugin-framework/issues/456)
+
+**Not supported** (generation fails at the property's schema path):
+
+- nested properties, objects and `oneOf` attributes
+- `null`, non-empty objects or arrays, and values whose shape or type does not
+  match the attribute
+- `""` on an Update property with a `format` (such as `uuid` or `date-time`), and
+  integers that overflow `int32`
+
+**Limitations:**
+
+- After an import or a provider upgrade, a removal is cleared only once an
+  apply has recorded the field as configured. The affected attributes'
+  descriptions say so.
+- The OpenAPI transformer drops `x-terraform-clear-value` until its Terraform
+  extension allowlist includes it.
 
 ## Secrets and sensitivity
 

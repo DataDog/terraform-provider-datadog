@@ -3,8 +3,10 @@ package emit
 import (
 	"fmt"
 	"go/token"
+	"math"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"unicode"
 
@@ -872,7 +874,9 @@ func (b *dataSourceBuilder) validatorViews(a *model.Attribute) (names []string, 
 	names = make([]string, len(a.Validators))
 	for i, v := range a.Validators {
 		names[i] = v.Name + "(" + strings.Join(v.Args, ", ") + ")"
-		if pkg, _, _ := strings.Cut(v.Name, "."); pkg != "stringvalidator" {
+		if pkg, _, _ := strings.Cut(v.Name, "."); pkg == "validators" {
+			b.usesCustomValidators = true
+		} else if pkg != "stringvalidator" {
 			if b.validatorPkgs == nil {
 				b.validatorPkgs = make(map[string]struct{})
 			}
@@ -1009,7 +1013,7 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 			fields = append(fields, ModelFieldView{GoField: field, GoType: goType, TFName: tfName})
 			blockViews = append(blockViews, AttrView{
 				TFName:              tfName,
-				Description:         a.Description,
+				Description:         clearableAttributeDescription(a),
 				Required:            a.Required,
 				Optional:            a.Optional,
 				Computed:            a.Computed,
@@ -1035,7 +1039,7 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 			attrViews = append(attrViews, AttrView{
 				TFName:           tfName,
 				TFType:           a.TfType,
-				Description:      a.Description,
+				Description:      clearableAttributeDescription(a),
 				Default:          b.defaultView(a),
 				Required:         a.Required,
 				Optional:         a.Optional,
@@ -1063,7 +1067,7 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 				TFName:           tfName,
 				TFType:           a.TfType,
 				ElementType:      a.ElementType,
-				Description:      a.Description,
+				Description:      clearableAttributeDescription(a),
 				Required:         a.Required,
 				Optional:         a.Optional,
 				Computed:         a.Computed,
@@ -1091,7 +1095,7 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 			childAttrs, childBlocks, childScalars, childLists := b.walk(elemStruct, childStem, loopVar, elemVar, a.Children)
 			blockViews = append(blockViews, AttrView{
 				TFName:              tfName,
-				Description:         a.Description,
+				Description:         clearableAttributeDescription(a),
 				Required:            a.Required,
 				Optional:            a.Optional,
 				Computed:            a.Computed,
@@ -1130,7 +1134,7 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 			childAttrs, childBlocks, childScalars, childLists := b.walk(childStruct, childStem, objVar, elemVar, a.Children)
 			blockViews = append(blockViews, AttrView{
 				TFName:              tfName,
-				Description:         a.Description,
+				Description:         clearableAttributeDescription(a),
 				Required:            a.Required,
 				Optional:            a.Optional,
 				Computed:            a.Computed,
@@ -2080,6 +2084,7 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 
 	updateView := CRUDCallView{}
 	var updateUUID, updateStrconv bool
+	var clearTracked []string
 	if lc.Update != nil {
 		updateArgs, uuidArg, strconvArg := buildArgumentViews(lc.Update, &b.unsupported)
 		updateUUID, updateStrconv = uuidArg, strconvArg
@@ -2094,10 +2099,18 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 			}
 		}
 		requestImps = requestImps.or(updateImps)
+		hasClear := hasClearValues(updateFields)
+		clearTracked = clearTrackedAttributes(updateFields)
+		var updateNormalize []UnknownNormalizationView
+		if hasClear {
+			updateNormalize = buildUnknownNormalizations(env.leaves, "state")
+		}
 		updateView = CRUDCallView{
 			Method: lc.Update.GoMethod, GoRequestType: lc.Update.GoRequestType,
 			GoResponseType: lc.Update.GoResponseType, Arguments: updateArgs,
-			Envelope: buildRequestEnvelope(a.Name, "Update", primary.GoPackage, lc.Update, updateFields, &b.unsupported),
+			HasClearValues:    hasClear,
+			NormalizeUnknowns: updateNormalize,
+			Envelope:          buildRequestEnvelope(a.Name, "Update", primary.GoPackage, lc.Update, updateFields, &b.unsupported),
 			WriteOnlySecrets: writeOnlySecretsForFields(
 				b.writeOnlySecrets, updateFields, "GetSecretForUpdate(ctx, &request.Config, &request)"),
 		}
@@ -2237,6 +2250,7 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 		UsesStringValidators:    b.usesStringValidators,
 		UsesCustomValidators:    b.usesCustomValidators,
 		UsesObjectValidators:    b.usesObjectValidators,
+		ClearTrackedAttributes:  clearTracked,
 		UsesPlanModifiers:       len(planModifierPkgs) > 0 || b.usesCustomPlanModifiers,
 		UsesCustomPlanModifiers: b.usesCustomPlanModifiers,
 		PlanModifierPackages:    planModifierPkgs,
@@ -2444,6 +2458,7 @@ func buildRequestFields(attrs []*model.Attribute, role *model.Schema, stateExpr,
 			continue // Computed-only: not request-settable.
 		}
 		tfName := tfNameOf(a.Path)
+		rolePropSchema := roleProp(role, a)
 		roleChildSchema, declared := roleChild(role, a)
 		if !declared {
 			continue // Present in the other request body only; this one has no setter for it.
@@ -2461,6 +2476,7 @@ func buildRequestFields(attrs []*model.Attribute, role *model.Schema, stateExpr,
 		}
 
 		if a.OneOf != nil {
+			rejectUpdateClear(a, rolePropSchema, lifecycle, unsupported)
 			rf, oneOfImports, ok := buildOneOfRequestField(a, roleChildSchema, tfName, field, childState, target, lifecycle, sdkPackage, unsupported)
 			if !ok {
 				continue
@@ -2472,6 +2488,7 @@ func buildRequestFields(attrs []*model.Attribute, role *model.Schema, stateExpr,
 
 		switch a.TfType {
 		case "schema.SingleNestedBlock", "schema.SingleNestedAttribute":
+			rejectUpdateClear(a, rolePropSchema, lifecycle, unsupported)
 			rf, nested, ok := buildNestedRequestField(a, roleChildSchema, field, childState, target, lifecycle, sdkPackage, unsupported)
 			if !ok {
 				continue
@@ -2486,6 +2503,7 @@ func buildRequestFields(attrs []*model.Attribute, role *model.Schema, stateExpr,
 				*unsupported = append(*unsupported, UnsupportedNode{Path: elementPath(a), Reason: reason})
 				continue
 			}
+			applyUpdateClear(&rf, a, rolePropSchema, childState, lifecycle, sdkPackage, unsupported)
 			fields = append(fields, rf)
 			imports = imports.or(collectionImports)
 			continue
@@ -2495,6 +2513,7 @@ func buildRequestFields(attrs []*model.Attribute, role *model.Schema, stateExpr,
 			if !ok {
 				continue
 			}
+			applyUpdateClear(&rf, a, rolePropSchema, childState, lifecycle, sdkPackage, unsupported)
 			fields = append(fields, rf)
 			imports = imports.or(element)
 			continue
@@ -2516,6 +2535,7 @@ func buildRequestFields(attrs []*model.Attribute, role *model.Schema, stateExpr,
 		if !a.Required {
 			rf.NullCheck = notNullOrUnknown(childState)
 		}
+		applyUpdateClear(&rf, a, rolePropSchema, childState, lifecycle, sdkPackage, unsupported)
 		fields = append(fields, rf)
 		u, _, t := parseCallImports(parseCall)
 		imports.uuid = imports.uuid || u
@@ -2632,6 +2652,13 @@ func computedNullExpr(attribute *model.Attribute) string {
 // collection is reached through Items. A present role must declare a writable
 // property: an explicit empty object accepts no fields. A nil role or an
 // attribute with no OpenAPI name means "unknown" and retains the attribute.
+func roleProp(role *model.Schema, a *model.Attribute) *model.Schema {
+	if role == nil || a.OpenAPIName == "" {
+		return nil
+	}
+	return role.Properties[a.OpenAPIName]
+}
+
 func roleChild(role *model.Schema, a *model.Attribute) (child *model.Schema, declared bool) {
 	if role == nil || a.OpenAPIName == "" {
 		return nil, true
@@ -2828,9 +2855,14 @@ func requestValueExpr(a *model.Attribute, role *model.Schema, stateExpr, field, 
 		return sdkPackage + "." + refName + "(" + stateExpr + ".ValueString())", "", "", ""
 	}
 
+	format := a.Format
+	if role != nil {
+		format = role.Format
+	}
+
 	switch a.GoType {
 	case "types.String":
-		switch a.Format {
+		switch format {
 		case "":
 			return stateExpr + ".ValueString()", "", "", ""
 		case "date-time":
@@ -2840,30 +2872,30 @@ func requestValueExpr(a *model.Attribute, role *model.Schema, stateExpr, field, 
 			name := lowerFirst(field) + "Parsed"
 			return name, name, "uuid.Parse(" + stateExpr + ".ValueString())", ""
 		default:
-			return "", "", "", fmt.Sprintf("string format %q is not yet supported on a resource request", a.Format)
+			return "", "", "", fmt.Sprintf("string format %q is not yet supported on a resource request", format)
 		}
 	case "types.Bool":
-		if a.Format != "" {
-			return "", "", "", fmt.Sprintf("bool format %q is not yet supported on a resource request", a.Format)
+		if format != "" {
+			return "", "", "", fmt.Sprintf("bool format %q is not yet supported on a resource request", format)
 		}
 		return stateExpr + ".ValueBool()", "", "", ""
 	case "types.Int64":
-		switch a.Format {
+		switch format {
 		case "", "int64":
 			return stateExpr + ".ValueInt64()", "", "", ""
 		case "int32":
 			return "int32(" + stateExpr + ".ValueInt64())", "", "", ""
 		default:
-			return "", "", "", fmt.Sprintf("integer format %q is not yet supported on a resource request", a.Format)
+			return "", "", "", fmt.Sprintf("integer format %q is not yet supported on a resource request", format)
 		}
 	case "types.Float64":
-		switch a.Format {
+		switch format {
 		case "", "double":
 			return stateExpr + ".ValueFloat64()", "", "", ""
 		case "float":
 			return "float32(" + stateExpr + ".ValueFloat64())", "", "", ""
 		default:
-			return "", "", "", fmt.Sprintf("number format %q is not yet supported on a resource request", a.Format)
+			return "", "", "", fmt.Sprintf("number format %q is not yet supported on a resource request", format)
 		}
 	default:
 		return "", "", "", fmt.Sprintf("request-settable field of GoType %q is not yet supported on a resource request", a.GoType)
@@ -3057,4 +3089,203 @@ func roleRequestRefName(a *model.Attribute, role *model.Schema) string {
 		return role.RefName
 	}
 	return a.RequestModelRefName
+}
+
+func applyUpdateClear(rf *RequestFieldView, a *model.Attribute, role *model.Schema, childState, lifecycle, sdkPackage string, unsupported *[]UnsupportedNode) {
+	if lifecycle != "update" || a.Required || role == nil || role.ClearValue == nil {
+		return
+	}
+	if role.ClearValue.Kind == model.ClearValueInvalid {
+		*unsupported = append(*unsupported, UnsupportedNode{Path: a.Path, Reason: role.ClearValue.Invalid})
+		return
+	}
+	clearExpr, reason := clearFieldExpr(a, role, sdkPackage)
+	if reason != "" {
+		*unsupported = append(*unsupported, UnsupportedNode{Path: a.Path, Reason: reason})
+		return
+	}
+	if !strings.HasPrefix(childState, "state.") || strings.Contains(strings.TrimPrefix(childState, "state."), ".") {
+		*unsupported = append(*unsupported, UnsupportedNode{
+			Path:   a.Path,
+			Reason: "x-terraform-clear-value is only supported on top-level Update request attributes",
+		})
+		return
+	}
+	priorField := "prior." + strings.TrimPrefix(childState, "state.")
+	if a.TfType == "schema.ListNestedBlock" || a.TfType == "schema.ListNestedAttribute" {
+		rf.PriorCheck = priorField + " != nil"
+	} else {
+		rf.PriorCheck = notNullOrUnknown(priorField)
+	}
+	// An Optional+Computed value in prior state may have been populated by the
+	// server or adopted by import rather than configured, so clearing also
+	// requires the private-state record that it was configured. An
+	// Optional-only value in state can only have come from configuration.
+	if hasClearablePlanModifier(a) {
+		rf.ClearTracked = tfNameOf(a.Path)
+		rf.PriorCheck = "clearConfigured[" + strconv.Quote(rf.ClearTracked) + "] && " + rf.PriorCheck
+	}
+	rf.ClearExpr = clearExpr
+}
+
+// clearableRemovalNote is appended to the description of an attribute whose
+// clear depends on the private-state configured record, so practitioners
+// learn when removing it from configuration does not clear the server value.
+const clearableRemovalNote = "Removing this attribute from the configuration clears its value, provided it was set in the configuration at the last create or update of this resource. After an import, or on state written by an earlier provider version, removing it before any update has been applied leaves the value unchanged."
+
+// clearableAttributeDescription returns a's description, followed by
+// clearableRemovalNote when a carries a planmodifiers.Clearable* modifier.
+func clearableAttributeDescription(a *model.Attribute) string {
+	if !hasClearablePlanModifier(a) {
+		return a.Description
+	}
+	description := strings.TrimRight(a.Description, " ")
+	if description == "" {
+		return clearableRemovalNote
+	}
+	if !strings.HasSuffix(description, ".") {
+		description += "."
+	}
+	return description + " " + clearableRemovalNote
+}
+
+// hasClearablePlanModifier reports whether the model gave a the
+// planmodifiers.Clearable* modifier, which reads the configured record.
+func hasClearablePlanModifier(a *model.Attribute) bool {
+	for _, pm := range a.PlanModifiers {
+		if strings.HasPrefix(pm.Name, "planmodifiers.Clearable") {
+			return true
+		}
+	}
+	return false
+}
+
+// clearTrackedAttributes lists the Terraform names of the top-level request
+// fields whose clear depends on the configured record, in field order.
+func clearTrackedAttributes(fields []RequestFieldView) []string {
+	var names []string
+	for _, f := range fields {
+		if f.ClearTracked != "" && f.ClearExpr != "" {
+			names = append(names, f.ClearTracked)
+		}
+	}
+	return names
+}
+
+// clearFieldExpr renders role's clear value as an argument for the Update
+// setter of a, or returns why it cannot. The value must fit both the Terraform
+// attribute and the SDK type the Update request declares for it, so the
+// emitted clear branch compiles against the same setter as the value branch.
+func clearFieldExpr(a *model.Attribute, role *model.Schema, sdkPackage string) (expr, reason string) {
+	cv := role.ClearValue
+	mismatch := func(detail string) (string, string) {
+		return "", fmt.Sprintf("x-terraform-clear-value %s cannot be sent for a %s attribute%s", cv.Kind, a.TfType, detail)
+	}
+	enumType := ""
+	if a.ElementIsEnum {
+		if refName := roleRequestRefName(a, role.Items); refName != "" {
+			enumType = sdkPackage + "." + refName
+		}
+	}
+	switch cv.Kind {
+	case model.ClearValueString:
+		if a.GoType != "types.String" {
+			return mismatch("")
+		}
+		if role.Format != "" && !a.IsEnum {
+			// The Update setter takes the parsed type (uuid.UUID, time.Time),
+			// which has no string sentinel.
+			return mismatch(fmt.Sprintf(" whose Update request format is %q", role.Format))
+		}
+		return strconv.Quote(cv.String), ""
+	case model.ClearValueInt:
+		switch a.GoType {
+		case "types.Int64":
+			if role.Format == "int32" {
+				if cv.Int < math.MinInt32 || cv.Int > math.MaxInt32 {
+					return mismatch(fmt.Sprintf(": %d overflows its int32 Update request format", cv.Int))
+				}
+				return fmt.Sprintf("int32(%d)", cv.Int), ""
+			}
+			return fmt.Sprintf("%d", cv.Int), ""
+		case "types.Float64":
+			// A whole-number sentinel is a valid number value.
+			if role.Format == "float" {
+				return fmt.Sprintf("float32(%d)", cv.Int), ""
+			}
+			return fmt.Sprintf("%d", cv.Int), ""
+		}
+		return mismatch("")
+	case model.ClearValueFloat:
+		if a.GoType != "types.Float64" {
+			return mismatch("")
+		}
+		literal := strconv.FormatFloat(cv.Float, 'g', -1, 64)
+		if role.Format == "float" {
+			return "float32(" + literal + ")", ""
+		}
+		return literal, ""
+	case model.ClearValueBool:
+		if a.GoType != "types.Bool" {
+			return mismatch("")
+		}
+		return strconv.FormatBool(cv.Bool), ""
+	case model.ClearValueEmptyMap:
+		if a.TfType == "schema.MapAttribute" {
+			if conv, reason := elementConversionFor(a, enumType); reason == "" {
+				return "map[string]" + conv.SDK + "{}", ""
+			}
+		}
+	case model.ClearValueEmptyArray:
+		switch a.TfType {
+		case "schema.ListAttribute", "schema.SetAttribute":
+			if conv, reason := elementConversionFor(a, enumType); reason == "" {
+				return "[]" + conv.SDK + "{}", ""
+			}
+		case "schema.ListNestedBlock", "schema.ListNestedAttribute":
+			if refName := roleRequestRefName(a, role.Items); refName != "" {
+				return "[]" + sdkPackage + "." + refName + "{}", ""
+			}
+		}
+	}
+	return mismatch("")
+}
+
+// rejectUpdateClear fails an Update clear value on a request field kind with
+// no clear branch (objects and unions): without this the annotation would be
+// dropped while the model still gave the attribute a Clearable plan modifier.
+func rejectUpdateClear(a *model.Attribute, role *model.Schema, lifecycle string, unsupported *[]UnsupportedNode) {
+	if lifecycle != "update" || a.Required || role == nil || role.ClearValue == nil {
+		return
+	}
+	reason := role.ClearValue.Invalid
+	if role.ClearValue.Kind != model.ClearValueInvalid {
+		reason = fmt.Sprintf("x-terraform-clear-value is not supported on a %s attribute", a.TfType)
+		if a.OneOf != nil {
+			reason = "x-terraform-clear-value is not supported on a oneOf attribute"
+		}
+	}
+	*unsupported = append(*unsupported, UnsupportedNode{Path: a.Path, Reason: reason})
+}
+
+func hasClearValues(fields []RequestFieldView) bool {
+	for _, f := range fields {
+		if f.ClearExpr != "" {
+			return true
+		}
+		if f.Nested != nil && hasClearValues(f.Nested.Fields) {
+			return true
+		}
+		if f.Collection != nil && hasClearValues(f.Collection.Fields) {
+			return true
+		}
+		if f.OneOf != nil {
+			for _, v := range f.OneOf.Variants {
+				if hasClearValues(v.Fields) {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }

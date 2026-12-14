@@ -69,6 +69,9 @@ import (
 var (
 	_ resource.ResourceWithConfigure   = &{{ .GoName }}Resource{}
 	_ resource.ResourceWithImportState = &{{ .GoName }}Resource{}
+{{- if .ClearTrackedAttributes }}
+	_ resource.ResourceWithModifyPlan  = &{{ .GoName }}Resource{}
+{{- end }}
 )
 
 {{- if and .CallerAssignedID (not .UpdateUnsupported) }}
@@ -120,6 +123,15 @@ func (r *{{ .GoName }}Resource) Schema(_ context.Context, _ resource.SchemaReque
 	}
 }
 
+{{ if .ClearTrackedAttributes -}}
+// ModifyPlan marks Computed values unknown when the only change is clearing a
+// removed Optional+Computed attribute, which the Framework does not do on its
+// own (see planmodifiers.MarkComputedUnknownOnClear).
+func (r *{{ .GoName }}Resource) ModifyPlan(ctx context.Context, request resource.ModifyPlanRequest, response *resource.ModifyPlanResponse) {
+	planmodifiers.MarkComputedUnknownOnClear(ctx, request, response{{ range .ClearTrackedAttributes }}, {{ printf "%q" . }}{{ end }})
+}
+
+{{ end -}}
 func (r *{{ .GoName }}Resource) ImportState(ctx context.Context, request resource.ImportStateRequest, response *resource.ImportStateResponse) {
 {{- if .Import.Composite }}
 	parts := strings.SplitN(request.ID, ":", {{ len .Import.Parts }})
@@ -190,6 +202,7 @@ func (r *{{ .GoName }}Resource) Create(ctx context.Context, request resource.Cre
 {{ template "commitState" .Create }}
 	}
 {{- end }}
+{{- template "recordClearConfigured" . }}
 }
 
 func (r *{{ .GoName }}Resource) Read(ctx context.Context, request resource.ReadRequest, response *resource.ReadResponse) {
@@ -224,6 +237,22 @@ func (r *{{ .GoName }}Resource) Update(ctx context.Context, request resource.Upd
 {{- else }}
 	var state {{ .RootModel }}
 {{ template "decodePlan" . }}
+{{- if .Update.HasClearValues }}
+	var prior {{ .RootModel }}
+	response.Diagnostics.Append(request.State.Get(ctx, &prior)...)
+	if response.Diagnostics.HasError() {
+		return
+	}
+{{- if .ClearTrackedAttributes }}
+	// Read before recordClearConfigured below: request.Private and
+	// response.Private share one value.
+	clearConfigured, clearDiags := planmodifiers.ClearableConfigured(ctx, request.Private)
+	response.Diagnostics.Append(clearDiags...)
+	if response.Diagnostics.HasError() {
+		return
+	}
+{{- end }}
+{{- end }}
 {{- if .CallerAssignedID }}
 	response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("id"), &state.ID)...)
 	if response.Diagnostics.HasError() {
@@ -241,6 +270,7 @@ func (r *{{ .GoName }}Resource) Update(ctx context.Context, request resource.Upd
 	}
 {{ template "mapResponseState" . }}
 {{ template "commitState" .Update }}
+{{- template "recordClearConfigured" . }}
 {{- end }}
 }
 
@@ -432,7 +462,9 @@ response omitted from reaching final Create state. */}}
 {{- else }}
 	if {{ .NullCheck }} {
 {{ template "requestFieldBody" . }}
-	}
+	}{{- if .ClearExpr }} else if {{ .PriorCheck }} {
+		{{ .Target }}.Set{{ .GoField }}({{ .ClearExpr }})
+	}{{- end }}
 {{- end }}
 {{- end -}}
 
@@ -568,3 +600,18 @@ response omitted from reaching final Create state. */}}
 		return
 	}
 {{- end -}}
+
+{{/*
+  recordClearConfigured stores, after a successful Create or Update, which
+  Optional+Computed clearable attributes the configuration sets. The Clearable
+  plan modifiers and the Update clear branches read it back, so a value is
+  cleared only after the practitioner removes it — never when the server
+  populated it or an import adopted it.
+*/}}
+{{- define "recordClearConfigured" }}
+{{- if .ClearTrackedAttributes }}
+	if !response.Diagnostics.HasError() {
+		response.Diagnostics.Append(planmodifiers.SetClearableConfigured(ctx, response.Private, request.Config{{ range .ClearTrackedAttributes }}, {{ printf "%q" . }}{{ end }})...)
+	}
+{{- end }}
+{{- end }}

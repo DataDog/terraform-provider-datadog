@@ -119,6 +119,10 @@ func MergeNormalizedSchemas(variant, common *Schema) *Schema {
 	variant.WriteOnlySecret = variant.WriteOnlySecret || common.WriteOnlySecret
 	variant.HasDefault = variant.HasDefault || common.HasDefault
 	variant.Default = variant.Default.Union(common.Default)
+	if variant.ClearValue == nil && common.ClearValue != nil {
+		cv := *common.ClearValue
+		variant.ClearValue = &cv
+	}
 	return variant
 }
 
@@ -176,6 +180,10 @@ func CloneSchema(s *Schema) *Schema {
 	}
 	out := *s
 	out.Default = cloneSchemaDefault(s.Default)
+	if s.ClearValue != nil {
+		cv := *s.ClearValue
+		out.ClearValue = &cv
+	}
 	out.Enum = append([]string(nil), s.Enum...)
 	out.Required = append([]string(nil), s.Required...)
 	out.Items = CloneSchema(s.Items)
@@ -674,6 +682,7 @@ func stampProvenance(create, update, read *Schema, createRequired, writeOnly boo
 		CreateOnly:      create != nil && update == nil,
 		RequestRequired: createRequired,
 		InResponse:      read != nil && !writeOnly,
+		UpdateClear:     update != nil && update.ClearValue != nil,
 	}
 }
 

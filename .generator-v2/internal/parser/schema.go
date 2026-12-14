@@ -660,6 +660,7 @@ func (n *schemaNormalizer) normalizeSchema(s *base.Schema, depth int, ctx schema
 		RefName: ctx.refName,
 	}
 	out.Default = normalizeSchemaDefault(s.Default, out)
+	out.ClearValue = clearValueExtension(s)
 
 	// Kind decides which children to recurse into and where to store them.
 	// Primitive and Unsupported have none, so they have no case and keep only
@@ -1100,6 +1101,7 @@ type allOfAnnotations struct {
 	readOnly          bool
 	nullable          bool
 	writeOnlySecret   bool
+	clearValue        *model.ClearValueSpec
 	// defaults are the raw `default` nodes contributed by the outer schema and
 	// by absorbed branches, in declaration order. They stay raw because an
 	// annotation-only branch normalizes to Unsupported, so a default can only
@@ -1114,6 +1116,7 @@ func (n *schemaNormalizer) outerAnnotations(s *base.Schema) allOfAnnotations {
 		readOnly:         schemaReadOnly(s),
 		nullable:         schemaAllowsNull(s),
 		writeOnlySecret:  schemaWriteOnly(s),
+		clearValue:       clearValueExtension(s),
 	}
 	if s.Default != nil {
 		a.defaults = append(a.defaults, s.Default)
@@ -1134,6 +1137,9 @@ func (a *allOfAnnotations) absorb(branch *model.Schema, rawDefault *yaml.Node) {
 	a.readOnly = a.readOnly || branch.ReadOnly
 	a.nullable = a.nullable || branch.Nullable
 	a.writeOnlySecret = a.writeOnlySecret || branch.WriteOnlySecret
+	if a.clearValue == nil && branch.ClearValue != nil {
+		a.clearValue = branch.ClearValue
+	}
 	if rawDefault != nil {
 		a.defaults = append(a.defaults, rawDefault)
 	}
@@ -1145,6 +1151,9 @@ func (a allOfAnnotations) applyTo(out *model.Schema) {
 	out.ReadOnly = out.ReadOnly || a.readOnly
 	out.Nullable = out.Nullable || a.nullable
 	out.WriteOnlySecret = out.WriteOnlySecret || a.writeOnlySecret
+	if out.ClearValue == nil && a.clearValue != nil {
+		out.ClearValue = a.clearValue
+	}
 	// Each contributed default is decoded against the carrier's now-final type
 	// and folded into whatever the carrier already has; any contribution at all
 	// is a declaration, including one that decodes to no usable value.
@@ -1245,6 +1254,9 @@ func (n *schemaNormalizer) normalizeAllOf(s *base.Schema, depth int, ctx schemaC
 		}
 		if out.Kind == model.SchemaKindArray && s.UniqueItems != nil && *s.UniqueItems {
 			out.UniqueItems = true
+		}
+		if cv := clearValueExtension(s); cv != nil {
+			out.ClearValue = cv
 		}
 		if len(s.Required) > 0 {
 			if out.Kind != model.SchemaKindObject {
@@ -1751,4 +1763,59 @@ func boolExtension(s *base.Schema, name string) bool {
 	}
 	var value bool
 	return node.Decode(&value) == nil && value
+}
+
+// clearValueExtension reads an x-terraform-clear-value Schema Object extension.
+// A declared marker that is not a usable sentinel is returned as
+// ClearValueInvalid so generation reports it instead of dropping it.
+func clearValueExtension(s *base.Schema) *model.ClearValueSpec {
+	if s.Extensions == nil {
+		return nil
+	}
+	node := s.Extensions.GetOrZero("x-terraform-clear-value")
+	if node == nil {
+		return nil
+	}
+	invalid := func(reason string) *model.ClearValueSpec {
+		return &model.ClearValueSpec{Kind: model.ClearValueInvalid, Invalid: "x-terraform-clear-value " + reason}
+	}
+	switch node.Kind {
+	case yaml.ScalarNode:
+		switch node.Tag {
+		case "!!str":
+			var v string
+			if node.Decode(&v) == nil {
+				return &model.ClearValueSpec{Kind: model.ClearValueString, String: v}
+			}
+		case "!!int":
+			var v int64
+			if node.Decode(&v) == nil {
+				return &model.ClearValueSpec{Kind: model.ClearValueInt, Int: v}
+			}
+		case "!!float":
+			var v float64
+			if node.Decode(&v) == nil {
+				return &model.ClearValueSpec{Kind: model.ClearValueFloat, Float: v}
+			}
+		case "!!bool":
+			var v bool
+			if node.Decode(&v) == nil {
+				return &model.ClearValueSpec{Kind: model.ClearValueBool, Bool: v}
+			}
+		case "!!null":
+			return invalid("null is not supported; declare a string, number, bool, {} or []")
+		}
+		return invalid(fmt.Sprintf("scalar %q (tag %s) cannot be decoded", node.Value, node.Tag))
+	case yaml.MappingNode:
+		if len(node.Content) == 0 {
+			return &model.ClearValueSpec{Kind: model.ClearValueEmptyMap}
+		}
+		return invalid("must be an empty object {}; a non-empty object is not supported")
+	case yaml.SequenceNode:
+		if len(node.Content) == 0 {
+			return &model.ClearValueSpec{Kind: model.ClearValueEmptyArray}
+		}
+		return invalid("must be an empty array []; a non-empty array is not supported")
+	}
+	return invalid("has an unsupported YAML node kind")
 }

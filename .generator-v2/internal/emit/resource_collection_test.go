@@ -594,6 +594,11 @@ var _ = Describe("BuildDataSourceView formatted, enum and set collections", func
 			op.ResolvedGroup.Read.ResponseSchema,
 		} {
 			attrs := operationAttributes(body)
+			// The fixture's uuid field legitimately imports validators for
+			// CanonicalUUIDValidator; drop its format to isolate enum literals.
+			if externalID, ok := attrs.Properties["external_id"]; ok {
+				externalID.Format = ""
+			}
 			attrs.Required = append(attrs.Required, "foo_bar", "foo")
 			attrs.Properties["foo_bar"] = arrSchema(model.CloneSchema(enumSchema))
 			attrs.Properties["foo"] = &model.Schema{
