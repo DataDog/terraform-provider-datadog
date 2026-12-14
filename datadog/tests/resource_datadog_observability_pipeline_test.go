@@ -10724,6 +10724,7 @@ func TestAccDatadogObservabilityPipelineUIMetadata(t *testing.T) {
 	resourceName := "datadog_observability_pipeline.basic"
 	metadata := "eyJzaGFyZWRQcm9jZXNzb3JHcm91cElkIjoicGFyc2VyLWdyb3VwLTEifQ=="
 	emptyObject := "e30="
+	invalidMetadata := "not-base64"
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: accProviders,
@@ -10762,6 +10763,14 @@ func TestAccDatadogObservabilityPipelineUIMetadata(t *testing.T) {
 			{
 				Config: testAccObservabilityPipelineUIMetadataConfig("renamed UI metadata pipeline", &emptyObject),
 				Check:  resource.TestCheckResourceAttr(resourceName, "config.0.ui_metadata", emptyObject),
+			},
+			{
+				Config:      testAccObservabilityPipelineUIMetadataConfig("renamed UI metadata pipeline", &invalidMetadata),
+				ExpectError: regexp.MustCompile("UI metadata was not accepted"),
+			},
+			{
+				Config: testAccObservabilityPipelineUIMetadataConfig("renamed UI metadata pipeline", &metadata),
+				Check:  resource.TestCheckResourceAttr(resourceName, "config.0.ui_metadata", metadata),
 			},
 		},
 	})

@@ -31,13 +31,13 @@ interactions:
         content_length: 951
         uncompressed: false
         body: |
-            {"data":{"id":"5171c40c-f579-11f1-ad49-da7ad0900002","type":"pipelines","attributes":{"name":"UI metadata pipeline","config":{"destinations":[{"id":"destination-1","inputs":["parser-group-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"processors":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"sources":[{"id":"source-1","type":"datadog_agent"}],"ui_metadata":"eyJzaGFyZWRQcm9jZXNzb3JHcm91cElkIjoicGFyc2VyLWdyb3VwLTEifQ=="}}}}
+            {"data":{"id":"14fc4f5e-f7dd-11f1-81ac-da7ad0900002","type":"pipelines","attributes":{"name":"UI metadata pipeline","config":{"destinations":[{"id":"destination-1","inputs":["parser-group-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"processors":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"sources":[{"id":"source-1","type":"datadog_agent"}],"ui_metadata":"eyJzaGFyZWRQcm9jZXNzb3JHcm91cElkIjoicGFyc2VyLWdyb3VwLTEifQ=="}}}}
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 201 Created
         code: 201
-        duration: 427.344629ms
+        duration: 309.652867ms
     - id: 1
       request:
         proto: HTTP/1.1
@@ -54,7 +54,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/5171c40c-f579-11f1-ad49-da7ad0900002
+        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/14fc4f5e-f7dd-11f1-81ac-da7ad0900002
         method: GET
       response:
         proto: HTTP/1.1
@@ -65,13 +65,13 @@ interactions:
         content_length: 951
         uncompressed: false
         body: |
-            {"data":{"id":"5171c40c-f579-11f1-ad49-da7ad0900002","type":"pipelines","attributes":{"name":"UI metadata pipeline","config":{"destinations":[{"id":"destination-1","inputs":["parser-group-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"processors":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"sources":[{"id":"source-1","type":"datadog_agent"}],"ui_metadata":"eyJzaGFyZWRQcm9jZXNzb3JHcm91cElkIjoicGFyc2VyLWdyb3VwLTEifQ=="}}}}
+            {"data":{"id":"14fc4f5e-f7dd-11f1-81ac-da7ad0900002","type":"pipelines","attributes":{"name":"UI metadata pipeline","config":{"destinations":[{"id":"destination-1","inputs":["parser-group-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"processors":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"sources":[{"id":"source-1","type":"datadog_agent"}],"ui_metadata":"eyJzaGFyZWRQcm9jZXNzb3JHcm91cElkIjoicGFyc2VyLWdyb3VwLTEifQ=="}}}}
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 149.330875ms
+        duration: 142.731715ms
     - id: 2
       request:
         proto: HTTP/1.1
@@ -88,7 +88,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/5171c40c-f579-11f1-ad49-da7ad0900002
+        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/14fc4f5e-f7dd-11f1-81ac-da7ad0900002
         method: GET
       response:
         proto: HTTP/1.1
@@ -99,13 +99,13 @@ interactions:
         content_length: 951
         uncompressed: false
         body: |
-            {"data":{"id":"5171c40c-f579-11f1-ad49-da7ad0900002","type":"pipelines","attributes":{"name":"UI metadata pipeline","config":{"destinations":[{"id":"destination-1","inputs":["parser-group-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"processors":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"sources":[{"id":"source-1","type":"datadog_agent"}],"ui_metadata":"eyJzaGFyZWRQcm9jZXNzb3JHcm91cElkIjoicGFyc2VyLWdyb3VwLTEifQ=="}}}}
+            {"data":{"id":"14fc4f5e-f7dd-11f1-81ac-da7ad0900002","type":"pipelines","attributes":{"name":"UI metadata pipeline","config":{"destinations":[{"id":"destination-1","inputs":["parser-group-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"processors":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"sources":[{"id":"source-1","type":"datadog_agent"}],"ui_metadata":"eyJzaGFyZWRQcm9jZXNzb3JHcm91cElkIjoicGFyc2VyLWdyb3VwLTEifQ=="}}}}
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 158.585934ms
+        duration: 141.864593ms
     - id: 3
       request:
         proto: HTTP/1.1
@@ -125,7 +125,7 @@ interactions:
                 - application/json
             Content-Type:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/5171c40c-f579-11f1-ad49-da7ad0900002
+        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/14fc4f5e-f7dd-11f1-81ac-da7ad0900002
         method: PUT
       response:
         proto: HTTP/1.1
@@ -136,13 +136,13 @@ interactions:
         content_length: 959
         uncompressed: false
         body: |
-            {"data":{"id":"5171c40c-f579-11f1-ad49-da7ad0900002","type":"pipelines","attributes":{"name":"renamed UI metadata pipeline","config":{"destinations":[{"id":"destination-1","inputs":["parser-group-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"processors":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"sources":[{"id":"source-1","type":"datadog_agent"}],"ui_metadata":"eyJzaGFyZWRQcm9jZXNzb3JHcm91cElkIjoicGFyc2VyLWdyb3VwLTEifQ=="}}}}
+            {"data":{"id":"14fc4f5e-f7dd-11f1-81ac-da7ad0900002","type":"pipelines","attributes":{"name":"renamed UI metadata pipeline","config":{"destinations":[{"id":"destination-1","inputs":["parser-group-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"processors":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"sources":[{"id":"source-1","type":"datadog_agent"}],"ui_metadata":"eyJzaGFyZWRQcm9jZXNzb3JHcm91cElkIjoicGFyc2VyLWdyb3VwLTEifQ=="}}}}
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 599.084419ms
+        duration: 282.758092ms
     - id: 4
       request:
         proto: HTTP/1.1
@@ -159,7 +159,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/5171c40c-f579-11f1-ad49-da7ad0900002
+        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/14fc4f5e-f7dd-11f1-81ac-da7ad0900002
         method: GET
       response:
         proto: HTTP/1.1
@@ -170,13 +170,13 @@ interactions:
         content_length: 959
         uncompressed: false
         body: |
-            {"data":{"id":"5171c40c-f579-11f1-ad49-da7ad0900002","type":"pipelines","attributes":{"name":"renamed UI metadata pipeline","config":{"destinations":[{"id":"destination-1","inputs":["parser-group-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"processors":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"sources":[{"id":"source-1","type":"datadog_agent"}],"ui_metadata":"eyJzaGFyZWRQcm9jZXNzb3JHcm91cElkIjoicGFyc2VyLWdyb3VwLTEifQ=="}}}}
+            {"data":{"id":"14fc4f5e-f7dd-11f1-81ac-da7ad0900002","type":"pipelines","attributes":{"name":"renamed UI metadata pipeline","config":{"destinations":[{"id":"destination-1","inputs":["parser-group-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"processors":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"sources":[{"id":"source-1","type":"datadog_agent"}],"ui_metadata":"eyJzaGFyZWRQcm9jZXNzb3JHcm91cElkIjoicGFyc2VyLWdyb3VwLTEifQ=="}}}}
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 148.505389ms
+        duration: 137.996326ms
     - id: 5
       request:
         proto: HTTP/1.1
@@ -193,7 +193,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/5171c40c-f579-11f1-ad49-da7ad0900002
+        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/14fc4f5e-f7dd-11f1-81ac-da7ad0900002
         method: GET
       response:
         proto: HTTP/1.1
@@ -204,13 +204,13 @@ interactions:
         content_length: 959
         uncompressed: false
         body: |
-            {"data":{"id":"5171c40c-f579-11f1-ad49-da7ad0900002","type":"pipelines","attributes":{"name":"renamed UI metadata pipeline","config":{"destinations":[{"id":"destination-1","inputs":["parser-group-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"processors":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"sources":[{"id":"source-1","type":"datadog_agent"}],"ui_metadata":"eyJzaGFyZWRQcm9jZXNzb3JHcm91cElkIjoicGFyc2VyLWdyb3VwLTEifQ=="}}}}
+            {"data":{"id":"14fc4f5e-f7dd-11f1-81ac-da7ad0900002","type":"pipelines","attributes":{"name":"renamed UI metadata pipeline","config":{"destinations":[{"id":"destination-1","inputs":["parser-group-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"processors":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"sources":[{"id":"source-1","type":"datadog_agent"}],"ui_metadata":"eyJzaGFyZWRQcm9jZXNzb3JHcm91cElkIjoicGFyc2VyLWdyb3VwLTEifQ=="}}}}
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 131.745418ms
+        duration: 145.377463ms
     - id: 6
       request:
         proto: HTTP/1.1
@@ -227,7 +227,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/5171c40c-f579-11f1-ad49-da7ad0900002
+        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/14fc4f5e-f7dd-11f1-81ac-da7ad0900002
         method: GET
       response:
         proto: HTTP/1.1
@@ -238,13 +238,13 @@ interactions:
         content_length: 959
         uncompressed: false
         body: |
-            {"data":{"id":"5171c40c-f579-11f1-ad49-da7ad0900002","type":"pipelines","attributes":{"name":"renamed UI metadata pipeline","config":{"destinations":[{"id":"destination-1","inputs":["parser-group-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"processors":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"sources":[{"id":"source-1","type":"datadog_agent"}],"ui_metadata":"eyJzaGFyZWRQcm9jZXNzb3JHcm91cElkIjoicGFyc2VyLWdyb3VwLTEifQ=="}}}}
+            {"data":{"id":"14fc4f5e-f7dd-11f1-81ac-da7ad0900002","type":"pipelines","attributes":{"name":"renamed UI metadata pipeline","config":{"destinations":[{"id":"destination-1","inputs":["parser-group-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"processors":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"sources":[{"id":"source-1","type":"datadog_agent"}],"ui_metadata":"eyJzaGFyZWRQcm9jZXNzb3JHcm91cElkIjoicGFyc2VyLWdyb3VwLTEifQ=="}}}}
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 126.991929ms
+        duration: 134.125328ms
     - id: 7
       request:
         proto: HTTP/1.1
@@ -264,7 +264,7 @@ interactions:
                 - application/json
             Content-Type:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/5171c40c-f579-11f1-ad49-da7ad0900002
+        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/14fc4f5e-f7dd-11f1-81ac-da7ad0900002
         method: PUT
       response:
         proto: HTTP/1.1
@@ -275,13 +275,13 @@ interactions:
         content_length: 903
         uncompressed: false
         body: |
-            {"data":{"id":"5171c40c-f579-11f1-ad49-da7ad0900002","type":"pipelines","attributes":{"name":"renamed UI metadata pipeline","config":{"destinations":[{"id":"destination-1","inputs":["parser-group-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"processors":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"sources":[{"id":"source-1","type":"datadog_agent"}],"ui_metadata":"e30="}}}}
+            {"data":{"id":"14fc4f5e-f7dd-11f1-81ac-da7ad0900002","type":"pipelines","attributes":{"name":"renamed UI metadata pipeline","config":{"destinations":[{"id":"destination-1","inputs":["parser-group-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"processors":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"sources":[{"id":"source-1","type":"datadog_agent"}],"ui_metadata":"e30="}}}}
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 379.611986ms
+        duration: 386.367178ms
     - id: 8
       request:
         proto: HTTP/1.1
@@ -298,7 +298,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/5171c40c-f579-11f1-ad49-da7ad0900002
+        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/14fc4f5e-f7dd-11f1-81ac-da7ad0900002
         method: GET
       response:
         proto: HTTP/1.1
@@ -309,13 +309,13 @@ interactions:
         content_length: 903
         uncompressed: false
         body: |
-            {"data":{"id":"5171c40c-f579-11f1-ad49-da7ad0900002","type":"pipelines","attributes":{"name":"renamed UI metadata pipeline","config":{"destinations":[{"id":"destination-1","inputs":["parser-group-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"processors":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"sources":[{"id":"source-1","type":"datadog_agent"}],"ui_metadata":"e30="}}}}
+            {"data":{"id":"14fc4f5e-f7dd-11f1-81ac-da7ad0900002","type":"pipelines","attributes":{"name":"renamed UI metadata pipeline","config":{"destinations":[{"id":"destination-1","inputs":["parser-group-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"processors":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"sources":[{"id":"source-1","type":"datadog_agent"}],"ui_metadata":"e30="}}}}
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 126.721854ms
+        duration: 126.051259ms
     - id: 9
       request:
         proto: HTTP/1.1
@@ -331,25 +331,63 @@ interactions:
         form: {}
         headers:
             Accept:
-                - '*/*'
-        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/5171c40c-f579-11f1-ad49-da7ad0900002
-        method: DELETE
+                - application/json
+        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/14fc4f5e-f7dd-11f1-81ac-da7ad0900002
+        method: GET
       response:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
         transfer_encoding: []
         trailer: {}
-        content_length: 0
+        content_length: 903
         uncompressed: false
-        body: ""
+        body: |
+            {"data":{"id":"14fc4f5e-f7dd-11f1-81ac-da7ad0900002","type":"pipelines","attributes":{"name":"renamed UI metadata pipeline","config":{"destinations":[{"id":"destination-1","inputs":["parser-group-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"processors":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"sources":[{"id":"source-1","type":"datadog_agent"}],"ui_metadata":"e30="}}}}
         headers:
             Content-Type:
-                - application/json
-        status: 204 No Content
-        code: 204
-        duration: 372.260307ms
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 126.840297ms
     - id: 10
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 587
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"config":{"destinations":[{"id":"destination-1","inputs":["parser-group-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"sources":[{"id":"source-1","type":"datadog_agent"}],"ui_metadata":"not-base64"},"name":"renamed UI metadata pipeline"},"id":"","type":"pipelines"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/14fc4f5e-f7dd-11f1-81ac-da7ad0900002
+        method: PUT
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 882
+        uncompressed: false
+        body: |
+            {"data":{"id":"14fc4f5e-f7dd-11f1-81ac-da7ad0900002","type":"pipelines","attributes":{"name":"renamed UI metadata pipeline","config":{"destinations":[{"id":"destination-1","inputs":["parser-group-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"processors":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"sources":[{"id":"source-1","type":"datadog_agent"}]}}}}
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 347.662821ms
+    - id: 11
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -365,7 +403,145 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/5171c40c-f579-11f1-ad49-da7ad0900002
+        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/14fc4f5e-f7dd-11f1-81ac-da7ad0900002
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 882
+        uncompressed: false
+        body: |
+            {"data":{"id":"14fc4f5e-f7dd-11f1-81ac-da7ad0900002","type":"pipelines","attributes":{"name":"renamed UI metadata pipeline","config":{"destinations":[{"id":"destination-1","inputs":["parser-group-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"processors":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"sources":[{"id":"source-1","type":"datadog_agent"}]}}}}
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 130.451648ms
+    - id: 12
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 637
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"config":{"destinations":[{"id":"destination-1","inputs":["parser-group-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"sources":[{"id":"source-1","type":"datadog_agent"}],"ui_metadata":"eyJzaGFyZWRQcm9jZXNzb3JHcm91cElkIjoicGFyc2VyLWdyb3VwLTEifQ=="},"name":"renamed UI metadata pipeline"},"id":"","type":"pipelines"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/14fc4f5e-f7dd-11f1-81ac-da7ad0900002
+        method: PUT
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 959
+        uncompressed: false
+        body: |
+            {"data":{"id":"14fc4f5e-f7dd-11f1-81ac-da7ad0900002","type":"pipelines","attributes":{"name":"renamed UI metadata pipeline","config":{"destinations":[{"id":"destination-1","inputs":["parser-group-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"processors":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"sources":[{"id":"source-1","type":"datadog_agent"}],"ui_metadata":"eyJzaGFyZWRQcm9jZXNzb3JHcm91cElkIjoicGFyc2VyLWdyb3VwLTEifQ=="}}}}
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 338.250782ms
+    - id: 13
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/14fc4f5e-f7dd-11f1-81ac-da7ad0900002
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 959
+        uncompressed: false
+        body: |
+            {"data":{"id":"14fc4f5e-f7dd-11f1-81ac-da7ad0900002","type":"pipelines","attributes":{"name":"renamed UI metadata pipeline","config":{"destinations":[{"id":"destination-1","inputs":["parser-group-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"processors":[{"display_name":"processor group","enabled":true,"id":"parser-group-1","include":"service:my-service","inputs":["source-1"],"processors":[{"display_name":"json parser","enabled":true,"field":"message","id":"parser-1","include":"service:my-service","type":"parse_json"}]}],"sources":[{"id":"source-1","type":"datadog_agent"}],"ui_metadata":"eyJzaGFyZWRQcm9jZXNzb3JHcm91cElkIjoicGFyc2VyLWdyb3VwLTEifQ=="}}}}
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 128.486133ms
+    - id: 14
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/14fc4f5e-f7dd-11f1-81ac-da7ad0900002
+        method: DELETE
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers:
+            Content-Type:
+                - application/json
+        status: 204 No Content
+        code: 204
+        duration: 291.125586ms
+    - id: 15
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/14fc4f5e-f7dd-11f1-81ac-da7ad0900002
         method: GET
       response:
         proto: HTTP/1.1
@@ -382,4 +558,4 @@ interactions:
                 - application/json
         status: 404 Not Found
         code: 404
-        duration: 36.442417ms
+        duration: 34.793887ms
