@@ -164,9 +164,13 @@ func (d *datadogOidcIdentityMappingsDataSource) updateState(ctx context.Context,
 				claimMatchersModel := &datadogOidcIdentityMappings_OIDCCloudAuthClaimMatcherModel{}
 				if claim, ok := claimMatchersItem.GetClaimOk(); ok && claim != nil {
 					claimMatchersModel.Claim = types.StringValue(*claim)
+				} else if ok {
+					claimMatchersModel.Claim = types.StringNull()
 				}
 				if mode, ok := claimMatchersItem.GetModeOk(); ok && mode != nil {
 					claimMatchersModel.Mode = types.StringValue(string(*mode))
+				} else if ok {
+					claimMatchersModel.Mode = types.StringNull()
 				}
 				if values, ok := claimMatchersItem.GetValuesOk(); ok && values != nil {
 					var collectionDiags diag.Diagnostics

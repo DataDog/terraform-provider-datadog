@@ -167,24 +167,38 @@ func (d *datadogOidcProviderDataSource) updateState(ctx context.Context, state *
 	}
 	if discoveryType, ok := attributes.GetDiscoveryTypeOk(); ok && discoveryType != nil {
 		state.DiscoveryType = types.StringValue(string(*discoveryType))
+	} else if ok {
+		state.DiscoveryType = types.StringNull()
 	}
 	if identityClaimName, ok := attributes.GetIdentityClaimNameOk(); ok && identityClaimName != nil {
 		state.IdentityClaimName = types.StringValue(*identityClaimName)
+	} else if ok {
+		state.IdentityClaimName = types.StringNull()
 	}
 	if issuerUrl, ok := attributes.GetIssuerUrlOk(); ok && issuerUrl != nil {
 		state.IssuerUrl = types.StringValue(*issuerUrl)
+	} else if ok {
+		state.IssuerUrl = types.StringNull()
 	}
 	if jwksUrl, ok := attributes.GetJwksUrlOk(); ok && jwksUrl != nil {
 		state.JwksUrl = types.StringValue(*jwksUrl)
+	} else if ok {
+		state.JwksUrl = types.StringNull()
 	}
 	if orgUuidClaimName, ok := attributes.GetOrgUuidClaimNameOk(); ok && orgUuidClaimName != nil {
 		state.OrgUuidClaimName = types.StringValue(*orgUuidClaimName)
+	} else if ok {
+		state.OrgUuidClaimName = types.StringNull()
 	}
 	if orgUuidSource, ok := attributes.GetOrgUuidSourceOk(); ok && orgUuidSource != nil {
 		state.OrgUuidSource = types.StringValue(string(*orgUuidSource))
+	} else if ok {
+		state.OrgUuidSource = types.StringNull()
 	}
 	if providerName, ok := attributes.GetProviderNameOk(); ok && providerName != nil {
 		state.ProviderName = types.StringValue(*providerName)
+	} else if ok {
+		state.ProviderName = types.StringNull()
 	}
 	if audiences, ok := attributes.GetAudiencesOk(); ok && audiences != nil {
 		var collectionDiags diag.Diagnostics
@@ -198,9 +212,13 @@ func (d *datadogOidcProviderDataSource) updateState(ctx context.Context, state *
 			requiredClaimsModel := &datadogOidcProvider_OIDCCloudAuthClaimMatcherModel{}
 			if claim, ok := requiredClaimsItem.GetClaimOk(); ok && claim != nil {
 				requiredClaimsModel.Claim = types.StringValue(*claim)
+			} else if ok {
+				requiredClaimsModel.Claim = types.StringNull()
 			}
 			if mode, ok := requiredClaimsItem.GetModeOk(); ok && mode != nil {
 				requiredClaimsModel.Mode = types.StringValue(string(*mode))
+			} else if ok {
+				requiredClaimsModel.Mode = types.StringNull()
 			}
 			if values, ok := requiredClaimsItem.GetValuesOk(); ok && values != nil {
 				var collectionDiags diag.Diagnostics
