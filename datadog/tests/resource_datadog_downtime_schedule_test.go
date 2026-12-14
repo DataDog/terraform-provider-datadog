@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"math"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
@@ -457,10 +456,6 @@ func downtimeScheduleExistsHelper(auth context.Context, s *terraform.State, apiI
 }
 
 func TestAccDowntimeScheduleRunAs(t *testing.T) {
-	skipIfNoCassette(t)
-	if !isRecording() && !isReplaying() && os.Getenv("DD_TEST_DOWNTIME_DAC_PREVIEW") != "true" {
-		t.Skip("set DD_TEST_DOWNTIME_DAC_PREVIEW=true to run against an org enrolled in downtimes-dac-preview")
-	}
 	t.Parallel()
 	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
 	uniq := uniqueEntityName(ctx, t)
@@ -557,6 +552,7 @@ resource "datadog_downtime_schedule" "t" {
   }
   one_time_schedule {
     start = "2050-01-02T03:04:05Z"
+    end   = "2050-01-02T03:30:00Z"
   }
 }
 
@@ -568,6 +564,7 @@ resource "datadog_downtime_schedule" "u" {
   }
   one_time_schedule {
     start = "2050-01-02T03:04:05Z"
+    end   = "2050-01-02T03:30:00Z"
   }
   %[3]s
 }
