@@ -23,9 +23,6 @@ type featureFlagsAPI interface {
 	GetFeatureFlag(context.Context, uuid.UUID) (datadogV2.FeatureFlagResponse, *http.Response, error)
 	UpdateFeatureFlag(context.Context, uuid.UUID, datadogV2.UpdateFeatureFlagRequest, ...datadogV2.UpdateFeatureFlagOptionalParameters) (datadogV2.FeatureFlagResponse, *http.Response, error)
 	ArchiveFeatureFlag(context.Context, uuid.UUID, ...datadogV2.ArchiveFeatureFlagOptionalParameters) (datadogV2.FeatureFlagResponse, *http.Response, error)
-	CreateVariantForFeatureFlag(context.Context, uuid.UUID, datadogV2.CreateVariantRequest, ...datadogV2.CreateVariantForFeatureFlagOptionalParameters) (datadogV2.VariantResponse, *http.Response, error)
-	UpdateVariantForFeatureFlag(context.Context, uuid.UUID, uuid.UUID, datadogV2.UpdateVariantRequest, ...datadogV2.UpdateVariantForFeatureFlagOptionalParameters) (*http.Response, error)
-	DeleteVariantFromFeatureFlag(context.Context, uuid.UUID, uuid.UUID, ...datadogV2.DeleteVariantFromFeatureFlagOptionalParameters) (*http.Response, error)
 }
 
 type featureFlagModel struct {
@@ -139,6 +136,9 @@ func validateFeatureFlag(ctx context.Context, model *featureFlagModel) diag.Diag
 			diags.AddError("Invalid variant key", "Variant keys must contain 1–200 UTF-8 bytes.")
 		}
 		if !v.Name.IsUnknown() && !v.Name.IsNull() {
+			if v.Name.ValueString() == "" {
+				diags.AddError("Empty variant name", fmt.Sprintf("Variant %q must have a nonempty name.", key))
+			}
 			if len(v.Name.ValueString()) > 200 {
 				diags.AddError("Invalid variant name", "Variant names must not exceed 200 UTF-8 bytes.")
 			}
@@ -174,12 +174,44 @@ func featureFlagSortedKeys[T any](values map[string]T) []string {
 }
 
 func featureFlagCreateBody(ctx context.Context, model *featureFlagModel) (datadogV2.CreateFeatureFlagRequest, diag.Diagnostics) {
+	a, diags := featureFlagAttributes(ctx, model)
+	return datadogV2.CreateFeatureFlagRequest{Data: datadogV2.CreateFeatureFlagData{Type: datadogV2.CreateFeatureFlagDataType("feature-flags"), Attributes: a}}, diags
+}
+
+// featureFlagUpdateBody builds the Terraform update: the flag update with the complete set of
+// variants, which the API applies in one transaction. The API keeps any field the request omits,
+// so every definition field is sent: an empty json_schema and empty tags clear them. Availability
+// and approval settings left out of the configuration are omitted so the API preserves them.
+func featureFlagUpdateBody(ctx context.Context, plan, config *featureFlagModel) (datadogV2.UpdateFeatureFlagRequest, diag.Diagnostics) {
+	desired := *plan
+	desired.DistributionChannel = config.DistributionChannel
+	desired.RequireApproval = config.RequireApproval
+	definition, diags := featureFlagAttributes(ctx, &desired)
+	a := datadogV2.UpdateFeatureFlagAttributes{}
+	a.SetName(definition.Name)
+	a.SetDescription(definition.GetDescription())
+	a.SetJsonSchema(definition.GetJsonSchema())
+	a.SetTags(append([]string{}, definition.Tags...))
+	if definition.HasDistributionChannel() {
+		a.SetDistributionChannel(definition.GetDistributionChannel())
+	}
+	if definition.HasRequireApproval() {
+		a.SetRequireApproval(definition.GetRequireApproval())
+	}
+	a.SetVariants(definition.Variants)
+	return datadogV2.UpdateFeatureFlagRequest{Data: datadogV2.UpdateFeatureFlagData{Type: datadogV2.UpdateFeatureFlagDataType("feature-flags"), Attributes: a}}, diags
+}
+
+// featureFlagAttributes builds the complete flag definition shared by create and update. Omitted
+// tags and json_schema clear them; omitted availability and approval settings use the server
+// default on create and are preserved on update. Ownership is not sent: the API marks flags that
+// Terraform creates or updates as Terraform-managed.
+func featureFlagAttributes(ctx context.Context, model *featureFlagModel) (datadogV2.CreateFeatureFlagAttributes, diag.Diagnostics) {
 	diags := validateFeatureFlag(ctx, model)
 	variants, vd := featureFlagVariants(ctx, model)
 	diags.Append(vd...)
 	a := datadogV2.CreateFeatureFlagAttributes{Key: model.Key.ValueString(), Name: model.Name.ValueString(), ValueType: datadogV2.ValueType(model.ValueType.ValueString())}
 	a.SetDescription(model.Description.ValueString())
-	a.SetTerraformManaged(true)
 	if !model.DistributionChannel.IsNull() && !model.DistributionChannel.IsUnknown() {
 		a.SetDistributionChannel(datadogV2.FeatureFlagDistributionChannel(model.DistributionChannel.ValueString()))
 	}
@@ -197,12 +229,9 @@ func featureFlagCreateBody(ctx context.Context, model *featureFlagModel) (datado
 			diags.AddError("Invalid variant value", err.Error())
 			continue
 		}
-		if v.Name.ValueString() == "" || wire == "" {
-			diags.AddError("Empty new variant", "The POC requires nonempty names and values when creating a variant.")
-		}
 		a.Variants = append(a.Variants, datadogV2.CreateVariant{Key: k, Name: v.Name.ValueString(), Value: wire})
 	}
-	return datadogV2.CreateFeatureFlagRequest{Data: datadogV2.CreateFeatureFlagData{Type: datadogV2.CreateFeatureFlagDataType("feature-flags"), Attributes: a}}, diags
+	return a, diags
 }
 
 // Map only definition fields. Environment configurations must never enter the
@@ -226,7 +255,13 @@ func flattenFeatureFlag(ctx context.Context, model *featureFlagModel, flag datad
 	next.TerraformManaged = types.BoolValue(a.GetTerraformManaged())
 	next.JSONSchema = jsontypes.NewNormalizedNull()
 	if a.JsonSchema.Get() != nil && *a.JsonSchema.Get() != "" {
-		next.JSONSchema = jsontypes.NewNormalizedValue(*a.JsonSchema.Get())
+		next.JSONSchema = featureFlagKeepJSONText(model.JSONSchema, jsontypes.NewNormalizedValue(*a.JsonSchema.Get()))
+	}
+	var priorVariants map[string]featureFlagVariantModel
+	if !model.Variants.IsNull() && !model.Variants.IsUnknown() {
+		if d := model.Variants.ElementsAs(ctx, &priorVariants, false); d.HasError() {
+			priorVariants = nil
+		}
 	}
 	tags := a.Tags
 	if tags == nil {
@@ -254,7 +289,11 @@ func flattenFeatureFlag(ctx context.Context, model *featureFlagModel, flag datad
 			diags.AddError("Invalid variant response", fmt.Sprintf("Variant %q has a value inconsistent with its flag type.", v.Key))
 			return diags
 		}
-		variants[v.Key] = featureFlagVariantModel{ID: types.StringValue(v.Id.String()), Name: types.StringValue(v.Name), Value: jsontypes.NewNormalizedValue(encoded)}
+		value := jsontypes.NewNormalizedValue(encoded)
+		if prev, ok := priorVariants[v.Key]; ok {
+			value = featureFlagKeepJSONText(prev.Value, value)
+		}
+		variants[v.Key] = featureFlagVariantModel{ID: types.StringValue(v.Id.String()), Name: types.StringValue(v.Name), Value: value}
 	}
 	next.Variants, d = types.MapValueFrom(ctx, featureFlagVariantType, variants)
 	diags.Append(d...)
@@ -262,43 +301,6 @@ func flattenFeatureFlag(ctx context.Context, model *featureFlagModel, flag datad
 		*model = next
 	}
 	return diags
-}
-
-func featureFlagUpdateBody(ctx context.Context, prior, plan *featureFlagModel) (datadogV2.UpdateFeatureFlagRequest, bool, diag.Diagnostics) {
-	var diags diag.Diagnostics
-	a := datadogV2.UpdateFeatureFlagAttributes{}
-	changed := false
-	if !prior.TerraformManaged.ValueBool() {
-		a.SetTerraformManaged(true)
-		changed = true
-	}
-	if !prior.Name.Equal(plan.Name) {
-		a.SetName(plan.Name.ValueString())
-		changed = true
-	}
-	if !plan.DistributionChannel.IsNull() && !plan.DistributionChannel.IsUnknown() && !prior.DistributionChannel.Equal(plan.DistributionChannel) {
-		a.SetDistributionChannel(datadogV2.FeatureFlagDistributionChannel(plan.DistributionChannel.ValueString()))
-		changed = true
-	}
-	if !plan.RequireApproval.IsNull() && !plan.RequireApproval.IsUnknown() && !prior.RequireApproval.Equal(plan.RequireApproval) {
-		a.SetRequireApproval(plan.RequireApproval.ValueBool())
-		changed = true
-	}
-	if !prior.Description.Equal(plan.Description) {
-		a.SetDescription(plan.Description.ValueString())
-		changed = true
-	}
-	if !prior.Tags.Equal(plan.Tags) {
-		tags := []string{}
-		diags.Append(plan.Tags.ElementsAs(ctx, &tags, false)...)
-		a.SetTags(tags)
-		changed = true
-	}
-	if !featureFlagJSONEqual(prior.JSONSchema, plan.JSONSchema) {
-		a.SetJsonSchema(plan.JSONSchema.ValueString())
-		changed = true
-	}
-	return datadogV2.UpdateFeatureFlagRequest{Data: datadogV2.UpdateFeatureFlagData{Type: datadogV2.UpdateFeatureFlagDataType("feature-flags"), Attributes: a}}, changed, diags
 }
 
 // Check status before err: the pinned SDK can fail to decode an undocumented
@@ -324,6 +326,17 @@ func featureFlagMutationError(response *http.Response, err error, allowed ...int
 		return fmt.Errorf("the API returned no HTTP response")
 	}
 	return nil
+}
+
+// featureFlagKeepJSONText keeps the known text when the API returns the same JSON formatted
+// differently (the API stores schemas as JSONB, which reorders keys and adds spaces). The framework
+// applies this semantic equality itself only to successful operations, so without it a refresh after
+// a failed update would store the API's text and the next plan would show a whitespace-only diff.
+func featureFlagKeepJSONText(known, observed jsontypes.Normalized) jsontypes.Normalized {
+	if !known.IsNull() && !known.IsUnknown() && featureFlagJSONEqual(known, observed) {
+		return known
+	}
+	return observed
 }
 
 // Use the custom type's semantic equality for JSON formatting changes while

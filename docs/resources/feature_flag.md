@@ -3,12 +3,12 @@
 page_title: "datadog_feature_flag Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Manages a Datadog feature flag definition and its variants. Environment targeting is managed separately. Destroy archives the flag and can cancel linked experiments. Terraform writes require approval override when in-app approval is enabled. SDK availability and the approval requirement for UI changes are configurable. To adopt an existing flag or recover lost state without manually finding its UUID, look it up by key with the datadog_feature_flag data source and use its id in a Terraform import block targeting this resource. Import does not generate configuration: declare the intended resource configuration and review the plan before applying, because differences can update the flag. Back up state and use a shared remote backend with locking for CI.
+  Manages a Datadog feature flag definition and its variants. Environment targeting is managed separately. Each update applies the complete definition in one request; a failed update leaves the flag unchanged. Destroy archives the flag and can cancel linked experiments. Terraform writes require approval override when in-app approval is enabled. SDK availability and the approval requirement for UI changes are configurable. To adopt an existing flag or recover lost state without manually finding its UUID, look it up by key with the datadog_feature_flag data source and use its id in a Terraform import block targeting this resource. Import does not generate configuration: declare the intended resource configuration and review the plan before applying, because differences can update the flag. Back up state and use a shared remote backend with locking for CI.
 ---
 
 # datadog_feature_flag (Resource)
 
-Manages a Datadog feature flag definition and its variants. Environment targeting is managed separately. Destroy archives the flag and can cancel linked experiments. Terraform writes require approval override when in-app approval is enabled. SDK availability and the approval requirement for UI changes are configurable. To adopt an existing flag or recover lost state without manually finding its UUID, look it up by key with the datadog_feature_flag data source and use its id in a Terraform import block targeting this resource. Import does not generate configuration: declare the intended resource configuration and review the plan before applying, because differences can update the flag. Back up state and use a shared remote backend with locking for CI.
+Manages a Datadog feature flag definition and its variants. Environment targeting is managed separately. Each update applies the complete definition in one request; a failed update leaves the flag unchanged. Destroy archives the flag and can cancel linked experiments. Terraform writes require approval override when in-app approval is enabled. SDK availability and the approval requirement for UI changes are configurable. To adopt an existing flag or recover lost state without manually finding its UUID, look it up by key with the datadog_feature_flag data source and use its id in a Terraform import block targeting this resource. Import does not generate configuration: declare the intended resource configuration and review the plan before applying, because differences can update the flag. Back up state and use a shared remote backend with locking for CI.
 
 ## Example Usage
 
@@ -43,13 +43,13 @@ resource "datadog_feature_flag" "example" {
 - `key` (String) Stable flag key used by applications. Cannot be changed after creation. Declare a separate resource to create a new flag while keeping this flag. String length must be at least 1.
 - `name` (String) Display name of the flag. String length must be at least 1.
 - `value_type` (String) Variant value type. Cannot be changed after creation. Declare a separate resource to create a new flag while keeping this flag. Valid values are `BOOLEAN`, `INTEGER`, `NUMERIC`, `STRING`, `JSON`.
-- `variants` (Attributes Map) Complete set of variants keyed by stable variant key (1–200 UTF-8 bytes). Boolean flags require one true and one false variant. Keys are sorted at creation; the initial default is true for BOOLEAN and the first key for other types. (see [below for nested schema](#nestedatt--variants))
+- `variants` (Attributes Map) Complete set of variants keyed by stable variant key (1–200 UTF-8 bytes). Boolean flags require one true and one false variant. Keys are sorted at creation; the initial default is true for BOOLEAN and the first key for other types. A name cannot move from one existing variant to another in the same apply (for example, swapping two names); rename through an unused name in separate applies. (see [below for nested schema](#nestedatt--variants))
 
 ### Optional
 
 - `description` (String) Description of the flag. Removing this attribute clears it. Defaults to `""`.
 - `distribution_channel` (String) SDK availability. When omitted, creation uses the server default and updates preserve the current availability. Valid values are `ALL`, `CLIENT`, `SERVER`.
-- `json_schema` (String) JSON schema for JSON-type variant values. Removing this attribute clears the schema. Change schema and variant values in separate applies in this POC.
+- `json_schema` (String) JSON schema for JSON-type variant values. Removing this attribute clears the schema.
 - `require_approval` (Boolean) Whether UI changes to this flag require approval. When omitted, creation uses the server default and updates preserve the current setting. Terraform applies synchronously using the caller's approval override permission, even when this setting is true. Disabling approval requires approval override permission.
 - `tags` (Set of String) Complete set of tags. Removing this attribute clears tags.
 
@@ -64,8 +64,8 @@ resource "datadog_feature_flag" "example" {
 
 Required:
 
-- `name` (String) Unique display name within the flag, at most 200 UTF-8 bytes. New empty names and clearing an existing name are unsupported.
-- `value` (String) JSON-encoded variant value, typically jsonencode(...). JSON flags require an object. New empty STRING values and clearing a value are unsupported. Boolean values cannot change in place.
+- `name` (String) Unique, nonempty display name within the flag, at most 200 UTF-8 bytes.
+- `value` (String) JSON-encoded variant value, typically jsonencode(...). JSON flags require an object. STRING values may be empty. Boolean values cannot change in place.
 
 Read-Only:
 

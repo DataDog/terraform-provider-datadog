@@ -54,18 +54,18 @@ func (r *featureFlagResource) Configure(_ context.Context, req resource.Configur
 	r.Auth = p.Auth
 }
 func (r *featureFlagResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
-	resp.Schema = schema.Schema{Description: "Manages a Datadog feature flag definition and its variants. Environment targeting is managed separately. Destroy archives the flag and can cancel linked experiments. Terraform writes require approval override when in-app approval is enabled. SDK availability and the approval requirement for UI changes are configurable. To adopt an existing flag or recover lost state without manually finding its UUID, look it up by key with the datadog_feature_flag data source and use its id in a Terraform import block targeting this resource. Import does not generate configuration: declare the intended resource configuration and review the plan before applying, because differences can update the flag. Back up state and use a shared remote backend with locking for CI.", Attributes: map[string]schema.Attribute{
+	resp.Schema = schema.Schema{Description: "Manages a Datadog feature flag definition and its variants. Environment targeting is managed separately. Each update applies the complete definition in one request; a failed update leaves the flag unchanged. Destroy archives the flag and can cancel linked experiments. Terraform writes require approval override when in-app approval is enabled. SDK availability and the approval requirement for UI changes are configurable. To adopt an existing flag or recover lost state without manually finding its UUID, look it up by key with the datadog_feature_flag data source and use its id in a Terraform import block targeting this resource. Import does not generate configuration: declare the intended resource configuration and review the plan before applying, because differences can update the flag. Back up state and use a shared remote backend with locking for CI.", Attributes: map[string]schema.Attribute{
 		"id":          utils.ResourceIDAttribute(),
 		"key":         schema.StringAttribute{Required: true, Description: "Stable flag key used by applications. Cannot be changed after creation. Declare a separate resource to create a new flag while keeping this flag.", Validators: []validator.String{stringvalidator.LengthAtLeast(1)}},
 		"name":        schema.StringAttribute{Required: true, Description: "Display name of the flag.", Validators: []validator.String{stringvalidator.LengthAtLeast(1)}},
 		"description": schema.StringAttribute{Optional: true, Computed: true, Default: stringdefault.StaticString(""), Description: "Description of the flag. Removing this attribute clears it."},
 		"value_type":  schema.StringAttribute{Required: true, Description: "Variant value type. Cannot be changed after creation. Declare a separate resource to create a new flag while keeping this flag.", Validators: []validator.String{validators.NewEnumValidator[validator.String](datadogV2.NewValueTypeFromValue)}},
-		"variants": schema.MapNestedAttribute{Required: true, Description: "Complete set of variants keyed by stable variant key (1–200 UTF-8 bytes). Boolean flags require one true and one false variant. Keys are sorted at creation; the initial default is true for BOOLEAN and the first key for other types.", Validators: []validator.Map{mapvalidator.SizeAtLeast(1)}, NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
+		"variants": schema.MapNestedAttribute{Required: true, Description: "Complete set of variants keyed by stable variant key (1–200 UTF-8 bytes). Boolean flags require one true and one false variant. Keys are sorted at creation; the initial default is true for BOOLEAN and the first key for other types. A name cannot move from one existing variant to another in the same apply (for example, swapping two names); rename through an unused name in separate applies.", Validators: []validator.Map{mapvalidator.SizeAtLeast(1)}, NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
 			"id":    schema.StringAttribute{Computed: true, Description: "Server UUID of the variant. Preserved during in-place edits."},
-			"name":  schema.StringAttribute{Required: true, Description: "Unique display name within the flag, at most 200 UTF-8 bytes. New empty names and clearing an existing name are unsupported."},
-			"value": schema.StringAttribute{Required: true, CustomType: jsontypes.NormalizedType{}, Description: "JSON-encoded variant value, typically jsonencode(...). JSON flags require an object. New empty STRING values and clearing a value are unsupported. Boolean values cannot change in place."},
+			"name":  schema.StringAttribute{Required: true, Description: "Unique, nonempty display name within the flag, at most 200 UTF-8 bytes."},
+			"value": schema.StringAttribute{Required: true, CustomType: jsontypes.NormalizedType{}, Description: "JSON-encoded variant value, typically jsonencode(...). JSON flags require an object. STRING values may be empty. Boolean values cannot change in place."},
 		}}},
-		"json_schema":          schema.StringAttribute{Optional: true, CustomType: jsontypes.NormalizedType{}, Description: "JSON schema for JSON-type variant values. Removing this attribute clears the schema. Change schema and variant values in separate applies in this POC."},
+		"json_schema":          schema.StringAttribute{Optional: true, CustomType: jsontypes.NormalizedType{}, Description: "JSON schema for JSON-type variant values. Removing this attribute clears the schema."},
 		"tags":                 schema.SetAttribute{Optional: true, Computed: true, ElementType: types.StringType, Default: setdefault.StaticValue(types.SetValueMust(types.StringType, nil)), Description: "Complete set of tags. Removing this attribute clears tags.", Validators: []validator.Set{setvalidator.SizeAtMost(100), setvalidator.ValueStringsAre(stringvalidator.LengthAtMost(200))}},
 		"distribution_channel": schema.StringAttribute{Optional: true, Computed: true, Description: "SDK availability. When omitted, creation uses the server default and updates preserve the current availability.", Validators: []validator.String{validators.NewEnumValidator[validator.String](datadogV2.NewFeatureFlagDistributionChannelFromValue)}},
 		"require_approval":     schema.BoolAttribute{Optional: true, Computed: true, Description: "Whether UI changes to this flag require approval. When omitted, creation uses the server default and updates preserve the current setting. Terraform applies synchronously using the caller's approval override permission, even when this setting is true. Disabling approval requires approval override permission."},
@@ -237,10 +237,14 @@ func (r *featureFlagResource) refreshMutation(ctx context.Context, state *featur
 		diags.Append(out.Set(ctx, state)...)
 	}
 }
+
+// Update sends the complete desired definition in one request, which the API applies in a single
+// transaction: a failed update leaves the flag unchanged.
 func (r *featureFlagResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	var prior, plan featureFlagModel
+	var prior, plan, config featureFlagModel
 	resp.Diagnostics.Append(req.State.Get(ctx, &prior)...)
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	resp.Diagnostics.Append(req.Config.Get(ctx, &config)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -248,44 +252,39 @@ func (r *featureFlagResource) Update(ctx context.Context, req resource.UpdateReq
 	if !ok {
 		return
 	}
-	result, httpResp, err := r.Api.GetFeatureFlag(r.Auth, id)
-	if err != nil {
-		featureFlagDiagnostic(&resp.Diagnostics, "reading feature flag before update", httpResp, err)
-		return
-	}
-	resp.Diagnostics.Append(flattenFeatureFlag(ctx, &prior, result.Data)...)
+	// A saved plan is applied without ModifyPlan running again, so repeat its checks.
+	old, ds := featureFlagVariants(ctx, &prior)
+	resp.Diagnostics.Append(ds...)
+	desired, ds := featureFlagVariants(ctx, &plan)
+	resp.Diagnostics.Append(ds...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	resp.Diagnostics.Append(validateFeatureFlagTransition(&prior, &plan, old, desired)...)
+	body, ds := featureFlagUpdateBody(ctx, &plan, &config)
+	resp.Diagnostics.Append(ds...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	// Until the API confirms the update, state keeps the last known definition.
 	resp.Diagnostics.Append(resp.State.Set(ctx, &prior)...)
-	if prior.Archived.ValueBool() {
-		resp.Diagnostics.AddError("Feature flag is archived", "Unarchive externally before updating, or destroy this Terraform resource.")
+	result, httpResp, err := r.Api.UpdateFeatureFlag(r.Auth, id, body, *datadogV2.NewUpdateFeatureFlagOptionalParameters().WithCreationSource(datadogV2.FeatureFlagCreationSource("TF")))
+	err = featureFlagMutationError(httpResp, err, http.StatusOK)
+	if err != nil {
+		featureFlagDiagnostic(&resp.Diagnostics, "updating feature flag", httpResp, err)
+		// The flag is unchanged unless the update committed and only its response failed;
+		// refresh so state matches the API either way.
+		r.refreshMutation(ctx, &prior, &resp.State, &resp.Diagnostics)
 		return
 	}
-	resp.Diagnostics.Append(validateFeatureFlag(ctx, &plan)...)
-	operations, ds := planFeatureFlagVariants(ctx, &prior, &plan, result.Data)
+	next := plan
+	ds = flattenFeatureFlag(ctx, &next, result.Data)
 	resp.Diagnostics.Append(ds...)
-	body, changed, ds := featureFlagUpdateBody(ctx, &prior, &plan)
-	resp.Diagnostics.Append(ds...)
-	if resp.Diagnostics.HasError() {
+	if ds.HasError() {
+		r.refreshMutation(ctx, &prior, &resp.State, &resp.Diagnostics)
 		return
 	}
-	for _, operation := range operations {
-		httpResp, err = r.applyVariantOperation(id, operation)
-		if err != nil {
-			featureFlagDiagnostic(&resp.Diagnostics, "updating feature flag variants", httpResp, err)
-			r.refreshMutation(ctx, &prior, &resp.State, &resp.Diagnostics)
-			return
-		}
-	}
-	if changed {
-		_, httpResp, err = r.Api.UpdateFeatureFlag(r.Auth, id, body, *datadogV2.NewUpdateFeatureFlagOptionalParameters().WithCreationSource(datadogV2.FeatureFlagCreationSource("TF")))
-		err = featureFlagMutationError(httpResp, err, http.StatusOK)
-		if err != nil {
-			featureFlagDiagnostic(&resp.Diagnostics, "updating feature flag metadata", httpResp, err)
-		}
-	}
-	r.refreshMutation(ctx, &prior, &resp.State, &resp.Diagnostics)
+	resp.Diagnostics.Append(resp.State.Set(ctx, &next)...)
 }
 func (r *featureFlagResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
 	var state featureFlagModel
