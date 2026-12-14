@@ -468,7 +468,8 @@ resource "datadog_synthetics_test" "test_browser" {
   }
 
   # Steps that interact with an element (click, typeText, hover, assertElementContent, ...)
-  # need a locator: set `element_user_locator`, `element`, or both.
+  # need a locator: set either `element_user_locator` (your own CSS or XPath selector)
+  # or `element` (an element recorded with the browser test recorder).
   browser_step {
     name = "Click on the login button"
     type = "click"
@@ -501,21 +502,12 @@ resource "datadog_synthetics_test" "test_browser" {
     name = "Click on the submit button"
     type = "click"
     params {
-      # `element` is a JSON string. It can hold a `multiLocator` (usually generated
-      # by the browser test recorder) and/or a `userLocator`.
+      # `element` is a JSON string holding an element recorded with the browser
+      # test recorder, including its `multiLocator`.
       element = jsonencode({
         "multiLocator" : {
           "ab" : "/*[local-name()=\"html\"][1]/*[local-name()=\"body\"][1]/*[local-name()=\"button\"][1]",
           "co" : "[{\"text\":\"submit\",\"textType\":\"directText\"}]"
-        },
-        "userLocator" : {
-          "failTestOnCannotLocate" : false,
-          "values" : [
-            {
-              "type" : "css",
-              "value" : "button[type='submit']"
-            }
-          ]
         }
       })
     }
@@ -561,17 +553,6 @@ resource "datadog_synthetics_test" "test_browser" {
           value = "#simple-file-upload"
         }
       }
-      element = jsonencode({
-        "userLocator" : {
-          "failTestOnCannotLocate" : true,
-          "values" : [
-            {
-              "type" : "css",
-              "value" : "#simple-file-upload"
-            }
-          ]
-        }
-      })
     }
   }
 
