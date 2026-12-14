@@ -54,7 +54,7 @@ import (
 	"github.com/google/uuid"
 {{- end }}
 
-{{- if or .UsesWriteOnly .UsesUUIDValues }}
+{{- if .UsesWriteOnly }}
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/fwutils"
 {{- end }}
 {{- if .UsesCustomPlanModifiers }}

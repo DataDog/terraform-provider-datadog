@@ -653,9 +653,6 @@ type ResourceView struct {
 	// time.Parse call (see RequestFieldView.ParseCall).
 	UsesTime bool
 
-	// UsesUUIDValues enables the shared configured UUID spelling mapper.
-	UsesUUIDValues bool
-
 	// WriteOnlySecrets is the deterministic resource-wide list used by request
 	// routing. UsesWriteOnly controls the fwutils import; schema placement is
 	// carried independently by the placeholder AttrViews at each nesting level.

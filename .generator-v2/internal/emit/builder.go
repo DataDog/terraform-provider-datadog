@@ -789,7 +789,6 @@ type dataSourceBuilder struct {
 	// type has no Get<Field>Ok to call. Its schema attribute and model field are
 	// emitted either way. False assigns every attribute unconditionally.
 	filterByResponse bool
-	usesUUIDValues   bool
 	// planModifierPkgs collects the distinct planmodifier subpackages
 	// (e.g. "stringplanmodifier") any attribute's PlanModifiers reference.
 	planModifierPkgs map[string]struct{}
@@ -876,7 +875,9 @@ func (b *dataSourceBuilder) validatorViews(a *model.Attribute) (names []string, 
 	names = make([]string, len(a.Validators))
 	for i, v := range a.Validators {
 		names[i] = v.Name + "(" + strings.Join(v.Args, ", ") + ")"
-		if pkg, _, _ := strings.Cut(v.Name, "."); pkg != "stringvalidator" {
+		if strings.HasPrefix(v.Name, "validators.") {
+			b.usesCustomValidators = true
+		} else if pkg, _, _ := strings.Cut(v.Name, "."); pkg != "stringvalidator" {
 			if b.validatorPkgs == nil {
 				b.validatorPkgs = make(map[string]struct{})
 			}
@@ -1059,10 +1060,6 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 					LHS:      lhsPrefix + "." + field,
 					RHS:      guardedValue(a, varName),
 					NullExpr: explicitNullExpr(a),
-				}
-				if b.filterByResponse && a.Format == "uuid" && !a.IsEnum && (a.Required || a.Optional) {
-					b.usesUUIDValues = true
-					assignment.RHS = "fwutils.UUIDStringValue(" + assignment.LHS + ", " + varName + ")"
 				}
 				scalars = append(scalars, assignment)
 			}
@@ -2248,7 +2245,6 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 		UsesStringValidators:    b.usesStringValidators,
 		UsesCustomValidators:    b.usesCustomValidators,
 		UsesObjectValidators:    b.usesObjectValidators,
-		UsesUUIDValues:          b.usesUUIDValues,
 		UsesPlanModifiers:       len(planModifierPkgs) > 0 || b.usesCustomPlanModifiers,
 		UsesCustomPlanModifiers: b.usesCustomPlanModifiers,
 		PlanModifierPackages:    planModifierPkgs,
@@ -2618,8 +2614,8 @@ func buildUnknownNormalizations(attributes []*model.Attribute, stateExpr string)
 // response maps to, or "" when the attribute keeps its current value.
 // Configuration-owned nullable UUID associations also qualify so Read can
 // observe a cleared association; removing configuration plans null explicitly.
-// Otherwise only Computed-only attributes qualify. updateState is shared by Create, Read and
-// Update, and Create/Update start from the plan: a Required or
+// Otherwise only computed-only attributes qualify. updateState is shared by
+// Create, Read and Update, and Create/Update start from the plan: a Required or
 // Optional+Computed attribute can hold a known planned value (configured, or
 // carried from prior state by UseStateForUnknown) that Terraform requires the
 // apply result to match, so nulling it would fail with "Provider produced

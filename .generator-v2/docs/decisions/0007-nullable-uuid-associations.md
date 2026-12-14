@@ -4,12 +4,12 @@ ddoc:
   confluence_parent: "7291274458"
 ---
 
-# 0007: Clear nullable UUID associations and preserve configured UUID spelling
+# 0007: Clear nullable UUID associations and validate canonical UUID input
 
 For generator maintainers, this record explains null clearing and UUID state
 consistency for configurable associations.
 
-- **Date:** 2026-12-11
+- **Date:** 2026-12-11 (revised 2026-12-14 after maintainer review)
 - **Status:** proposed; the environment resource must be regenerated after this
   generator change is merged.
 
@@ -42,11 +42,14 @@ while retaining its provider, keep the ID configured and change only
 `subject_authorization_state` to `disabled`. API validation still governs which
 combinations are allowed; the generator does not add product-specific rules.
 
-For configurable scalar UUID responses, `fwutils.UUIDStringValue` preserves a
-known prior spelling when it parses to the same UUID returned by the API.
-Different identities use the returned value, and import or unknown prior state
-uses the canonical value. Computed-only UUIDs and UUID collection elements keep
-their existing mappings; collection elements still require canonical input.
+Configurable scalar UUIDs use the existing
+`validators.CanonicalUUIDValidator()`, matching UUID collection elements. A known
+value must be a canonical lowercase UUID; uppercase, braced and other equivalent
+spellings are rejected during validation/planning, not silently converted.
+Null/unknown inputs are left to the existing presence and resolution rules.
+Enum fields keep their allowed-value validation and write-only secrets keep their
+secret handling. Responses keep the existing canonical UUID mapping; no separate
+spelling-preservation helper is needed.
 
 Required, defaulted, response-only, partly nullable, and non-UUID fields keep
 their existing presence rules. No new OpenAPI annotation is introduced. These
@@ -57,6 +60,9 @@ rules deliberately do not generalize null clearing to every nullable type.
 Regenerating an existing nullable UUID association changes its omission behavior:
 configuration must include an association that should be retained. Review that
 schema change before applying this generator to an already released resource.
+Regenerated configurable scalar UUIDs also reject previously accepted
+noncanonical known input: customers must use the lowercase hyphenated form.
+Review that stricter validation for existing resources before regeneration.
 The Feature Flags environment resource is still being introduced in
 [API-spec PR #8078](https://github.com/ddoghq/datadog-api-spec/pull/8078).
 
@@ -69,13 +75,16 @@ The Feature Flags environment resource is still being introduced in
 ## Validation
 
 The emitter tests cover request-role nullability, required/defaulted exceptions,
-explicit null setters, and response null handling. UUID helper tests cover
-equivalent spellings, changed identities, missing values, and unknown prior state.
+explicit null setters, and response null handling. Schema/emitter tests cover
+canonical validation and import tracking, while preserving enum, secret and
+computed-only behavior. The existing UUID validator tests cover valid, uppercase,
+invalid, null and unknown inputs.
 
 `TestEnvironmentNullableUUIDRuntime` generates the real environment API shapes,
 compiles them with the provider's pinned SDK, and uses the Terraform testing
-framework against a local HTTP server. It creates an uppercase association,
-disables authorization while retaining it, removes only the ID and verifies JSON
-null, imports the cleared environment, attaches a different provider, and deletes
-the environment. This validates actual Terraform planning and SDK serialization,
-but is not evidence of a live Datadog deployment.
+framework against a local HTTP server. It rejects uppercase, braced and invalid
+IDs before creation, creates a lowercase association, disables authorization while
+retaining it, removes only the ID and verifies JSON null, imports the cleared
+environment, attaches a different provider, and deletes the environment. This
+validates actual Terraform planning and SDK serialization, but is not evidence of
+a live Datadog deployment.

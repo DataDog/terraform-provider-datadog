@@ -44,7 +44,9 @@ func TestResourceNullableUUIDAssociation(t *testing.T) {
 	for _, want := range []string{
 		`else if state.OwnerId.IsNull() {`,
 		`bodyAttributes.SetOwnerIdNil()`,
-		`state.OwnerId = fwutils.UUIDStringValue(state.OwnerId, ownerId)`,
+		`validators.CanonicalUUIDValidator()`,
+		`"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/validators"`,
+		`state.OwnerId = types.StringValue(ownerId.String())`,
 		`else if ok {`,
 		`state.OwnerId = types.StringNull()`,
 	} {
@@ -55,8 +57,18 @@ func TestResourceNullableUUIDAssociation(t *testing.T) {
 	if got := strings.Count(text, "bodyAttributes.SetOwnerIdNil()"); got != 2 {
 		t.Errorf("got %d explicit-null setters, want Create and Update", got)
 	}
-	if !view.UsesUUIDValues {
-		t.Error("UUID state mapping must import fwutils")
+	if !view.UsesCustomValidators || !view.UsesValidators {
+		t.Error("scalar UUID validation must import the shared validators and framework interfaces")
+	}
+	if owner == nil || len(owner.Validators) != 1 || owner.Validators[0] != "validators.CanonicalUUIDValidator()" {
+		t.Fatalf("nullable UUID must use the existing canonical validator: %#v", owner)
+	}
+	for _, unwanted := range []string{
+		"UUIDStringValue", "datadog/internal/fwutils", "terraform-plugin-framework-validators/validators",
+	} {
+		if strings.Contains(text, unwanted) {
+			t.Errorf("unexpected %q in generated resource", unwanted)
+		}
 	}
 }
 

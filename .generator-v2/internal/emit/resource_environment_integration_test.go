@@ -101,6 +101,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"sync"
 	"testing"
@@ -133,7 +134,7 @@ func (*nullableEnvironmentProvider) DataSources(context.Context) []func() dataso
 
 func TestGeneratedEnvironmentNullableUUID(t *testing.T) {
 	const id = "11111111-1111-4111-8111-111111111111"
-	const upper = "550E8400-E29B-41D4-A716-446655440003"
+	const owner = "550e8400-e29b-41d4-a716-446655440003"
 	const replacement = "550e8400-e29b-41d4-a716-446655440004"
 	const attr = "subject_authorization_oidc_provider_id"
 	const res = "datadog_feature_flag_environment_probe.test"
@@ -190,9 +191,13 @@ func TestGeneratedEnvironmentNullableUUID(t *testing.T) {
 		ProtoV6ProviderFactories: map[string]func() (tfprotov6.ProviderServer, error){"datadog":providerserver.NewProtocol6WithError(&nullableEnvironmentProvider{client:client})},
 		CheckDestroy:func(*terraform.State) error { mu.Lock(); defer mu.Unlock(); if stored != nil { return fmt.Errorf("environment was not deleted") }; return nil },
 		Steps:[]tfresource.TestStep{
-			{Config:config("enabled", upper), Check:tfresource.ComposeTestCheckFunc(tfresource.TestCheckResourceAttr(res, attr, upper), tfresource.TestCheckResourceAttr(res, "terraform_managed", "true"), checkAPI(false, upper))},
+			// Known noncanonical values must fail before the API creates anything.
+			{Config:config("enabled", strings.ToUpper(owner)), PlanOnly:true, ExpectError:regexp.MustCompile("Non-canonical UUID")},
+			{Config:config("enabled", "{"+owner+"}"), PlanOnly:true, ExpectError:regexp.MustCompile("Non-canonical UUID")},
+			{Config:config("enabled", "not-a-uuid"), PlanOnly:true, ExpectError:regexp.MustCompile("Invalid UUID")},
+			{Config:config("enabled", owner), PreConfig:func() { mu.Lock(); defer mu.Unlock(); if creates != 0 { t.Fatalf("invalid configuration created %d environments", creates) } }, Check:tfresource.ComposeTestCheckFunc(tfresource.TestCheckResourceAttr(res, attr, owner), tfresource.TestCheckResourceAttr(res, "terraform_managed", "true"), checkAPI(false, owner))},
 			// Disabling with the ID still configured must preserve the link.
-			{Config:config("disabled", upper), Check:tfresource.ComposeTestCheckFunc(tfresource.TestCheckResourceAttr(res, attr, upper), checkAPI(false, upper))},
+			{Config:config("disabled", owner), Check:tfresource.ComposeTestCheckFunc(tfresource.TestCheckResourceAttr(res, attr, owner), checkAPI(false, owner))},
 			// Only the ID is removed in this step: planning must notice the clear
 			// without relying on another attribute changing at the same time.
 			{Config:config("disabled", ""), Check:tfresource.ComposeTestCheckFunc(tfresource.TestCheckNoResourceAttr(res, attr), checkAPI(true, ""))},
