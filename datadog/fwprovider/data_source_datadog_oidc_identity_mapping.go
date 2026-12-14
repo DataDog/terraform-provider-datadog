@@ -146,24 +146,36 @@ func (d *datadogOidcIdentityMappingDataSource) updateState(ctx context.Context, 
 	}
 	if accountIdentifier, ok := attributes.GetAccountIdentifierOk(); ok && accountIdentifier != nil {
 		state.AccountIdentifier = types.StringValue(*accountIdentifier)
+	} else if ok {
+		state.AccountIdentifier = types.StringNull()
 	}
 	if accountUuid, ok := attributes.GetAccountUuidOk(); ok && accountUuid != nil {
 		state.AccountUuid = types.StringValue(*accountUuid)
+	} else if ok {
+		state.AccountUuid = types.StringNull()
 	}
 	if identityPattern, ok := attributes.GetIdentityPatternOk(); ok && identityPattern != nil {
 		state.IdentityPattern = types.StringValue(*identityPattern)
+	} else if ok {
+		state.IdentityPattern = types.StringNull()
 	}
 	if providerId, ok := attributes.GetProviderIdOk(); ok && providerId != nil {
 		state.ProviderId = types.StringValue(providerId.String())
+	} else if ok {
+		state.ProviderId = types.StringNull()
 	}
 	if claimMatchers, ok := attributes.GetClaimMatchersOk(); ok && claimMatchers != nil {
 		for _, claimMatchersItem := range *claimMatchers {
 			claimMatchersModel := &datadogOidcIdentityMapping_OIDCCloudAuthClaimMatcherModel{}
 			if claim, ok := claimMatchersItem.GetClaimOk(); ok && claim != nil {
 				claimMatchersModel.Claim = types.StringValue(*claim)
+			} else if ok {
+				claimMatchersModel.Claim = types.StringNull()
 			}
 			if mode, ok := claimMatchersItem.GetModeOk(); ok && mode != nil {
 				claimMatchersModel.Mode = types.StringValue(string(*mode))
+			} else if ok {
+				claimMatchersModel.Mode = types.StringNull()
 			}
 			if values, ok := claimMatchersItem.GetValuesOk(); ok && values != nil {
 				var collectionDiags diag.Diagnostics
