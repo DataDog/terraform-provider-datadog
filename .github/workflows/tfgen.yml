@@ -53,6 +53,10 @@ jobs:
     name: integration test (compile & schema-validate generated resources)
     runs-on: ubuntu-latest
     if: github.event.action != 'closed' && github.event.pull_request.merged != true
+    # Several packages compile/test the full provider through child Go commands.
+    # Bound those compilers as well as the outer package test concurrency below.
+    env:
+      GOFLAGS: "-p=2"
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -76,4 +80,16 @@ jobs:
         run: echo "TF_ACC_TERRAFORM_PATH=$(which terraform)" >> $GITHUB_ENV
 
       - name: Integration test
-        run: make tfgen-test-integration
+        run: |
+          # Keep diagnostics visible even while a child compiler captures output.
+          (
+            while true; do
+              date --utc
+              free -m
+              df -h .
+              sleep 30
+            done
+          ) &
+          monitor_pid=$!
+          trap 'kill "$monitor_pid" 2>/dev/null || true' EXIT
+          make tfgen-test-integration TESTARGS="-p=1 -v"

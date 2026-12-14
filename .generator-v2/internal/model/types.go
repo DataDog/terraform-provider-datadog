@@ -512,6 +512,10 @@ type Schema struct {
 // Update request, Read response — contributed a given node during a resource
 // schema merge.
 type SchemaProvenance struct {
+	// NullableInCreate/Update retain request-side nullability independently of
+	// the Read schema, which cannot decide whether an SDK nil setter exists.
+	NullableInCreate bool
+	NullableInUpdate bool
 	// InRequest is true when the node is present in the Create or Update
 	// request body.
 	InRequest bool
@@ -686,6 +690,9 @@ type Attribute struct {
 	Optional  bool
 	Computed  bool
 	Sensitive bool
+	// ClearOnRemoval makes optional UUID associations nullable in both request
+	// roles configuration-owned: removing the value sends an explicit null.
+	ClearOnRemoval bool
 	// WriteOnlySecret and its role-specific requiredness are copied only while
 	// building a managed-resource tree. Response/data-source trees deliberately
 	// leave them false even if their OpenAPI response schema carries writeOnly.

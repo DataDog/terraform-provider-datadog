@@ -26,4 +26,4 @@ Use this data source to retrieve a Datadog RUM Application.
 - `api_key_id` (Number) ID of the API key associated with the application.
 - `client_token` (String) The client token.
 - `name` (String) Name of the RUM application.
-- `type` (String) Type of the RUM application. Supported values are `browser`, `ios`, `android`, `react-native`, `flutter`.
+- `type` (String) Type of the RUM application. Supported values are `browser`, `ios`, `android`, `react-native`, `flutter`, `roku`, `electron`, `unity`, `kotlin-multiplatform`, `react`, `nextjs`, `angular`, `vuejs`, `nuxt`, `tanstack`, `maui`, `salesforce-lwc`, `shopify`, `cpp`, `unreal`.

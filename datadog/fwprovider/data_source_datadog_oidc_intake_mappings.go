@@ -28,6 +28,7 @@ type datadogOidcIntakeMappings_OIDCCloudAuthIntakeMappingDataResponseModel struc
 	ID              types.String                                                `tfsdk:"id"`
 	IdentityPattern types.String                                                `tfsdk:"identity_pattern"`
 	ProviderId      types.String                                                `tfsdk:"provider_id"`
+	Capabilities    types.Set                                                   `tfsdk:"capabilities"`
 	ClaimMatchers   []*datadogOidcIntakeMappings_OIDCCloudAuthClaimMatcherModel `tfsdk:"claim_matchers"`
 }
 
@@ -76,6 +77,11 @@ func (d *datadogOidcIntakeMappingsDataSource) Schema(_ context.Context, _ dataso
 						},
 						"provider_id": schema.StringAttribute{
 							Description: "UUID of the registered Custom OIDC provider.",
+							Computed:    true,
+						},
+						"capabilities": schema.SetAttribute{
+							Description: "Workload capabilities enabled on the intake mapping. The only supported value is `par_enrollment`, which allows Private Action Runner enrollment through this mapping. Adding or removing it requires the `on_prem_runner_write` permission in addition to the permission to edit the mapping. If you omit this field when you create a mapping, no capabilities are enabled. The API rejects unknown and duplicate values.",
+							ElementType: types.StringType,
 							Computed:    true,
 						},
 
@@ -142,6 +148,13 @@ func (d *datadogOidcIntakeMappingsDataSource) updateState(ctx context.Context, s
 		}
 		if providerId, ok := item.Attributes.GetProviderIdOk(); ok && providerId != nil {
 			r.ProviderId = types.StringValue(providerId.String())
+		}
+		if capabilities, ok := item.Attributes.GetCapabilitiesOk(); ok && capabilities != nil {
+			var collectionDiags diag.Diagnostics
+			r.Capabilities, collectionDiags = types.SetValueFrom(ctx, types.StringType, *capabilities)
+			diags.Append(collectionDiags...)
+		} else {
+			r.Capabilities = types.SetNull(types.StringType)
 		}
 		if claimMatchers, ok := item.Attributes.GetClaimMatchersOk(); ok && claimMatchers != nil {
 			for _, claimMatchersItem := range *claimMatchers {

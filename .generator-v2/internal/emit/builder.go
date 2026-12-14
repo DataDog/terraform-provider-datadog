@@ -751,6 +751,9 @@ func (b *dataSourceBuilder) flattenEnvelope(topLevel []*model.Attribute, idStrat
 			GetterOk: rootExpr + ".GetIdOk()",
 			LHS:      "state.ID",
 			RHS:      guardedValue(id, "id"),
+			// No NullExpr: an explicit null id must not erase the Terraform
+			// identity (or a data source's required id input), so it is ignored
+			// like an omitted one.
 		}
 	}
 	var preamble []string
@@ -872,7 +875,9 @@ func (b *dataSourceBuilder) validatorViews(a *model.Attribute) (names []string, 
 	names = make([]string, len(a.Validators))
 	for i, v := range a.Validators {
 		names[i] = v.Name + "(" + strings.Join(v.Args, ", ") + ")"
-		if pkg, _, _ := strings.Cut(v.Name, "."); pkg != "stringvalidator" {
+		if strings.HasPrefix(v.Name, "validators.") {
+			b.usesCustomValidators = true
+		} else if pkg, _, _ := strings.Cut(v.Name, "."); pkg != "stringvalidator" {
 			if b.validatorPkgs == nil {
 				b.validatorPkgs = make(map[string]struct{})
 			}
@@ -1049,12 +1054,14 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 			fields = append(fields, ModelFieldView{GoField: field, GoType: a.GoType, TFName: tfName})
 			if b.responds(a) {
 				varName := leafVar(tfName)
-				scalars = append(scalars, StateAssignment{
+				assignment := StateAssignment{
 					Var:      varName,
 					GetterOk: getterOk(receiver, tfName),
 					LHS:      lhsPrefix + "." + field,
 					RHS:      guardedValue(a, varName),
-				})
+					NullExpr: explicitNullExpr(a),
+				}
+				scalars = append(scalars, assignment)
 			}
 
 		case "schema.ListAttribute", "schema.SetAttribute", "schema.MapAttribute":
@@ -2100,6 +2107,7 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 			Envelope: buildRequestEnvelope(a.Name, "Update", primary.GoPackage, lc.Update, updateFields, &b.unsupported),
 			WriteOnlySecrets: writeOnlySecretsForFields(
 				b.writeOnlySecrets, updateFields, "GetSecretForUpdate(ctx, &request.Config, &request)"),
+			NormalizeUnknowns: buildUnknownNormalizations(env.leaves, "state"),
 		}
 		// Keyed on whether the body itself declares an id, and of what type —
 		// not on env.idAssign, which describes only the response side.
@@ -2516,6 +2524,9 @@ func buildRequestFields(attrs []*model.Attribute, role *model.Schema, stateExpr,
 		if !a.Required {
 			rf.NullCheck = notNullOrUnknown(childState)
 		}
+		if a.ClearOnRemoval && roleChildSchema != nil && roleChildSchema.Nullable {
+			rf.NullCheckToClear = childState + ".IsNull()"
+		}
 		fields = append(fields, rf)
 		u, _, t := parseCallImports(parseCall)
 		imports.uuid = imports.uuid || u
@@ -2597,6 +2608,27 @@ func buildUnknownNormalizations(attributes []*model.Attribute, stateExpr string)
 		}
 	}
 	return result
+}
+
+// explicitNullExpr returns the Terraform null that an explicit JSON null in a
+// response maps to, or "" when the attribute keeps its current value.
+// Configuration-owned nullable UUID associations also qualify so Read can
+// observe a cleared association; removing configuration plans null explicitly.
+// Otherwise only computed-only attributes qualify. updateState is shared by
+// Create, Read and Update, and Create/Update start from the plan: a Required or
+// Optional+Computed attribute can hold a known planned value (configured, or
+// carried from prior state by UseStateForUnknown) that Terraform requires the
+// apply result to match, so nulling it would fail with "Provider produced
+// inconsistent result after apply". Computed-only attributes have no plan
+// modifier, so they are unknown during apply and free to become null.
+func explicitNullExpr(attribute *model.Attribute) string {
+	if attribute.ClearOnRemoval {
+		return computedNullExpr(attribute)
+	}
+	if !attribute.Computed || attribute.Optional || attribute.Required {
+		return ""
+	}
+	return computedNullExpr(attribute)
 }
 
 func computedNullExpr(attribute *model.Attribute) string {
