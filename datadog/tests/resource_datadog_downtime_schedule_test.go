@@ -537,11 +537,11 @@ func testAccCheckDatadogDowntimeScheduleRunAs(uniq, message, runAs string) strin
 data "datadog_current_user" "me" {}
 
 resource "datadog_user" "a" {
-  email = "%[1]s-a@example.com"
+  email = "${lower("%[1]s")}-a@example.com"
 }
 
 resource "datadog_user" "b" {
-  email = "%[1]s-b@example.com"
+  email = "${lower("%[1]s")}-b@example.com"
 }
 
 resource "datadog_downtime_schedule" "t" {
