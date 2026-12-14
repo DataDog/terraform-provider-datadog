@@ -1019,6 +1019,148 @@ func (r *datadogIntegrationElasticCloudAccountResource) Update(ctx context.Conte
 		return
 	}
 
+	if state.Authentication != nil {
+		if state.Authentication.ElasticCloudIntegrationAccountBasicAuth != nil {
+			if state.Authentication.ElasticCloudIntegrationAccountBasicAuth.AuthType.IsUnknown() {
+				state.Authentication.ElasticCloudIntegrationAccountBasicAuth.AuthType = types.StringNull()
+			}
+		}
+	}
+	if state.Dataflows != nil {
+		if state.Dataflows.ElasticCloudDetailedIndexStats != nil {
+			if state.Dataflows.ElasticCloudDetailedIndexStats.Enabled.IsUnknown() {
+				state.Dataflows.ElasticCloudDetailedIndexStats.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.ElasticCloudDetailedIndexStats.Status != nil {
+				if state.Dataflows.ElasticCloudDetailedIndexStats.Status.Health.IsUnknown() {
+					state.Dataflows.ElasticCloudDetailedIndexStats.Status.Health = types.StringNull()
+				}
+				if state.Dataflows.ElasticCloudDetailedIndexStats.Status.Message.IsUnknown() {
+					state.Dataflows.ElasticCloudDetailedIndexStats.Status.Message = types.StringNull()
+				}
+				if state.Dataflows.ElasticCloudDetailedIndexStats.Status.UpdatedAt.IsUnknown() {
+					state.Dataflows.ElasticCloudDetailedIndexStats.Status.UpdatedAt = types.StringNull()
+				}
+			}
+		}
+		if state.Dataflows.ElasticCloudIndexStats != nil {
+			if state.Dataflows.ElasticCloudIndexStats.Enabled.IsUnknown() {
+				state.Dataflows.ElasticCloudIndexStats.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.ElasticCloudIndexStats.Status != nil {
+				if state.Dataflows.ElasticCloudIndexStats.Status.Health.IsUnknown() {
+					state.Dataflows.ElasticCloudIndexStats.Status.Health = types.StringNull()
+				}
+				if state.Dataflows.ElasticCloudIndexStats.Status.Message.IsUnknown() {
+					state.Dataflows.ElasticCloudIndexStats.Status.Message = types.StringNull()
+				}
+				if state.Dataflows.ElasticCloudIndexStats.Status.UpdatedAt.IsUnknown() {
+					state.Dataflows.ElasticCloudIndexStats.Status.UpdatedAt = types.StringNull()
+				}
+			}
+		}
+		if state.Dataflows.ElasticCloudMetrics != nil {
+			if state.Dataflows.ElasticCloudMetrics.Enabled.IsUnknown() {
+				state.Dataflows.ElasticCloudMetrics.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.ElasticCloudMetrics.Status != nil {
+				if state.Dataflows.ElasticCloudMetrics.Status.Health.IsUnknown() {
+					state.Dataflows.ElasticCloudMetrics.Status.Health = types.StringNull()
+				}
+				if state.Dataflows.ElasticCloudMetrics.Status.Message.IsUnknown() {
+					state.Dataflows.ElasticCloudMetrics.Status.Message = types.StringNull()
+				}
+				if state.Dataflows.ElasticCloudMetrics.Status.UpdatedAt.IsUnknown() {
+					state.Dataflows.ElasticCloudMetrics.Status.UpdatedAt = types.StringNull()
+				}
+			}
+		}
+		if state.Dataflows.ElasticCloudPendingTaskStats != nil {
+			if state.Dataflows.ElasticCloudPendingTaskStats.Enabled.IsUnknown() {
+				state.Dataflows.ElasticCloudPendingTaskStats.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.ElasticCloudPendingTaskStats.Status != nil {
+				if state.Dataflows.ElasticCloudPendingTaskStats.Status.Health.IsUnknown() {
+					state.Dataflows.ElasticCloudPendingTaskStats.Status.Health = types.StringNull()
+				}
+				if state.Dataflows.ElasticCloudPendingTaskStats.Status.Message.IsUnknown() {
+					state.Dataflows.ElasticCloudPendingTaskStats.Status.Message = types.StringNull()
+				}
+				if state.Dataflows.ElasticCloudPendingTaskStats.Status.UpdatedAt.IsUnknown() {
+					state.Dataflows.ElasticCloudPendingTaskStats.Status.UpdatedAt = types.StringNull()
+				}
+			}
+		}
+		if state.Dataflows.ElasticCloudPrimaryShardGracefulTimeout != nil {
+			if state.Dataflows.ElasticCloudPrimaryShardGracefulTimeout.Enabled.IsUnknown() {
+				state.Dataflows.ElasticCloudPrimaryShardGracefulTimeout.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.ElasticCloudPrimaryShardGracefulTimeout.Status != nil {
+				if state.Dataflows.ElasticCloudPrimaryShardGracefulTimeout.Status.Health.IsUnknown() {
+					state.Dataflows.ElasticCloudPrimaryShardGracefulTimeout.Status.Health = types.StringNull()
+				}
+				if state.Dataflows.ElasticCloudPrimaryShardGracefulTimeout.Status.Message.IsUnknown() {
+					state.Dataflows.ElasticCloudPrimaryShardGracefulTimeout.Status.Message = types.StringNull()
+				}
+				if state.Dataflows.ElasticCloudPrimaryShardGracefulTimeout.Status.UpdatedAt.IsUnknown() {
+					state.Dataflows.ElasticCloudPrimaryShardGracefulTimeout.Status.UpdatedAt = types.StringNull()
+				}
+			}
+		}
+		if state.Dataflows.ElasticCloudPrimaryShardStats != nil {
+			if state.Dataflows.ElasticCloudPrimaryShardStats.Enabled.IsUnknown() {
+				state.Dataflows.ElasticCloudPrimaryShardStats.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.ElasticCloudPrimaryShardStats.Status != nil {
+				if state.Dataflows.ElasticCloudPrimaryShardStats.Status.Health.IsUnknown() {
+					state.Dataflows.ElasticCloudPrimaryShardStats.Status.Health = types.StringNull()
+				}
+				if state.Dataflows.ElasticCloudPrimaryShardStats.Status.Message.IsUnknown() {
+					state.Dataflows.ElasticCloudPrimaryShardStats.Status.Message = types.StringNull()
+				}
+				if state.Dataflows.ElasticCloudPrimaryShardStats.Status.UpdatedAt.IsUnknown() {
+					state.Dataflows.ElasticCloudPrimaryShardStats.Status.UpdatedAt = types.StringNull()
+				}
+			}
+		}
+		if state.Dataflows.ElasticCloudShardAllocationStats != nil {
+			if state.Dataflows.ElasticCloudShardAllocationStats.Enabled.IsUnknown() {
+				state.Dataflows.ElasticCloudShardAllocationStats.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.ElasticCloudShardAllocationStats.Status != nil {
+				if state.Dataflows.ElasticCloudShardAllocationStats.Status.Health.IsUnknown() {
+					state.Dataflows.ElasticCloudShardAllocationStats.Status.Health = types.StringNull()
+				}
+				if state.Dataflows.ElasticCloudShardAllocationStats.Status.Message.IsUnknown() {
+					state.Dataflows.ElasticCloudShardAllocationStats.Status.Message = types.StringNull()
+				}
+				if state.Dataflows.ElasticCloudShardAllocationStats.Status.UpdatedAt.IsUnknown() {
+					state.Dataflows.ElasticCloudShardAllocationStats.Status.UpdatedAt = types.StringNull()
+				}
+			}
+		}
+		if state.Dataflows.ElasticCloudSlmStats != nil {
+			if state.Dataflows.ElasticCloudSlmStats.Enabled.IsUnknown() {
+				state.Dataflows.ElasticCloudSlmStats.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.ElasticCloudSlmStats.Status != nil {
+				if state.Dataflows.ElasticCloudSlmStats.Status.Health.IsUnknown() {
+					state.Dataflows.ElasticCloudSlmStats.Status.Health = types.StringNull()
+				}
+				if state.Dataflows.ElasticCloudSlmStats.Status.Message.IsUnknown() {
+					state.Dataflows.ElasticCloudSlmStats.Status.Message = types.StringNull()
+				}
+				if state.Dataflows.ElasticCloudSlmStats.Status.UpdatedAt.IsUnknown() {
+					state.Dataflows.ElasticCloudSlmStats.Status.UpdatedAt = types.StringNull()
+				}
+			}
+		}
+	}
+	if state.Settings != nil {
+		if state.Settings.Tags.IsUnknown() {
+			state.Settings.Tags = types.StringNull()
+		}
+	}
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
 

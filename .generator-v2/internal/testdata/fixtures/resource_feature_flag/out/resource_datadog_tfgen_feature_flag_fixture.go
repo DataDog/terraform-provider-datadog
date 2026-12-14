@@ -268,6 +268,9 @@ func (r *datadogTfgenFeatureFlagFixtureResource) Update(ctx context.Context, req
 		return
 	}
 
+	if state.Description.IsUnknown() {
+		state.Description = types.StringNull()
+	}
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
 

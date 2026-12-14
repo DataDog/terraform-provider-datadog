@@ -522,6 +522,63 @@ func (r *datadogIntegrationAnthropicUsageAndCostsAccountResource) Update(ctx con
 		return
 	}
 
+	if state.Authentication != nil {
+		if state.Authentication.AnthropicUsageAndCostsIntegrationAccountBearerTokenAuth != nil {
+			if state.Authentication.AnthropicUsageAndCostsIntegrationAccountBearerTokenAuth.AuthType.IsUnknown() {
+				state.Authentication.AnthropicUsageAndCostsIntegrationAccountBearerTokenAuth.AuthType = types.StringNull()
+			}
+		}
+	}
+	if state.Dataflows != nil {
+		if state.Dataflows.AnthropicCloudCostMetrics != nil {
+			if state.Dataflows.AnthropicCloudCostMetrics.Enabled.IsUnknown() {
+				state.Dataflows.AnthropicCloudCostMetrics.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.AnthropicCloudCostMetrics.Status != nil {
+				if state.Dataflows.AnthropicCloudCostMetrics.Status.Health.IsUnknown() {
+					state.Dataflows.AnthropicCloudCostMetrics.Status.Health = types.StringNull()
+				}
+				if state.Dataflows.AnthropicCloudCostMetrics.Status.Message.IsUnknown() {
+					state.Dataflows.AnthropicCloudCostMetrics.Status.Message = types.StringNull()
+				}
+				if state.Dataflows.AnthropicCloudCostMetrics.Status.UpdatedAt.IsUnknown() {
+					state.Dataflows.AnthropicCloudCostMetrics.Status.UpdatedAt = types.StringNull()
+				}
+			}
+		}
+		if state.Dataflows.AnthropicUsageMetrics != nil {
+			if state.Dataflows.AnthropicUsageMetrics.Enabled.IsUnknown() {
+				state.Dataflows.AnthropicUsageMetrics.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.AnthropicUsageMetrics.Status != nil {
+				if state.Dataflows.AnthropicUsageMetrics.Status.Health.IsUnknown() {
+					state.Dataflows.AnthropicUsageMetrics.Status.Health = types.StringNull()
+				}
+				if state.Dataflows.AnthropicUsageMetrics.Status.Message.IsUnknown() {
+					state.Dataflows.AnthropicUsageMetrics.Status.Message = types.StringNull()
+				}
+				if state.Dataflows.AnthropicUsageMetrics.Status.UpdatedAt.IsUnknown() {
+					state.Dataflows.AnthropicUsageMetrics.Status.UpdatedAt = types.StringNull()
+				}
+			}
+		}
+		if state.Dataflows.ClaudeDailyUsageDoraMetrics != nil {
+			if state.Dataflows.ClaudeDailyUsageDoraMetrics.Enabled.IsUnknown() {
+				state.Dataflows.ClaudeDailyUsageDoraMetrics.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.ClaudeDailyUsageDoraMetrics.Status != nil {
+				if state.Dataflows.ClaudeDailyUsageDoraMetrics.Status.Health.IsUnknown() {
+					state.Dataflows.ClaudeDailyUsageDoraMetrics.Status.Health = types.StringNull()
+				}
+				if state.Dataflows.ClaudeDailyUsageDoraMetrics.Status.Message.IsUnknown() {
+					state.Dataflows.ClaudeDailyUsageDoraMetrics.Status.Message = types.StringNull()
+				}
+				if state.Dataflows.ClaudeDailyUsageDoraMetrics.Status.UpdatedAt.IsUnknown() {
+					state.Dataflows.ClaudeDailyUsageDoraMetrics.Status.UpdatedAt = types.StringNull()
+				}
+			}
+		}
+	}
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
 

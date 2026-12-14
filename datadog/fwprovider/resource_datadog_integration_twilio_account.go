@@ -801,6 +801,100 @@ func (r *datadogIntegrationTwilioAccountResource) Update(ctx context.Context, re
 		return
 	}
 
+	if state.Authentication != nil {
+		if state.Authentication.TwilioIntegrationAccountBasicAuth != nil {
+			if state.Authentication.TwilioIntegrationAccountBasicAuth.AuthType.IsUnknown() {
+				state.Authentication.TwilioIntegrationAccountBasicAuth.AuthType = types.StringNull()
+			}
+		}
+	}
+	if state.Dataflows != nil {
+		if state.Dataflows.TwilioAlertsLogs != nil {
+			if state.Dataflows.TwilioAlertsLogs.Enabled.IsUnknown() {
+				state.Dataflows.TwilioAlertsLogs.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.TwilioAlertsLogs.Status != nil {
+				if state.Dataflows.TwilioAlertsLogs.Status.Health.IsUnknown() {
+					state.Dataflows.TwilioAlertsLogs.Status.Health = types.StringNull()
+				}
+				if state.Dataflows.TwilioAlertsLogs.Status.Message.IsUnknown() {
+					state.Dataflows.TwilioAlertsLogs.Status.Message = types.StringNull()
+				}
+				if state.Dataflows.TwilioAlertsLogs.Status.UpdatedAt.IsUnknown() {
+					state.Dataflows.TwilioAlertsLogs.Status.UpdatedAt = types.StringNull()
+				}
+			}
+		}
+		if state.Dataflows.TwilioCallSummariesLogs != nil {
+			if state.Dataflows.TwilioCallSummariesLogs.Enabled.IsUnknown() {
+				state.Dataflows.TwilioCallSummariesLogs.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.TwilioCallSummariesLogs.Status != nil {
+				if state.Dataflows.TwilioCallSummariesLogs.Status.Health.IsUnknown() {
+					state.Dataflows.TwilioCallSummariesLogs.Status.Health = types.StringNull()
+				}
+				if state.Dataflows.TwilioCallSummariesLogs.Status.Message.IsUnknown() {
+					state.Dataflows.TwilioCallSummariesLogs.Status.Message = types.StringNull()
+				}
+				if state.Dataflows.TwilioCallSummariesLogs.Status.UpdatedAt.IsUnknown() {
+					state.Dataflows.TwilioCallSummariesLogs.Status.UpdatedAt = types.StringNull()
+				}
+			}
+		}
+		if state.Dataflows.TwilioCloudCostMetrics != nil {
+			if state.Dataflows.TwilioCloudCostMetrics.Enabled.IsUnknown() {
+				state.Dataflows.TwilioCloudCostMetrics.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.TwilioCloudCostMetrics.Status != nil {
+				if state.Dataflows.TwilioCloudCostMetrics.Status.Health.IsUnknown() {
+					state.Dataflows.TwilioCloudCostMetrics.Status.Health = types.StringNull()
+				}
+				if state.Dataflows.TwilioCloudCostMetrics.Status.Message.IsUnknown() {
+					state.Dataflows.TwilioCloudCostMetrics.Status.Message = types.StringNull()
+				}
+				if state.Dataflows.TwilioCloudCostMetrics.Status.UpdatedAt.IsUnknown() {
+					state.Dataflows.TwilioCloudCostMetrics.Status.UpdatedAt = types.StringNull()
+				}
+			}
+		}
+		if state.Dataflows.TwilioEventsLogs != nil {
+			if state.Dataflows.TwilioEventsLogs.Enabled.IsUnknown() {
+				state.Dataflows.TwilioEventsLogs.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.TwilioEventsLogs.Status != nil {
+				if state.Dataflows.TwilioEventsLogs.Status.Health.IsUnknown() {
+					state.Dataflows.TwilioEventsLogs.Status.Health = types.StringNull()
+				}
+				if state.Dataflows.TwilioEventsLogs.Status.Message.IsUnknown() {
+					state.Dataflows.TwilioEventsLogs.Status.Message = types.StringNull()
+				}
+				if state.Dataflows.TwilioEventsLogs.Status.UpdatedAt.IsUnknown() {
+					state.Dataflows.TwilioEventsLogs.Status.UpdatedAt = types.StringNull()
+				}
+			}
+		}
+		if state.Dataflows.TwilioMessagesLogs != nil {
+			if state.Dataflows.TwilioMessagesLogs.Enabled.IsUnknown() {
+				state.Dataflows.TwilioMessagesLogs.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.TwilioMessagesLogs.Status != nil {
+				if state.Dataflows.TwilioMessagesLogs.Status.Health.IsUnknown() {
+					state.Dataflows.TwilioMessagesLogs.Status.Health = types.StringNull()
+				}
+				if state.Dataflows.TwilioMessagesLogs.Status.Message.IsUnknown() {
+					state.Dataflows.TwilioMessagesLogs.Status.Message = types.StringNull()
+				}
+				if state.Dataflows.TwilioMessagesLogs.Status.UpdatedAt.IsUnknown() {
+					state.Dataflows.TwilioMessagesLogs.Status.UpdatedAt = types.StringNull()
+				}
+			}
+		}
+	}
+	if state.Settings != nil {
+		if state.Settings.CensorLogs.IsUnknown() {
+			state.Settings.CensorLogs = types.BoolNull()
+		}
+	}
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
 
