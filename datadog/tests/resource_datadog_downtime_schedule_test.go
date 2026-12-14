@@ -9,6 +9,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
+	"github.com/hashicorp/go-cleanhttp"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
@@ -460,6 +462,9 @@ func TestAccDowntimeScheduleRunAs(t *testing.T) {
 	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
 	uniq := uniqueEntityName(ctx, t)
 	uuidRe := regexp.MustCompile("^[0-9a-f-]{36}$")
+	if !isReplaying() {
+		providers.frameworkProvider.Auth = testAccDowntimeServiceAccountAuth(ctx, t, uniq)
+	}
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: accProviders,
@@ -506,6 +511,56 @@ func TestAccDowntimeScheduleRunAs(t *testing.T) {
 			},
 		},
 	})
+}
+
+func testAccDowntimeServiceAccountAuth(ctx context.Context, t *testing.T, uniq string) context.Context {
+	client := buildDatadogClient(ctx, cleanhttp.DefaultClient())
+	roles, _, err := datadogV2.NewRolesApi(client).ListRoles(ctx, *datadogV2.NewListRolesOptionalParameters().WithFilter("Datadog Admin Role"))
+	if err != nil {
+		t.Fatalf("listing roles: %v", err)
+	}
+	var roleID string
+	for _, role := range roles.GetData() {
+		if role.Attributes.GetName() == "Datadog Admin Role" {
+			roleID = role.GetId()
+		}
+	}
+	if roleID == "" {
+		t.Fatal("Datadog Admin Role not found")
+	}
+
+	data := datadogV2.NewServiceAccountCreateData(*datadogV2.NewServiceAccountCreateAttributes(strings.ToLower(uniq)+"-sa@example.com", true), datadogV2.USERSTYPE_USERS)
+	data.SetRelationships(datadogV2.UserRelationships{Roles: &datadogV2.RelationshipToRoles{Data: []datadogV2.RelationshipToRoleData{{Id: &roleID, Type: datadogV2.ROLESTYPE_ROLES.Ptr()}}}})
+	accounts := datadogV2.NewServiceAccountsApi(client)
+	sa, _, err := accounts.CreateServiceAccount(ctx, *datadogV2.NewServiceAccountCreateRequest(*data))
+	if err != nil {
+		t.Fatalf("creating service account: %v", err)
+	}
+	saID := sa.Data.GetId()
+	t.Cleanup(func() {
+		if _, err := datadogV2.NewUsersApi(client).DisableUser(ctx, saID); err != nil {
+			t.Errorf("disabling service account %s: %v", saID, err)
+		}
+	})
+
+	key, _, err := accounts.CreateServiceAccountApplicationKey(ctx, saID, *datadogV2.NewApplicationKeyCreateRequest(*datadogV2.NewApplicationKeyCreateData(*datadogV2.NewApplicationKeyCreateAttributes(uniq), datadogV2.APPLICATIONKEYSTYPE_APPLICATION_KEYS)))
+	if err != nil {
+		t.Fatalf("creating service account application key: %v", err)
+	}
+	keyID := key.Data.GetId()
+	t.Cleanup(func() {
+		if _, err := accounts.DeleteServiceAccountApplicationKey(ctx, saID, keyID); err != nil {
+			t.Errorf("deleting service account application key %s: %v", keyID, err)
+		}
+	})
+
+	apiKey, _ := utils.GetMultiEnvVar(utils.APIKeyEnvVars[:]...)
+	apiURL, _ := utils.GetMultiEnvVar(utils.APIUrlEnvVars[:]...)
+	auth, err := buildContext(ctx, apiKey, key.Data.Attributes.GetKey(), apiURL)
+	if err != nil {
+		t.Fatalf("building service account auth: %v", err)
+	}
+	return auth
 }
 
 func testAccCheckRunAsEqualFold(downtime, user string) resource.TestCheckFunc {
