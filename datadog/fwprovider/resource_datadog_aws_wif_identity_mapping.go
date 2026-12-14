@@ -73,7 +73,7 @@ func (r *awsWifIdentityMappingResource) Schema(_ context.Context, _ resource.Sch
 				Computed:    true,
 			},
 			"arn_pattern": schema.StringAttribute{
-				Description: "The AWS caller ARN pattern allowed to authenticate. Currently, only the `aws` partition is supported. For role-based authentication, use the STS assumed-role ARN returned by `aws sts get-caller-identity`, not the IAM role ARN shown in the AWS console. A pattern may contain one wildcard only, as a trailing `/*` after a specific resource, for example `arn:aws:sts::123456789012:assumed-role/terraform-runner/*`.",
+				Description: "The AWS caller ARN pattern allowed to authenticate. Supported partitions are `aws` (commercial) and `aws-cn` (AWS China). For role-based authentication, use the STS assumed-role ARN returned by `aws sts get-caller-identity`, not the IAM role ARN shown in the AWS console. A pattern may contain one wildcard only, as a trailing `/*` after a specific resource, for example `arn:aws:sts::123456789012:assumed-role/terraform-runner/*`.",
 				Required:    true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
