@@ -201,9 +201,13 @@ func (d *datadogOidcProvidersDataSource) updateState(ctx context.Context, state 
 				requiredClaimsModel := &datadogOidcProviders_OIDCCloudAuthClaimMatcherModel{}
 				if claim, ok := requiredClaimsItem.GetClaimOk(); ok && claim != nil {
 					requiredClaimsModel.Claim = types.StringValue(*claim)
+				} else if ok {
+					requiredClaimsModel.Claim = types.StringNull()
 				}
 				if mode, ok := requiredClaimsItem.GetModeOk(); ok && mode != nil {
 					requiredClaimsModel.Mode = types.StringValue(string(*mode))
+				} else if ok {
+					requiredClaimsModel.Mode = types.StringNull()
 				}
 				if values, ok := requiredClaimsItem.GetValuesOk(); ok && values != nil {
 					var collectionDiags diag.Diagnostics
