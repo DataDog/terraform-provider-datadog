@@ -756,6 +756,49 @@ func (r *datadogWidgetResource) Update(ctx context.Context, request resource.Upd
 		return
 	}
 
+	if state.ByRegion.IsUnknown() {
+		state.ByRegion = types.MapNull(types.StringType)
+	}
+	if state.ExpiresAt.IsUnknown() {
+		state.ExpiresAt = types.StringNull()
+	}
+	if state.ExternalId.IsUnknown() {
+		state.ExternalId = types.StringNull()
+	}
+	if state.MemberIds.IsUnknown() {
+		state.MemberIds = types.SetNull(types.Int64Type)
+	}
+	if state.OperationSet.IsUnknown() {
+		state.OperationSet = types.SetNull(types.StringType)
+	}
+	if state.Operations.IsUnknown() {
+		state.Operations = types.ListNull(types.StringType)
+	}
+	if state.OwnerIds.IsUnknown() {
+		state.OwnerIds = types.SetNull(types.StringType)
+	}
+	if state.Ratios.IsUnknown() {
+		state.Ratios = types.ListNull(types.Float64Type)
+	}
+	if state.Retries.IsUnknown() {
+		state.Retries = types.Int64Null()
+	}
+	if state.Settings != nil {
+		if state.Settings.Limits != nil {
+			if state.Settings.Limits.Max.IsUnknown() {
+				state.Settings.Limits.Max = types.Int64Null()
+			}
+		}
+	}
+	if state.SmallIds.IsUnknown() {
+		state.SmallIds = types.ListNull(types.Int64Type)
+	}
+	if state.Tags.IsUnknown() {
+		state.Tags = types.ListNull(types.StringType)
+	}
+	if state.Windows.IsUnknown() {
+		state.Windows = types.MapNull(types.StringType)
+	}
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
 

@@ -498,6 +498,44 @@ func (r *datadogIncidentTypeResource) Update(ctx context.Context, request resour
 		return
 	}
 
+	if state.Configuration != nil {
+		if state.Configuration.AllowIncidentDeletion.IsUnknown() {
+			state.Configuration.AllowIncidentDeletion = types.BoolNull()
+		}
+		if state.Configuration.AllowWorkflows.IsUnknown() {
+			state.Configuration.AllowWorkflows = types.BoolNull()
+		}
+		if state.Configuration.CreateMessage.IsUnknown() {
+			state.Configuration.CreateMessage = types.StringNull()
+		}
+		if state.Configuration.EditableTimestamps.IsUnknown() {
+			state.Configuration.EditableTimestamps = types.BoolNull()
+		}
+		if state.Configuration.PrivateIncidents.IsUnknown() {
+			state.Configuration.PrivateIncidents = types.BoolNull()
+		}
+		if state.Configuration.PrivateIncidentsByDefault.IsUnknown() {
+			state.Configuration.PrivateIncidentsByDefault = types.BoolNull()
+		}
+		if state.Configuration.SlugSource.IsUnknown() {
+			state.Configuration.SlugSource = types.StringNull()
+		}
+		if state.Configuration.TestIncidents.IsUnknown() {
+			state.Configuration.TestIncidents = types.BoolNull()
+		}
+	}
+	if state.Description.IsUnknown() {
+		state.Description = types.StringNull()
+	}
+	if state.IsDefault.IsUnknown() {
+		state.IsDefault = types.BoolNull()
+	}
+	if state.LastModifiedBy.IsUnknown() {
+		state.LastModifiedBy = types.StringNull()
+	}
+	if state.Prefix.IsUnknown() {
+		state.Prefix = types.StringNull()
+	}
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
 
@@ -534,12 +572,16 @@ func (r *datadogIncidentTypeResource) updateState(ctx context.Context, state *re
 	}
 	if lastModifiedBy, ok := attributes.GetLastModifiedByOk(); ok && lastModifiedBy != nil {
 		state.LastModifiedBy = types.StringValue(*lastModifiedBy)
+	} else if ok {
+		state.LastModifiedBy = types.StringNull()
 	}
 	if name, ok := attributes.GetNameOk(); ok && name != nil {
 		state.Name = types.StringValue(*name)
 	}
 	if prefix, ok := attributes.GetPrefixOk(); ok && prefix != nil {
 		state.Prefix = types.StringValue(*prefix)
+	} else if ok {
+		state.Prefix = types.StringNull()
 	}
 	if configuration, ok := attributes.GetConfigurationOk(); ok && configuration != nil {
 		configurationModel := state.Configuration

@@ -288,7 +288,7 @@ func (r *{{ .GoName }}Resource) updateState(ctx context.Context, state *{{ .Root
 {{- end -}}
 
 {{/* normalizeUnknowns prevents computed plan placeholders that a sparse
-response omitted from reaching final Create state. */}}
+response omitted from reaching final Create or Update state. */}}
 {{- define "normalizeUnknowns" -}}
 {{- range . }}
 {{- if eq .Kind "value" }}
