@@ -1063,6 +1063,86 @@ func (r *datadogIntegrationDatabricksAccountResource) Update(ctx context.Context
 		return
 	}
 
+	if state.Authentication != nil {
+		if state.Authentication.DatabricksIntegrationAccountBearerTokenAuth != nil {
+			if state.Authentication.DatabricksIntegrationAccountBearerTokenAuth.AuthType.IsUnknown() {
+				state.Authentication.DatabricksIntegrationAccountBearerTokenAuth.AuthType = types.StringNull()
+			}
+		}
+		if state.Authentication.DatabricksIntegrationAccountOAuthAuth != nil {
+			if state.Authentication.DatabricksIntegrationAccountOAuthAuth.AuthType.IsUnknown() {
+				state.Authentication.DatabricksIntegrationAccountOAuthAuth.AuthType = types.StringNull()
+			}
+			if state.Authentication.DatabricksIntegrationAccountOAuthAuth.AzureTenantId.IsUnknown() {
+				state.Authentication.DatabricksIntegrationAccountOAuthAuth.AzureTenantId = types.StringNull()
+			}
+		}
+		if state.Authentication.DatabricksIntegrationAccountPrivateActionRunnerAuth != nil {
+			if state.Authentication.DatabricksIntegrationAccountPrivateActionRunnerAuth.AuthType.IsUnknown() {
+				state.Authentication.DatabricksIntegrationAccountPrivateActionRunnerAuth.AuthType = types.StringNull()
+			}
+			if state.Authentication.DatabricksIntegrationAccountPrivateActionRunnerAuth.SecretPath.IsUnknown() {
+				state.Authentication.DatabricksIntegrationAccountPrivateActionRunnerAuth.SecretPath = types.StringNull()
+			}
+		}
+	}
+	if state.Dataflows != nil {
+		if state.Dataflows.DatabricksCloudCostMetrics != nil {
+			if state.Dataflows.DatabricksCloudCostMetrics.Enabled.IsUnknown() {
+				state.Dataflows.DatabricksCloudCostMetrics.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.DatabricksCloudCostMetrics.Settings != nil {
+				if state.Dataflows.DatabricksCloudCostMetrics.Settings.CcmCollectAllWorkspaces.IsUnknown() {
+					state.Dataflows.DatabricksCloudCostMetrics.Settings.CcmCollectAllWorkspaces = types.BoolNull()
+				}
+			}
+		}
+		if state.Dataflows.DatabricksDataObservabilityJobsMonitoring != nil {
+			if state.Dataflows.DatabricksDataObservabilityJobsMonitoring.Enabled.IsUnknown() {
+				state.Dataflows.DatabricksDataObservabilityJobsMonitoring.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.DatabricksDataObservabilityJobsMonitoring.Settings != nil {
+				if state.Dataflows.DatabricksDataObservabilityJobsMonitoring.Settings.DdApiKeyId.IsUnknown() {
+					state.Dataflows.DatabricksDataObservabilityJobsMonitoring.Settings.DdApiKeyId = types.StringNull()
+				}
+				if state.Dataflows.DatabricksDataObservabilityJobsMonitoring.Settings.DjmGlobalInitScriptEnabled.IsUnknown() {
+					state.Dataflows.DatabricksDataObservabilityJobsMonitoring.Settings.DjmGlobalInitScriptEnabled = types.BoolNull()
+				}
+				if state.Dataflows.DatabricksDataObservabilityJobsMonitoring.Settings.ScriptGpumEnabled.IsUnknown() {
+					state.Dataflows.DatabricksDataObservabilityJobsMonitoring.Settings.ScriptGpumEnabled = types.BoolNull()
+				}
+				if state.Dataflows.DatabricksDataObservabilityJobsMonitoring.Settings.ScriptLogsEnabled.IsUnknown() {
+					state.Dataflows.DatabricksDataObservabilityJobsMonitoring.Settings.ScriptLogsEnabled = types.BoolNull()
+				}
+				if state.Dataflows.DatabricksDataObservabilityJobsMonitoring.Settings.ServerlessJobsEnabled.IsUnknown() {
+					state.Dataflows.DatabricksDataObservabilityJobsMonitoring.Settings.ServerlessJobsEnabled = types.BoolNull()
+				}
+			}
+		}
+		if state.Dataflows.DatabricksDataObservabilityQualityMonitoring != nil {
+			if state.Dataflows.DatabricksDataObservabilityQualityMonitoring.Enabled.IsUnknown() {
+				state.Dataflows.DatabricksDataObservabilityQualityMonitoring.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.DatabricksDataObservabilityQualityMonitoring.Settings != nil {
+				if state.Dataflows.DatabricksDataObservabilityQualityMonitoring.Settings.DoCrawlersCron.IsUnknown() {
+					state.Dataflows.DatabricksDataObservabilityQualityMonitoring.Settings.DoCrawlersCron = types.StringNull()
+				}
+				if state.Dataflows.DatabricksDataObservabilityQualityMonitoring.Settings.SyncSystemCatalog.IsUnknown() {
+					state.Dataflows.DatabricksDataObservabilityQualityMonitoring.Settings.SyncSystemCatalog = types.BoolNull()
+				}
+			}
+		}
+		if state.Dataflows.DatabricksModelServingMetrics != nil {
+			if state.Dataflows.DatabricksModelServingMetrics.Enabled.IsUnknown() {
+				state.Dataflows.DatabricksModelServingMetrics.Enabled = types.BoolNull()
+			}
+		}
+	}
+	if state.Settings != nil {
+		if state.Settings.SystemTablesSqlWarehouseId.IsUnknown() {
+			state.Settings.SystemTablesSqlWarehouseId = types.StringNull()
+		}
+	}
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
 

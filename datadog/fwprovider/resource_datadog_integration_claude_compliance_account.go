@@ -369,6 +369,31 @@ func (r *datadogIntegrationClaudeComplianceAccountResource) Update(ctx context.C
 		return
 	}
 
+	if state.Authentication != nil {
+		if state.Authentication.ClaudeComplianceIntegrationAccountBearerTokenAuth != nil {
+			if state.Authentication.ClaudeComplianceIntegrationAccountBearerTokenAuth.AuthType.IsUnknown() {
+				state.Authentication.ClaudeComplianceIntegrationAccountBearerTokenAuth.AuthType = types.StringNull()
+			}
+		}
+	}
+	if state.Dataflows != nil {
+		if state.Dataflows.AnthropicComplianceLogs != nil {
+			if state.Dataflows.AnthropicComplianceLogs.Enabled.IsUnknown() {
+				state.Dataflows.AnthropicComplianceLogs.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.AnthropicComplianceLogs.Status != nil {
+				if state.Dataflows.AnthropicComplianceLogs.Status.Health.IsUnknown() {
+					state.Dataflows.AnthropicComplianceLogs.Status.Health = types.StringNull()
+				}
+				if state.Dataflows.AnthropicComplianceLogs.Status.Message.IsUnknown() {
+					state.Dataflows.AnthropicComplianceLogs.Status.Message = types.StringNull()
+				}
+				if state.Dataflows.AnthropicComplianceLogs.Status.UpdatedAt.IsUnknown() {
+					state.Dataflows.AnthropicComplianceLogs.Status.UpdatedAt = types.StringNull()
+				}
+			}
+		}
+	}
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
 
@@ -441,6 +466,8 @@ func (r *datadogIntegrationClaudeComplianceAccountResource) updateState(ctx cont
 			}
 			if enabled, ok := anthropicComplianceLogs.GetEnabledOk(); ok && enabled != nil {
 				anthropicComplianceLogsModel.Enabled = types.BoolValue(*enabled)
+			} else if ok {
+				anthropicComplianceLogsModel.Enabled = types.BoolNull()
 			}
 			if status, ok := anthropicComplianceLogs.GetStatusOk(); ok && status != nil {
 				statusModel := anthropicComplianceLogsModel.Status
@@ -449,12 +476,18 @@ func (r *datadogIntegrationClaudeComplianceAccountResource) updateState(ctx cont
 				}
 				if health, ok := status.GetHealthOk(); ok && health != nil {
 					statusModel.Health = types.StringValue(string(*health))
+				} else if ok {
+					statusModel.Health = types.StringNull()
 				}
 				if message, ok := status.GetMessageOk(); ok && message != nil {
 					statusModel.Message = types.StringValue(*message)
+				} else if ok {
+					statusModel.Message = types.StringNull()
 				}
 				if updatedAt, ok := status.GetUpdatedAtOk(); ok && updatedAt != nil {
 					statusModel.UpdatedAt = types.StringValue(updatedAt.String())
+				} else if ok {
+					statusModel.UpdatedAt = types.StringNull()
 				}
 				anthropicComplianceLogsModel.Status = statusModel
 			}

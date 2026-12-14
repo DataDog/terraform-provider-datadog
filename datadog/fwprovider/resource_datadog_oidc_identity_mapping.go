@@ -295,6 +295,8 @@ func (r *datadogOidcIdentityMappingResource) updateState(ctx context.Context, st
 	}
 	if accountIdentifier, ok := attributes.GetAccountIdentifierOk(); ok && accountIdentifier != nil {
 		state.AccountIdentifier = types.StringValue(*accountIdentifier)
+	} else if ok {
+		state.AccountIdentifier = types.StringNull()
 	}
 	if accountUuid, ok := attributes.GetAccountUuidOk(); ok && accountUuid != nil {
 		state.AccountUuid = types.StringValue(*accountUuid)
