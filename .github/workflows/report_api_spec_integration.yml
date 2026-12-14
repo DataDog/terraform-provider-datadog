@@ -15,7 +15,7 @@ jobs:
     # Enforce the event guards here, at the token's trust boundary.
     if: >-
       github.event_name == 'workflow_run' &&
-      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_repository.full_name == github.repository &&
       startsWith(github.event.workflow_run.head_branch, 'datadog-api-spec/generated/')
     runs-on: ubuntu-latest

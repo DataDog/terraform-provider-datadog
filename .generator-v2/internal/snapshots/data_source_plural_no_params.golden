@@ -129,15 +129,30 @@ func (d *datadogDatastoresDataSource) updateState(ctx context.Context, state *da
 	var diags diag.Diagnostics
 	results := make([]*datadogDatastores_DatastoreDataModel, 0, len(*data))
 	for _, item := range *data {
-		r := datadogDatastores_DatastoreDataModel{
-			CreatorUserId:                types.Int64Value(int64(item.Attributes.GetCreatorUserId())),
-			CreatorUserUuid:              types.StringValue(item.Attributes.GetCreatorUserUuid()),
-			Description:                  types.StringValue(item.Attributes.GetDescription()),
-			ID:                           types.StringValue(item.GetId()),
-			Name:                         types.StringValue(item.Attributes.GetName()),
-			OrgId:                        types.Int64Value(int64(item.Attributes.GetOrgId())),
-			PrimaryColumnName:            types.StringValue(item.Attributes.GetPrimaryColumnName()),
-			PrimaryKeyGenerationStrategy: types.StringValue(string(item.Attributes.GetPrimaryKeyGenerationStrategy())),
+		r := datadogDatastores_DatastoreDataModel{}
+		if creatorUserId, ok := item.Attributes.GetCreatorUserIdOk(); ok && creatorUserId != nil {
+			r.CreatorUserId = types.Int64Value(int64(*creatorUserId))
+		}
+		if creatorUserUuid, ok := item.Attributes.GetCreatorUserUuidOk(); ok && creatorUserUuid != nil {
+			r.CreatorUserUuid = types.StringValue(*creatorUserUuid)
+		}
+		if description, ok := item.Attributes.GetDescriptionOk(); ok && description != nil {
+			r.Description = types.StringValue(*description)
+		}
+		if id, ok := item.GetIdOk(); ok && id != nil {
+			r.ID = types.StringValue(*id)
+		}
+		if name, ok := item.Attributes.GetNameOk(); ok && name != nil {
+			r.Name = types.StringValue(*name)
+		}
+		if orgId, ok := item.Attributes.GetOrgIdOk(); ok && orgId != nil {
+			r.OrgId = types.Int64Value(int64(*orgId))
+		}
+		if primaryColumnName, ok := item.Attributes.GetPrimaryColumnNameOk(); ok && primaryColumnName != nil {
+			r.PrimaryColumnName = types.StringValue(*primaryColumnName)
+		}
+		if primaryKeyGenerationStrategy, ok := item.Attributes.GetPrimaryKeyGenerationStrategyOk(); ok && primaryKeyGenerationStrategy != nil {
+			r.PrimaryKeyGenerationStrategy = types.StringValue(string(*primaryKeyGenerationStrategy))
 		}
 		results = append(results, &r)
 	}

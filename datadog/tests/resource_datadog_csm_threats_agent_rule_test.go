@@ -164,6 +164,69 @@ func TestAccCSMThreatsAgentRule_CreateAndUpdate(t *testing.T) {
 	})
 }
 
+// Create an agent rule with a kill action, then update the action
+func TestAccCSMThreatsAgentRule_Kill(t *testing.T) {
+	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+
+	agentRuleName := uniqueAgentRuleName(ctx)
+	resourceName := "datadog_csm_threats_agent_rule.agent_rule_test"
+
+	policyName := uniqueAgentRuleName(ctx)
+	policyConfig := fmt.Sprintf(`
+	resource "datadog_csm_threats_policy" "policy_for_test" {
+		name              = "%s"
+		enabled           = false
+		description       = "im a policy"
+		tags              = ["host_name:test_host"]
+	}
+	`, policyName)
+
+	ruleConfig := func(signal, killScope string) string {
+		return fmt.Sprintf(`
+		%s
+		resource "datadog_csm_threats_agent_rule" "agent_rule_test" {
+			name              = "%s"
+			policy_id         = datadog_csm_threats_policy.policy_for_test.id
+			enabled           = true
+			description       = "im a rule"
+			expression        = "exec.file.name == \"nc\""
+			product_tags      = ["compliance_framework:PCI-DSS"]
+			actions {
+				kill {
+					signal = "%s"
+					scope  = "%s"
+				}
+			}
+		}`, policyConfig, agentRuleName, signal, killScope)
+	}
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy:             testAccCheckCSMThreatsAgentRuleDestroy(providers.frameworkProvider),
+		Steps: []resource.TestStep{
+			{
+				Config: ruleConfig("SIGKILL", "process"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckCSMThreatsAgentRuleExists(providers.frameworkProvider, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "actions.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "actions.0.kill.signal", "SIGKILL"),
+					resource.TestCheckResourceAttr(resourceName, "actions.0.kill.scope", "process"),
+				),
+			},
+			{
+				Config: ruleConfig("SIGTERM", "cgroup"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckCSMThreatsAgentRuleExists(providers.frameworkProvider, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "actions.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "actions.0.kill.signal", "SIGTERM"),
+					resource.TestCheckResourceAttr(resourceName, "actions.0.kill.scope", "cgroup"),
+				),
+			},
+		},
+	})
+}
+
 func testAccCheckCSMThreatsAgentRuleExists(accProvider *fwprovider.FrameworkProvider, resourceName string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		resource, ok := s.RootModule().Resources[resourceName]

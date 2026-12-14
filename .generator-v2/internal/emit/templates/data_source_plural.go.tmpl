@@ -17,6 +17,9 @@ import (
 {{- if .UsesStrconv }}
 	"strconv"
 {{- end }}
+{{- if .UsesTime }}
+	"time"
+{{- end }}
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/{{ .SDKPackage }}"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
@@ -112,6 +115,11 @@ func (d *{{ .GoName }}DataSource) updateState(ctx context.Context, state *{{ .Ro
 			{{ .LHS }}: {{ .RHS }},
 {{- end }}
 		}
+{{- range .State.ItemScalars }}
+		if {{ .Var }}, ok := {{ .GetterOk }}; ok && {{ .Var }} != nil {
+			{{ .LHS }} = {{ .RHS }}
+		}
+{{- end }}
 {{- range .State.ItemLists }}
 		{{ template "renderList" . }}
 {{- end }}

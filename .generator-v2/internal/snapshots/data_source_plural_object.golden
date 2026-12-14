@@ -121,9 +121,12 @@ func (d *datadogGizmosDataSource) updateState(ctx context.Context, state *datado
 	var diags diag.Diagnostics
 	results := make([]*datadogGizmos_GizmoModel, 0, len(*data))
 	for _, item := range *data {
-		r := datadogGizmos_GizmoModel{
-			ID:   types.StringValue(item.GetId()),
-			Name: types.StringValue(item.Attributes.GetName()),
+		r := datadogGizmos_GizmoModel{}
+		if id, ok := item.GetIdOk(); ok && id != nil {
+			r.ID = types.StringValue(*id)
+		}
+		if name, ok := item.Attributes.GetNameOk(); ok && name != nil {
+			r.Name = types.StringValue(*name)
 		}
 		if spec, ok := item.Attributes.GetSpecOk(); ok && spec != nil {
 			specModel := &datadogGizmos_GizmoSpecModel{}

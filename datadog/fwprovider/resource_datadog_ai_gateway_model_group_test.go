@@ -190,21 +190,25 @@ func TestUpdateAiGatewayModelGroupState(t *testing.T) {
 	}
 }
 
-func TestUpdateAiGatewayModelGroupStateRejectsDefaultGroup(t *testing.T) {
-	var response datadogV2.AiGatewayModelGroupResponse
-	body := `{"data":{"id":"default","type":"model-groups","attributes":{
-		"name":"default","allow_fast_mode":true,"max_reasoning_level":null,"revision":3,
-		"model_ids":[],"models":[],"provider_ids":[],"providers":[],"routing_rules":[],
-		"created_at":"2026-11-01T00:00:00Z","updated_at":"2026-11-01T00:00:00Z"}}}`
-	if err := json.Unmarshal([]byte(body), &response); err != nil {
-		t.Fatalf("unmarshal: %v", err)
+func TestAiGatewayDefaultModelGroupRenameDiagnostic(t *testing.T) {
+	tests := []struct {
+		name      string
+		id        string
+		planName  types.String
+		wantError bool
+	}{
+		{"default group keeps its name", aiGatewayDefaultModelGroupID, types.StringValue("Org-wide access"), false},
+		{"default group renamed", aiGatewayDefaultModelGroupID, types.StringValue("Renamed org-wide access"), true},
+		{"default group name unknown", aiGatewayDefaultModelGroupID, types.StringUnknown(), false},
+		{"other group renamed", "7", types.StringValue("Renamed"), false},
 	}
-	state := aiGatewayModelGroupModel{
-		ModelIDs:         types.SetNull(types.Int64Type),
-		ProviderIDs:      types.SetNull(types.Int64Type),
-		RoutingRuleSlugs: types.SetNull(types.StringType),
-	}
-	if diags := updateAiGatewayModelGroupState(context.Background(), &state, response.GetData()); !diags.HasError() {
-		t.Fatal("expected an error for the default model group")
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			state := aiGatewayModelGroupModel{ID: types.StringValue(tt.id), Name: types.StringValue("Org-wide access")}
+			plan := aiGatewayModelGroupModel{ID: types.StringValue(tt.id), Name: tt.planName}
+			if got := aiGatewayDefaultModelGroupRenameDiagnostic(state, plan); (got != nil) != tt.wantError {
+				t.Errorf("got %v, want error %t", got, tt.wantError)
+			}
+		})
 	}
 }

@@ -221,11 +221,14 @@ func TestGenerateWiresOverwrite(t *testing.T) {
 	}
 }
 
-// TestGenerateWiresEndpointTag proves that generating a data source with
-// --emit-tests registers its test in provider_test.go's testFiles2EndpointTags map
-// (so the generated test does not t.Fatal at startup), and that retiring it removes
-// the entry again.
-func TestGenerateWiresEndpointTag(t *testing.T) {
+// TestGenerateEmitTestsIsInert proves the current state of --emit-tests: data-source
+// test-scaffold generation is temporarily disabled, so the flag is accepted but
+// generates no test file and touches no testFiles2EndpointTags entry. When the
+// guard in newGenerateCmd is removed, restore the original assertions: a test
+// file data_source_datadog_<name>_test.go appears under --tests-output-root, its
+// EndpointTagTestKey is inserted into provider_test.go's testFiles2EndpointTags
+// map, and --retire removes the entry again.
+func TestGenerateEmitTestsIsInert(t *testing.T) {
 	specPath := filepath.Join("..", "testdata", "mini-oas", "scripts", "gen-test", "datastore.yaml")
 	if _, err := os.Stat(specPath); err != nil {
 		t.Fatalf("datastore spec fixture: %v", err)
@@ -251,18 +254,13 @@ func TestGenerateWiresEndpointTag(t *testing.T) {
 	}
 
 	key := emit.EndpointTagTestKey("datastore")
-	if pt := mustRead(t, providerTestPath); !strings.Contains(pt, key) {
-		t.Errorf("generated test not registered in testFiles2EndpointTags (missing %q):\n%s", key, pt)
-	}
-
-	if err := runTfgen("generate", "--retire", "datastore",
-		"--output-root", dir, "--tests-output-root", testsDir,
-		"--examples-output-root", examplesDir,
-		"--report", filepath.Join(dir, "retire-report.json")); err != nil {
-		t.Fatalf("retire: %v", err)
-	}
 	if pt := mustRead(t, providerTestPath); strings.Contains(pt, key) {
-		t.Errorf("retire did not remove the testFiles2EndpointTags entry %q:\n%s", key, pt)
+		t.Errorf("--emit-tests is inert but still registered a testFiles2EndpointTags entry (%q):\n%s", key, pt)
+	}
+	if _, err := os.Stat(filepath.Join(testsDir, "data_source_datadog_datastore_test.go")); err == nil {
+		t.Errorf("--emit-tests is inert but still wrote a test scaffold")
+	} else if !os.IsNotExist(err) {
+		t.Fatalf("stat test scaffold: %v", err)
 	}
 }
 

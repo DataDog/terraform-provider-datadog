@@ -8,6 +8,7 @@ import (
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/fwprovider"
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/utils"
 
+	"github.com/google/uuid"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
@@ -116,7 +117,10 @@ func TestAccDatadogRUMApplication_NoDefaultRetentionFilters(t *testing.T) {
 
 func testAccCheckDatadogRUMApplicationHasNoRetentionFilters(accProvider *fwprovider.FrameworkProvider, resourceName string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		id := s.RootModule().Resources[resourceName].Primary.ID
+		id, err := uuid.Parse(s.RootModule().Resources[resourceName].Primary.ID)
+		if err != nil {
+			return err
+		}
 		resp, httpresp, err := accProvider.DatadogApiInstances.GetRumRetentionFiltersApiV2().ListRetentionFilters(accProvider.Auth, id)
 		if err != nil {
 			return utils.TranslateClientError(err, httpresp, "error listing rum retention filters")
@@ -154,7 +158,10 @@ func testAccCheckDatadogRUMApplicationExists(accProvider *fwprovider.FrameworkPr
 		auth := accProvider.Auth
 
 		for _, r := range s.RootModule().Resources {
-			id := r.Primary.ID
+			id, err := uuid.Parse(r.Primary.ID)
+			if err != nil {
+				return err
+			}
 			if _, httpresp, err := apiInstances.GetRumApiV2().GetRUMApplication(auth, id); err != nil {
 				return utils.TranslateClientError(err, httpresp, "error checking rum application existence")
 			}
@@ -179,7 +186,7 @@ func testAccCheckDatadogRUMApplicationDestroy(accProvider *fwprovider.FrameworkP
 			// It is still possible to retrieve a rum application using the application id after it is "deleted",
 			// so we just check that it is removed from the list of all rum applications
 			for _, app := range apps.Data {
-				if app.Attributes.ApplicationId == id {
+				if app.Attributes.ApplicationId.String() == id {
 					return fmt.Errorf("rum application with id %s still exists", id)
 				}
 			}

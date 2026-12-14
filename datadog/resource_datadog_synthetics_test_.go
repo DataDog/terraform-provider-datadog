@@ -766,7 +766,31 @@ func syntheticsTestOptionsRetry() *schema.Schema {
 					Optional:    true,
 				},
 				"interval": {
-					Description: "Interval between a failed test and the next retry in milliseconds. Maximum value: `5000`.",
+					Description: "Interval between a failed test and the next retry in milliseconds. Maximum value: `900000`.",
+					Type:        schema.TypeInt,
+					Default:     300,
+					Optional:    true,
+				},
+			},
+		},
+	}
+}
+
+func syntheticsTestAPIStepRetry() *schema.Schema {
+	return &schema.Schema{
+		Type:     schema.TypeList,
+		MaxItems: 1,
+		Optional: true,
+		Elem: &schema.Resource{
+			Schema: map[string]*schema.Schema{
+				"count": {
+					Description: "Number of times to retry the step if it fails. Maximum value: `5`.",
+					Type:        schema.TypeInt,
+					Default:     0,
+					Optional:    true,
+				},
+				"interval": {
+					Description: "Interval between a failed step and the next retry in milliseconds. Maximum value: `5000`.",
 					Type:        schema.TypeInt,
 					Default:     300,
 					Optional:    true,
@@ -1334,7 +1358,7 @@ func syntheticsTestAPIStep() *schema.Schema {
 					Type:        schema.TypeBool,
 					Optional:    true,
 				},
-				"retry": syntheticsTestOptionsRetry(),
+				"retry": syntheticsTestAPIStepRetry(),
 				"value": {
 					Description: "The time to wait in seconds. Minimum value: 0. Maximum value: 180.",
 					Type:        schema.TypeInt,

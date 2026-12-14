@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
+	"github.com/google/uuid"
 	"github.com/hashicorp/terraform-plugin-framework-validators/datasourcevalidator"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -110,7 +111,10 @@ func (d *RumApplicationDataSource) Read(ctx context.Context, req datasource.Read
 	}
 
 	if !state.ID.IsNull() {
-		searchID := state.ID.ValueString()
+		searchID, ok := parseRUMApplicationID(state.ID, &resp.Diagnostics)
+		if !ok {
+			return
+		}
 		rumResponse, _, err := d.Api.GetRUMApplication(d.Auth, searchID)
 		if err != nil {
 			resp.Diagnostics.Append(utils.FrameworkErrorDiag(err, fmt.Sprintf("Couldn't find RUM application with id %s", searchID)))
@@ -128,7 +132,7 @@ func (d *RumApplicationDataSource) Read(ctx context.Context, req datasource.Read
 		searchType, searchTypeOk := state.TypeFilter.ValueString(), !state.TypeFilter.IsNull()
 		bothSet := searchNameOk && searchTypeOk
 
-		var foundRUMApplicationIDs []string
+		var foundRUMApplicationIDs []uuid.UUID
 		for _, resp_data := range rumResponse.Data {
 			if rum_app, ok := resp_data.GetAttributesOk(); ok {
 				nameSetAndMatched := searchNameOk && rum_app.GetName() == searchName
@@ -163,7 +167,7 @@ func (d *RumApplicationDataSource) Read(ctx context.Context, req datasource.Read
 }
 
 func (d *RumApplicationDataSource) updateState(ctx context.Context, state *RumApplicationDataSourceModel, resp *datadogV2.RUMApplicationResponse) {
-	state.ID = types.StringValue(resp.Data.GetId())
+	state.ID = types.StringValue(resp.Data.GetId().String())
 
 	data := resp.GetData()
 	attributes := data.GetAttributes()

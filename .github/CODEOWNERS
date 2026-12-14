@@ -265,6 +265,8 @@ datadog/**/*fleet_schedule*                       @DataDog/fleet-automation
 examples/**/datadog_fleet_schedule*               @DataDog/fleet-automation
 datadog/**/*github_oidc*                          @DataDog/delegated-auth-login @DataDog/credential-management
 examples/**/datadog_github_oidc*                  @DataDog/delegated-auth-login @DataDog/credential-management
+datadog/**/*hcp_terraform*                        @DataDog/delegated-auth-login @DataDog/credential-management
+examples/**/datadog_hcp_terraform*                @DataDog/delegated-auth-login @DataDog/credential-management
 datadog/**/*observability_pipeline*               @DataDog/observability-pipelines
 examples/**/datadog_observability_pipeline*       @DataDog/observability-pipelines
 datadog/**/*security_monitoring_suppression*      @DataDog/cloud-siem
@@ -273,11 +275,34 @@ datadog/**/action_connection_*                   @DataDog/action-platform
 datadog/**/models_reference_table*                @DataDog/redapl-experiences
 
 datadog/fwprovider/cloud_auth_mapping*           @DataDog/delegated-auth-login @DataDog/credential-management
+datadog/**/*datadog_integration_anthropic_usage_and_costs_account* @DataDog/api-reliability
+examples/**/datadog_integration_anthropic_usage_and_costs_account* @DataDog/api-reliability
+datadog/**/*datadog_integration_chatgpt_enterprise_account* @DataDog/api-reliability
+examples/**/datadog_integration_chatgpt_enterprise_account* @DataDog/api-reliability
+datadog/**/*datadog_integration_claude_compliance_account* @DataDog/api-reliability
+examples/**/datadog_integration_claude_compliance_account* @DataDog/api-reliability
+datadog/**/*datadog_integration_coreweave_cloud_account* @DataDog/api-reliability
+examples/**/datadog_integration_coreweave_cloud_account* @DataDog/api-reliability
+datadog/**/*datadog_integration_github_costs_account* @DataDog/api-reliability
+examples/**/datadog_integration_github_costs_account* @DataDog/api-reliability
+datadog/**/*datadog_integration_nebius_cloud_account* @DataDog/api-reliability
+examples/**/datadog_integration_nebius_cloud_account* @DataDog/api-reliability
+datadog/**/*datadog_integration_openai_codex_account* @DataDog/api-reliability
+examples/**/datadog_integration_openai_codex_account* @DataDog/api-reliability
+datadog/**/*datadog_oidc_provider*                 @DataDog/api-reliability
+examples/**/datadog_oidc_provider*                 @DataDog/api-reliability
+datadog/**/*datadog_oidc_identity_mapping*         @DataDog/api-reliability
+examples/**/datadog_oidc_identity_mapping*         @DataDog/api-reliability
+datadog/**/*datadog_oidc_intake_mapping*           @DataDog/api-reliability
+examples/**/datadog_oidc_intake_mapping*           @DataDog/api-reliability
+datadog/**/*datadog_historical_metrics_configuration* @DataDog/api-reliability
+examples/**/datadog_historical_metrics_configuration* @DataDog/api-reliability
 
 # Resource-specific sweepers
 datadog/tests/api_key_sweep_test.go               @DataDog/credential-management
 datadog/tests/logs_archive_sweep_test.go          @DataDog/logs-backend @DataDog/logs-core @DataDog/logs-forwarding @DataDog/logs-app
 datadog/tests/powerpack_sweep_test.go             @DataDog/dashboards-backend
+datadog/tests/rum_application_sweep_test.go       @DataDog/rum-backend
 datadog/tests/security_findings_*_sweep_test.go   @DataDog/k9-shared-capabilities
 datadog/tests/sensitive_data_scanner_sweep_test.go @DataDog/sensitive-data-scanner
 datadog/tests/synthetics_sweep_test.go            @DataDog/synthetics-orchestrating-managing
@@ -314,6 +339,7 @@ docs/resources/github_oidc_identity_mapping.md            @DataDog/delegated-aut
 docs/resources/github_oidc_intake_mapping.md              @DataDog/delegated-auth-login @DataDog/credential-management
 docs/resources/aws_wif_identity_mapping.md              @DataDog/delegated-auth-login @DataDog/credential-management
 docs/resources/aws_wif_intake_mapping.md                @DataDog/delegated-auth-login @DataDog/credential-management
+docs/resources/hcp_terraform_identity_mapping.md        @DataDog/delegated-auth-login @DataDog/credential-management
 
 # Usage quota resources, tests, documentation, and examples
 **/*usage_quota*                                         @DataDog/billing-hub

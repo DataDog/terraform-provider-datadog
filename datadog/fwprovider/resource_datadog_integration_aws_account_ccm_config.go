@@ -6,12 +6,14 @@ import (
 	_nethttp "net/http"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
+	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	frameworkPath "github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/utils"
@@ -28,9 +30,10 @@ type integrationAwsAccountCcmConfigResource struct {
 }
 
 type integrationAwsAccountCcmConfigModel struct {
-	ID                 types.String       `tfsdk:"id"`
-	AwsAccountConfigId types.String       `tfsdk:"aws_account_config_id"`
-	CcmConfig          *awsCcmConfigModel `tfsdk:"ccm_config"`
+	ID                        types.String       `tfsdk:"id"`
+	AwsAccountConfigId        types.String       `tfsdk:"aws_account_config_id"`
+	MigrateFromCloudAccountId types.Int64        `tfsdk:"migrate_from_cloud_account_id"`
+	CcmConfig                 *awsCcmConfigModel `tfsdk:"ccm_config"`
 }
 
 type awsCcmConfigModel struct {
@@ -69,6 +72,13 @@ func (r *integrationAwsAccountCcmConfigResource) Schema(_ context.Context, _ res
 				Description: "Unique Datadog ID of the AWS Account Integration Config.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
+				},
+			},
+			"migrate_from_cloud_account_id": schema.Int64Attribute{
+				Optional:    true,
+				Description: "ID of the Legacy CUR cloud account (the `id` of its `datadog_aws_cur_config` resource) to migrate to this CUR 2.0 configuration. Only used when the resource is created: Datadog copies the account's history and archives the Legacy CUR account when the migration completes. Changing it later has no effect.",
+				Validators: []validator.Int64{
+					int64validator.AtLeast(1),
 				},
 			},
 		},
@@ -161,7 +171,7 @@ func (r *integrationAwsAccountCcmConfigResource) Create(ctx context.Context, req
 
 	awsAccountConfigId := state.AwsAccountConfigId.ValueString()
 
-	body, diags := r.buildIntegrationAwsAccountCcmConfigRequestBody(ctx, &state)
+	body, diags := r.buildIntegrationAwsAccountCcmConfigRequestBody(ctx, &state, true)
 	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
 		return
@@ -190,7 +200,7 @@ func (r *integrationAwsAccountCcmConfigResource) Update(ctx context.Context, req
 
 	awsAccountConfigId := state.AwsAccountConfigId.ValueString()
 
-	body, diags := r.buildIntegrationAwsAccountCcmConfigRequestBody(ctx, &state)
+	body, diags := r.buildIntegrationAwsAccountCcmConfigRequestBody(ctx, &state, false)
 	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
 		return
@@ -262,7 +272,7 @@ func (r *integrationAwsAccountCcmConfigResource) updateState(ctx context.Context
 	}
 }
 
-func (r *integrationAwsAccountCcmConfigResource) buildIntegrationAwsAccountCcmConfigRequestBody(ctx context.Context, state *integrationAwsAccountCcmConfigModel) (*datadogV2.AWSCcmConfigRequest, diag.Diagnostics) {
+func (r *integrationAwsAccountCcmConfigResource) buildIntegrationAwsAccountCcmConfigRequestBody(ctx context.Context, state *integrationAwsAccountCcmConfigModel, isCreate bool) (*datadogV2.AWSCcmConfigRequest, diag.Diagnostics) {
 	diags := diag.Diagnostics{}
 	attributes := datadogV2.NewAWSCcmConfigRequestAttributesWithDefaults()
 
@@ -304,9 +314,14 @@ func (r *integrationAwsAccountCcmConfigResource) buildIntegrationAwsAccountCcmCo
 	if req.AdditionalProperties == nil {
 		req.AdditionalProperties = make(map[string]interface{})
 	}
-	req.AdditionalProperties["meta"] = map[string]interface{}{
+	meta := map[string]interface{}{
 		"setup_method": "terraform",
 	}
+	// The API starts a migration only when the CUR 2.0 configuration is created.
+	if isCreate && !state.MigrateFromCloudAccountId.IsNull() && !state.MigrateFromCloudAccountId.IsUnknown() {
+		meta["migrate_from_cloud_account_id"] = state.MigrateFromCloudAccountId.ValueInt64()
+	}
+	req.AdditionalProperties["meta"] = meta
 
 	return req, diags
 }

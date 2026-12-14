@@ -62,6 +62,7 @@ type MonitorNotificationRuleConditionalRecipients struct {
 
 type MonitorNotificationRuleBundleConfig struct {
 	Duration types.Int32 `tfsdk:"duration"`
+	Enabled  types.Bool  `tfsdk:"enabled"`
 }
 
 type MonitorNotificationRuleOptions struct {
@@ -88,9 +89,15 @@ func (r *MonitorNotificationRuleResource) ConfigValidators(ctx context.Context) 
 			frameworkPath.MatchRoot("recipients"),
 			frameworkPath.MatchRoot("conditional_recipients"),
 		),
-		resourcevalidator.RequiredTogether(
-			frameworkPath.MatchRoot("bundle_config"),
-			frameworkPath.MatchRoot("bundle_config").AtName("duration"),
+		resourcevalidator.Any(
+			resourcevalidator.RequiredTogether(
+				frameworkPath.MatchRoot("bundle_config"),
+				frameworkPath.MatchRoot("bundle_config").AtName("duration"),
+			),
+			resourcevalidator.RequiredTogether(
+				frameworkPath.MatchRoot("bundle_config"),
+				frameworkPath.MatchRoot("bundle_config").AtName("enabled"),
+			),
 		),
 	}
 }
@@ -200,6 +207,10 @@ func (r *MonitorNotificationRuleResource) Schema(_ context.Context, _ resource.S
 				Attributes: map[string]schema.Attribute{
 					"duration": schema.Int32Attribute{
 						Description: "Duration of the bundling period",
+						Optional:    true,
+					},
+					"enabled": schema.BoolAttribute{
+						Description: "Whether alert bundling is enabled for this rule. **Note**: This field is in preview and is subject to change. If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).",
 						Optional:    true,
 					},
 				},
@@ -361,6 +372,7 @@ func (r *MonitorNotificationRuleResource) updateBundleConfigState(state *Monitor
 
 	state.MonitorNotificationRuleBundleConfig = &MonitorNotificationRuleBundleConfig{
 		Duration: fwutils.ToTerraformInt32(bundleConfig.GetDurationOk()),
+		Enabled:  fwutils.ToTerraformBool(bundleConfig.GetEnabledOk()),
 	}
 }
 
@@ -459,6 +471,7 @@ func (r *MonitorNotificationRuleResource) buildBundleConfigRequest(bundleConfig 
 	}
 	bundleConfigReq := datadogV2.MonitorNotificationRuleBundleConfig{}
 	fwutils.SetOptInt32(bundleConfig.Duration, bundleConfigReq.SetDuration)
+	fwutils.SetOptBool(bundleConfig.Enabled, bundleConfigReq.SetEnabled)
 	return &bundleConfigReq
 }
 

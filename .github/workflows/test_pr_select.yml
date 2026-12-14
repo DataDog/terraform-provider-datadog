@@ -3,45 +3,67 @@ name: PR Test Selection
 permissions:
   contents: read
 
-# Runs on the pull_request event so GitHub's fork-approval gate applies:
-# external contributors require a maintainer to approve the run before this
-# workflow executes. The PR Integration Tests workflow then triggers via
-# workflow_run once this one completes, inheriting that approval implicitly.
+# Runs on pull_request so GitHub's fork-approval gate applies (external
+# contributors require a maintainer to approve the run before this workflow
+# executes), and on push for same-repo datadog-api-spec/generated/** branches
+# (which skip pull_request so opening a PR does not double-run). The PR
+# Integration Tests workflow then triggers via workflow_run once this one
+# completes, inheriting that approval implicitly.
 on: # yamllint disable-line rule:truthy
   pull_request:
     branches: [master, v3]
     types: [opened, synchronize, reopened]
+  push:
+    branches:
+      - datadog-api-spec/generated/**
 
 concurrency:
-  group: ${{ github.head_ref || github.run_id }}-pr-select
+  group: ${{ github.event_name }}-${{ github.head_ref || github.ref_name || github.run_id }}-pr-select
   cancel-in-progress: true
 
 jobs:
   determine-tests:
     runs-on: ubuntu-latest
+    if: >-
+      !(github.event_name == 'pull_request' &&
+      github.base_ref == 'master' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.head_ref, 'datadog-api-spec/generated/'))
     steps:
       - name: Checkout base
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Check out the trusted base branch, NOT the default PR merge commit.
-          # The selection scripts run here must be the base-repo versions: a PR
-          # that edited them could otherwise dictate should_run / test_args,
-          # which feed the credentialed integration workflow.
-          ref: ${{ github.base_ref }}
+          # Check out the trusted base branch, NOT the default PR merge commit
+          # or pushed generated branch. The selection scripts run here must be
+          # the base-repo versions: a PR that edited them could otherwise
+          # dictate should_run / test_args, which feed the credentialed
+          # integration workflow.
+          ref: ${{ github.base_ref || 'master' }}
           fetch-depth: 0
       - name: Get changed files
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref || 'master' }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          # Fetch the PR head so the diff and test-selection can see it.
+          # Fetch the target head so the diff and test-selection can see it.
           # Untrusted PR code is never executed here: we diff by filename and
-          # the selection script only reads PR-head file *contents* (via git
+          # the selection script only reads target-head file *contents* (via git
           # show, --git-ref below) to find test function names — never runs them.
-          git fetch --no-tags origin "refs/pull/${{ github.event.pull_request.number }}/head"
-          git diff --name-only "origin/${{ github.base_ref }}...${{ github.event.pull_request.head.sha }}" > /tmp/changed_files.txt
+          if [ "${EVENT_NAME}" = "pull_request" ]; then
+            git fetch --no-tags origin "refs/pull/${PR_NUMBER}/head"
+          else
+            git fetch --no-tags origin "${HEAD_SHA}"
+          fi
+          git diff --name-only "origin/${BASE_REF}...${HEAD_SHA}" > /tmp/changed_files.txt
           echo "Changed files:"
           cat /tmp/changed_files.txt
       - name: Select tests and build args
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          RUN_REGEX=$(python3 scripts/select_pr_tests.py --escape-for-make --git-ref "${{ github.event.pull_request.head.sha }}" < /tmp/changed_files.txt)
+          RUN_REGEX=$(python3 scripts/select_pr_tests.py --escape-for-make --git-ref "${HEAD_SHA}" < /tmp/changed_files.txt)
 
           if [ -z "$RUN_REGEX" ]; then
             echo '{"should_run":false,"test_args":""}' > /tmp/test-selection.json
