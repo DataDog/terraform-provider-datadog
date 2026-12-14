@@ -114,6 +114,9 @@ func (r *datadogWidgetResource) Schema(_ context.Context, _ resource.SchemaReque
 				Description: "",
 				Optional:    true,
 				Computed:    true,
+				Validators: []validator.String{
+					validators.CanonicalUUIDValidator(),
+				},
 
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),

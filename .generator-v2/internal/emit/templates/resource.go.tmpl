@@ -432,7 +432,9 @@ response omitted from reaching final Create or Update state. */}}
 {{- else }}
 	if {{ .NullCheck }} {
 {{ template "requestFieldBody" . }}
-	}
+	}{{ if .NullCheckToClear }} else if {{ .NullCheckToClear }} {
+		{{ .Target }}.Set{{ .GoField }}Nil()
+	}{{ end }}
 {{- end }}
 {{- end -}}
 
