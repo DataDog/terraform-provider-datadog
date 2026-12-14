@@ -217,8 +217,10 @@ func TestObservabilityPipelineUIMetadataResponseDiags(t *testing.T) {
 			}
 			diags := pipelineUIMetadataResponseDiags(*request, *response)
 			require.Equal(t, tc.wantError, diags.HasError())
+			require.Zero(t, diags.WarningsCount())
 			if tc.wantError {
 				require.Equal(t, "UI metadata was not accepted", diags[0].Summary())
+				require.Contains(t, diags[0].Detail(), "You can safely omit ui_metadata to use the value returned by the API.")
 				require.NotContains(t, diags[0].Detail(), metadata)
 				require.NotContains(t, diags[0].Detail(), changed)
 			}

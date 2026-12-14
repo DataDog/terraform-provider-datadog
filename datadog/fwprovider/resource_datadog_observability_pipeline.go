@@ -3381,7 +3381,7 @@ func pipelineUIMetadataResponseDiags(request, response datadogV2.ObservabilityPi
 	return diag.Diagnostics{diag.NewAttributeErrorDiagnostic(
 		frameworkPath.Root("config").AtListIndex(0).AtName("ui_metadata"),
 		"UI metadata was not accepted",
-		"The Datadog API did not return the requested ui_metadata value. Pipeline changes may already have been applied. Supply a valid base64-encoded UI metadata object, or omit ui_metadata to use the value returned by the API.",
+		"The Datadog API did not return the requested ui_metadata value. Pipeline changes may already have been applied. You can safely omit ui_metadata to use the value returned by the API.",
 	)}
 }
 
