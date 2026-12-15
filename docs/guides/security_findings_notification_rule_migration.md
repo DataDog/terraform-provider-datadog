@@ -58,6 +58,28 @@ import {
 
 The `removed` block forgets the legacy resource without destroying it, and the `import` block hands the same rule over to the new resource.
 
+### Generate the blocks for every findings rule at once
+
+With many rules, writing the blocks by hand is tedious. From the workspace holding the
+rules, generate them (requires `jq`):
+
+```sh
+terraform show -json | jq -r '
+  [.. | objects | select(.type? == "datadog_security_notification_rule")]
+  | .[]
+  | select(.values.selectors.trigger_source == "security_findings")
+  | .address as $from
+  | ($from | sub("datadog_security_notification_rule"; "datadog_security_findings_notification_rule")) as $to
+  | "removed {\n  from = \($from)\n\n  lifecycle {\n    destroy = false\n  }\n}\n\nimport {\n  to = \($to)\n  id = \"\(.values.id)\"\n}\n"
+' > migration.tf
+```
+
+The command reads the state, keeps every `datadog_security_notification_rule` notifying on
+security findings, and writes one `removed` block and one `import` block per rule. Rules
+notifying on signals are left untouched. Resources inside modules keep their module prefix.
+Review `migration.tf`, remove the old resource blocks from the configuration, then continue
+with step 3.
+
 ### Step 3: Generate the new configuration
 
 ```bash
