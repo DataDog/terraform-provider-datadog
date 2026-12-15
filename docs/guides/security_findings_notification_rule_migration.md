@@ -21,7 +21,7 @@ Signal notification rules (`trigger_source = "security_signals"`) are **not** co
 | `targets = [...]` | `routing { mode = "manual", targets = [...] }` (or `routing { mode = "dynamic", fallback = "..." }`) |
 | `time_aggregation = 86400` | `aggregation { window = 86400000 }` |
 | `severities = ["critical"]` and `query = "env:prod"` as separate attributes | a single `query = "env:prod @severity:critical"`, with severity filters folded into the query |
-| query in the legacy findings schema (for example `exploitAvailable:Available`) | query using the [findings schema](https://docs.datadoghq.com/security/guide/findings-schema/) fields only (for example `@risk.has_exploit_available:true`) |
+| query in the legacy findings schema (for example `exploit_available:Available`) | query using the [findings schema](https://docs.datadoghq.com/security/guide/findings-schema/) fields only (for example `@risk.has_exploit_available:true`) |
 | rule types (`sast_vulnerability`, `host_vulnerability`, ...) | finding types (`static_code_vulnerability`, `host_and_container_vulnerability`, ...) |
 | `version`, `created_by`, `modified_by` | computed only; the update is a full replacement, last write wins |
 
@@ -100,7 +100,7 @@ Confirm the plan shows no changes to the rule (the `removed` and `import` bookke
 
 If you prefer authoring the new configuration yourself, write it and add the same `removed` and `import` blocks as in path A. Mind the three mappings that the generated configuration would otherwise do for you:
 
-1. **The query must use the findings schema fields.** The new API only accepts queries on [findings schema](https://docs.datadoghq.com/security/guide/findings-schema/) fields; a query copied verbatim from the legacy resource, where multiple query languages and the legacy findings schema were accepted, is either rejected or silently matches no findings. The server already translated your rule's query during the migration, so take the translated query from the imported state (`terraform state show` after the import, or the generated configuration) instead of your legacy configuration, and rewrite any remaining legacy terms. For example, the legacy term `exploitAvailable:Available` is now `@risk.has_exploit_available:true`.
+1. **The query must use the findings schema fields.** The new API only accepts queries on [findings schema](https://docs.datadoghq.com/security/guide/findings-schema/) fields; a query copied verbatim from the legacy resource, where multiple query languages and the legacy findings schema were accepted, is either rejected or silently matches no findings. The server already translated your rule's query during the migration, so take the translated query from the imported state (`terraform state show` after the import, or the generated configuration) instead of your legacy configuration, and rewrite any remaining legacy terms. For example, the legacy term `exploit_available:Available` is now `@risk.has_exploit_available:true`.
 2. **Severities must be folded into the query.** The server already migrated the rule to a single query carrying the severity filters, so a configuration that repeats the legacy `severities` attribute as a separate concept produces a diff: the first apply is a full replacement and would silently drop the severity filtering if the query does not include it. For example, `severities = ["critical"]` and `query = "env:prod"` become `query = "env:prod @severity:critical"`.
 3. **Rule types become finding types.** Use the reference table below.
 
@@ -147,7 +147,7 @@ resource "datadog_security_notification_rule" "my_rule" {
     trigger_source = "security_findings"
     rule_types     = ["sast_vulnerability"]
     severities     = ["critical"]
-    query          = "env:prod exploitAvailable:Available"
+    query          = "env:prod exploit_available:Available"
   }
   time_aggregation = 86400
   enabled          = true
