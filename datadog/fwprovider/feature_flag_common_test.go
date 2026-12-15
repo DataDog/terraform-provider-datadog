@@ -17,12 +17,14 @@ import (
 	"github.com/google/uuid"
 	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	rschema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
@@ -173,6 +175,18 @@ func TestFeatureFlagUpdateBodyIsCompleteDefinition(t *testing.T) {
 		t.Fatal("create must send default_variant_key")
 	}
 }
+func TestFeatureFlagCreateErrorDiagnostic(t *testing.T) {
+	r := testFeatureFlagResource(t, func(w http.ResponseWriter, q *http.Request) {
+		testFeatureFlagWrite(t, w, http.StatusConflict, map[string]any{"errors": []string{"flag key already exists"}})
+	})
+	var resp resource.CreateResponse
+	r.Create(context.Background(), resource.CreateRequest{Plan: testFeatureFlagPlan(t, r, testFeatureFlagModel(t))}, &resp)
+	if !resp.Diagnostics.HasError() || resp.Diagnostics[0].Summary() != "Error creating feature flag" ||
+		!strings.Contains(resp.Diagnostics[0].Detail(), "flag key already exists") {
+		t.Fatalf("expected create summary and API detail, got %v", resp.Diagnostics)
+	}
+}
+
 func TestFeatureFlagCreatePreservesIDAfterReadFailure(t *testing.T) {
 	ctx := context.Background()
 	r := testFeatureFlagResource(t, func(w http.ResponseWriter, q *http.Request) {
@@ -335,6 +349,9 @@ func TestFeatureFlagArchiveSuggestionAndConflict(t *testing.T) {
 				if response.Diagnostics.HasError() != wantError {
 					t.Fatalf("diagnostics: %v", response.Diagnostics)
 				}
+				if wantError && response.Diagnostics[0].Summary() != "Error archiving feature flag" {
+					t.Fatalf("missing archive summary: %v", response.Diagnostics)
+				}
 			})
 		}
 	}
@@ -477,6 +494,9 @@ func TestFeatureFlagUpdateFailureLeavesStateUnchanged(t *testing.T) {
 			if !response.Diagnostics.HasError() || writes != 1 {
 				t.Fatalf("writes %d, %v", writes, response.Diagnostics)
 			}
+			if response.Diagnostics[0].Summary() != "Error updating feature flag" || !strings.Contains(response.Diagnostics[0].Detail(), "rejected") {
+				t.Fatalf("expected update summary and API detail, got %v", response.Diagnostics)
+			}
 			var got featureFlagModel
 			if d := response.State.Get(ctx, &got); d.HasError() {
 				t.Fatal(d)
@@ -522,6 +542,77 @@ func TestFeatureFlagJSONEquality(t *testing.T) {
 	}
 	if featureFlagJSONEqual(jsontypes.NewNormalizedValue("9223372036854775807"), jsontypes.NewNormalizedValue("9223372036854775806")) {
 		t.Fatal("distinct int64 values must not compare equal")
+	}
+}
+
+func TestFeatureFlagIntegerNegativeZero(t *testing.T) {
+	ctx := context.Background()
+	flag := testFeatureFlagAPIResponse()
+	flag.Data.Attributes.ValueType = "INTEGER"
+	flag.Data.Attributes.Variants[0].Value = "0"
+	r := testFeatureFlagResource(t, func(w http.ResponseWriter, q *http.Request) {
+		switch q.Method {
+		case http.MethodPost:
+			testFeatureFlagWrite(t, w, http.StatusCreated, flag)
+		case http.MethodGet, http.MethodPut:
+			testFeatureFlagWrite(t, w, http.StatusOK, flag)
+		default:
+			t.Errorf("unexpected %s %s", q.Method, q.URL.Path)
+			w.WriteHeader(http.StatusBadRequest)
+		}
+	})
+	model := testFeatureFlagWithVariants(t, "INTEGER", map[string]featureFlagVariantModel{
+		"control": {ID: types.StringUnknown(), Name: types.StringValue("Control"), Value: jsontypes.NewNormalizedValue("-0")},
+	})
+	model.ID = types.StringUnknown()
+	check := func(state tfsdk.State, diags diag.Diagnostics) {
+		t.Helper()
+		var value jsontypes.Normalized
+		diags.Append(state.GetAttribute(ctx, path.Root("variants").AtMapKey("control").AtName("value"), &value)...)
+		if diags.HasError() || value.ValueString() != "-0" {
+			t.Fatalf("expected planned text -0 in state, got %s: %v", value, diags)
+		}
+	}
+	plan := testFeatureFlagPlan(t, r, model)
+	created := resource.CreateResponse{State: tfsdk.State{Schema: plan.Schema, Raw: plan.Raw}}
+	r.Create(ctx, resource.CreateRequest{Plan: plan}, &created)
+	check(created.State, created.Diagnostics)
+
+	refreshed := resource.ReadResponse{State: created.State}
+	r.Read(ctx, resource.ReadRequest{State: created.State}, &refreshed)
+	check(refreshed.State, refreshed.Diagnostics)
+
+	// An existing flag can have "0" in state from a previous apply or import.
+	prior := testFeatureFlagModel(t)
+	if d := flattenFeatureFlag(ctx, &prior, flag.Data); d.HasError() {
+		t.Fatal(d)
+	}
+	model.ID = prior.ID
+	updated := testFeatureFlagUpdate(t, r, prior, model, model)
+	check(updated.State, updated.Diagnostics)
+}
+
+func TestFeatureFlagFlattenIntegerValues(t *testing.T) {
+	ctx := context.Background()
+	for _, tt := range []struct{ known, observed, want string }{
+		{"0", "-0", "0"},
+		{" -0 ", "0", " -0 "},
+		{"-0", "1", "1"},
+		{"9223372036854775807", "9223372036854775806", "9223372036854775806"},
+	} {
+		model := testFeatureFlagWithVariants(t, "INTEGER", map[string]featureFlagVariantModel{
+			"control": {Name: types.StringValue("Control"), Value: jsontypes.NewNormalizedValue(tt.known)},
+		})
+		flag := testFeatureFlagAPIResponse()
+		flag.Data.Attributes.ValueType = "INTEGER"
+		flag.Data.Attributes.Variants[0].Value = tt.observed
+		if d := flattenFeatureFlag(ctx, &model, flag.Data); d.HasError() {
+			t.Fatal(d)
+		}
+		variants, d := featureFlagVariants(ctx, &model)
+		if got := variants["control"].Value.ValueString(); d.HasError() || got != tt.want {
+			t.Errorf("known %q, observed %q: got %q, want %q: %v", tt.known, tt.observed, got, tt.want, d)
+		}
 	}
 }
 
@@ -695,6 +786,122 @@ func TestFeatureFlagOwnershipPlanIsReadOnly(t *testing.T) {
 	}
 	if !got.TerraformManaged.ValueBool() {
 		t.Fatal("apply must plan to claim ownership")
+	}
+}
+
+func TestFeatureFlagUpdatePlanComputedValues(t *testing.T) {
+	ctx := context.Background()
+	r := &featureFlagResource{}
+	server := providerserver.NewProtocol6(New())()
+	dynamic := func(t *testing.T, m featureFlagModel) *tfprotov6.DynamicValue {
+		t.Helper()
+		raw := testFeatureFlagPlan(t, r, m).Raw
+		v, err := tfprotov6.NewDynamicValue(raw.Type(), raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return &v
+	}
+	prior := testFeatureFlagModel(t)
+	variants, d := featureFlagVariants(ctx, &prior)
+	if d.HasError() {
+		t.Fatal(d)
+	}
+	variants["added"] = featureFlagVariantModel{Name: types.StringValue("Added"), Value: jsontypes.NewNormalizedValue(`"new"`)}
+	// Terraform's proposed state carries existing computed values. Config omits them.
+	proposed := testFeatureFlagWithVariants(t, "STRING", variants)
+	proposed.Name = types.StringValue("Renamed")
+	control := variants["control"]
+	control.ID = types.StringNull()
+	variants["control"] = control
+	config := testFeatureFlagWithVariants(t, "STRING", variants)
+	config.Name = proposed.Name
+	config.ID, config.Archived, config.TerraformManaged = types.StringNull(), types.BoolNull(), types.BoolNull()
+
+	for _, tt := range []struct {
+		name     string
+		channel  types.String
+		approval types.Bool
+	}{
+		{"omitted", types.StringNull(), types.BoolNull()},
+		{"configured", types.StringValue("SERVER"), types.BoolValue(true)},
+		{"unknown", types.StringUnknown(), types.BoolUnknown()},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			config, proposed := config, proposed
+			config.DistributionChannel, config.RequireApproval = tt.channel, tt.approval
+			if !tt.channel.IsNull() {
+				proposed.DistributionChannel = tt.channel
+			}
+			if !tt.approval.IsNull() {
+				proposed.RequireApproval = tt.approval
+			}
+
+			resp, err := server.PlanResourceChange(ctx, &tfprotov6.PlanResourceChangeRequest{
+				TypeName:         "datadog_feature_flag",
+				PriorState:       dynamic(t, prior),
+				Config:           dynamic(t, config),
+				ProposedNewState: dynamic(t, proposed),
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, d := range resp.Diagnostics {
+				if d.Severity == tfprotov6.DiagnosticSeverityError {
+					t.Fatalf("%s: %s", d.Summary, d.Detail)
+				}
+			}
+			plan := testFeatureFlagPlan(t, r, proposed)
+			plan.Raw, err = resp.PlannedState.Unmarshal(plan.Raw.Type())
+			if err != nil {
+				t.Fatal(err)
+			}
+			var got featureFlagModel
+			if d := plan.Get(ctx, &got); d.HasError() {
+				t.Fatal(d)
+			}
+			if len(resp.RequiresReplace) != 0 || !got.Archived.Equal(prior.Archived) || !got.DistributionChannel.Equal(proposed.DistributionChannel) || !got.RequireApproval.Equal(proposed.RequireApproval) {
+				t.Errorf("unexpected update plan: %+v, replacements: %v", got, resp.RequiresReplace)
+			}
+			planned, d := featureFlagVariants(ctx, &got)
+			if d.HasError() || planned["control"].ID.ValueString() != testFeatureVariantID || !planned["added"].ID.IsUnknown() {
+				t.Errorf("expected only the new variant ID to be unknown: %v, %v", planned, d)
+			}
+		})
+	}
+}
+
+func TestFeatureFlagUpdateDetectsStaleOmittedSettings(t *testing.T) {
+	flag := testFeatureFlagAPIResponse()
+	flag.Data.Attributes.Name = "Renamed"
+	flag.Data.Attributes.SetDistributionChannel("SERVER")
+	flag.Data.Attributes.SetRequireApproval(true)
+	r := testFeatureFlagResource(t, func(w http.ResponseWriter, q *http.Request) {
+		var body datadogV2.UpdateFeatureFlagRequest
+		if err := json.NewDecoder(q.Body).Decode(&body); err != nil {
+			t.Error(err)
+		}
+		if body.Data.Attributes.HasDistributionChannel() || body.Data.Attributes.HasRequireApproval() {
+			t.Error("a saved plan must not write unconfigured settings")
+		}
+		testFeatureFlagWrite(t, w, http.StatusOK, flag)
+	})
+	prior := testFeatureFlagModel(t)
+	plan := prior
+	plan.Name = types.StringValue("Renamed")
+	config := plan
+	config.DistributionChannel = types.StringNull()
+	config.RequireApproval = types.BoolNull()
+	resp := testFeatureFlagUpdate(t, r, prior, plan, config)
+	if resp.Diagnostics.ErrorsCount() != 2 {
+		t.Fatalf("expected both stale settings to be reported: %v", resp.Diagnostics)
+	}
+	var got featureFlagModel
+	if d := resp.State.Get(context.Background(), &got); d.HasError() {
+		t.Fatal(d)
+	}
+	if !got.Name.Equal(plan.Name) || got.DistributionChannel.ValueString() != "SERVER" || !got.RequireApproval.ValueBool() {
+		t.Fatalf("expected state to reflect the successful update and external changes: %+v", got)
 	}
 }
 
@@ -1293,5 +1500,122 @@ func TestFeatureFlagUpdateRechecksDefaultVariantKey(t *testing.T) {
 		if puts != 1 || got.Name.ValueString() != "Renamed" || !got.DefaultVariantKey.Equal(control) {
 			t.Fatalf("planned %v: puts %d, name %q, default_variant_key %v", planned, puts, got.Name.ValueString(), got.DefaultVariantKey)
 		}
+	}
+}
+
+func testFeatureFlagWithVariants(t *testing.T, valueType string, variants map[string]featureFlagVariantModel) featureFlagModel {
+	t.Helper()
+	m := testFeatureFlagModel(t)
+	m.ValueType = types.StringValue(valueType)
+	var d diag.Diagnostics
+	m.Variants, d = types.MapValueFrom(context.Background(), featureFlagVariantType, variants)
+	if d.HasError() {
+		t.Fatal(d)
+	}
+	return m
+}
+
+func TestFeatureFlagValueTypeChangeReportsOnlyTheIdentityError(t *testing.T) {
+	ctx := context.Background()
+	stringFlag := testFeatureFlagModel(t) // STRING, control = "original"
+	jsonFlag := testFeatureFlagWithVariants(t, "JSON", map[string]featureFlagVariantModel{
+		"on": {ID: types.StringValue(testFeatureVariantID), Name: types.StringValue("On"), Value: jsontypes.NewNormalizedValue(`{"a":1}`)},
+	})
+	jsonFlag.JSONSchema = jsontypes.NewNormalizedValue(`{"type":"object"}`)
+	for _, tt := range []struct {
+		name  string
+		prior featureFlagModel
+		to    string
+	}{
+		// "original" isn't a JSON object: config validation used to fail with Invalid variant value.
+		{"string_to_json", stringFlag, "JSON"},
+		// One string variant breaks the Boolean rules too.
+		{"string_to_boolean", stringFlag, "BOOLEAN"},
+		// The schema is only allowed on JSON flags, and {"a":1} isn't a string.
+		{"json_with_schema_to_string", jsonFlag, "STRING"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			plan := tt.prior
+			plan.ValueType = types.StringValue(tt.to)
+			wantOnly := func(t *testing.T, where string, d diag.Diagnostics) {
+				t.Helper()
+				if len(d) != 1 || d[0].Summary() != "Feature flag value type cannot be changed" {
+					t.Fatalf("%s: want only the value type error, got %v", where, d)
+				}
+				if withPath, ok := d[0].(diag.DiagnosticWithPath); !ok || !withPath.Path().Equal(path.Root("value_type")) {
+					t.Fatalf("%s: error must point at value_type: %v", where, d)
+				}
+			}
+
+			r := testFeatureFlagResource(t, func(w http.ResponseWriter, q *http.Request) {
+				t.Errorf("no API call expected, got %s %s", q.Method, q.URL.Path)
+				w.WriteHeader(500)
+			})
+			var validated resource.ValidateConfigResponse
+			r.ValidateConfig(ctx, resource.ValidateConfigRequest{Config: testFeatureFlagConfig(t, r, plan)}, &validated)
+			if validated.Diagnostics.HasError() {
+				t.Fatalf("config validation must leave value_type checks to the plan: %v", validated.Diagnostics)
+			}
+
+			planned := resource.ModifyPlanResponse{Plan: testFeatureFlagPlan(t, r, plan)}
+			r.ModifyPlan(ctx, resource.ModifyPlanRequest{State: testFeatureFlagState(t, r, tt.prior), Plan: planned.Plan, Config: testFeatureFlagConfig(t, r, plan)}, &planned)
+			wantOnly(t, "ModifyPlan", planned.Diagnostics)
+
+			// A saved plan skips ModifyPlan, so Update must report the same single error.
+			state := testFeatureFlagState(t, r, tt.prior)
+			updated := resource.UpdateResponse{State: state}
+			r.Update(ctx, resource.UpdateRequest{State: state, Plan: testFeatureFlagPlan(t, r, plan), Config: testFeatureFlagConfig(t, r, plan)}, &updated)
+			wantOnly(t, "Update", updated.Diagnostics)
+		})
+	}
+}
+
+func TestFeatureFlagValueErrorsAtPlanTime(t *testing.T) {
+	ctx := context.Background()
+	r := &featureFlagResource{}
+	variant := func(value string) map[string]featureFlagVariantModel {
+		return map[string]featureFlagVariantModel{"v": {ID: types.StringNull(), Name: types.StringValue("V"), Value: jsontypes.NewNormalizedValue(value)}}
+	}
+	withSchema := testFeatureFlagModel(t)
+	withSchema.JSONSchema = jsontypes.NewNormalizedValue(`{"type":"object"}`)
+	for _, tt := range []struct {
+		name     string
+		prior    *featureFlagModel // nil: creating
+		plan     featureFlagModel
+		wantPlan string
+	}{
+		{"create_integer_with_string_value", nil, testFeatureFlagWithVariants(t, "INTEGER", variant(`"x"`)), "Invalid variant value"},
+		{"create_boolean_with_one_variant", nil, testFeatureFlagWithVariants(t, "BOOLEAN", variant(`true`)), "Invalid Boolean variants"},
+		{"create_string_with_schema", nil, withSchema, "Invalid JSON schema"},
+		{"update_same_type_invalid_value", func() *featureFlagModel { m := testFeatureFlagModel(t); return &m }(), testFeatureFlagWithVariants(t, "STRING", variant(`42`)), "Invalid variant value"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			plan := tt.plan
+			var validated resource.ValidateConfigResponse
+			r.ValidateConfig(ctx, resource.ValidateConfigRequest{Config: testFeatureFlagConfig(t, r, plan)}, &validated)
+			if validated.Diagnostics.HasError() {
+				t.Fatalf("value_type checks moved to the plan, ValidateConfig reported %v", validated.Diagnostics)
+			}
+			state := testFeatureFlagState(t, r, plan)
+			if tt.prior == nil {
+				plan.ID = types.StringUnknown()
+				state.Raw = tftypes.NewValue(state.Raw.Type(), nil)
+			} else {
+				state = testFeatureFlagState(t, r, *tt.prior)
+			}
+			planned := resource.ModifyPlanResponse{Plan: testFeatureFlagPlan(t, r, plan)}
+			r.ModifyPlan(ctx, resource.ModifyPlanRequest{State: state, Plan: planned.Plan, Config: testFeatureFlagConfig(t, r, plan)}, &planned)
+			if !planned.Diagnostics.HasError() || planned.Diagnostics[0].Summary() != tt.wantPlan {
+				t.Fatalf("want %q at plan time, got %v", tt.wantPlan, planned.Diagnostics)
+			}
+		})
+	}
+
+	// Checks that don't depend on value_type still fail config validation.
+	emptyName := testFeatureFlagWithVariants(t, "STRING", map[string]featureFlagVariantModel{"v": {ID: types.StringNull(), Name: types.StringValue(""), Value: jsontypes.NewNormalizedValue(`"x"`)}})
+	var validated resource.ValidateConfigResponse
+	r.ValidateConfig(ctx, resource.ValidateConfigRequest{Config: testFeatureFlagConfig(t, r, emptyName)}, &validated)
+	if !validated.Diagnostics.HasError() || validated.Diagnostics[0].Summary() != "Empty variant name" {
+		t.Fatalf("want Empty variant name from config validation, got %v", validated.Diagnostics)
 	}
 }

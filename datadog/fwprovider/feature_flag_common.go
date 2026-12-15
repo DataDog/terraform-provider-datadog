@@ -99,56 +99,90 @@ func featureFlagVariants(ctx context.Context, model *featureFlagModel) (map[stri
 	return variants, diags
 }
 
+// validateFeatureFlag checks the complete definition. Create and update bodies run it at apply time.
 func validateFeatureFlag(ctx context.Context, model *featureFlagModel) diag.Diagnostics {
+	diags := validateFeatureFlagShape(ctx, model)
+	diags.Append(validateFeatureFlagValueType(ctx, model)...)
+	return diags
+}
+
+// featureFlagKnownVariants decodes the variants once all of them are known. ok is false when they are
+// unknown or null, or when an entry is null, which is reported as an error.
+func featureFlagKnownVariants(ctx context.Context, model *featureFlagModel) (map[string]featureFlagVariantModel, bool, diag.Diagnostics) {
 	var diags diag.Diagnostics
-	if !model.JSONSchema.IsNull() && !model.JSONSchema.IsUnknown() {
-		if !model.ValueType.IsUnknown() && model.ValueType.ValueString() != "JSON" {
-			diags.AddError("Invalid JSON schema", "json_schema can only be used with value_type JSON.")
-		}
-		if !json.Valid([]byte(model.JSONSchema.ValueString())) {
-			diags.AddError("Invalid JSON schema", "json_schema must contain valid JSON.")
-		}
-	}
 	if model.Variants.IsNull() || model.Variants.IsUnknown() {
-		return diags
+		return nil, false, diags
 	}
-	// Defer the cross-field check if any nested object is unknown.
+	// Defer the cross-field checks if any nested object is unknown.
 	for _, v := range model.Variants.Elements() {
 		if v.IsUnknown() {
-			return diags
+			return nil, false, diags
 		}
 		if v.IsNull() {
 			diags.AddError("Invalid variant", "Variant entries cannot be null.")
-			return diags
+			return nil, false, diags
 		}
 	}
-	variants, vd := featureFlagVariants(ctx, model)
-	diags.Append(vd...)
-	if diags.HasError() {
+	variants, d := featureFlagVariants(ctx, model)
+	diags.Append(d...)
+	return variants, !diags.HasError(), diags
+}
+
+// validateFeatureFlagShape checks the parts of the definition that don't depend on value_type.
+// ValidateConfig runs only this part: config validation can't tell whether the flag already exists,
+// and checking the variants against a value_type the user just changed would hide the plan-time
+// error that value_type can't change.
+func validateFeatureFlagShape(ctx context.Context, model *featureFlagModel) diag.Diagnostics {
+	var diags diag.Diagnostics
+	if !model.JSONSchema.IsNull() && !model.JSONSchema.IsUnknown() && !json.Valid([]byte(model.JSONSchema.ValueString())) {
+		diags.AddError("Invalid JSON schema", "json_schema must contain valid JSON.")
+	}
+	variants, ok, d := featureFlagKnownVariants(ctx, model)
+	diags.Append(d...)
+	if !ok {
 		return diags
 	}
 	if len(variants) == 0 {
 		diags.AddError("Missing variants", "At least one variant is required.")
 	}
 	names := map[string]bool{}
-	booleans := map[string]bool{}
-	unknownValue := false
 	for key, v := range variants {
 		if len(key) == 0 || len(key) > 200 {
 			diags.AddError("Invalid variant key", "Variant keys must contain 1–200 UTF-8 bytes.")
 		}
-		if !v.Name.IsUnknown() && !v.Name.IsNull() {
-			if v.Name.ValueString() == "" {
-				diags.AddError("Empty variant name", fmt.Sprintf("Variant %q must have a nonempty name.", key))
-			}
-			if len(v.Name.ValueString()) > 200 {
-				diags.AddError("Invalid variant name", "Variant names must not exceed 200 UTF-8 bytes.")
-			}
-			if names[v.Name.ValueString()] {
-				diags.AddError("Duplicate variant name", "Variant names must be unique within the flag.")
-			}
-			names[v.Name.ValueString()] = true
+		if v.Name.IsUnknown() || v.Name.IsNull() {
+			continue
 		}
+		if v.Name.ValueString() == "" {
+			diags.AddError("Empty variant name", fmt.Sprintf("Variant %q must have a nonempty name.", key))
+		}
+		if len(v.Name.ValueString()) > 200 {
+			diags.AddError("Invalid variant name", "Variant names must not exceed 200 UTF-8 bytes.")
+		}
+		if names[v.Name.ValueString()] {
+			diags.AddError("Duplicate variant name", "Variant names must be unique within the flag.")
+		}
+		names[v.Name.ValueString()] = true
+	}
+	return diags
+}
+
+// validateFeatureFlagValueType checks the definition against its value_type: json_schema only on JSON
+// flags, each variant value, and the Boolean variant rules. ModifyPlan runs it after checking that
+// value_type didn't change on an existing flag, and the create and update bodies run it again.
+func validateFeatureFlagValueType(ctx context.Context, model *featureFlagModel) diag.Diagnostics {
+	var diags diag.Diagnostics
+	if !model.JSONSchema.IsNull() && !model.JSONSchema.IsUnknown() && !model.ValueType.IsUnknown() && model.ValueType.ValueString() != "JSON" {
+		diags.AddError("Invalid JSON schema", "json_schema can only be used with value_type JSON.")
+	}
+	// validateFeatureFlagShape reports a null entry; don't repeat it.
+	variants, ok, _ := featureFlagKnownVariants(ctx, model)
+	if !ok {
+		return diags
+	}
+	booleans := map[string]bool{}
+	unknownValue := false
+	for key, v := range variants {
 		if model.ValueType.IsUnknown() || v.Value.IsUnknown() || v.Value.IsNull() {
 			unknownValue = true
 			continue
@@ -299,12 +333,19 @@ func flattenFeatureFlag(ctx context.Context, model *featureFlagModel, flag datad
 			b, _ := json.Marshal(v.Value)
 			encoded = string(b)
 		}
-		if _, err := featureFlagWireValue(string(a.ValueType), encoded); err != nil {
+		wire, err := featureFlagWireValue(string(a.ValueType), encoded)
+		if err != nil {
 			diags.AddError("Invalid variant response", fmt.Sprintf("Variant %q has a value inconsistent with its flag type.", v.Key))
 			return diags
 		}
 		value := jsontypes.NewNormalizedValue(encoded)
-		if prev, ok := priorVariants[v.Key]; ok {
+		if prev, ok := priorVariants[v.Key]; ok && a.ValueType == "INTEGER" {
+			// JSON normalization distinguishes -0 from 0. Compare canonical int64
+			// values so Terraform keeps the exact planned or prior text for either.
+			if priorWire, err := featureFlagWireValue("INTEGER", prev.Value.ValueString()); err == nil && priorWire == wire {
+				value = prev.Value
+			}
+		} else if ok {
 			value = featureFlagKeepJSONText(prev.Value, value)
 		}
 		variants[v.Key] = featureFlagVariantModel{ID: types.StringValue(v.Id.String()), Name: types.StringValue(v.Name), Value: value}

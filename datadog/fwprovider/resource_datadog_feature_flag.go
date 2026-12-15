@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
@@ -63,7 +64,12 @@ func (r *featureFlagResource) Schema(_ context.Context, _ resource.SchemaRequest
 		"description": schema.StringAttribute{Optional: true, Computed: true, Default: stringdefault.StaticString(""), Description: "Description of the flag. Removing this attribute clears it."},
 		"value_type":  schema.StringAttribute{Required: true, Description: "Variant value type. Cannot be changed after creation. Declare a separate resource to create a new flag while keeping this flag.", Validators: []validator.String{validators.NewEnumValidator[validator.String](datadogV2.NewValueTypeFromValue)}},
 		"variants": schema.MapNestedAttribute{Required: true, Description: "Complete set of variants keyed by stable variant key (1–200 UTF-8 bytes). Boolean flags require one true and one false variant. Use the optional default_variant_key to choose the initial default variant of the environments that exist at creation. A name cannot move from one existing variant to another in the same apply (for example, swapping two names); rename through an unused name in separate applies.", Validators: []validator.Map{mapvalidator.SizeAtLeast(1)}, NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
-			"id":    schema.StringAttribute{Computed: true, Description: "Server UUID of the variant. Preserved during in-place edits."},
+			"id": schema.StringAttribute{
+				Computed:    true,
+				Description: "Server UUID of the variant. Preserved during in-place edits.",
+				// A new map key has no prior ID; leave it unknown until the API assigns one.
+				PlanModifiers: []planmodifier.String{stringplanmodifier.UseNonNullStateForUnknown()},
+			},
 			"name":  schema.StringAttribute{Required: true, Description: "Unique, nonempty display name within the flag, at most 200 UTF-8 bytes."},
 			"value": schema.StringAttribute{Required: true, CustomType: jsontypes.NormalizedType{}, Description: "JSON-encoded variant value, typically jsonencode(...). JSON flags require an object. STRING values may be empty. Boolean values cannot change in place."},
 		}}},
@@ -76,19 +82,35 @@ func (r *featureFlagResource) Schema(_ context.Context, _ resource.SchemaRequest
 			Validators:    []validator.String{stringvalidator.LengthBetween(1, 200)},
 			PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 		},
-		"json_schema":          schema.StringAttribute{Optional: true, CustomType: jsontypes.NormalizedType{}, Description: "JSON schema for JSON-type variant values. Removing this attribute clears the schema."},
-		"tags":                 schema.SetAttribute{Optional: true, Computed: true, ElementType: types.StringType, Default: setdefault.StaticValue(types.SetValueMust(types.StringType, nil)), Description: "Complete set of tags. Removing this attribute clears tags.", Validators: []validator.Set{setvalidator.SizeAtMost(100), setvalidator.ValueStringsAre(stringvalidator.LengthAtMost(200))}},
-		"distribution_channel": schema.StringAttribute{Optional: true, Computed: true, Description: "SDK availability. When omitted, creation uses the server default and updates preserve the current availability.", Validators: []validator.String{validators.NewEnumValidator[validator.String](datadogV2.NewFeatureFlagDistributionChannelFromValue)}},
-		"require_approval":     schema.BoolAttribute{Optional: true, Computed: true, Description: "Whether UI changes to this flag require approval. When omitted, creation uses the server default and updates preserve the current setting. Terraform applies synchronously using the caller's approval override permission, even when this setting is true. Disabling approval requires approval override permission."},
-		"terraform_managed":    schema.BoolAttribute{Computed: true, Description: "Whether the API marks this flag as managed by Terraform. Creation and apply set this to true. Import and refresh are read-only; apply after import claims management. Archiving preserves the marker."},
-		"archived":             schema.BoolAttribute{Computed: true, Description: "Whether the flag is archived. Externally archived flags remain tracked; unarchive externally before updating."},
+		"json_schema": schema.StringAttribute{Optional: true, CustomType: jsontypes.NormalizedType{}, Description: "JSON schema for JSON-type variant values. Removing this attribute clears the schema."},
+		"tags":        schema.SetAttribute{Optional: true, Computed: true, ElementType: types.StringType, Default: setdefault.StaticValue(types.SetValueMust(types.StringType, nil)), Description: "Complete set of tags. Removing this attribute clears tags.", Validators: []validator.Set{setvalidator.SizeAtMost(100), setvalidator.ValueStringsAre(stringvalidator.LengthAtMost(200))}},
+		"distribution_channel": schema.StringAttribute{
+			Optional:      true,
+			Computed:      true,
+			Description:   "SDK availability. When omitted, creation uses the server default and updates preserve the current availability.",
+			Validators:    []validator.String{validators.NewEnumValidator[validator.String](datadogV2.NewFeatureFlagDistributionChannelFromValue)},
+			PlanModifiers: []planmodifier.String{stringplanmodifier.UseNonNullStateForUnknown()},
+		},
+		"require_approval": schema.BoolAttribute{
+			Optional:      true,
+			Computed:      true,
+			Description:   "Whether UI changes to this flag require approval. When omitted, creation uses the server default and updates preserve the current setting. Terraform applies synchronously using the caller's approval override permission, even when this setting is true. Disabling approval requires approval override permission.",
+			PlanModifiers: []planmodifier.Bool{boolplanmodifier.UseNonNullStateForUnknown()},
+		},
+		"terraform_managed": schema.BoolAttribute{Computed: true, Description: "Whether the API marks this flag as managed by Terraform. Creation and apply set this to true. Import and refresh are read-only; apply after import claims management. Archiving preserves the marker."},
+		"archived": schema.BoolAttribute{
+			Computed:      true,
+			Description:   "Whether the flag is archived. Externally archived flags remain tracked; unarchive externally before updating.",
+			PlanModifiers: []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()},
+		},
 	}}
 }
 func (r *featureFlagResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
 	var config featureFlagModel
 	resp.Diagnostics.Append(req.Config.Get(ctx, &config)...)
 	if !resp.Diagnostics.HasError() {
-		resp.Diagnostics.Append(validateFeatureFlag(ctx, &config)...)
+		// Checks that depend on value_type run in ModifyPlan, which can tell whether the flag exists.
+		resp.Diagnostics.Append(validateFeatureFlagShape(ctx, &config)...)
 		resp.Diagnostics.Append(validateFeatureFlagDefaultVariantKeyMatch(&config)...)
 	}
 }
@@ -107,6 +129,11 @@ func (r *featureFlagResource) ModifyPlan(ctx context.Context, req resource.Modif
 		if !resp.Diagnostics.HasError() && configured.IsNull() {
 			resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("default_variant_key"), types.StringNull())...)
 		}
+		var created featureFlagModel
+		resp.Diagnostics.Append(req.Plan.Get(ctx, &created)...)
+		if !resp.Diagnostics.HasError() {
+			resp.Diagnostics.Append(validateFeatureFlagValueType(ctx, &created)...)
+		}
 		return
 	}
 	var prior, plan featureFlagModel
@@ -117,6 +144,11 @@ func (r *featureFlagResource) ModifyPlan(ctx context.Context, req resource.Modif
 	}
 	resp.Diagnostics.Append(validateFeatureFlagIdentity(&prior, &plan)...)
 	resp.Diagnostics.Append(validateFeatureFlagDefaultVariantKey(&prior, &plan)...)
+	// A value_type change is reported on its own: the variants checked against the new type would
+	// only add errors that hide it.
+	if plan.ValueType.IsUnknown() || prior.ValueType.Equal(plan.ValueType) {
+		resp.Diagnostics.Append(validateFeatureFlagValueType(ctx, &plan)...)
+	}
 	if resp.Diagnostics.HasError() || plan.Key.IsUnknown() || plan.ValueType.IsUnknown() {
 		return
 	}
@@ -171,7 +203,8 @@ func (r *featureFlagResource) ImportState(ctx context.Context, req resource.Impo
 
 func featureFlagDiagnostic(diags *diag.Diagnostics, operation string, httpResp *http.Response, err error) {
 	if err != nil {
-		diags.Append(utils.FrameworkErrorDiag(utils.TranslateClientError(err, httpResp, "error "+operation), ""))
+		detail := utils.TranslateClientError(err, httpResp, "error "+operation)
+		diags.AddError("Error "+operation, detail.Error())
 	}
 }
 
@@ -321,6 +354,16 @@ func (r *featureFlagResource) Update(ctx context.Context, req resource.UpdateReq
 		return
 	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &next)...)
+	// An omitted setting is known in the plan but not sent in the update. If it
+	// changed externally, keep the observed state and explain the stale plan
+	// instead of returning a successful result that contradicts a known value.
+	const changed = "The update succeeded, but Datadog returned a different value for this setting than the plan showed. Terraform omitted it from the request because it was not configured. Run terraform plan again to review the current settings."
+	if config.DistributionChannel.IsNull() && !plan.DistributionChannel.IsUnknown() && !plan.DistributionChannel.Equal(next.DistributionChannel) {
+		resp.Diagnostics.AddAttributeError(path.Root("distribution_channel"), "Feature flag SDK availability changed since planning", changed)
+	}
+	if config.RequireApproval.IsNull() && !plan.RequireApproval.IsUnknown() && !plan.RequireApproval.Equal(next.RequireApproval) {
+		resp.Diagnostics.AddAttributeError(path.Root("require_approval"), "Feature flag approval requirement changed since planning", changed)
+	}
 }
 func (r *featureFlagResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
 	var state featureFlagModel
