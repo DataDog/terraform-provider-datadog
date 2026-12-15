@@ -10,6 +10,7 @@ package fwprovider
 // EnableGeneratedUnstableOperations enables each of these on the client config.
 var generatedUnstableOperations = []string{
 	"v2.CreateAnthropicUsageAndCostsIntegrationAccount",
+	"v2.CreateAzureOpenAIIntegrationAccount",
 	"v2.CreateChatGPTEnterpriseIntegrationAccount",
 	"v2.CreateClaudeComplianceIntegrationAccount",
 	"v2.CreateCoreWeaveCloudIntegrationAccount",
@@ -28,6 +29,7 @@ var generatedUnstableOperations = []string{
 	"v2.CreateTemporalCloudOpenMetricsIntegrationAccount",
 	"v2.CreateTwilioIntegrationAccount",
 	"v2.DeleteAnthropicUsageAndCostsIntegrationAccount",
+	"v2.DeleteAzureOpenAIIntegrationAccount",
 	"v2.DeleteChatGPTEnterpriseIntegrationAccount",
 	"v2.DeleteClaudeComplianceIntegrationAccount",
 	"v2.DeleteCoreWeaveCloudIntegrationAccount",
@@ -46,6 +48,7 @@ var generatedUnstableOperations = []string{
 	"v2.DeleteTemporalCloudOpenMetricsIntegrationAccount",
 	"v2.DeleteTwilioIntegrationAccount",
 	"v2.GetAnthropicUsageAndCostsIntegrationAccount",
+	"v2.GetAzureOpenAIIntegrationAccount",
 	"v2.GetChatGPTEnterpriseIntegrationAccount",
 	"v2.GetClaudeComplianceIntegrationAccount",
 	"v2.GetCoreWeaveCloudIntegrationAccount",
@@ -67,6 +70,7 @@ var generatedUnstableOperations = []string{
 	"v2.ListOIDCCloudAuthPersonaMappings",
 	"v2.ListOIDCCloudAuthProviders",
 	"v2.UpdateAnthropicUsageAndCostsIntegrationAccount",
+	"v2.UpdateAzureOpenAIIntegrationAccount",
 	"v2.UpdateChatGPTEnterpriseIntegrationAccount",
 	"v2.UpdateClaudeComplianceIntegrationAccount",
 	"v2.UpdateCoreWeaveCloudIntegrationAccount",

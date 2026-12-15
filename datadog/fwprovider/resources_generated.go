@@ -13,6 +13,7 @@ var generatedResources = []func() resource.Resource{
 	NewDatadogDerivedMetricResource,
 	NewDatadogHistoricalMetricsConfigurationResource,
 	NewDatadogIntegrationAnthropicUsageAndCostsAccountResource,
+	NewDatadogIntegrationAzureOpenaiAccountResource,
 	NewDatadogIntegrationChatgptEnterpriseAccountResource,
 	NewDatadogIntegrationClaudeComplianceAccountResource,
 	NewDatadogIntegrationCoreweaveCloudAccountResource,
