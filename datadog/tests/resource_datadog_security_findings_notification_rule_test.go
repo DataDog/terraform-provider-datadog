@@ -123,7 +123,7 @@ func testAccCheckDatadogSecurityFindingsNotificationRuleExists(accProvider *fwpr
 
 		_, _, err := accProvider.DatadogApiInstances.GetSecurityMonitoringApiV2().GetSecurityFindingsNotificationRule(accProvider.Auth, r.Primary.ID)
 		if err != nil {
-			return fmt.Errorf("received an error while getting the notification rule: %s", err)
+			return fmt.Errorf("received an error while getting the notification rule: %w", err)
 		}
 		return nil
 	}
@@ -141,7 +141,7 @@ func testAccCheckDatadogSecurityFindingsNotificationRuleDestroy(accProvider *fwp
 				return fmt.Errorf("notification rule %s still exists", r.Primary.ID)
 			}
 			if httpResponse == nil || httpResponse.StatusCode != 404 {
-				return fmt.Errorf("received an error while getting the notification rule: %s", err)
+				return fmt.Errorf("received an error while getting the notification rule: %w", err)
 			}
 		}
 		return nil

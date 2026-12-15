@@ -511,7 +511,7 @@ func (findingsNotificationRuleWindowValidator) Description(_ context.Context) st
 }
 
 func (findingsNotificationRuleWindowValidator) MarkdownDescription(_ context.Context) string {
-	return findingsNotificationRuleWindowValidator{}.Description(nil)
+	return "the window is 0, or between 1800000 (30 minutes) and 1209600000 (14 days)"
 }
 
 func (findingsNotificationRuleWindowValidator) ValidateInt64(_ context.Context, req validator.Int64Request, resp *validator.Int64Response) {
@@ -541,8 +541,8 @@ func (findingsNotificationRuleRoutingValidator) Description(_ context.Context) s
 	return "manual routing requires targets and forbids fallback, dynamic routing requires fallback and forbids targets"
 }
 
-func (v findingsNotificationRuleRoutingValidator) MarkdownDescription(_ context.Context) string {
-	return v.Description(nil)
+func (findingsNotificationRuleRoutingValidator) MarkdownDescription(_ context.Context) string {
+	return "manual routing requires targets and forbids fallback, dynamic routing requires fallback and forbids targets"
 }
 
 func (findingsNotificationRuleRoutingValidator) ValidateObject(_ context.Context, req validator.ObjectRequest, resp *validator.ObjectResponse) {
