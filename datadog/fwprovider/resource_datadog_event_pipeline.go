@@ -113,7 +113,9 @@ func (r *eventPipelineResource) ImportState(ctx context.Context, request resourc
 // The lifecycle methods are implemented in ECT-6930. Until then, the resource only
 // exposes its schema so that configurations can be validated.
 
-func (r *eventPipelineResource) Create(_ context.Context, _ resource.CreateRequest, response *resource.CreateResponse) {
+func (r *eventPipelineResource) Create(ctx context.Context, request resource.CreateRequest, response *resource.CreateResponse) {
+	var plan eventPipelineModel
+	response.Diagnostics.Append(request.Plan.Get(ctx, &plan)...)
 	response.Diagnostics.AddError("datadog_event_pipeline is not implemented yet", "Create is not supported yet.")
 }
 
