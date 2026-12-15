@@ -64,6 +64,7 @@ var Resources = []func() resource.Resource{
 	NewDatasetResource,
 	NewDomainAllowlistResource,
 	NewDowntimeScheduleResource,
+	NewFleetConfigPolicyResource,
 	NewFleetScheduleResource,
 	NewIntegrationAzureResource,
 	NewIntegrationAwsEventBridgeResource,
@@ -206,6 +207,8 @@ var Datasources = []func() datasource.DataSource{
 	NewAwsLogsServicesDataSource,
 	NewDatadogApmRetentionFiltersOrderDataSource,
 	NewDatadogDashboardListDataSource,
+	NewFleetConfigPolicyDataSource,
+	NewFleetConfigPoliciesDataSource,
 	NewFleetScheduleDataSource,
 	NewFleetSchedulesDataSource,
 	NewDatadogIntegrationAWSNamespaceRulesDatasource,
@@ -884,6 +887,13 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 	ddClientConfig.SetUnstableOperationEnabled("v2.CreateFleetSchedule", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateFleetSchedule", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteFleetSchedule", true)
+
+	// Fleet Automation configuration policy endpoints are in Preview.
+	ddClientConfig.SetUnstableOperationEnabled("v2.ListFleetConfigPoliciesV2", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.CreateFleetConfigPolicyV2", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.GetFleetConfigPolicyV2", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateFleetConfigPolicyV2", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteFleetConfigPolicyV2", true)
 
 	ddClientConfig.SetUnstableOperationEnabled("v2.ListIncidentUserDefinedFields", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.CreateIncidentUserDefinedField", true)

@@ -263,6 +263,8 @@ datadog/**/*datadog_workflow_automation*          @DataDog/workflow-automation-b
 examples/**/datadog_workflow_automation*          @DataDog/workflow-automation-backend
 datadog/**/*fleet_schedule*                       @DataDog/fleet-automation
 examples/**/datadog_fleet_schedule*               @DataDog/fleet-automation
+datadog/**/*fleet_config_polic*                   @DataDog/fleet-automation
+examples/**/datadog_fleet_config_polic*           @DataDog/fleet-automation
 datadog/**/*github_oidc*                          @DataDog/delegated-auth-login @DataDog/credential-management
 examples/**/datadog_github_oidc*                  @DataDog/delegated-auth-login @DataDog/credential-management
 datadog/**/*hcp_terraform*                        @DataDog/delegated-auth-login @DataDog/credential-management
@@ -331,6 +333,8 @@ docs/resources/status_page*.md                            @DataDog/incident-app
 docs/data-sources/status_page*.md                         @DataDog/incident-app
 docs/resources/fleet_schedule.md                          @DataDog/fleet-automation
 docs/data-sources/fleet_schedule*.md                      @DataDog/fleet-automation
+docs/resources/fleet_config_policy.md                     @DataDog/fleet-automation
+docs/data-sources/fleet_config_polic*.md                  @DataDog/fleet-automation
 docs/resources/tag_indexing_rule*.md                      @DataDog/metrics-experience
 docs/resources/tag_rule.md                                @DataDog/aaa-governance-console @DataDog/odp-governance
 docs/resources/team*.md                                   @DataDog/teams-and-ownership
