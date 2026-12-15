@@ -62,4 +62,4 @@ Import is supported using the following syntax:
 terraform import datadog_security_analyst_situational_knowledge.backup_reads "<entry_id>"
 ```
 
-`content` must be unique across all org context entries in the organization, including situational entries and procedures. Creating an entry whose content already exists fails with a 409 error. Import the existing entry instead.
+`content` must be unique across all org context entries in the organization, including situational entries and skills. Creating an entry whose content already exists fails with a 409 error. Import the existing entry instead.
