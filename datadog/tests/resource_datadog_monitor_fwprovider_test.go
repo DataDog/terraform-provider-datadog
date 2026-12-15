@@ -994,6 +994,12 @@ func TestAccMonitor_Fwprovider_FormulaFunction_ApmMetrics(t *testing.T) {
 						"datadog_monitor.foo", "variables.0.apm_metrics_query.0.span_kind", "server"),
 					resource.TestCheckResourceAttr(
 						"datadog_monitor.foo", "variables.0.apm_metrics_query.0.operation_mode", "union"),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor.foo", "variables.0.apm_metrics_query.0.group_by.#", "2"),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor.foo", "variables.0.apm_metrics_query.0.group_by.0", "operation_name"),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor.foo", "variables.0.apm_metrics_query.0.group_by.1", "env"),
 				),
 			},
 		},
