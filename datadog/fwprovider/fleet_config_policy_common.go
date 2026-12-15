@@ -415,12 +415,14 @@ func buildFleetConfigPolicyUpdateRequest(ctx context.Context, state, plan *fleet
 		attributes.SetVersion(state.Version.ValueInt64())
 	}
 
+	data := datadogV2.FleetConfigPolicyV2UpdateData{
+		Type:       datadogV2.FLEETCONFIGPOLICYV2RESOURCETYPE_CONFIG_POLICY,
+		Attributes: attributes,
+	}
+	data.SetId(state.ID.ValueString())
+
 	return datadogV2.FleetConfigPolicyV2UpdateRequest{
-		Data: datadogV2.FleetConfigPolicyV2UpdateData{
-			Id:         state.ID.ValueString(),
-			Type:       datadogV2.FLEETCONFIGPOLICYV2RESOURCETYPE_CONFIG_POLICY,
-			Attributes: attributes,
-		},
+		Data: data,
 	}, diags
 }
 
@@ -535,10 +537,10 @@ func fleetConfigPolicyDataSourceModelFromAPI(ctx context.Context, policy datadog
 		ConfigOperations: jsontypes.NewNormalizedValue(attributes.GetConfigOperations()),
 		TargetPackages:   targetPackages,
 		Version:          types.Int64Value(attributes.GetVersion()),
-		CreatedBy:        types.StringValue(attributes.GetCreatedBy()),
-		UpdatedBy:        types.StringValue(attributes.GetUpdatedBy()),
-		CreatedAtUnix:    types.Int64Value(attributes.GetCreatedAtUnix()),
-		UpdatedAtUnix:    types.Int64Value(attributes.GetUpdatedAtUnix()),
+		CreatedBy:        stringValueOrNull(attributes.CreatedBy),
+		UpdatedBy:        stringValueOrNull(attributes.UpdatedBy),
+		CreatedAtUnix:    int64ValueOrNull(attributes.CreatedAtUnix),
+		UpdatedAtUnix:    int64ValueOrNull(attributes.UpdatedAtUnix),
 	}
 
 	if recon := attributes.LatestReconciliation.Get(); recon != nil {

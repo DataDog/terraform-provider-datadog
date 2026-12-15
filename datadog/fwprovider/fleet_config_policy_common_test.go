@@ -84,7 +84,7 @@ func TestFleetConfigOperationsValidator(t *testing.T) {
 	v := fleetConfigOperationsValidator{}
 
 	validCases := []string{
-		`[{"file_op":"merge-patch","file_path":"/datadog.yaml","patch":{"tags":["env:prod"],"api_key":"ENC[vault_api_key]"}}]`,
+		`[{"file_op":"merge-patch","file_path":"/datadog.yaml","patch":{"tags":["env:prod"]}},{"file_op":"merge-patch","file_path":"/conf.d/postgres.d/conf.yaml","patch":{"instances":[{"password":"ENC[vault_pg_password]"}]}}]`,
 		`[{"file_op":"delete","file_path":"/conf.d/custom.d/conf.yaml"}]`,
 		`[{"file_op":"jq","file_path":"/datadog.yaml","transform":".tags += [$tag]","arguments":{"tag":"env:prod"}}]`,
 	}
@@ -110,8 +110,8 @@ func TestFleetConfigOperationsValidator(t *testing.T) {
 		{"jq missing transform", `[{"file_op":"jq","file_path":"/datadog.yaml","arguments":{"tag":"a"}}]`},
 		{"jq non-object arguments", `[{"file_op":"jq","file_path":"/datadog.yaml","transform":".","arguments":[]}]`},
 		{"unknown file_op", `[{"file_op":"replace","file_path":"/datadog.yaml"}]`},
-		{"SEC placeholder rejected in v1", `[{"file_op":"merge-patch","file_path":"/datadog.yaml","patch":{"api_key":"SEC[12345678-1234-1234-1234-1234567890ab]"}}]`},
-		{"RES placeholder rejected in v1", `[{"file_op":"merge-patch","file_path":"/datadog.yaml","patch":{"api_key":"RES[12345678-1234-1234-1234-1234567890ab]"}}]`},
+		{"SEC placeholder rejected in v1", `[{"file_op":"merge-patch","file_path":"/conf.d/postgres.d/conf.yaml","patch":{"instances":[{"password":"SEC[12345678-1234-1234-1234-1234567890ab]"}]}}]`},
+		{"RES placeholder rejected in v1", `[{"file_op":"merge-patch","file_path":"/conf.d/postgres.d/conf.yaml","patch":{"instances":[{"password":"RES[12345678-1234-1234-1234-1234567890ab]"}]}}]`},
 	}
 	for _, tc := range invalidCases {
 		var resp validator.StringResponse
