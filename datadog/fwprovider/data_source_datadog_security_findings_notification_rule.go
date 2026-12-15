@@ -97,21 +97,33 @@ func (d *securityFindingsNotificationRuleDataSource) Schema(_ context.Context, _
 				Description: "The Unix timestamp in milliseconds (UTC) when the notification rule was last modified.",
 				Computed:    true,
 			},
-			"created_by_id": schema.StringAttribute{
-				Description: "The identifier of the user who created the notification rule.",
+			"created_by": schema.SingleNestedAttribute{
+				Description: "The user who created the notification rule.",
 				Computed:    true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Description: "The user's identifier.",
+						Computed:    true,
+					},
+					"name": schema.StringAttribute{
+						Description: "The user's name.",
+						Computed:    true,
+					},
+				},
 			},
-			"created_by_name": schema.StringAttribute{
-				Description: "The name of the user who created the notification rule.",
+			"modified_by": schema.SingleNestedAttribute{
+				Description: "The user who created or last modified the notification rule.",
 				Computed:    true,
-			},
-			"modified_by_id": schema.StringAttribute{
-				Description: "The identifier of the user who created or last modified the notification rule.",
-				Computed:    true,
-			},
-			"modified_by_name": schema.StringAttribute{
-				Description: "The name of the user who created or last modified the notification rule.",
-				Computed:    true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Description: "The user's identifier.",
+						Computed:    true,
+					},
+					"name": schema.StringAttribute{
+						Description: "The user's name.",
+						Computed:    true,
+					},
+				},
 			},
 		},
 	}

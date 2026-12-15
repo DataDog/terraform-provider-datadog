@@ -6,6 +6,7 @@ import (
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	frameworkPath "github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -36,18 +37,21 @@ type securityFindingsNotificationRuleResource struct {
 }
 
 type securityFindingsNotificationRuleModel struct {
-	ID             types.String                              `tfsdk:"id"`
-	Name           types.String                              `tfsdk:"name"`
-	Enabled        types.Bool                                `tfsdk:"enabled"`
-	Routing        *findingsNotificationRuleRoutingModel     `tfsdk:"routing"`
-	Rule           *findingsNotificationRuleScopeModel       `tfsdk:"rule"`
-	Aggregation    *findingsNotificationRuleAggregationModel `tfsdk:"aggregation"`
-	CreatedAt      types.Int64                               `tfsdk:"created_at"`
-	CreatedByID    types.String                              `tfsdk:"created_by_id"`
-	CreatedByName  types.String                              `tfsdk:"created_by_name"`
-	ModifiedAt     types.Int64                               `tfsdk:"modified_at"`
-	ModifiedByID   types.String                              `tfsdk:"modified_by_id"`
-	ModifiedByName types.String                              `tfsdk:"modified_by_name"`
+	ID          types.String                              `tfsdk:"id"`
+	Name        types.String                              `tfsdk:"name"`
+	Enabled     types.Bool                                `tfsdk:"enabled"`
+	Routing     *findingsNotificationRuleRoutingModel     `tfsdk:"routing"`
+	Rule        *findingsNotificationRuleScopeModel       `tfsdk:"rule"`
+	Aggregation *findingsNotificationRuleAggregationModel `tfsdk:"aggregation"`
+	CreatedAt   types.Int64                               `tfsdk:"created_at"`
+	ModifiedAt  types.Int64                               `tfsdk:"modified_at"`
+	CreatedBy   types.Object                              `tfsdk:"created_by"`
+	ModifiedBy  types.Object                              `tfsdk:"modified_by"`
+}
+
+var findingsNotificationRuleUserAttrTypes = map[string]attr.Type{
+	"id":   types.StringType,
+	"name": types.StringType,
 }
 
 type findingsNotificationRuleRoutingModel struct {
@@ -102,21 +106,33 @@ func (r *securityFindingsNotificationRuleResource) Schema(_ context.Context, _ r
 				Description: "The Unix timestamp in milliseconds (UTC) when the notification rule was last modified.",
 				Computed:    true,
 			},
-			"created_by_id": schema.StringAttribute{
-				Description: "The identifier of the user who created the notification rule.",
+			"created_by": schema.SingleNestedAttribute{
+				Description: "The user who created the notification rule.",
 				Computed:    true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Description: "The user's identifier.",
+						Computed:    true,
+					},
+					"name": schema.StringAttribute{
+						Description: "The user's name.",
+						Computed:    true,
+					},
+				},
 			},
-			"created_by_name": schema.StringAttribute{
-				Description: "The name of the user who created the notification rule.",
+			"modified_by": schema.SingleNestedAttribute{
+				Description: "The user who created or last modified the notification rule.",
 				Computed:    true,
-			},
-			"modified_by_id": schema.StringAttribute{
-				Description: "The identifier of the user who created or last modified the notification rule.",
-				Computed:    true,
-			},
-			"modified_by_name": schema.StringAttribute{
-				Description: "The name of the user who created or last modified the notification rule.",
-				Computed:    true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Description: "The user's identifier.",
+						Computed:    true,
+					},
+					"name": schema.StringAttribute{
+						Description: "The user's name.",
+						Computed:    true,
+					},
+				},
 			},
 			"routing": schema.SingleNestedAttribute{
 				Description: "The routing configuration for the notification rule: either manual routing with the targets to notify, or dynamic routing with a fallback target.",
@@ -328,12 +344,16 @@ func (r *securityFindingsNotificationRuleResource) updateState(ctx context.Conte
 
 	state.CreatedAt = types.Int64Value(attributes.GetCreatedAt())
 	createdBy := attributes.GetCreatedBy()
-	state.CreatedByID = types.StringValue(createdBy.GetId().String())
-	state.CreatedByName = types.StringValue(createdBy.GetName())
+	state.CreatedBy = types.ObjectValueMust(findingsNotificationRuleUserAttrTypes, map[string]attr.Value{
+		"id":   types.StringValue(createdBy.GetId().String()),
+		"name": types.StringValue(createdBy.GetName()),
+	})
 	state.ModifiedAt = types.Int64Value(attributes.GetModifiedAt())
 	modifiedBy := attributes.GetModifiedBy()
-	state.ModifiedByID = types.StringValue(modifiedBy.GetId().String())
-	state.ModifiedByName = types.StringValue(modifiedBy.GetName())
+	state.ModifiedBy = types.ObjectValueMust(findingsNotificationRuleUserAttrTypes, map[string]attr.Value{
+		"id":   types.StringValue(modifiedBy.GetId().String()),
+		"name": types.StringValue(modifiedBy.GetName()),
+	})
 
 	return diags
 }

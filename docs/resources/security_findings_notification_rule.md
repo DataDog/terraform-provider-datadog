@@ -71,12 +71,10 @@ resource "datadog_security_findings_notification_rule" "dynamic_rule" {
 ### Read-Only
 
 - `created_at` (Number) The Unix timestamp in milliseconds (UTC) when the notification rule was created.
-- `created_by_id` (String) The identifier of the user who created the notification rule.
-- `created_by_name` (String) The name of the user who created the notification rule.
+- `created_by` (Attributes) The user who created the notification rule. (see [below for nested schema](#nestedatt--created_by))
 - `id` (String) The ID of this resource.
 - `modified_at` (Number) The Unix timestamp in milliseconds (UTC) when the notification rule was last modified.
-- `modified_by_id` (String) The identifier of the user who created or last modified the notification rule.
-- `modified_by_name` (String) The name of the user who created or last modified the notification rule.
+- `modified_by` (Attributes) The user who created or last modified the notification rule. (see [below for nested schema](#nestedatt--modified_by))
 
 <a id="nestedatt--aggregation"></a>
 ### Nested Schema for `aggregation`
@@ -96,7 +94,7 @@ Required:
 Optional:
 
 - `fallback` (String) The target notified when the finding cannot be routed to a team. It accepts the same target types as `targets`. Case, incident, Jira, and Linear targets are not supported. Webhook targets are not available to organizations with HIPAA security restrictions enabled: the request returns 403. Datadog can lift the restriction on request. Required when the mode is `dynamic`, not allowed when the mode is `manual`.
-- `targets` (List of String) The targets to notify when the routing mode is `manual`. Target types include email addresses, Slack channels, and PagerDuty services. Targets that rely on an integration only receive notifications when it is set up. Case, incident, Jira, and Linear targets are not supported; to create tickets automatically, use the automation ticket creation rules. Workflow targets are not allowed when the aggregation window is not `0`. Webhook targets are not available to organizations with HIPAA security restrictions enabled: the request returns 403. Datadog can lift the restriction on request. Required when the mode is `manual`, not allowed when the mode is `dynamic`.
+- `targets` (List of String) The targets to notify when the routing mode is `manual`. Target types include email addresses, Slack channels, and PagerDuty services. Targets that rely on an integration only receive notifications when it is set up. Case, incident, Jira, and Linear targets are not supported; to create tickets automatically, use `CreateSecurityFindingsAutomationTicketCreationRule`. Workflow targets are not allowed when the aggregation window is not `0`. Webhook targets are not available to organizations with HIPAA security restrictions enabled: the request returns 403. Datadog can lift the restriction on request. Required when the mode is `manual`, not allowed when the mode is `dynamic`.
 
 
 <a id="nestedatt--rule"></a>
@@ -109,6 +107,24 @@ Required:
 Optional:
 
 - `query` (String) The search query following the findings search syntax. Severity can be filtered directly in the query, for example `@severity:critical`. When empty, the rule matches all findings of the selected finding types. The `@workflow.*` and `@_dd.*` namespaces and the `@compliance.evaluation` and `@status` fields are not permitted. For a reference of available fields, see the [Security Findings schema documentation](https://docs.datadoghq.com/security/guide/findings-schema/). Defaults to `""`.
+
+
+<a id="nestedatt--created_by"></a>
+### Nested Schema for `created_by`
+
+Read-Only:
+
+- `id` (String) The user's identifier.
+- `name` (String) The user's name.
+
+
+<a id="nestedatt--modified_by"></a>
+### Nested Schema for `modified_by`
+
+Read-Only:
+
+- `id` (String) The user's identifier.
+- `name` (String) The user's name.
 
 ## Import
 

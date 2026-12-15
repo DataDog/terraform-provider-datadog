@@ -23,12 +23,10 @@ Use this data source to retrieve information about an existing security findings
 
 - `aggregation` (Attributes) How the rule groups notifications. (see [below for nested schema](#nestedatt--aggregation))
 - `created_at` (Number) The Unix timestamp in milliseconds (UTC) when the notification rule was created.
-- `created_by_id` (String) The identifier of the user who created the notification rule.
-- `created_by_name` (String) The name of the user who created the notification rule.
+- `created_by` (Attributes) The user who created the notification rule. (see [below for nested schema](#nestedatt--created_by))
 - `enabled` (Boolean) Whether the notification rule is enabled.
 - `modified_at` (Number) The Unix timestamp in milliseconds (UTC) when the notification rule was last modified.
-- `modified_by_id` (String) The identifier of the user who created or last modified the notification rule.
-- `modified_by_name` (String) The name of the user who created or last modified the notification rule.
+- `modified_by` (Attributes) The user who created or last modified the notification rule. (see [below for nested schema](#nestedatt--modified_by))
 - `name` (String) The name of the notification rule.
 - `routing` (Attributes) The routing configuration for the notification rule. (see [below for nested schema](#nestedatt--routing))
 - `rule` (Attributes) The findings the rule sends notifications for. (see [below for nested schema](#nestedatt--rule))
@@ -39,6 +37,24 @@ Use this data source to retrieve information about an existing security findings
 Read-Only:
 
 - `window` (Number) The time window in milliseconds during which new findings are grouped into one notification.
+
+
+<a id="nestedatt--created_by"></a>
+### Nested Schema for `created_by`
+
+Read-Only:
+
+- `id` (String) The user's identifier.
+- `name` (String) The user's name.
+
+
+<a id="nestedatt--modified_by"></a>
+### Nested Schema for `modified_by`
+
+Read-Only:
+
+- `id` (String) The user's identifier.
+- `name` (String) The user's name.
 
 
 <a id="nestedatt--routing"></a>

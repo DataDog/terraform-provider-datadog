@@ -29,7 +29,7 @@ func TestAccDatadogSecurityFindingsNotificationRuleDataSource_ByID(t *testing.T)
 					resource.TestCheckResourceAttr("data.datadog_security_findings_notification_rule.test", "rule.finding_types.0", "misconfiguration"),
 					resource.TestCheckResourceAttr("data.datadog_security_findings_notification_rule.test", "rule.query", "@severity:critical"),
 					resource.TestCheckResourceAttr("data.datadog_security_findings_notification_rule.test", "aggregation.window", "86400000"),
-					resource.TestCheckResourceAttrSet("data.datadog_security_findings_notification_rule.test", "created_by_id"),
+					resource.TestCheckResourceAttrSet("data.datadog_security_findings_notification_rule.test", "created_by.id"),
 					resource.TestCheckResourceAttrSet("data.datadog_security_findings_notification_rule.test", "modified_at"),
 				),
 			},

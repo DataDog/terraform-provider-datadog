@@ -23,7 +23,7 @@ Signal notification rules (`trigger_source = "security_signals"`) are **not** co
 | `severities = ["critical"]` and `query = "env:prod"` as separate attributes | a single `query = "env:prod @severity:critical"`, with severity filters folded into the query |
 | query in the legacy findings schema (for example `exploitAvailable:Available`) | query using the [findings schema](https://docs.datadoghq.com/security/guide/findings-schema/) fields only (for example `@risk.has_exploit_available:true`) |
 | rule types (`sast_vulnerability`, `host_vulnerability`, ...) | finding types (`static_code_vulnerability`, `host_and_container_vulnerability`, ...) |
-| `version`, `created_by_*`, `modified_by_*` | computed only; the update is a full replacement, last write wins |
+| `version`, `created_by`, `modified_by` | computed only; the update is a full replacement, last write wins |
 
 Both resources can coexist in the same configuration, so you can migrate incrementally, one rule at a time.
 
