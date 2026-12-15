@@ -20,7 +20,7 @@ func TestAccRumOperation(t *testing.T) {
 	name := uniqueEntityName(ctx, t)
 
 	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { testAccPreCheck(t) },
+		PreCheck:                 func() { testAccPreCheckRumTestApplication(t, rumSharedTestApplication) },
 		ProtoV6ProviderFactories: accProviders,
 		CheckDestroy:             testAccCheckDatadogRumOperationDestroy(providers.frameworkProvider),
 		Steps: []resource.TestStep{
@@ -30,7 +30,7 @@ func TestAccRumOperation(t *testing.T) {
 					testAccCheckDatadogRumOperationExists(providers.frameworkProvider),
 					resource.TestCheckResourceAttr(rumOperationResourceName, "name", name),
 					resource.TestCheckResourceAttr(rumOperationResourceName, "display_name", name),
-					resource.TestCheckResourceAttr(rumOperationResourceName, "application_id", RumRetentionFilterResourceTestAppId),
+					resource.TestCheckResourceAttr(rumOperationResourceName, "application_id", rumSharedTestApplication.id),
 					resource.TestCheckResourceAttr(rumOperationResourceName, "description", "Checkout flow"),
 					resource.TestCheckResourceAttr(rumOperationResourceName, "category", "form_submission"),
 					resource.TestCheckTypeSetElemAttr(rumOperationResourceName, "tags.*", "team:rum"),
@@ -81,7 +81,7 @@ resource "datadog_rum_operation" "foo" {
       nodes = [{ query = "@view.name:/checkout/complete" }]
     },
   ]
-}`, name, RumRetentionFilterResourceTestAppId)
+}`, name, rumSharedTestApplication.id)
 }
 
 func testAccRumOperationConfigUpdated(name string) string {
@@ -112,7 +112,7 @@ resource "datadog_rum_operation" "foo" {
       }
     },
   ]
-}`, name, RumRetentionFilterResourceTestAppId)
+}`, name, rumSharedTestApplication.id)
 }
 
 func testAccCheckDatadogRumOperationDestroy(accProvider *fwprovider.FrameworkProvider) func(*terraform.State) error {

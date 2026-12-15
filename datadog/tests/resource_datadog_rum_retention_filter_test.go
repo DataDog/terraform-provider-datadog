@@ -15,16 +15,13 @@ import (
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/utils"
 )
 
-// test application of DD Integration Tests org (321813) in us1.prod.dog
-const RumRetentionFilterResourceTestAppId = "9ff07c10-11f9-402c-a9d4-9eca42ef4a64"
-
 func TestAccRumRetentionFilterImport(t *testing.T) {
 	t.Parallel()
 	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
 	resourceName := "datadog_rum_retention_filter.testing_rum_retention_filter_for_import"
 
 	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { testAccPreCheck(t) },
+		PreCheck:                 func() { testAccPreCheckRumTestApplication(t, rumSharedTestApplication) },
 		ProtoV6ProviderFactories: accProviders,
 		CheckDestroy:             testAccCheckDatadogRumRetentionFilterDestroy(providers.frameworkProvider),
 		Steps: []resource.TestStep{
@@ -36,7 +33,7 @@ func TestAccRumRetentionFilterImport(t *testing.T) {
 				ImportStateIdFunc: func(state *terraform.State) (string, error) {
 					resources := state.RootModule().Resources
 					resourceState := resources[resourceName]
-					return RumRetentionFilterResourceTestAppId + ":" + resourceState.Primary.Attributes["id"], nil
+					return resourceState.Primary.Attributes["application_id"] + ":" + resourceState.Primary.Attributes["id"], nil
 				},
 				ImportState:       true,
 				ImportStateVerify: true,
@@ -51,6 +48,7 @@ func TestAccRumRetentionFilterDecimalSampleRate(t *testing.T) {
 	name := uniqueEntityName(ctx, t)
 
 	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheckRumTestApplication(t, rumSharedTestApplication) },
 		ProtoV6ProviderFactories: accProviders,
 		CheckDestroy:             testAccCheckDatadogRumRetentionFilterDestroy(providers.frameworkProvider),
 		Steps: []resource.TestStep{
@@ -59,7 +57,7 @@ func TestAccRumRetentionFilterDecimalSampleRate(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckDatadogRumRetentionFilterExists(providers.frameworkProvider),
 					resource.TestCheckResourceAttr(
-						"datadog_rum_retention_filter.testing_rum_retention_filter", "application_id", RumRetentionFilterResourceTestAppId),
+						"datadog_rum_retention_filter.testing_rum_retention_filter", "application_id", rumSharedTestApplication.id),
 					resource.TestCheckResourceAttr(
 						"datadog_rum_retention_filter.testing_rum_retention_filter", "name", name),
 					resource.TestCheckResourceAttr(
@@ -83,6 +81,7 @@ func TestAccRumRetentionFilterAttributes(t *testing.T) {
 	name2 := uniqueEntityName(ctx, t)
 
 	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheckRumTestApplication(t, rumSharedTestApplication) },
 		ProtoV6ProviderFactories: accProviders,
 		CheckDestroy:             testAccCheckDatadogRumRetentionFilterDestroy(providers.frameworkProvider),
 		Steps: []resource.TestStep{
@@ -91,7 +90,7 @@ func TestAccRumRetentionFilterAttributes(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckDatadogRumRetentionFilterExists(providers.frameworkProvider),
 					resource.TestCheckResourceAttr(
-						"datadog_rum_retention_filter.testing_rum_retention_filter", "application_id", RumRetentionFilterResourceTestAppId),
+						"datadog_rum_retention_filter.testing_rum_retention_filter", "application_id", rumSharedTestApplication.id),
 					resource.TestCheckResourceAttr(
 						"datadog_rum_retention_filter.testing_rum_retention_filter", "name", name1),
 					resource.TestCheckResourceAttr(
@@ -109,7 +108,7 @@ func TestAccRumRetentionFilterAttributes(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckDatadogRumRetentionFilterExists(providers.frameworkProvider),
 					resource.TestCheckResourceAttr(
-						"datadog_rum_retention_filter.testing_rum_retention_filter", "application_id", RumRetentionFilterResourceTestAppId),
+						"datadog_rum_retention_filter.testing_rum_retention_filter", "application_id", rumSharedTestApplication.id),
 					resource.TestCheckResourceAttr(
 						"datadog_rum_retention_filter.testing_rum_retention_filter", "name", name1),
 					resource.TestCheckResourceAttr(
@@ -127,7 +126,7 @@ func TestAccRumRetentionFilterAttributes(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckDatadogRumRetentionFilterExists(providers.frameworkProvider),
 					resource.TestCheckResourceAttr(
-						"datadog_rum_retention_filter.testing_rum_retention_filter", "application_id", RumRetentionFilterResourceTestAppId),
+						"datadog_rum_retention_filter.testing_rum_retention_filter", "application_id", rumSharedTestApplication.id),
 					resource.TestCheckResourceAttr(
 						"datadog_rum_retention_filter.testing_rum_retention_filter", "name", name2),
 					resource.TestCheckResourceAttr(
@@ -146,7 +145,7 @@ func TestAccRumRetentionFilterAttributes(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckDatadogRumRetentionFilterExists(providers.frameworkProvider),
 					resource.TestCheckResourceAttr(
-						"datadog_rum_retention_filter.testing_rum_retention_filter", "application_id", RumRetentionFilterResourceTestAppId),
+						"datadog_rum_retention_filter.testing_rum_retention_filter", "application_id", rumSharedTestApplication.id),
 					resource.TestCheckResourceAttr(
 						"datadog_rum_retention_filter.testing_rum_retention_filter", "name", name2),
 					resource.TestCheckResourceAttr(
@@ -170,12 +169,9 @@ func TestAccRumRetentionFilterCrossProductSampling(t *testing.T) {
 	resourceName := "datadog_rum_retention_filter.testing_rum_retention_filter"
 
 	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { testAccPreCheck(t) },
+		PreCheck:                 func() { testAccPreCheckRumTestApplication(t, rumSharedTestApplication) },
 		ProtoV6ProviderFactories: accProviders,
-		CheckDestroy: resource.ComposeTestCheckFunc(
-			testAccCheckDatadogRumRetentionFilterDestroy(providers.frameworkProvider),
-			testAccCheckDatadogRUMApplicationDestroy(providers.frameworkProvider),
-		),
+		CheckDestroy:             testAccCheckDatadogRumRetentionFilterDestroy(providers.frameworkProvider),
 		Steps: []resource.TestStep{
 			{
 				// Only trace_enabled: trace_sample_rate keeps the API default, and the replay settings keep theirs.
@@ -229,47 +225,43 @@ func TestAccRumRetentionFilterCrossProductSampling(t *testing.T) {
 	})
 }
 
-// crossProductSamplingDatadogRumRetentionFilter creates its own RUM application rather than using
-// RumRetentionFilterResourceTestAppId, which no longer exists in the test org, so the test can be re-recorded.
 func crossProductSamplingDatadogRumRetentionFilter(name string, sampleRate int, crossProductSampling string) string {
-	return fmt.Sprintf(`resource "datadog_rum_application" "testing_rum_application" {
-		name = %q
-		type = "browser"
-		create_default_retention_filters = false
-	}
-
+	return fmt.Sprintf(`
 	resource "datadog_rum_retention_filter" "testing_rum_retention_filter" {
-		application_id = datadog_rum_application.testing_rum_application.id
+		application_id = %q
 		name = %q
 	    event_type = "session"
 		sample_rate = %d
 		%s
 	}
-	`, name, name, sampleRate, crossProductSampling)
+	`, rumSharedTestApplication.id, name, sampleRate, crossProductSampling)
 }
 
 func minimalDatadogRumRetentionFilterForImport(name string) string {
-	return fmt.Sprintf(`resource "datadog_rum_retention_filter" "testing_rum_retention_filter_for_import" {
+	return fmt.Sprintf(`
+	resource "datadog_rum_retention_filter" "testing_rum_retention_filter_for_import" {
 		application_id = %q
 		name = %q
 	    event_type = "session"
 		sample_rate = 25
 	}
-	`, RumRetentionFilterResourceTestAppId, name)
+	`, rumSharedTestApplication.id, name)
 }
 
 func minimalDatadogRumRetentionFilter(name string) string {
-	return fmt.Sprintf(`resource "datadog_rum_retention_filter" "testing_rum_retention_filter" {
+	return fmt.Sprintf(`
+	resource "datadog_rum_retention_filter" "testing_rum_retention_filter" {
 		application_id = %q
 		name = %q
 	    event_type = "session"
 		sample_rate = 25
 	}
-	`, RumRetentionFilterResourceTestAppId, name)
+	`, rumSharedTestApplication.id, name)
 }
 
 func fullDatadogRumRetentionFilter(name string) string {
-	return fmt.Sprintf(`resource "datadog_rum_retention_filter" "testing_rum_retention_filter" {
+	return fmt.Sprintf(`
+	resource "datadog_rum_retention_filter" "testing_rum_retention_filter" {
 		application_id = %q
 		name = %q
 	    event_type = "action"
@@ -277,22 +269,24 @@ func fullDatadogRumRetentionFilter(name string) string {
 		query = "custom_query_1"
 		enabled = false
 	}
-	`, RumRetentionFilterResourceTestAppId, name)
+	`, rumSharedTestApplication.id, name)
 }
 
 func withQueryDatadogRumRetentionFilter(name string) string {
-	return fmt.Sprintf(`resource "datadog_rum_retention_filter" "testing_rum_retention_filter" {
+	return fmt.Sprintf(`
+	resource "datadog_rum_retention_filter" "testing_rum_retention_filter" {
 		application_id = %q
 		name = %q
 	    event_type = "view"
 		sample_rate = 75
 		query = "custom_query_2"
 	}
-	`, RumRetentionFilterResourceTestAppId, name)
+	`, rumSharedTestApplication.id, name)
 }
 
 func withEnabledDatadogRumRetentionFilter(name string) string {
-	return fmt.Sprintf(`resource "datadog_rum_retention_filter" "testing_rum_retention_filter" {
+	return fmt.Sprintf(`
+	resource "datadog_rum_retention_filter" "testing_rum_retention_filter" {
 		application_id = %q
 		name = %q
 	    event_type = "session"
@@ -300,11 +294,12 @@ func withEnabledDatadogRumRetentionFilter(name string) string {
 		enabled = false
 	}
 
-	`, RumRetentionFilterResourceTestAppId, name)
+	`, rumSharedTestApplication.id, name)
 }
 
 func withDecimalSampleRateDatadogRumRetentionFilter(name string) string {
-	return fmt.Sprintf(`resource "datadog_rum_retention_filter" "testing_rum_retention_filter" {
+	return fmt.Sprintf(`
+	resource "datadog_rum_retention_filter" "testing_rum_retention_filter" {
 		application_id = %q
 		name = %q
 	    event_type = "session"
@@ -312,7 +307,7 @@ func withDecimalSampleRateDatadogRumRetentionFilter(name string) string {
 		query = "custom_query"
 		enabled = true
 	}
-	`, RumRetentionFilterResourceTestAppId, name)
+	`, rumSharedTestApplication.id, name)
 }
 
 func testAccCheckDatadogRumRetentionFilterDestroy(accProvider *fwprovider.FrameworkProvider) func(*terraform.State) error {
@@ -337,7 +332,7 @@ func RumRetentionFilterDestroyHelper(auth context.Context, s *terraform.State, a
 			_, httpResp, err := apiInstances.GetRumRetentionFiltersApiV2().GetRetentionFilter(auth, uuid.MustParse(r.Primary.Attributes["application_id"]), r.Primary.ID)
 			if err != nil {
 				if httpResp != nil && httpResp.StatusCode == 404 {
-					return nil
+					continue
 				}
 
 				return &utils.RetryableError{Prob: fmt.Sprintf("received an error retrieving RumRetentionFilter %s", err)}
