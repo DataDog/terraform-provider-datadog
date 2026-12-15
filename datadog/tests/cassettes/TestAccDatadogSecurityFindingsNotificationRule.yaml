@@ -1,0 +1,472 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 284
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"aggregation":{"window":0},"enabled":false,"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797332222","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":""}},"type":"notification_rules"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 522
+        uncompressed: false
+        body: '{"data":{"id":"8vd-xva-nmy","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797332225273,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":false,"modified_at":1797332225273,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797332222","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":""}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 201 Created
+        code: 201
+        duration: 315.329375ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/8vd-xva-nmy
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 522
+        uncompressed: false
+        body: '{"data":{"id":"8vd-xva-nmy","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797332225273,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":false,"modified_at":1797332225273,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797332222","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":""}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 115.296625ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/8vd-xva-nmy
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 522
+        uncompressed: false
+        body: '{"data":{"id":"8vd-xva-nmy","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797332225273,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":false,"modified_at":1797332225273,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797332222","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":""}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 113.25675ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/8vd-xva-nmy
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 522
+        uncompressed: false
+        body: '{"data":{"id":"8vd-xva-nmy","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797332225273,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":false,"modified_at":1797332225273,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797332222","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":""}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 157.30325ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 336
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"aggregation":{"window":86400000},"enabled":true,"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797332222","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical env:prod"}},"id":"8vd-xva-nmy","type":"notification_rules"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/8vd-xva-nmy
+        method: PUT
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 555
+        uncompressed: false
+        body: '{"data":{"id":"8vd-xva-nmy","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797332225273,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797332227396,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797332222","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical env:prod"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 124.030875ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/8vd-xva-nmy
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 555
+        uncompressed: false
+        body: '{"data":{"id":"8vd-xva-nmy","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797332225273,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797332227396,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797332222","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical env:prod"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 123.161208ms
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/8vd-xva-nmy
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 555
+        uncompressed: false
+        body: '{"data":{"id":"8vd-xva-nmy","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797332225273,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797332227396,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797332222","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical env:prod"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 106.91125ms
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/8vd-xva-nmy
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 555
+        uncompressed: false
+        body: '{"data":{"id":"8vd-xva-nmy","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797332225273,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797332227396,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797332222","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical env:prod"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 121.437875ms
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 381
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"aggregation":{"window":0},"enabled":true,"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797332222","routing":{"fallback":"@slack-fallback","mode":"dynamic"},"rule":{"finding_types":["misconfiguration","static_code_vulnerability"],"query":"@risk.has_exploit_available:true @severity:high"}},"id":"8vd-xva-nmy","type":"notification_rules"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/8vd-xva-nmy
+        method: PUT
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 600
+        uncompressed: false
+        body: '{"data":{"id":"8vd-xva-nmy","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797332225273,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797332229421,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797332222","routing":{"mode":"dynamic","fallback":"@slack-fallback"},"rule":{"finding_types":["misconfiguration","static_code_vulnerability"],"query":"@risk.has_exploit_available:true @severity:high"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 170.93825ms
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/8vd-xva-nmy
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 600
+        uncompressed: false
+        body: '{"data":{"id":"8vd-xva-nmy","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797332225273,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797332229421,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797332222","routing":{"mode":"dynamic","fallback":"@slack-fallback"},"rule":{"finding_types":["misconfiguration","static_code_vulnerability"],"query":"@risk.has_exploit_available:true @severity:high"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 141.782708ms
+    - id: 10
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/8vd-xva-nmy
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 600
+        uncompressed: false
+        body: '{"data":{"id":"8vd-xva-nmy","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797332225273,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797332229421,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797332222","routing":{"mode":"dynamic","fallback":"@slack-fallback"},"rule":{"finding_types":["misconfiguration","static_code_vulnerability"],"query":"@risk.has_exploit_available:true @severity:high"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 115.604333ms
+    - id: 11
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/8vd-xva-nmy
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 600
+        uncompressed: false
+        body: '{"data":{"id":"8vd-xva-nmy","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797332225273,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797332229421,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797332222","routing":{"mode":"dynamic","fallback":"@slack-fallback"},"rule":{"finding_types":["misconfiguration","static_code_vulnerability"],"query":"@risk.has_exploit_available:true @severity:high"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 129.134125ms
+    - id: 12
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/8vd-xva-nmy
+        method: DELETE
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 143.088166ms
+    - id: 13
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/8vd-xva-nmy
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 129
+        uncompressed: false
+        body: '{"errors":[{"status":"404","code":"not_found","title":"Not Found","detail":"Notification rule with id ''8vd-xva-nmy'' not found"}]}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 404 Not Found
+        code: 404
+        duration: 101.572ms
