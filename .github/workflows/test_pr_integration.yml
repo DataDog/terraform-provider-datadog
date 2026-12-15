@@ -12,16 +12,47 @@ on: # yamllint disable-line rule:truthy
     types: [completed]
 
 concurrency:
-  group: ${{ github.event.workflow_run.head_branch }}-pr-integration
+  group: ${{ github.event.workflow_run.event }}-${{ github.event.workflow_run.head_branch }}-pr-integration
   cancel-in-progress: true
 
 env:
   TERRAFORM_VERSION: "1.13.1"
+  TERRAFORM_SHA256: "4449e2ddc0dee283f0909dd603eaf98edeebaa950f4635cea94f2caf0ffacc5a"
   # Stable check-run name. Referenced by the required_status_checks rules on the
   # protected branches, so renaming it silently stops gating merges.
   CHECK_NAME: pr-integration-tests
 
 jobs:
+  # Skip downstream jobs when PR Test Selection intentionally skipped its
+  # determine-tests job (same-repo generated-branch PRs targeting master, which
+  # run on push instead). Checking the upstream job conclusion directly avoids
+  # relying on workflow_run.pull_requests, which GitHub can leave empty.
+  check-trigger:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      should_proceed: ${{ steps.check.outputs.should_proceed }}
+    steps:
+      - name: Check whether selection job ran
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WORKFLOW_EVENT: ${{ github.event.workflow_run.event }}
+          HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          if [ "${WORKFLOW_EVENT}" = "pull_request" ] && [ "${HEAD_REPO}" = "${GITHUB_REPOSITORY}" ] && [[ "${HEAD_BRANCH}" == datadog-api-spec/generated/* ]]; then
+            conclusion=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/jobs?per_page=100" \
+              --jq '[.jobs[] | select(.name == "determine-tests")] | first | .conclusion // ""')
+            if [ "${conclusion}" = "skipped" ]; then
+              echo "should_proceed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "should_proceed=true" >> "$GITHUB_OUTPUT"
+
   # GitHub attributes workflow_run-triggered runs to the default branch, so this
   # workflow's own job statuses never appear on the pull request. We therefore
   # publish an explicit check run against the PR head SHA.
@@ -35,6 +66,8 @@ jobs:
   # posted blocks the PR forever.
   report-start:
     runs-on: ubuntu-latest
+    needs: check-trigger
+    if: needs.check-trigger.outputs.should_proceed == 'true'
     permissions:
       checks: write
     outputs:
@@ -58,6 +91,8 @@ jobs:
           echo "check_run_id=${check_run_id}" >> "$GITHUB_OUTPUT"
 
   report-api-spec-start:
+    needs: check-trigger
+    if: needs.check-trigger.outputs.should_proceed == 'true'
     permissions:
       contents: read
       id-token: write
@@ -67,7 +102,10 @@ jobs:
 
   pr-tests-selection:
     runs-on: ubuntu-latest
-    if: github.event.workflow_run.conclusion == 'success'
+    needs: check-trigger
+    if: >-
+      needs.check-trigger.outputs.should_proceed == 'true' &&
+      github.event.workflow_run.conclusion == 'success'
     permissions:
       contents: read
       actions: read # Required to download the selector artifact from another run
@@ -136,8 +174,7 @@ jobs:
           mkdir -p ~/.cache/terraform
           cd ~/.cache/terraform
           wget -q "https://releases.hashicorp.com/terraform/${VERSION}/${ZIP}" -O "${ZIP}"
-          wget -q "https://releases.hashicorp.com/terraform/${VERSION}/terraform_${VERSION}_SHA256SUMS" -O SHA256SUMS
-          grep "  ${ZIP}\$" SHA256SUMS | sha256sum -c -
+          printf '%s  %s\n' "${TERRAFORM_SHA256}" "${ZIP}" | sha256sum -c -
           unzip -o "${ZIP}"
       - name: Sweep stale test resources
         run: make sweep
@@ -173,8 +210,8 @@ jobs:
   # passed or failed, nothing was affected, the selection run failed, or the
   # workflow was cancelled. Anything left in_progress would block merges.
   report-finish:
-    needs: [report-start, pr-tests-selection, integration-tests]
-    if: always()
+    needs: [check-trigger, report-start, pr-tests-selection, integration-tests]
+    if: always() && needs.check-trigger.outputs.should_proceed == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read

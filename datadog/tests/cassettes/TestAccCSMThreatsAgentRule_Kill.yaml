@@ -1,0 +1,470 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 141
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"description":"im a policy","enabled":false,"hostTags":["host_name:test_host"],"name":"gbiclkoabx"},"type":"policy"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/remote_config/products/cws/policy
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 462
+        uncompressed: false
+        body: '{"data":{"id":"r0k-efa-qhe","type":"policy","attributes":{"blockingRulesCount":0,"contentPackUpdateAvailable":null,"datadogManaged":false,"description":"im a policy","disabledRulesCount":0,"enabled":false,"hostTagsLists":[["host_name:test_host"]],"monitoringRulesCount":9,"name":"gbiclkoabx","pinned":false,"policyType":"custom","policyVersion":"1","ruleCount":9,"updateDate":1796727282329,"updater":{"name":"Axel Manuel","handle":"axel.manuel@datadoghq.com"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 201 Created
+        code: 201
+        duration: 286.177083ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 296
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"actions":[{"kill":{"scope":"process","signal":"SIGKILL"}}],"description":"im a rule","enabled":true,"expression":"exec.file.name == \"nc\"","name":"gbiclkoabx","policy_id":"r0k-efa-qhe","product_tags":["compliance_framework:PCI-DSS"],"silent":false},"type":"agent_rule"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/remote_config/products/cws/agent_rules
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 624
+        uncompressed: false
+        body: '{"data":{"id":"qtx-juz-o5j","type":"agent_rule","attributes":{"actions":[{"kill":{"signal":"SIGKILL","scope":"process"},"disabled":false}],"category":"Process Activity","creationDate":1796727282636,"creator":{"name":"Axel Manuel","handle":"axel.manuel@datadoghq.com"},"defaultRule":false,"description":"im a rule","disabled":[],"enabled":true,"expression":"exec.file.name == \"nc\"","filters":["os == \"linux\""],"monitoring":["r0k-efa-qhe"],"name":"gbiclkoabx","product_tags":["compliance_framework:PCI-DSS"],"silent":false,"updateDate":1796727282636,"updater":{"name":"Axel Manuel","handle":"axel.manuel@datadoghq.com"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 595.908583ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/remote_config/products/cws/agent_rules/qtx-juz-o5j?policy_id=r0k-efa-qhe
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 610
+        uncompressed: false
+        body: '{"data":{"id":"qtx-juz-o5j","type":"agent_rule","attributes":{"actions":[{"kill":{"signal":"SIGKILL","scope":"process"},"disabled":false}],"category":"Process Activity","creationDate":1796727282636,"creator":{"name":"Axel Manuel","handle":"axel.manuel@datadoghq.com"},"defaultRule":false,"description":"im a rule","enabled":true,"expression":"exec.file.name == \"nc\"","filters":["os == \"linux\""],"monitoring":["r0k-efa-qhe"],"name":"gbiclkoabx","product_tags":["compliance_framework:PCI-DSS"],"silent":false,"updateDate":1796727282636,"updater":{"name":"Axel Manuel","handle":"axel.manuel@datadoghq.com"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 209.864125ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/remote_config/products/cws/policy/r0k-efa-qhe
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 462
+        uncompressed: false
+        body: '{"data":{"id":"r0k-efa-qhe","type":"policy","attributes":{"blockingRulesCount":1,"contentPackUpdateAvailable":null,"datadogManaged":false,"description":"im a policy","disabledRulesCount":0,"enabled":false,"hostTagsLists":[["host_name:test_host"]],"monitoringRulesCount":0,"name":"gbiclkoabx","pinned":false,"policyType":"custom","policyVersion":"2","ruleCount":1,"updateDate":1796727282636,"updater":{"name":"Axel Manuel","handle":"axel.manuel@datadoghq.com"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 287.513834ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/remote_config/products/cws/agent_rules/qtx-juz-o5j?policy_id=r0k-efa-qhe
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 610
+        uncompressed: false
+        body: '{"data":{"id":"qtx-juz-o5j","type":"agent_rule","attributes":{"actions":[{"kill":{"signal":"SIGKILL","scope":"process"},"disabled":false}],"category":"Process Activity","creationDate":1796727282636,"creator":{"name":"Axel Manuel","handle":"axel.manuel@datadoghq.com"},"defaultRule":false,"description":"im a rule","enabled":true,"expression":"exec.file.name == \"nc\"","filters":["os == \"linux\""],"monitoring":["r0k-efa-qhe"],"name":"gbiclkoabx","product_tags":["compliance_framework:PCI-DSS"],"silent":false,"updateDate":1796727282636,"updater":{"name":"Axel Manuel","handle":"axel.manuel@datadoghq.com"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 177.334625ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/remote_config/products/cws/policy/r0k-efa-qhe
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 462
+        uncompressed: false
+        body: '{"data":{"id":"r0k-efa-qhe","type":"policy","attributes":{"blockingRulesCount":1,"contentPackUpdateAvailable":null,"datadogManaged":false,"description":"im a policy","disabledRulesCount":0,"enabled":false,"hostTagsLists":[["host_name:test_host"]],"monitoringRulesCount":0,"name":"gbiclkoabx","pinned":false,"policyType":"custom","policyVersion":"2","ruleCount":1,"updateDate":1796727282636,"updater":{"name":"Axel Manuel","handle":"axel.manuel@datadoghq.com"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 175.176667ms
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/remote_config/products/cws/agent_rules/qtx-juz-o5j?policy_id=r0k-efa-qhe
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 610
+        uncompressed: false
+        body: '{"data":{"id":"qtx-juz-o5j","type":"agent_rule","attributes":{"actions":[{"kill":{"signal":"SIGKILL","scope":"process"},"disabled":false}],"category":"Process Activity","creationDate":1796727282636,"creator":{"name":"Axel Manuel","handle":"axel.manuel@datadoghq.com"},"defaultRule":false,"description":"im a rule","enabled":true,"expression":"exec.file.name == \"nc\"","filters":["os == \"linux\""],"monitoring":["r0k-efa-qhe"],"name":"gbiclkoabx","product_tags":["compliance_framework:PCI-DSS"],"silent":false,"updateDate":1796727282636,"updater":{"name":"Axel Manuel","handle":"axel.manuel@datadoghq.com"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 174.210791ms
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 294
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"actions":[{"kill":{"scope":"cgroup","signal":"SIGTERM"}}],"description":"im a rule","enabled":true,"expression":"exec.file.name == \"nc\"","policy_id":"r0k-efa-qhe","product_tags":["compliance_framework:PCI-DSS"],"silent":false},"id":"qtx-juz-o5j","type":"agent_rule"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/remote_config/products/cws/agent_rules/qtx-juz-o5j
+        method: PATCH
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 609
+        uncompressed: false
+        body: '{"data":{"id":"qtx-juz-o5j","type":"agent_rule","attributes":{"actions":[{"kill":{"signal":"SIGTERM","scope":"cgroup"},"disabled":false}],"category":"Process Activity","creationDate":1796727282636,"creator":{"name":"Axel Manuel","handle":"axel.manuel@datadoghq.com"},"defaultRule":false,"description":"im a rule","enabled":true,"expression":"exec.file.name == \"nc\"","filters":["os == \"linux\""],"monitoring":["r0k-efa-qhe"],"name":"gbiclkoabx","product_tags":["compliance_framework:PCI-DSS"],"silent":false,"updateDate":1796727286140,"updater":{"name":"Axel Manuel","handle":"axel.manuel@datadoghq.com"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 826.573083ms
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/remote_config/products/cws/agent_rules/qtx-juz-o5j?policy_id=r0k-efa-qhe
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 609
+        uncompressed: false
+        body: '{"data":{"id":"qtx-juz-o5j","type":"agent_rule","attributes":{"actions":[{"kill":{"signal":"SIGTERM","scope":"cgroup"},"disabled":false}],"category":"Process Activity","creationDate":1796727282636,"creator":{"name":"Axel Manuel","handle":"axel.manuel@datadoghq.com"},"defaultRule":false,"description":"im a rule","enabled":true,"expression":"exec.file.name == \"nc\"","filters":["os == \"linux\""],"monitoring":["r0k-efa-qhe"],"name":"gbiclkoabx","product_tags":["compliance_framework:PCI-DSS"],"silent":false,"updateDate":1796727286140,"updater":{"name":"Axel Manuel","handle":"axel.manuel@datadoghq.com"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 275.145ms
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/remote_config/products/cws/policy/r0k-efa-qhe
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 462
+        uncompressed: false
+        body: '{"data":{"id":"r0k-efa-qhe","type":"policy","attributes":{"blockingRulesCount":1,"contentPackUpdateAvailable":null,"datadogManaged":false,"description":"im a policy","disabledRulesCount":0,"enabled":false,"hostTagsLists":[["host_name:test_host"]],"monitoringRulesCount":0,"name":"gbiclkoabx","pinned":false,"policyType":"custom","policyVersion":"3","ruleCount":1,"updateDate":1796727286140,"updater":{"name":"Axel Manuel","handle":"axel.manuel@datadoghq.com"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 243.942959ms
+    - id: 10
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/remote_config/products/cws/agent_rules/qtx-juz-o5j?policy_id=r0k-efa-qhe
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 609
+        uncompressed: false
+        body: '{"data":{"id":"qtx-juz-o5j","type":"agent_rule","attributes":{"actions":[{"kill":{"signal":"SIGTERM","scope":"cgroup"},"disabled":false}],"category":"Process Activity","creationDate":1796727282636,"creator":{"name":"Axel Manuel","handle":"axel.manuel@datadoghq.com"},"defaultRule":false,"description":"im a rule","enabled":true,"expression":"exec.file.name == \"nc\"","filters":["os == \"linux\""],"monitoring":["r0k-efa-qhe"],"name":"gbiclkoabx","product_tags":["compliance_framework:PCI-DSS"],"silent":false,"updateDate":1796727286140,"updater":{"name":"Axel Manuel","handle":"axel.manuel@datadoghq.com"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 204.045917ms
+    - id: 11
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/remote_config/products/cws/agent_rules/qtx-juz-o5j?policy_id=r0k-efa-qhe
+        method: DELETE
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 519.922458ms
+    - id: 12
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/remote_config/products/cws/policy/r0k-efa-qhe
+        method: DELETE
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 481.668125ms
+    - id: 13
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/remote_config/products/cws/agent_rules/qtx-juz-o5j?policy_id=r0k-efa-qhe
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 64
+        uncompressed: false
+        body: '{"errors":[{"title":"Generic Error","detail":"rule not found"}]}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 404 Not Found
+        code: 404
+        duration: 455.876916ms

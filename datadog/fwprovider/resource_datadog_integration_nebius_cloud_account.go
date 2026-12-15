@@ -529,12 +529,12 @@ func (r *datadogIntegrationNebiusCloudAccountResource) Create(ctx context.Contex
 				settingsValue := datadogV2.NewNebiusCloudLogsIntegrationDataflowSettingsRequestWithDefaults()
 
 				if !state.Dataflows.NebiusCloudLogs.Settings.EnabledServices.IsNull() && !state.Dataflows.NebiusCloudLogs.Settings.EnabledServices.IsUnknown() {
-					var enabledServicesElements []string
-					response.Diagnostics.Append(state.Dataflows.NebiusCloudLogs.Settings.EnabledServices.ElementsAs(ctx, &enabledServicesElements, false)...)
+					var dataflowsNestedNebiusCloudLogsNestedSettingsNestedEnabledServicesElements []string
+					response.Diagnostics.Append(state.Dataflows.NebiusCloudLogs.Settings.EnabledServices.ElementsAs(ctx, &dataflowsNestedNebiusCloudLogsNestedSettingsNestedEnabledServicesElements, false)...)
 					if response.Diagnostics.HasError() {
 						return
 					}
-					settingsValue.SetEnabledServices(enabledServicesElements)
+					settingsValue.SetEnabledServices(dataflowsNestedNebiusCloudLogsNestedSettingsNestedEnabledServicesElements)
 				}
 				nebiusCloudLogsValue.SetSettings(*settingsValue)
 			}
@@ -566,24 +566,24 @@ func (r *datadogIntegrationNebiusCloudAccountResource) Create(ctx context.Contex
 	settingsValue := datadogV2.NewNebiusCloudIntegrationAccountSettingsRequestWithDefaults()
 
 	if !state.Settings.AccountTags.IsNull() && !state.Settings.AccountTags.IsUnknown() {
-		var accountTagsElements []string
-		response.Diagnostics.Append(state.Settings.AccountTags.ElementsAs(ctx, &accountTagsElements, false)...)
+		var settingsNestedAccountTagsElements []string
+		response.Diagnostics.Append(state.Settings.AccountTags.ElementsAs(ctx, &settingsNestedAccountTagsElements, false)...)
 		if response.Diagnostics.HasError() {
 			return
 		}
-		settingsValue.SetAccountTags(accountTagsElements)
+		settingsValue.SetAccountTags(settingsNestedAccountTagsElements)
 	}
 
 	if state.Settings.MetricsConfig != nil {
 		metricsConfigValue := datadogV2.NewNebiusCloudIntegrationAccountMetricsConfigRequestWithDefaults()
 
 		if !state.Settings.MetricsConfig.ClusterFilters.IsNull() && !state.Settings.MetricsConfig.ClusterFilters.IsUnknown() {
-			var clusterFiltersElements []string
-			response.Diagnostics.Append(state.Settings.MetricsConfig.ClusterFilters.ElementsAs(ctx, &clusterFiltersElements, false)...)
+			var settingsNestedMetricsConfigNestedClusterFiltersElements []string
+			response.Diagnostics.Append(state.Settings.MetricsConfig.ClusterFilters.ElementsAs(ctx, &settingsNestedMetricsConfigNestedClusterFiltersElements, false)...)
 			if response.Diagnostics.HasError() {
 				return
 			}
-			metricsConfigValue.SetClusterFilters(clusterFiltersElements)
+			metricsConfigValue.SetClusterFilters(settingsNestedMetricsConfigNestedClusterFiltersElements)
 		}
 		settingsValue.SetMetricsConfig(*metricsConfigValue)
 	}
@@ -825,12 +825,12 @@ func (r *datadogIntegrationNebiusCloudAccountResource) Update(ctx context.Contex
 				settingsValue := datadogV2.NewNebiusCloudLogsIntegrationDataflowSettingsRequestWithDefaults()
 
 				if !state.Dataflows.NebiusCloudLogs.Settings.EnabledServices.IsNull() && !state.Dataflows.NebiusCloudLogs.Settings.EnabledServices.IsUnknown() {
-					var enabledServicesElements []string
-					response.Diagnostics.Append(state.Dataflows.NebiusCloudLogs.Settings.EnabledServices.ElementsAs(ctx, &enabledServicesElements, false)...)
+					var dataflowsNestedNebiusCloudLogsNestedSettingsNestedEnabledServicesElements []string
+					response.Diagnostics.Append(state.Dataflows.NebiusCloudLogs.Settings.EnabledServices.ElementsAs(ctx, &dataflowsNestedNebiusCloudLogsNestedSettingsNestedEnabledServicesElements, false)...)
 					if response.Diagnostics.HasError() {
 						return
 					}
-					settingsValue.SetEnabledServices(enabledServicesElements)
+					settingsValue.SetEnabledServices(dataflowsNestedNebiusCloudLogsNestedSettingsNestedEnabledServicesElements)
 				}
 				nebiusCloudLogsValue.SetSettings(*settingsValue)
 			}
@@ -862,24 +862,24 @@ func (r *datadogIntegrationNebiusCloudAccountResource) Update(ctx context.Contex
 	settingsValue := datadogV2.NewNebiusCloudIntegrationAccountSettingsUpdateWithDefaults()
 
 	if !state.Settings.AccountTags.IsNull() && !state.Settings.AccountTags.IsUnknown() {
-		var accountTagsElements []string
-		response.Diagnostics.Append(state.Settings.AccountTags.ElementsAs(ctx, &accountTagsElements, false)...)
+		var settingsNestedAccountTagsElements []string
+		response.Diagnostics.Append(state.Settings.AccountTags.ElementsAs(ctx, &settingsNestedAccountTagsElements, false)...)
 		if response.Diagnostics.HasError() {
 			return
 		}
-		settingsValue.SetAccountTags(accountTagsElements)
+		settingsValue.SetAccountTags(settingsNestedAccountTagsElements)
 	}
 
 	if state.Settings.MetricsConfig != nil {
 		metricsConfigValue := datadogV2.NewNebiusCloudIntegrationAccountMetricsConfigUpdateWithDefaults()
 
 		if !state.Settings.MetricsConfig.ClusterFilters.IsNull() && !state.Settings.MetricsConfig.ClusterFilters.IsUnknown() {
-			var clusterFiltersElements []string
-			response.Diagnostics.Append(state.Settings.MetricsConfig.ClusterFilters.ElementsAs(ctx, &clusterFiltersElements, false)...)
+			var settingsNestedMetricsConfigNestedClusterFiltersElements []string
+			response.Diagnostics.Append(state.Settings.MetricsConfig.ClusterFilters.ElementsAs(ctx, &settingsNestedMetricsConfigNestedClusterFiltersElements, false)...)
 			if response.Diagnostics.HasError() {
 				return
 			}
-			metricsConfigValue.SetClusterFilters(clusterFiltersElements)
+			metricsConfigValue.SetClusterFilters(settingsNestedMetricsConfigNestedClusterFiltersElements)
 		}
 		settingsValue.SetMetricsConfig(*metricsConfigValue)
 	}
@@ -902,6 +902,67 @@ func (r *datadogIntegrationNebiusCloudAccountResource) Update(ctx context.Contex
 		return
 	}
 
+	if state.Authentication != nil {
+		if state.Authentication.NebiusCloudIntegrationAccountServiceAccountAuth != nil {
+			if state.Authentication.NebiusCloudIntegrationAccountServiceAccountAuth.AuthType.IsUnknown() {
+				state.Authentication.NebiusCloudIntegrationAccountServiceAccountAuth.AuthType = types.StringNull()
+			}
+			if state.Authentication.NebiusCloudIntegrationAccountServiceAccountAuth.PublicKeyId.IsUnknown() {
+				state.Authentication.NebiusCloudIntegrationAccountServiceAccountAuth.PublicKeyId = types.StringNull()
+			}
+		}
+	}
+	if state.Dataflows != nil {
+		if state.Dataflows.NebiusCloudCostCollection != nil {
+			if state.Dataflows.NebiusCloudCostCollection.Enabled.IsUnknown() {
+				state.Dataflows.NebiusCloudCostCollection.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.NebiusCloudCostCollection.Settings != nil {
+				if state.Dataflows.NebiusCloudCostCollection.Settings.AccessKeyId.IsUnknown() {
+					state.Dataflows.NebiusCloudCostCollection.Settings.AccessKeyId = types.StringNull()
+				}
+				if state.Dataflows.NebiusCloudCostCollection.Settings.BucketName.IsUnknown() {
+					state.Dataflows.NebiusCloudCostCollection.Settings.BucketName = types.StringNull()
+				}
+				if state.Dataflows.NebiusCloudCostCollection.Settings.BucketPrefixPath.IsUnknown() {
+					state.Dataflows.NebiusCloudCostCollection.Settings.BucketPrefixPath = types.StringNull()
+				}
+				if state.Dataflows.NebiusCloudCostCollection.Settings.BucketRegion.IsUnknown() {
+					state.Dataflows.NebiusCloudCostCollection.Settings.BucketRegion = types.StringNull()
+				}
+			}
+		}
+		if state.Dataflows.NebiusCloudLogs != nil {
+			if state.Dataflows.NebiusCloudLogs.Enabled.IsUnknown() {
+				state.Dataflows.NebiusCloudLogs.Enabled = types.BoolNull()
+			}
+			if state.Dataflows.NebiusCloudLogs.Settings != nil {
+				if state.Dataflows.NebiusCloudLogs.Settings.EnabledServices.IsUnknown() {
+					state.Dataflows.NebiusCloudLogs.Settings.EnabledServices = types.ListNull(types.StringType)
+				}
+			}
+		}
+		if state.Dataflows.NebiusCloudResources != nil {
+			if state.Dataflows.NebiusCloudResources.Enabled.IsUnknown() {
+				state.Dataflows.NebiusCloudResources.Enabled = types.BoolNull()
+			}
+		}
+		if state.Dataflows.NebiusCloudServiceQuotaCollection != nil {
+			if state.Dataflows.NebiusCloudServiceQuotaCollection.Enabled.IsUnknown() {
+				state.Dataflows.NebiusCloudServiceQuotaCollection.Enabled = types.BoolNull()
+			}
+		}
+	}
+	if state.Settings != nil {
+		if state.Settings.AccountTags.IsUnknown() {
+			state.Settings.AccountTags = types.ListNull(types.StringType)
+		}
+		if state.Settings.MetricsConfig != nil {
+			if state.Settings.MetricsConfig.ClusterFilters.IsUnknown() {
+				state.Settings.MetricsConfig.ClusterFilters = types.ListNull(types.StringType)
+			}
+		}
+	}
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
 

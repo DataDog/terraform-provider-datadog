@@ -284,7 +284,9 @@ func TestResponseIdentityTypes(t *testing.T) {
 
 func TestPluralResultIDsRetainNumericType(t *testing.T) {
 	op := pluralNestedOperation()
-	op.ResponseSchema.Properties["data"].Items.Properties["id"] = prim("integer", "Result item ID")
+	item := op.ResponseSchema.Properties["data"].Items
+	item.Properties["id"] = prim("integer", "Result item ID")
+	item.Required = []string{"id"}
 	art, err := model.BuildArtifact(op)
 	if err != nil {
 		t.Fatal(err)

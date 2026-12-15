@@ -72,6 +72,7 @@ var Resources = []func() resource.Resource{
 	NewAwsWifIntakeMappingResource,
 	NewGithubOidcIntakeMappingResource,
 	NewGithubOidcIdentityMappingResource,
+	NewHcpTerraformIdentityMappingResource,
 	NewIntegrationCloudflareAccountResource,
 	NewIntegrationConfluentAccountResource,
 	NewIntegrationConfluentResourceResource,
@@ -844,6 +845,9 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 	ddClientConfig.SetUnstableOperationEnabled("v2.CreateGitHubCloudAuthPersonaMapping", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.GetGitHubCloudAuthPersonaMapping", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteGitHubCloudAuthPersonaMapping", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.CreateTerraformCloudAuthPersonaMapping", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.GetTerraformCloudAuthPersonaMapping", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteTerraformCloudAuthPersonaMapping", true)
 
 	// Enable AI Gateway rate limits
 	ddClientConfig.SetUnstableOperationEnabled("v2.CreateAiGatewayRateLimit", true)

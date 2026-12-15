@@ -401,8 +401,8 @@ func (r *incidentPostmortemTemplateResource) updateStateFromResponse(state *inci
 		}
 
 		state.Location = types.StringValue(string(attributes.GetLocation()))
-		state.Created = types.StringValue(attributes.GetCreatedAt().Format("2006-01-02T15:04:05Z"))
-		state.Modified = types.StringValue(attributes.GetModifiedAt().Format("2006-01-02T15:04:05Z"))
+		state.Created = types.StringValue(attributes.GetCreated().Format("2006-01-02T15:04:05Z"))
+		state.Modified = types.StringValue(attributes.GetModified().Format("2006-01-02T15:04:05Z"))
 
 		if confluence, ok := attributes.GetConfluencePostmortemSettingsOk(); ok && confluence != nil {
 			model := &incidentPostmortemTemplateConfluenceModel{

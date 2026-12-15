@@ -7,4 +7,12 @@ resource "datadog_gcp_uc_config" "example" {
   export_prefix       = "datadog_cloud_cost_detailed_usage_export"
   export_project_name = "my-gcp-project"
   service_account     = "datadog-cost-management@my-gcp-project.iam.gserviceaccount.com"
+
+  # Optional. The service account needs roles/bigquery.dataViewer on the CUD
+  # dataset and roles/bigquery.readSessionUser on the CUD project.
+  cud_metadata_config = {
+    project_id = "my-gcp-project"
+    dataset_id = "cud_export"
+    table_id   = "cud_subscriptions_export"
+  }
 }

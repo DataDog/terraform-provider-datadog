@@ -3,9 +3,12 @@ package test
 import (
 	"context"
 	"fmt"
+	"os"
+	"reflect"
 	"testing"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
+	"github.com/hashicorp/go-cleanhttp"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
@@ -57,6 +60,113 @@ func TestAccAiGatewayModelGroup(t *testing.T) {
 			},
 		},
 	})
+}
+
+func TestAccAiGatewayModelGroupDefault(t *testing.T) {
+	_, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+	if !isReplaying() && os.Getenv("TF_ACC") != "" {
+		t.Cleanup(restoreAiGatewayDefaultModelGroup(t, providers.frameworkProvider))
+	}
+	config := func(options string) string {
+		return fmt.Sprintf(`
+resource "datadog_ai_gateway_model_group" "default" {
+  name = "Org-wide access"
+  %s
+}`, options)
+	}
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: accProviders,
+		Steps: []resource.TestStep{
+			{
+				Config:             config(""),
+				ResourceName:       "datadog_ai_gateway_model_group.default",
+				ImportState:        true,
+				ImportStateId:      "default",
+				ImportStatePersist: true,
+			},
+			{
+				Config: config(`allow_fast_mode = false
+  max_reasoning_level = "high"`),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("datadog_ai_gateway_model_group.default", "id", "default"),
+					resource.TestCheckResourceAttr("datadog_ai_gateway_model_group.default", "allow_fast_mode", "false"),
+					resource.TestCheckResourceAttr("datadog_ai_gateway_model_group.default", "max_reasoning_level", "high"),
+				),
+			},
+			{
+				Config: config(""),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("datadog_ai_gateway_model_group.default", "allow_fast_mode", "true"),
+					resource.TestCheckNoResourceAttr("datadog_ai_gateway_model_group.default", "max_reasoning_level"),
+				),
+			},
+		},
+	})
+}
+
+type aiGatewayModelGroupSettings struct {
+	AllowFastMode     bool
+	MaxReasoningLevel *datadogV2.AiGatewayNullableMaxReasoningLevel
+	ModelIDs          []int64
+	ProviderIDs       []int64
+	RoutingRuleSlugs  []string
+}
+
+func aiGatewayModelGroupSettingsOf(attributes datadogV2.AiGatewayModelGroupAttributes) aiGatewayModelGroupSettings {
+	slugs := []string{}
+	for _, rule := range attributes.GetRoutingRules() {
+		slugs = append(slugs, rule.GetSlug())
+	}
+	return aiGatewayModelGroupSettings{
+		AllowFastMode:     attributes.GetAllowFastMode(),
+		MaxReasoningLevel: attributes.MaxReasoningLevel.Get(),
+		ModelIDs:          append([]int64{}, attributes.GetModelIds()...),
+		ProviderIDs:       append([]int64{}, attributes.GetProviderIds()...),
+		RoutingRuleSlugs:  slugs,
+	}
+}
+
+func restoreAiGatewayDefaultModelGroup(t *testing.T, accProvider *fwprovider.FrameworkProvider) func() {
+	// Not recorded, so the cassette only holds the test steps' calls.
+	api := datadogV2.NewAIGatewayApi(buildFrameworkDatadogClient(accProvider.Auth, cleanhttp.DefaultClient()))
+	resp, _, err := api.GetAiGatewayModelGroup(accProvider.Auth, "default")
+	if err != nil {
+		t.Fatalf("error retrieving the default AI Gateway model group: %s", err)
+	}
+	data := resp.GetData()
+	original := aiGatewayModelGroupSettingsOf(data.GetAttributes())
+
+	return func() {
+		resp, _, err := api.GetAiGatewayModelGroup(accProvider.Auth, "default")
+		if err != nil {
+			t.Errorf("cleanup: error retrieving the default AI Gateway model group: %s", err)
+			return
+		}
+		data := resp.GetData()
+		current := data.GetAttributes()
+		if reflect.DeepEqual(aiGatewayModelGroupSettingsOf(current), original) {
+			return
+		}
+
+		attributes := datadogV2.NewAiGatewayModelGroupUpdateAttributes()
+		attributes.SetAllowFastMode(original.AllowFastMode)
+		if original.MaxReasoningLevel == nil {
+			attributes.SetMaxReasoningLevelNil()
+		} else {
+			attributes.SetMaxReasoningLevel(*original.MaxReasoningLevel)
+		}
+		attributes.SetModelIds(original.ModelIDs)
+		attributes.SetProviderIds(original.ProviderIDs)
+		attributes.SetRoutingRuleSlugs(original.RoutingRuleSlugs)
+		attributes.SetExpectedRevision(current.GetRevision())
+		body := datadogV2.NewAiGatewayModelGroupUpdateRequest(*datadogV2.NewAiGatewayModelGroupUpdateData(*attributes, "default", datadogV2.AIGATEWAYMODELGROUPTYPE_MODEL_GROUPS))
+
+		if _, _, err := api.UpdateAiGatewayModelGroup(accProvider.Auth, "default", *body); err != nil {
+			t.Errorf("cleanup: error restoring the default AI Gateway model group: %s", err)
+		}
+	}
 }
 
 func testAccAiGatewayModelGroupConfig(name string) string {

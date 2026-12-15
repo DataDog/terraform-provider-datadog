@@ -83,6 +83,15 @@ func TestDeploymentGateRuleOptionsRoundTrip(t *testing.T) {
 			}(),
 			want: map[string]interface{}{"monitor_ids": []interface{}{map[string]interface{}{"id": "123", "groups": []interface{}{}}}, "fail_on_no_data": true},
 		},
+		{
+			name: "bits deployment analysis duration", ruleType: "bits_deployment_analysis",
+			options: func() *deploymentGateRuleOptionsModel {
+				o := testRuleOptions()
+				o.Duration = types.Int64Value(900)
+				return o
+			}(),
+			want: map[string]interface{}{"duration": float64(900)},
+		},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -250,6 +259,78 @@ func TestDeploymentGateRuleOptionsValidation(t *testing.T) {
 	rule := deploymentGateRuleModel{Name: types.StringValue("rule"), Type: types.StringValue("monitor"), Options: options}
 	if diags := (&deploymentGateResource{}).validateRules(ctx, &deploymentGateModel{Rules: []deploymentGateRuleModel{rule}}); !diags.HasError() {
 		t.Fatal("expected mutually exclusive options to fail validation")
+	}
+}
+
+func TestDeploymentGateBitsDeploymentAnalysisRejectsOtherOptions(t *testing.T) {
+	ctx := context.Background()
+	options := testRuleOptions()
+	options.Query = types.StringValue("service:web")
+	rule := deploymentGateRuleModel{Name: types.StringValue("rule"), Type: types.StringValue("bits_deployment_analysis"), Options: options}
+	if diags := (&deploymentGateResource{}).validateRules(ctx, &deploymentGateModel{Rules: []deploymentGateRuleModel{rule}}); !diags.HasError() {
+		t.Fatal("expected monitor options on a bits_deployment_analysis rule to fail validation")
+	}
+}
+
+func TestDeploymentGateBitsDeploymentAnalysisResponseDecode(t *testing.T) {
+	ctx := context.Background()
+	rulePayload := []byte(`{
+		"data": {
+			"id": "rule-123",
+			"type": "deployment_rule",
+			"attributes": {
+				"created_at": "2026-11-10T16:00:00Z",
+				"created_by": {"id": "user-1", "name": "Test User"},
+				"dry_run": false,
+				"gate_id": "gate-1",
+				"name": "bda-rule",
+				"options": {"duration": 900},
+				"type": "bits_deployment_analysis"
+			}
+		}
+	}`)
+	var ruleResp datadogV2.DeploymentRuleResponse
+	if err := json.Unmarshal(rulePayload, &ruleResp); err != nil {
+		t.Fatalf("unmarshal DeploymentRuleResponse: %v", err)
+	}
+	rule := deploymentGateRuleModel{Name: types.StringValue("bda-rule"), Type: types.StringValue("bits_deployment_analysis"), Options: testRuleOptions()}
+	(&deploymentGateResource{}).updateRuleState(ctx, &rule, &ruleResp)
+	if rule.ID.ValueString() != "rule-123" || rule.Type.ValueString() != "bits_deployment_analysis" || rule.Options == nil || rule.Options.Duration.ValueInt64() != 900 {
+		t.Fatalf("unexpected rule state after create/update decode: id=%v type=%v options=%#v", rule.ID, rule.Type, rule.Options)
+	}
+
+	listPayload := []byte(`{
+		"data": {
+			"id": "gate-1",
+			"type": "deployment_rules",
+			"attributes": {
+				"rules": [{
+					"id": "rule-123",
+					"created_at": "2026-11-10T16:00:00Z",
+					"created_by": {"id": "user-1", "name": "Test User"},
+					"dry_run": true,
+					"gate_id": "gate-1",
+					"name": "bda-rule",
+					"options": {"duration": 600},
+					"type": "bits_deployment_analysis"
+				}]
+			}
+		}
+	}`)
+	var listResp datadogV2.DeploymentGateRulesResponse
+	if err := json.Unmarshal(listPayload, &listResp); err != nil {
+		t.Fatalf("unmarshal DeploymentGateRulesResponse: %v", err)
+	}
+	listData := listResp.GetData()
+	listAttrs := listData.GetAttributes()
+	rules, ok := listAttrs.GetRulesOk()
+	if !ok || rules == nil || len(*rules) != 1 {
+		t.Fatalf("expected 1 rule in list response, got %#v", rules)
+	}
+	var refreshed deploymentGateRuleModel
+	(&deploymentGateResource{}).updateRuleStateFromAttributes(ctx, &refreshed, &(*rules)[0], true)
+	if refreshed.ID.ValueString() != "rule-123" || refreshed.Type.ValueString() != "bits_deployment_analysis" || !refreshed.DryRun.ValueBool() || refreshed.Options == nil || refreshed.Options.Duration.ValueInt64() != 600 {
+		t.Fatalf("unexpected rule state after list decode: id=%v type=%v dry_run=%v options=%#v", refreshed.ID, refreshed.Type, refreshed.DryRun, refreshed.Options)
 	}
 }
 

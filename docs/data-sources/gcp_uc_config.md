@@ -24,6 +24,10 @@ Use this data source to retrieve information about a specific Datadog GCP Usage 
 - `account_id` (String) The internal account identifier for this GCP Usage Cost configuration.
 - `bucket_name` (String) The Google Cloud Storage bucket name where Usage Cost export files are stored.
 - `created_at` (String) The timestamp when the GCP Usage Cost configuration was created.
+- `cud_metadata_config` (Attributes) The BigQuery table Datadog reads the Google Cloud committed use discount (CUD) metadata export from. Null when the account has no CUD metadata export. Not available on the Government sites (US1-FED and US2-FED). (see [below for nested schema](#nestedatt--cud_metadata_config))
+- `cud_metadata_error_codes` (List of Number) The error codes reported for the CUD metadata export. Not available on the Government sites (US1-FED and US2-FED).
+- `cud_metadata_state` (String) The state of the CUD metadata export, for example `pending`, `ok`, or `error`. Not available on the Government sites (US1-FED and US2-FED).
+- `cud_metadata_status_updated_at` (String) The timestamp when the CUD metadata export state was last updated. Not available on the Government sites (US1-FED and US2-FED).
 - `dataset` (String) The resolved BigQuery dataset name used for the Usage Cost export.
 - `error_messages` (List of String) List of error messages if the GCP Usage Cost configuration encountered any issues during setup or data processing.
 - `export_prefix` (String) The prefix path within the storage bucket where Usage Cost export files are organized.
@@ -34,3 +38,12 @@ Use this data source to retrieve information about a specific Datadog GCP Usage 
 - `status` (String) The current status of the GCP Usage Cost configuration (for example, active, error, or archived).
 - `status_updated_at` (String) The timestamp when the configuration status was last updated.
 - `updated_at` (String) The timestamp when the GCP Usage Cost configuration was last modified.
+
+<a id="nestedatt--cud_metadata_config"></a>
+### Nested Schema for `cud_metadata_config`
+
+Read-Only:
+
+- `dataset_id` (String) The BigQuery dataset ID of the CUD metadata export.
+- `project_id` (String) The Google Cloud project ID of the CUD metadata export.
+- `table_id` (String) The BigQuery table ID of the CUD metadata export.

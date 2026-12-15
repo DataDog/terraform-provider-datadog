@@ -71,6 +71,9 @@ func buildFrameworkDatadogClient(ctx context.Context, httpClient *http.Client) *
 	config.SetUnstableOperationEnabled("v2.CreateGitHubCloudAuthPersonaMapping", true)
 	config.SetUnstableOperationEnabled("v2.GetGitHubCloudAuthPersonaMapping", true)
 	config.SetUnstableOperationEnabled("v2.DeleteGitHubCloudAuthPersonaMapping", true)
+	config.SetUnstableOperationEnabled("v2.CreateTerraformCloudAuthPersonaMapping", true)
+	config.SetUnstableOperationEnabled("v2.GetTerraformCloudAuthPersonaMapping", true)
+	config.SetUnstableOperationEnabled("v2.DeleteTerraformCloudAuthPersonaMapping", true)
 
 	// Enable AI Gateway data capture overrides
 	config.SetUnstableOperationEnabled("v2.GetAiGatewayDataCaptureConfiguration", true)
