@@ -3349,7 +3349,8 @@ resource "datadog_monitor" "data_jobs_custom_type" {
 }`, uniq)
 }
 
-// TestAccDatadogMonitor_DataJobs_Aastra tests a job status monitor using the aastra query dialect
+// TestAccDatadogMonitor_DataJobs_Aastra verifies that existing Aastra monitor configurations
+// retain their deprecated alert_on_every_failure setting across refresh and apply.
 func TestAccDatadogMonitor_DataJobs_Aastra(t *testing.T) {
 	t.Parallel()
 	ctx, accProviders := testAccProviders(context.Background(), t)
