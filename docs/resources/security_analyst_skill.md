@@ -54,6 +54,10 @@ To clear the tags, set `tags = []`: removing `tags` keeps the current tags.
 
 Tags must be lowercase. The plan does not check the case: the API rejects a tag with an uppercase letter, such as `source:Okta`, when you apply.
 
+## Skills without tags
+
+An organization can have only a limited number of skills with `status = "enabled"` and no tags. The default limit is 5 per organization, and Datadog can change it for an organization. Skills with `status = "disabled"` do not count. The API checks the limit when you create a skill, or update one, with `status = "enabled"`. Past the limit, the apply fails with a 409 error: "The limit for enabled skills without tags has been reached. Disable a skill or add signal tags before enabling another." To fix it, set `status = "disabled"` on another skill without tags, or add `tags` to this skill.
+
 ## Import
 
 Import is supported using the following syntax:
