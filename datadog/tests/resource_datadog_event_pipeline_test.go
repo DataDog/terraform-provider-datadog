@@ -333,7 +333,7 @@ func TestAccDatadogEventPipeline_VrlProcessor(t *testing.T) {
 			name   = "vrl"
 			script = <<-EOT
 				.title = upcase(string!(.title))
-				.tf_acc_test = true
+				.custom.tf_acc_test = true
 			EOT
 		}
 	},`),
@@ -343,7 +343,7 @@ func TestAccDatadogEventPipeline_VrlProcessor(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "processors.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "processors.0.vrl_processor.name", "vrl"),
 					resource.TestCheckResourceAttr(resourceName, "processors.0.vrl_processor.is_enabled", "false"),
-					resource.TestCheckResourceAttr(resourceName, "processors.0.vrl_processor.script", ".title = upcase(string!(.title))\n.tf_acc_test = true\n"),
+					resource.TestCheckResourceAttr(resourceName, "processors.0.vrl_processor.script", ".title = upcase(string!(.title))\n.custom.tf_acc_test = true\n"),
 				),
 			},
 			{
@@ -355,7 +355,7 @@ func TestAccDatadogEventPipeline_VrlProcessor(t *testing.T) {
 		vrl_processor = {
 			name       = "vrl updated"
 			is_enabled = true
-			script     = "del(.tf_acc_test)"
+			script     = "del(.custom.tf_acc_test)"
 		}
 	},`),
 				ConfigPlanChecks: eventPipelineEmptyPlanChecks,
@@ -363,7 +363,7 @@ func TestAccDatadogEventPipeline_VrlProcessor(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "processors.#", "2"),
 					resource.TestCheckResourceAttr(resourceName, "processors.1.vrl_processor.name", "vrl updated"),
 					resource.TestCheckResourceAttr(resourceName, "processors.1.vrl_processor.is_enabled", "true"),
-					resource.TestCheckResourceAttr(resourceName, "processors.1.vrl_processor.script", "del(.tf_acc_test)"),
+					resource.TestCheckResourceAttr(resourceName, "processors.1.vrl_processor.script", "del(.custom.tf_acc_test)"),
 				),
 			},
 			{
@@ -391,7 +391,7 @@ func TestAccDatadogEventPipeline_InvalidVrl(t *testing.T) {
 			{
 				Config: testAccCheckDatadogEventPipelineProcessorsConfig(uniq, `
 	{
-		vrl_processor = { script = ".title = " }
+		vrl_processor = { script = ".title = undefined_variable" }
 	},`),
 				// Compile errors come back as "[E<code>] ..." details. Matching the code, not
 				// just the 400, keeps the test from passing on the 400 for orgs without VRL.
