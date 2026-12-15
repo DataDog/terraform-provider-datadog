@@ -347,3 +347,10 @@ docs/resources/hcp_terraform_identity_mapping.md        @DataDog/delegated-auth-
 
 # Usage quota resources, tests, documentation, and examples
 **/*usage_quota*                                         @DataDog/billing-hub
+
+# tfgen-generated resource implementations
+/datadog/fwprovider/resource_datadog_derived_metric.go @DataDog/api-reliability
+/datadog/fwprovider/resource_datadog_integration_databricks_account.go @DataDog/api-reliability
+/datadog/fwprovider/resource_datadog_integration_elastic_cloud_account.go @DataDog/api-reliability
+/datadog/fwprovider/resource_datadog_integration_snowflake_account.go @DataDog/api-reliability
+/datadog/fwprovider/resource_datadog_integration_twilio_account.go @DataDog/api-reliability
