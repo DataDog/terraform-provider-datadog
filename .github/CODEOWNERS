@@ -299,6 +299,8 @@ datadog/**/*datadog_historical_metrics_configuration* @DataDog/api-reliability
 examples/**/datadog_historical_metrics_configuration* @DataDog/api-reliability
 datadog/**/*datadog_integration_openai_audit_logs_account* @DataDog/api-reliability
 examples/**/datadog_integration_openai_audit_logs_account* @DataDog/api-reliability
+datadog/**/*datadog_integration_openai_usage_and_costs_account* @DataDog/api-reliability
+examples/**/datadog_integration_openai_usage_and_costs_account* @DataDog/api-reliability
 
 # Resource-specific sweepers
 datadog/tests/api_key_sweep_test.go               @DataDog/credential-management
