@@ -23,7 +23,13 @@ import (
 //
 // The test isn't parallel: Go runs non-parallel top-level tests before the parallel ones,
 // so pipelines created by the other event pipeline tests can't change the order mid-test.
+// It's skipped in live runs (RECORD=none), where CI runs tests in separate processes and
+// several PRs share the test org, so other runs create pipelines mid-test. It runs when
+// recording and in replay.
 func TestAccDatadogEventPipelineOrder_Basic(t *testing.T) {
+	if !isRecording() && !isReplaying() {
+		t.Skip("rewrites the org-wide pipeline order, which concurrent live runs change mid-test; runs only when recording and in replay")
+	}
 	testAccPreCheck(t)
 	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
 	uniq := uniqueEntityName(ctx, t)
