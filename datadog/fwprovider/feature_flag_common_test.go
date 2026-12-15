@@ -69,19 +69,17 @@ func testFeatureFlagPlan(t *testing.T, r *featureFlagResource, m featureFlagMode
 	return plan
 }
 func testFeatureFlagState(t *testing.T, r *featureFlagResource, m featureFlagModel) tfsdk.State {
-	p := testFeatureFlagPlan(t, r, m)
-	return tfsdk.State{Schema: p.Schema, Raw: p.Raw}
+	return tfsdk.State(testFeatureFlagPlan(t, r, m))
 }
 func testFeatureFlagConfig(t *testing.T, r *featureFlagResource, m featureFlagModel) tfsdk.Config {
-	p := testFeatureFlagPlan(t, r, m)
-	return tfsdk.Config{Schema: p.Schema, Raw: p.Raw}
+	return tfsdk.Config(testFeatureFlagPlan(t, r, m))
 }
 
 // testFeatureFlagUpdate runs Update the way the framework does: the response state starts as the plan.
 func testFeatureFlagUpdate(t *testing.T, r *featureFlagResource, prior, plan, config featureFlagModel) resource.UpdateResponse {
 	t.Helper()
 	p := testFeatureFlagPlan(t, r, plan)
-	response := resource.UpdateResponse{State: tfsdk.State{Schema: p.Schema, Raw: p.Raw}}
+	response := resource.UpdateResponse{State: tfsdk.State(p)}
 	r.Update(context.Background(), resource.UpdateRequest{State: testFeatureFlagState(t, r, prior), Plan: p, Config: testFeatureFlagConfig(t, r, config)}, &response)
 	return response
 }
@@ -202,7 +200,7 @@ func TestFeatureFlagCreatePreservesIDAfterReadFailure(t *testing.T) {
 	model.RequireApproval = types.BoolUnknown()
 	model.Archived = types.BoolUnknown()
 	plan := testFeatureFlagPlan(t, r, model)
-	response := resource.CreateResponse{State: tfsdk.State{Raw: plan.Raw, Schema: plan.Schema}}
+	response := resource.CreateResponse{State: tfsdk.State(plan)}
 	r.Create(ctx, resource.CreateRequest{Plan: plan}, &response)
 	if !response.Diagnostics.HasError() {
 		t.Fatal("read failure must be reported")
@@ -255,7 +253,7 @@ func TestFeatureFlagLifecycle(t *testing.T) {
 	})
 	model := testFeatureFlagModel(t)
 	plan := testFeatureFlagPlan(t, r, model)
-	created := resource.CreateResponse{State: tfsdk.State{Raw: plan.Raw, Schema: plan.Schema}}
+	created := resource.CreateResponse{State: tfsdk.State(plan)}
 	r.Create(ctx, resource.CreateRequest{Plan: plan}, &created)
 	if created.Diagnostics.HasError() {
 		t.Fatal(created.Diagnostics)
@@ -265,7 +263,7 @@ func TestFeatureFlagLifecycle(t *testing.T) {
 	model.DistributionChannel = types.StringValue("SERVER")
 	model.RequireApproval = types.BoolValue(true)
 	plan = testFeatureFlagPlan(t, r, model)
-	updated := resource.UpdateResponse{State: tfsdk.State{Schema: plan.Schema, Raw: plan.Raw}}
+	updated := resource.UpdateResponse{State: tfsdk.State(plan)}
 	r.Update(ctx, resource.UpdateRequest{Plan: plan, State: created.State, Config: testFeatureFlagConfig(t, r, model)}, &updated)
 	if updated.Diagnostics.HasError() {
 		t.Fatal(updated.Diagnostics)
@@ -574,7 +572,7 @@ func TestFeatureFlagIntegerNegativeZero(t *testing.T) {
 		}
 	}
 	plan := testFeatureFlagPlan(t, r, model)
-	created := resource.CreateResponse{State: tfsdk.State{Schema: plan.Schema, Raw: plan.Raw}}
+	created := resource.CreateResponse{State: tfsdk.State(plan)}
 	r.Create(ctx, resource.CreateRequest{Plan: plan}, &created)
 	check(created.State, created.Diagnostics)
 
@@ -1184,7 +1182,7 @@ func TestFeatureFlagCreateSendsDefaultVariantKey(t *testing.T) {
 			model.ID = types.StringUnknown()
 			model.DefaultVariantKey = tt.key
 			plan := testFeatureFlagPlan(t, r, model)
-			created := resource.CreateResponse{State: tfsdk.State{Raw: plan.Raw, Schema: plan.Schema}}
+			created := resource.CreateResponse{State: tfsdk.State(plan)}
 			r.Create(ctx, resource.CreateRequest{Plan: plan}, &created)
 			if created.Diagnostics.HasError() {
 				t.Fatal(created.Diagnostics)
@@ -1517,7 +1515,7 @@ func testFeatureFlagWithVariants(t *testing.T, valueType string, variants map[st
 
 func TestFeatureFlagValueTypeChangeReportsOnlyTheIdentityError(t *testing.T) {
 	ctx := context.Background()
-	stringFlag := testFeatureFlagModel(t) // STRING, control = "original"
+	stringFlag := testFeatureFlagModel(t)
 	jsonFlag := testFeatureFlagWithVariants(t, "JSON", map[string]featureFlagVariantModel{
 		"on": {ID: types.StringValue(testFeatureVariantID), Name: types.StringValue("On"), Value: jsontypes.NewNormalizedValue(`{"a":1}`)},
 	})
