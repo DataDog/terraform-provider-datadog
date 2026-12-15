@@ -3,12 +3,12 @@
 page_title: "datadog_feature_flag Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Manages a Datadog feature flag definition and its variants. Environment targeting is managed separately. Each update applies the complete definition in one request; a failed update leaves the flag unchanged. Destroy archives the flag and can cancel linked experiments. Terraform writes require approval override when in-app approval is enabled. SDK availability and the approval requirement for UI changes are configurable. To adopt an existing flag or recover lost state without manually finding its UUID, look it up by key with the datadog_feature_flag data source and use its id in a Terraform import block targeting this resource. Import does not generate configuration: declare the intended resource configuration and review the plan before applying, because differences can update the flag. Back up state and use a shared remote backend with locking for CI.
+  Manages a Datadog feature flag definition and its variants. Environment targeting, including each environment's default variant, is managed separately; default_variant_key only sets the initial default at creation. Each update applies the complete definition in one request; a failed update leaves the flag unchanged. Destroy archives the flag and can cancel linked experiments. Terraform writes require approval override when in-app approval is enabled. SDK availability and the approval requirement for UI changes are configurable. To adopt an existing flag or recover lost state without manually finding its UUID, look it up by key with the datadog_feature_flag data source and use its id in a Terraform import block targeting this resource. Import does not generate configuration: declare the intended resource configuration and review the plan before applying, because differences can update the flag. Back up state and use a shared remote backend with locking for CI.
 ---
 
 # datadog_feature_flag (Resource)
 
-Manages a Datadog feature flag definition and its variants. Environment targeting is managed separately. Each update applies the complete definition in one request; a failed update leaves the flag unchanged. Destroy archives the flag and can cancel linked experiments. Terraform writes require approval override when in-app approval is enabled. SDK availability and the approval requirement for UI changes are configurable. To adopt an existing flag or recover lost state without manually finding its UUID, look it up by key with the datadog_feature_flag data source and use its id in a Terraform import block targeting this resource. Import does not generate configuration: declare the intended resource configuration and review the plan before applying, because differences can update the flag. Back up state and use a shared remote backend with locking for CI.
+Manages a Datadog feature flag definition and its variants. Environment targeting, including each environment's default variant, is managed separately; default_variant_key only sets the initial default at creation. Each update applies the complete definition in one request; a failed update leaves the flag unchanged. Destroy archives the flag and can cancel linked experiments. Terraform writes require approval override when in-app approval is enabled. SDK availability and the approval requirement for UI changes are configurable. To adopt an existing flag or recover lost state without manually finding its UUID, look it up by key with the datadog_feature_flag data source and use its id in a Terraform import block targeting this resource. Import does not generate configuration: declare the intended resource configuration and review the plan before applying, because differences can update the flag. Back up state and use a shared remote backend with locking for CI.
 
 ## Example Usage
 
@@ -21,6 +21,10 @@ resource "datadog_feature_flag" "example" {
   distribution_channel = "SERVER"
   require_approval     = true
   tags                 = ["team:checkout"]
+
+  # Optional and creation-only: omit it when importing an existing flag.
+  # Change environment defaults in Datadog afterwards.
+  default_variant_key = "treatment"
 
   variants = {
     control = {
@@ -43,10 +47,11 @@ resource "datadog_feature_flag" "example" {
 - `key` (String) Stable flag key used by applications. Cannot be changed after creation. Declare a separate resource to create a new flag while keeping this flag. String length must be at least 1.
 - `name` (String) Display name of the flag. String length must be at least 1.
 - `value_type` (String) Variant value type. Cannot be changed after creation. Declare a separate resource to create a new flag while keeping this flag. Valid values are `BOOLEAN`, `INTEGER`, `NUMERIC`, `STRING`, `JSON`.
-- `variants` (Attributes Map) Complete set of variants keyed by stable variant key (1–200 UTF-8 bytes). Boolean flags require one true and one false variant. Keys are sorted at creation; the initial default is true for BOOLEAN and the first key for other types. A name cannot move from one existing variant to another in the same apply (for example, swapping two names); rename through an unused name in separate applies. (see [below for nested schema](#nestedatt--variants))
+- `variants` (Attributes Map) Complete set of variants keyed by stable variant key (1–200 UTF-8 bytes). Boolean flags require one true and one false variant. Use the optional default_variant_key to choose the initial default variant of the environments that exist at creation. A name cannot move from one existing variant to another in the same apply (for example, swapping two names); rename through an unused name in separate applies. (see [below for nested schema](#nestedatt--variants))
 
 ### Optional
 
+- `default_variant_key` (String) Key of the initial default variant for every Datadog environment that exists when Terraform creates the flag. Must match a key in variants. When omitted, creation uses the API's implicit default: the true variant for BOOLEAN flags (the Datadog UI instead starts new BOOLEAN flags on false), otherwise the alphabetically first variant key. Applies only at creation: environments created later don't use it, and each environment's default is then managed in Datadog. Changing it, or adding it to a flag that already exists, fails at plan time; the flag is never replaced. Removing it from the configuration changes nothing; state keeps the value used at creation. It is not returned by Datadog, so import leaves it unset.
 - `description` (String) Description of the flag. Removing this attribute clears it. Defaults to `""`.
 - `distribution_channel` (String) SDK availability. When omitted, creation uses the server default and updates preserve the current availability. Valid values are `ALL`, `CLIENT`, `SERVER`.
 - `json_schema` (String) JSON schema for JSON-type variant values. Removing this attribute clears the schema.

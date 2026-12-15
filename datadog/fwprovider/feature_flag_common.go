@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -32,6 +33,7 @@ type featureFlagModel struct {
 	Description         types.String         `tfsdk:"description"`
 	ValueType           types.String         `tfsdk:"value_type"`
 	Variants            types.Map            `tfsdk:"variants"`
+	DefaultVariantKey   types.String         `tfsdk:"default_variant_key"`
 	JSONSchema          jsontypes.Normalized `tfsdk:"json_schema"`
 	Tags                types.Set            `tfsdk:"tags"`
 	DistributionChannel types.String         `tfsdk:"distribution_channel"`
@@ -173,8 +175,20 @@ func featureFlagSortedKeys[T any](values map[string]T) []string {
 	return keys
 }
 
+// featureFlagCreateBody builds the create request. default_variant_key is sent only here: the API
+// uses it once, to set the default variant of every environment that exists at creation.
 func featureFlagCreateBody(ctx context.Context, model *featureFlagModel) (datadogV2.CreateFeatureFlagRequest, diag.Diagnostics) {
 	a, diags := featureFlagAttributes(ctx, model)
+	diags.Append(validateFeatureFlagDefaultVariantKeyMatch(model)...)
+	if key := model.DefaultVariantKey; !key.IsNull() && !key.IsUnknown() {
+		// Schema validators don't run at apply time, so a value that was unknown at plan time and
+		// resolved to "" would otherwise reach the API, which treats it as unset.
+		if key.ValueString() == "" {
+			diags.AddAttributeError(path.Root("default_variant_key"), "Empty default variant key", "default_variant_key must match a key in variants; remove it to use the implicit default.")
+		} else {
+			a.SetDefaultVariantKey(key.ValueString())
+		}
+	}
 	return datadogV2.CreateFeatureFlagRequest{Data: datadogV2.CreateFeatureFlagData{Type: datadogV2.CreateFeatureFlagDataType("feature-flags"), Attributes: a}}, diags
 }
 

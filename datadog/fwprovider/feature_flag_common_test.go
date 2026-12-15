@@ -4,18 +4,23 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/hashicorp/terraform-plugin-framework/diag"
+
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadog"
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/google/uuid"
 	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+	rschema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
@@ -131,6 +136,7 @@ func TestFeatureFlagValues(t *testing.T) {
 func TestFeatureFlagUpdateBodyIsCompleteDefinition(t *testing.T) {
 	ctx := context.Background()
 	plan := testFeatureFlagModel(t)
+	plan.DefaultVariantKey = types.StringValue("control")
 	config := plan
 	config.DistributionChannel = types.StringNull()
 	config.RequireApproval = types.BoolNull()
@@ -162,6 +168,9 @@ func TestFeatureFlagUpdateBodyIsCompleteDefinition(t *testing.T) {
 	create, d := featureFlagCreateBody(ctx, &plan)
 	if d.HasError() || create.Data.Attributes.Variants[0].Value != "original" {
 		t.Fatal("STRING was not decoded")
+	}
+	if create.Data.Attributes.GetDefaultVariantKey() != "control" {
+		t.Fatal("create must send default_variant_key")
 	}
 }
 func TestFeatureFlagCreatePreservesIDAfterReadFailure(t *testing.T) {
@@ -636,7 +645,7 @@ func TestFeatureFlagIdentityPlan(t *testing.T) {
 	plan := testFeatureFlagPlan(t, r, prior)
 	null := tftypes.NewValue(plan.Raw.Type(), nil)
 	for _, creating := range []bool{true, false} {
-		req := resource.ModifyPlanRequest{State: state, Plan: plan}
+		req := resource.ModifyPlanRequest{State: state, Plan: plan, Config: testFeatureFlagConfig(t, r, prior)}
 		if creating {
 			req.State.Raw = null
 		} else {
@@ -833,5 +842,456 @@ func TestFeatureFlagApprovalUpdateFailurePreservesSetting(t *testing.T) {
 				t.Fatal("unapplied false was saved to state")
 			}
 		})
+	}
+}
+
+func testFeatureFlagDefaultVariantKeyAttribute(t *testing.T) rschema.StringAttribute {
+	t.Helper()
+	var s resource.SchemaResponse
+	(&featureFlagResource{}).Schema(context.Background(), resource.SchemaRequest{}, &s)
+	attr, ok := s.Schema.Attributes["default_variant_key"].(rschema.StringAttribute)
+	if !ok {
+		t.Fatalf("default_variant_key must be a string attribute: %T", s.Schema.Attributes["default_variant_key"])
+	}
+	return attr
+}
+
+func TestFeatureFlagDefaultVariantKeyValidation(t *testing.T) {
+	ctx := context.Background()
+	base := testFeatureFlagModel(t)
+	boolean := testFeatureFlagModel(t)
+	boolean.ValueType = types.StringValue("BOOLEAN")
+	boolean.Variants, _ = types.MapValueFrom(ctx, featureFlagVariantType, map[string]featureFlagVariantModel{
+		"false": {ID: types.StringNull(), Name: types.StringValue("False"), Value: jsontypes.NewNormalizedValue("false")},
+		"true":  {ID: types.StringNull(), Name: types.StringValue("True"), Value: jsontypes.NewNormalizedValue("true")},
+	})
+	unknownVariants := base
+	unknownVariants.Variants = types.MapUnknown(featureFlagVariantType)
+	for _, tt := range []struct {
+		name    string
+		model   featureFlagModel
+		key     types.String
+		wantErr bool
+	}{
+		{"matches", base, types.StringValue("control"), false},
+		{"no_match", base, types.StringValue("treatment"), true},
+		{"unset", base, types.StringNull(), false},
+		{"unknown_key", base, types.StringUnknown(), false},
+		{"unknown_variants", unknownVariants, types.StringValue("treatment"), false},
+		{"empty_left_to_schema_validator", base, types.StringValue(""), false},
+		{"boolean_false_variant", boolean, types.StringValue("false"), false},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			m := tt.model
+			m.DefaultVariantKey = tt.key
+			d := validateFeatureFlagDefaultVariantKeyMatch(&m)
+			if d.HasError() != tt.wantErr {
+				t.Fatal(d)
+			}
+			if tt.wantErr {
+				withPath, ok := d[0].(diag.DiagnosticWithPath)
+				if !ok || !withPath.Path().Equal(path.Root("default_variant_key")) {
+					t.Fatalf("error must point at default_variant_key: %v", d)
+				}
+			}
+		})
+	}
+
+	stale := base
+	stale.DefaultVariantKey = types.StringValue("treatment")
+	r := &featureFlagResource{}
+	var validated resource.ValidateConfigResponse
+	r.ValidateConfig(ctx, resource.ValidateConfigRequest{Config: testFeatureFlagConfig(t, r, stale)}, &validated)
+	if !validated.Diagnostics.HasError() || !strings.Contains(validated.Diagnostics[0].Detail(), `"treatment"`) {
+		t.Fatalf("config must be checked: %v", validated.Diagnostics)
+	}
+	if _, d := featureFlagCreateBody(ctx, &stale); !d.HasError() {
+		t.Fatal("create must reject a key that matches no variant")
+	}
+	// After creation the key only records what creation used; the update path must not check it,
+	// or deleting the variant that was the initial default would be blocked.
+	if d := validateFeatureFlag(ctx, &stale); d.HasError() {
+		t.Fatal(d)
+	}
+	if _, d := featureFlagUpdateBody(ctx, &stale, &stale); d.HasError() {
+		t.Fatal(d)
+	}
+	// A value unknown at plan time can resolve to "" at apply time, when schema validators don't run.
+	empty := base
+	empty.DefaultVariantKey = types.StringValue("")
+	if body, d := featureFlagCreateBody(ctx, &empty); !d.HasError() || body.Data.Attributes.HasDefaultVariantKey() {
+		t.Fatalf("create must reject an empty key and not send it: %v", d)
+	}
+
+	// Schema validators don't run through ValidateConfig, so run them directly.
+	attr := testFeatureFlagDefaultVariantKeyAttribute(t)
+	for _, tt := range []struct {
+		value string
+		valid bool
+	}{{"", false}, {"k", true}, {strings.Repeat("k", 200), true}, {strings.Repeat("k", 201), false}} {
+		var resp validator.StringResponse
+		for _, v := range attr.Validators {
+			v.ValidateString(ctx, validator.StringRequest{Path: path.Root("default_variant_key"), ConfigValue: types.StringValue(tt.value)}, &resp)
+		}
+		if resp.Diagnostics.HasError() == tt.valid {
+			t.Errorf("length %d: valid=%v, got %v", len(tt.value), tt.valid, resp.Diagnostics)
+		}
+	}
+}
+
+func TestFeatureFlagCreateSendsDefaultVariantKey(t *testing.T) {
+	ctx := context.Background()
+	for _, tt := range []struct {
+		name string
+		key  types.String
+		want types.String
+	}{
+		{"set", types.StringValue("control"), types.StringValue("control")},
+		{"unset", types.StringNull(), types.StringNull()},
+		// ModifyPlan normally plans null; Create must still handle a plan that carries unknown.
+		{"unset_unknown_plan", types.StringUnknown(), types.StringNull()},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var sent map[string]interface{}
+			r := testFeatureFlagResource(t, func(w http.ResponseWriter, q *http.Request) {
+				switch q.Method {
+				case "POST":
+					var body struct {
+						Data struct {
+							Attributes map[string]interface{} `json:"attributes"`
+						} `json:"data"`
+					}
+					if err := json.NewDecoder(q.Body).Decode(&body); err != nil {
+						t.Error(err)
+					}
+					sent = body.Data.Attributes
+					testFeatureFlagWrite(t, w, 201, testFeatureFlagAPIResponse())
+				case "GET":
+					testFeatureFlagWrite(t, w, 200, testFeatureFlagAPIResponse())
+				default:
+					t.Errorf("unexpected %s %s", q.Method, q.URL.Path)
+					w.WriteHeader(400)
+				}
+			})
+			model := testFeatureFlagModel(t)
+			model.ID = types.StringUnknown()
+			model.DefaultVariantKey = tt.key
+			plan := testFeatureFlagPlan(t, r, model)
+			created := resource.CreateResponse{State: tfsdk.State{Raw: plan.Raw, Schema: plan.Schema}}
+			r.Create(ctx, resource.CreateRequest{Plan: plan}, &created)
+			if created.Diagnostics.HasError() {
+				t.Fatal(created.Diagnostics)
+			}
+			got, present := sent["default_variant_key"]
+			if tt.want.IsNull() == present || (present && got != tt.want.ValueString()) {
+				t.Fatalf("create body default_variant_key = %v (present %v), want %v", got, present, tt.want)
+			}
+			var state featureFlagModel
+			if d := created.State.Get(ctx, &state); d.HasError() {
+				t.Fatal(d)
+			}
+			if !state.DefaultVariantKey.Equal(tt.want) {
+				t.Fatalf("state default_variant_key = %v, want %v", state.DefaultVariantKey, tt.want)
+			}
+		})
+	}
+}
+
+func TestFeatureFlagDefaultVariantKeySchema(t *testing.T) {
+	ctx := context.Background()
+	attr := testFeatureFlagDefaultVariantKeyAttribute(t)
+	if !attr.Optional || !attr.Computed || attr.Required {
+		t.Fatalf("default_variant_key must be Optional and Computed: %#v", attr)
+	}
+	r := &featureFlagResource{}
+	existing := func(key types.String) tfsdk.State {
+		prior := testFeatureFlagModel(t)
+		prior.DefaultVariantKey = key
+		return testFeatureFlagState(t, r, prior)
+	}
+	creating := existing(types.StringNull())
+	creating.Raw = tftypes.NewValue(creating.Raw.Type(), nil)
+	for _, tt := range []struct {
+		name         string
+		state        tfsdk.State
+		stateValue   types.String
+		config, plan types.String
+		want         types.String
+	}{
+		// When other attributes change, the framework marks a Computed attribute that config omits
+		// as unknown; the plan modifiers must put the state value back.
+		{"line_removed_keeps_creation_value", existing(types.StringValue("control")), types.StringValue("control"), types.StringNull(), types.StringUnknown(), types.StringValue("control")},
+		{"never_set_stays_null", existing(types.StringNull()), types.StringNull(), types.StringNull(), types.StringUnknown(), types.StringNull()},
+		{"create_left_to_modify_plan_and_create", creating, types.StringNull(), types.StringNull(), types.StringUnknown(), types.StringUnknown()},
+		{"unknown_config_stays_unknown", existing(types.StringValue("control")), types.StringValue("control"), types.StringUnknown(), types.StringUnknown(), types.StringUnknown()},
+		// A configured change stays visible; the plan-time edit check decides whether it's allowed.
+		{"configured_change_is_kept", existing(types.StringValue("control")), types.StringValue("control"), types.StringValue("treatment"), types.StringValue("treatment"), types.StringValue("treatment")},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			req := planmodifier.StringRequest{Path: path.Root("default_variant_key"), State: tt.state, StateValue: tt.stateValue, ConfigValue: tt.config, PlanValue: tt.plan}
+			for _, m := range attr.PlanModifiers {
+				resp := planmodifier.StringResponse{PlanValue: req.PlanValue}
+				m.PlanModifyString(ctx, req, &resp)
+				// Replacement would archive the flag, so no modifier may ever request it.
+				if resp.RequiresReplace || resp.Diagnostics.HasError() {
+					t.Fatalf("modifier %T: requires replace %v, diagnostics %v", m, resp.RequiresReplace, resp.Diagnostics)
+				}
+				req.PlanValue = resp.PlanValue
+			}
+			if !req.PlanValue.Equal(tt.want) {
+				t.Fatalf("planned %v, want %v", req.PlanValue, tt.want)
+			}
+		})
+	}
+}
+
+func TestFeatureFlagModifyPlanCreateDefaultVariantKey(t *testing.T) {
+	ctx := context.Background()
+	r := &featureFlagResource{}
+	for _, tt := range []struct {
+		name         string
+		config, want types.String
+	}{
+		{"unset_plans_null", types.StringNull(), types.StringNull()},
+		{"set_is_kept", types.StringValue("control"), types.StringValue("control")},
+		{"unknown_stays_unknown", types.StringUnknown(), types.StringUnknown()},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			model := testFeatureFlagModel(t)
+			model.ID = types.StringUnknown()
+			model.DefaultVariantKey = tt.config
+			config := testFeatureFlagConfig(t, r, model)
+			// The framework hands ModifyPlan an unknown value for a Computed attribute config omits.
+			if tt.config.IsNull() {
+				model.DefaultVariantKey = types.StringUnknown()
+			}
+			plan := testFeatureFlagPlan(t, r, model)
+			state := testFeatureFlagState(t, r, model)
+			state.Raw = tftypes.NewValue(state.Raw.Type(), nil)
+			resp := resource.ModifyPlanResponse{Plan: plan}
+			r.ModifyPlan(ctx, resource.ModifyPlanRequest{State: state, Plan: plan, Config: config}, &resp)
+			if resp.Diagnostics.HasError() {
+				t.Fatal(resp.Diagnostics)
+			}
+			var got featureFlagModel
+			if d := resp.Plan.Get(ctx, &got); d.HasError() {
+				t.Fatal(d)
+			}
+			if !got.DefaultVariantKey.Equal(tt.want) {
+				t.Fatalf("planned %v, want %v", got.DefaultVariantKey, tt.want)
+			}
+		})
+	}
+}
+
+func TestFeatureFlagDefaultVariantKeySurvivesReadAndImport(t *testing.T) {
+	ctx := context.Background()
+	r := testFeatureFlagResource(t, func(w http.ResponseWriter, q *http.Request) {
+		testFeatureFlagWrite(t, w, 200, testFeatureFlagAPIResponse())
+	})
+	read := func(t *testing.T, state tfsdk.State) featureFlagModel {
+		t.Helper()
+		resp := resource.ReadResponse{State: state}
+		r.Read(ctx, resource.ReadRequest{State: state}, &resp)
+		if resp.Diagnostics.HasError() {
+			t.Fatal(resp.Diagnostics)
+		}
+		var got featureFlagModel
+		if d := resp.State.Get(ctx, &got); d.HasError() {
+			t.Fatal(d)
+		}
+		return got
+	}
+	// The API never returns the key, so a refresh keeps whatever state holds.
+	for _, key := range []types.String{types.StringValue("control"), types.StringNull()} {
+		prior := testFeatureFlagModel(t)
+		prior.Name = types.StringValue("stale name")
+		prior.DefaultVariantKey = key
+		got := read(t, testFeatureFlagState(t, r, prior))
+		if got.Name.ValueString() != "POC flag" || !got.DefaultVariantKey.Equal(key) {
+			t.Fatalf("refresh must update server fields and keep default_variant_key %v: got name %q, key %v", key, got.Name.ValueString(), got.DefaultVariantKey)
+		}
+	}
+	// Import has nothing to recover it from, so it stays null.
+	var s resource.SchemaResponse
+	r.Schema(ctx, resource.SchemaRequest{}, &s)
+	imported := resource.ImportStateResponse{State: tfsdk.State{Schema: s.Schema, Raw: tftypes.NewValue(s.Schema.Type().TerraformType(ctx), nil)}}
+	r.ImportState(ctx, resource.ImportStateRequest{ID: testFeatureFlagID}, &imported)
+	if imported.Diagnostics.HasError() {
+		t.Fatal(imported.Diagnostics)
+	}
+	got := read(t, imported.State)
+	if got.ID.ValueString() != testFeatureFlagID || got.Key.ValueString() != "poc-flag" || !got.DefaultVariantKey.IsNull() {
+		t.Fatalf("import then read must fill server fields and leave default_variant_key null: %#v", got)
+	}
+}
+
+func TestFeatureFlagDefaultVariantKeyPlan(t *testing.T) {
+	ctx := context.Background()
+	r := &featureFlagResource{}
+	control, treatment := types.StringValue("control"), types.StringValue("treatment")
+	for _, tt := range []struct {
+		name                string
+		prior, plan, config types.String
+		changeKey           bool
+		unknownVariants     bool
+		want                []string
+	}{
+		{"unchanged", control, control, control, false, false, nil},
+		// With the line removed, the plan already carries the prior value (Computed, UseStateForUnknown).
+		{"line_removed", control, control, types.StringNull(), false, false, nil},
+		{"never_set", types.StringNull(), types.StringNull(), types.StringNull(), false, false, nil},
+		{"unknown_plan", control, types.StringUnknown(), types.StringUnknown(), false, false, nil},
+		{"unknown_plan_never_set", types.StringNull(), types.StringUnknown(), types.StringUnknown(), false, false, nil},
+		{"changed", control, treatment, treatment, false, false, []string{"Default variant key cannot be changed"}},
+		// The schema keeps the prior value instead, but a planned null must not clear it silently.
+		{"planned_null_over_value", control, types.StringNull(), types.StringNull(), false, false, []string{"Default variant key cannot be changed"}},
+		{"added_to_existing_flag", types.StringNull(), treatment, treatment, false, false, []string{"Default variant key only applies at creation"}},
+		{"changed_with_flag_key", control, treatment, treatment, true, false, []string{"Feature flag key cannot be changed", "Default variant key cannot be changed"}},
+		{"changed_with_unknown_variants", control, treatment, treatment, false, true, []string{"Default variant key cannot be changed"}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			prior := testFeatureFlagModel(t)
+			prior.DefaultVariantKey = tt.prior
+			plan := prior
+			plan.DefaultVariantKey = tt.plan
+			if tt.changeKey {
+				plan.Key = types.StringValue("other-flag")
+			}
+			if tt.unknownVariants {
+				plan.Variants = types.MapUnknown(featureFlagVariantType)
+			}
+			config := plan
+			config.DefaultVariantKey = tt.config
+			resp := resource.ModifyPlanResponse{Plan: testFeatureFlagPlan(t, r, plan)}
+			r.ModifyPlan(ctx, resource.ModifyPlanRequest{State: testFeatureFlagState(t, r, prior), Plan: resp.Plan, Config: testFeatureFlagConfig(t, r, config)}, &resp)
+			if len(resp.RequiresReplace) != 0 {
+				t.Fatalf("an edit must never replace the flag: %v", resp.RequiresReplace)
+			}
+			var got []string
+			for _, d := range resp.Diagnostics {
+				got = append(got, d.Summary())
+				if d.Severity() != diag.SeverityError {
+					t.Errorf("unexpected non-error diagnostic: %v", d)
+				}
+				if !strings.HasPrefix(d.Summary(), "Default variant key") {
+					continue
+				}
+				withPath, ok := d.(diag.DiagnosticWithPath)
+				if !ok || !withPath.Path().Equal(path.Root("default_variant_key")) {
+					t.Errorf("error must point at default_variant_key: %v", d)
+				}
+				if !strings.Contains(d.Detail(), "ignore_changes = [default_variant_key]") || !strings.Contains(d.Detail(), "made no API call, and it never replaces the flag") {
+					t.Errorf("error must explain the escape hatch and that nothing is changed: %s", d.Detail())
+				}
+				if !tt.prior.IsNull() && !strings.Contains(d.Detail(), `Restore "control"`) {
+					t.Errorf("error must name the value to restore: %s", d.Detail())
+				}
+				if !tt.prior.IsNull() && tt.plan.IsNull() && !strings.Contains(d.Detail(), "changing it to null") {
+					t.Errorf("a planned null must be named as null: %s", d.Detail())
+				}
+			}
+			if strings.Join(got, "|") != strings.Join(tt.want, "|") {
+				t.Fatalf("diagnostics %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestFeatureFlagUpdateRechecksDefaultVariantKey(t *testing.T) {
+	ctx := context.Background()
+	control, treatment := types.StringValue("control"), types.StringValue("treatment")
+	// A saved plan is applied without ModifyPlan running again, so Update must reject the edit itself,
+	// even when it comes with a valid change.
+	for _, tt := range []struct {
+		name        string
+		prior, plan types.String
+		rename      bool
+		summary     string
+	}{
+		{"changed", control, treatment, false, "Default variant key cannot be changed"},
+		{"changed_with_rename", control, treatment, true, "Default variant key cannot be changed"},
+		{"added_to_existing_flag", types.StringNull(), treatment, false, "Default variant key only applies at creation"},
+		{"added_with_rename", types.StringNull(), treatment, true, "Default variant key only applies at creation"},
+		{"planned_null_over_value", control, types.StringNull(), true, "Default variant key cannot be changed"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			r := testFeatureFlagResource(t, func(w http.ResponseWriter, q *http.Request) {
+				t.Errorf("no API call expected, got %s %s", q.Method, q.URL.Path)
+				w.WriteHeader(500)
+			})
+			prior := testFeatureFlagModel(t)
+			prior.DefaultVariantKey = tt.prior
+			plan := prior
+			plan.DefaultVariantKey = tt.plan
+			if tt.rename {
+				plan.Name = types.StringValue("Renamed")
+			}
+			state := testFeatureFlagState(t, r, prior)
+			// The framework starts the Update response from the prior state.
+			resp := resource.UpdateResponse{State: state}
+			r.Update(ctx, resource.UpdateRequest{State: state, Plan: testFeatureFlagPlan(t, r, plan), Config: testFeatureFlagConfig(t, r, plan)}, &resp)
+			if len(resp.Diagnostics) != 1 || resp.Diagnostics[0].Summary() != tt.summary {
+				t.Fatalf("want exactly %q, got %v", tt.summary, resp.Diagnostics)
+			}
+			if withPath, ok := resp.Diagnostics[0].(diag.DiagnosticWithPath); !ok || !withPath.Path().Equal(path.Root("default_variant_key")) {
+				t.Fatalf("error must point at default_variant_key: %v", resp.Diagnostics)
+			}
+			var got featureFlagModel
+			if d := resp.State.Get(ctx, &got); d.HasError() {
+				t.Fatal(d)
+			}
+			if !got.DefaultVariantKey.Equal(tt.prior) || got.Name.ValueString() != prior.Name.ValueString() {
+				t.Fatalf("rejected edit reached state: key %v, name %q", got.DefaultVariantKey, got.Name.ValueString())
+			}
+		})
+	}
+
+	// With the line removed, the plan carries the creation-time key; a real change is still applied,
+	// without the key, and state keeps it. An unknown planned key (never expected at apply) also keeps it.
+	for _, planned := range []types.String{control, types.StringUnknown()} {
+		puts := 0
+		flag := testFeatureFlagAPIResponse()
+		r := testFeatureFlagResource(t, func(w http.ResponseWriter, q *http.Request) {
+			if q.Method != "PUT" || q.URL.Path != testFeatureFlagUpdatePath {
+				t.Errorf("unexpected %s %s", q.Method, q.URL.Path)
+				w.WriteHeader(400)
+				return
+			}
+			puts++
+			var body struct {
+				Data struct {
+					Attributes map[string]interface{} `json:"attributes"`
+				} `json:"data"`
+			}
+			if err := json.NewDecoder(q.Body).Decode(&body); err != nil {
+				t.Error(err)
+			}
+			if _, present := body.Data.Attributes["default_variant_key"]; present {
+				t.Error("update must not send default_variant_key")
+			}
+			flag.Data.Attributes.Name, _ = body.Data.Attributes["name"].(string)
+			testFeatureFlagWrite(t, w, 200, flag)
+		})
+		prior := testFeatureFlagModel(t)
+		prior.DefaultVariantKey = control
+		plan := prior
+		plan.Name = types.StringValue("Renamed")
+		plan.DefaultVariantKey = planned
+		config := plan
+		config.DefaultVariantKey = types.StringNull()
+		state := testFeatureFlagState(t, r, prior)
+		resp := resource.UpdateResponse{State: state}
+		r.Update(ctx, resource.UpdateRequest{State: state, Plan: testFeatureFlagPlan(t, r, plan), Config: testFeatureFlagConfig(t, r, config)}, &resp)
+		if resp.Diagnostics.HasError() {
+			t.Fatal(resp.Diagnostics)
+		}
+		var got featureFlagModel
+		if d := resp.State.Get(ctx, &got); d.HasError() {
+			t.Fatal(d)
+		}
+		if puts != 1 || got.Name.ValueString() != "Renamed" || !got.DefaultVariantKey.Equal(control) {
+			t.Fatalf("planned %v: puts %d, name %q, default_variant_key %v", planned, puts, got.Name.ValueString(), got.DefaultVariantKey)
+		}
 	}
 }

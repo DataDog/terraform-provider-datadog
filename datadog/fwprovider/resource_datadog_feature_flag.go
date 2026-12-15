@@ -15,8 +15,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -54,17 +56,26 @@ func (r *featureFlagResource) Configure(_ context.Context, req resource.Configur
 	r.Auth = p.Auth
 }
 func (r *featureFlagResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
-	resp.Schema = schema.Schema{Description: "Manages a Datadog feature flag definition and its variants. Environment targeting is managed separately. Each update applies the complete definition in one request; a failed update leaves the flag unchanged. Destroy archives the flag and can cancel linked experiments. Terraform writes require approval override when in-app approval is enabled. SDK availability and the approval requirement for UI changes are configurable. To adopt an existing flag or recover lost state without manually finding its UUID, look it up by key with the datadog_feature_flag data source and use its id in a Terraform import block targeting this resource. Import does not generate configuration: declare the intended resource configuration and review the plan before applying, because differences can update the flag. Back up state and use a shared remote backend with locking for CI.", Attributes: map[string]schema.Attribute{
+	resp.Schema = schema.Schema{Description: "Manages a Datadog feature flag definition and its variants. Environment targeting, including each environment's default variant, is managed separately; default_variant_key only sets the initial default at creation. Each update applies the complete definition in one request; a failed update leaves the flag unchanged. Destroy archives the flag and can cancel linked experiments. Terraform writes require approval override when in-app approval is enabled. SDK availability and the approval requirement for UI changes are configurable. To adopt an existing flag or recover lost state without manually finding its UUID, look it up by key with the datadog_feature_flag data source and use its id in a Terraform import block targeting this resource. Import does not generate configuration: declare the intended resource configuration and review the plan before applying, because differences can update the flag. Back up state and use a shared remote backend with locking for CI.", Attributes: map[string]schema.Attribute{
 		"id":          utils.ResourceIDAttribute(),
 		"key":         schema.StringAttribute{Required: true, Description: "Stable flag key used by applications. Cannot be changed after creation. Declare a separate resource to create a new flag while keeping this flag.", Validators: []validator.String{stringvalidator.LengthAtLeast(1)}},
 		"name":        schema.StringAttribute{Required: true, Description: "Display name of the flag.", Validators: []validator.String{stringvalidator.LengthAtLeast(1)}},
 		"description": schema.StringAttribute{Optional: true, Computed: true, Default: stringdefault.StaticString(""), Description: "Description of the flag. Removing this attribute clears it."},
 		"value_type":  schema.StringAttribute{Required: true, Description: "Variant value type. Cannot be changed after creation. Declare a separate resource to create a new flag while keeping this flag.", Validators: []validator.String{validators.NewEnumValidator[validator.String](datadogV2.NewValueTypeFromValue)}},
-		"variants": schema.MapNestedAttribute{Required: true, Description: "Complete set of variants keyed by stable variant key (1–200 UTF-8 bytes). Boolean flags require one true and one false variant. Keys are sorted at creation; the initial default is true for BOOLEAN and the first key for other types. A name cannot move from one existing variant to another in the same apply (for example, swapping two names); rename through an unused name in separate applies.", Validators: []validator.Map{mapvalidator.SizeAtLeast(1)}, NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
+		"variants": schema.MapNestedAttribute{Required: true, Description: "Complete set of variants keyed by stable variant key (1–200 UTF-8 bytes). Boolean flags require one true and one false variant. Use the optional default_variant_key to choose the initial default variant of the environments that exist at creation. A name cannot move from one existing variant to another in the same apply (for example, swapping two names); rename through an unused name in separate applies.", Validators: []validator.Map{mapvalidator.SizeAtLeast(1)}, NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
 			"id":    schema.StringAttribute{Computed: true, Description: "Server UUID of the variant. Preserved during in-place edits."},
 			"name":  schema.StringAttribute{Required: true, Description: "Unique, nonempty display name within the flag, at most 200 UTF-8 bytes."},
 			"value": schema.StringAttribute{Required: true, CustomType: jsontypes.NormalizedType{}, Description: "JSON-encoded variant value, typically jsonencode(...). JSON flags require an object. STRING values may be empty. Boolean values cannot change in place."},
 		}}},
+		// Computed, so removing the attribute from config keeps the creation-time value: no diff,
+		// no update, no API call. UseStateForUnknown keeps it known when other attributes change.
+		"default_variant_key": schema.StringAttribute{
+			Optional:      true,
+			Computed:      true,
+			Description:   "Key of the initial default variant for every Datadog environment that exists when Terraform creates the flag. Must match a key in variants. When omitted, creation uses the API's implicit default: the true variant for BOOLEAN flags (the Datadog UI instead starts new BOOLEAN flags on false), otherwise the alphabetically first variant key. Applies only at creation: environments created later don't use it, and each environment's default is then managed in Datadog. Changing it, or adding it to a flag that already exists, fails at plan time; the flag is never replaced. Removing it from the configuration changes nothing; state keeps the value used at creation. It is not returned by Datadog, so import leaves it unset.",
+			Validators:    []validator.String{stringvalidator.LengthBetween(1, 200)},
+			PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
+		},
 		"json_schema":          schema.StringAttribute{Optional: true, CustomType: jsontypes.NormalizedType{}, Description: "JSON schema for JSON-type variant values. Removing this attribute clears the schema."},
 		"tags":                 schema.SetAttribute{Optional: true, Computed: true, ElementType: types.StringType, Default: setdefault.StaticValue(types.SetValueMust(types.StringType, nil)), Description: "Complete set of tags. Removing this attribute clears tags.", Validators: []validator.Set{setvalidator.SizeAtMost(100), setvalidator.ValueStringsAre(stringvalidator.LengthAtMost(200))}},
 		"distribution_channel": schema.StringAttribute{Optional: true, Computed: true, Description: "SDK availability. When omitted, creation uses the server default and updates preserve the current availability.", Validators: []validator.String{validators.NewEnumValidator[validator.String](datadogV2.NewFeatureFlagDistributionChannelFromValue)}},
@@ -78,6 +89,7 @@ func (r *featureFlagResource) ValidateConfig(ctx context.Context, req resource.V
 	resp.Diagnostics.Append(req.Config.Get(ctx, &config)...)
 	if !resp.Diagnostics.HasError() {
 		resp.Diagnostics.Append(validateFeatureFlag(ctx, &config)...)
+		resp.Diagnostics.Append(validateFeatureFlagDefaultVariantKeyMatch(&config)...)
 	}
 }
 func (r *featureFlagResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
@@ -85,7 +97,16 @@ func (r *featureFlagResource) ModifyPlan(ctx context.Context, req resource.Modif
 		return
 	}
 	resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("terraform_managed"), true)...)
-	if req.State.Raw.IsNull() || resp.Diagnostics.HasError() {
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	if req.State.Raw.IsNull() {
+		// Creating without default_variant_key: plan null rather than "known after apply".
+		var configured types.String
+		resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("default_variant_key"), &configured)...)
+		if !resp.Diagnostics.HasError() && configured.IsNull() {
+			resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("default_variant_key"), types.StringNull())...)
+		}
 		return
 	}
 	var prior, plan featureFlagModel
@@ -95,6 +116,7 @@ func (r *featureFlagResource) ModifyPlan(ctx context.Context, req resource.Modif
 		return
 	}
 	resp.Diagnostics.Append(validateFeatureFlagIdentity(&prior, &plan)...)
+	resp.Diagnostics.Append(validateFeatureFlagDefaultVariantKey(&prior, &plan)...)
 	if resp.Diagnostics.HasError() || plan.Key.IsUnknown() || plan.ValueType.IsUnknown() {
 		return
 	}
@@ -158,6 +180,11 @@ func (r *featureFlagResource) Create(ctx context.Context, req resource.CreateReq
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
 		return
+	}
+	// ModifyPlan plans null when config omits the key; this covers a plan that still carries an
+	// unknown value, which must not reach state.
+	if plan.DefaultVariantKey.IsUnknown() {
+		plan.DefaultVariantKey = types.StringNull()
 	}
 	body, ds := featureFlagCreateBody(ctx, &plan)
 	resp.Diagnostics.Append(ds...)
@@ -261,6 +288,15 @@ func (r *featureFlagResource) Update(ctx context.Context, req resource.UpdateReq
 		return
 	}
 	resp.Diagnostics.Append(validateFeatureFlagTransition(&prior, &plan, old, desired)...)
+	// Terraform resolves unknown values before apply; if one still arrived, it must not reach state
+	// after the API call succeeds.
+	if plan.DefaultVariantKey.IsUnknown() {
+		plan.DefaultVariantKey = prior.DefaultVariantKey
+	}
+	resp.Diagnostics.Append(validateFeatureFlagDefaultVariantKey(&prior, &plan)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 	body, ds := featureFlagUpdateBody(ctx, &plan, &config)
 	resp.Diagnostics.Append(ds...)
 	if resp.Diagnostics.HasError() {

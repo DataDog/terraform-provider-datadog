@@ -7,6 +7,10 @@ resource "datadog_feature_flag" "example" {
   require_approval     = true
   tags                 = ["team:checkout"]
 
+  # Optional and creation-only: omit it when importing an existing flag.
+  # Change environment defaults in Datadog afterwards.
+  default_variant_key = "treatment"
+
   variants = {
     control = {
       name  = "Control"
