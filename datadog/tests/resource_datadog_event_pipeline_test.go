@@ -279,7 +279,7 @@ resource "datadog_event_pipeline" "foo" {
 		vrl_processor = { script = " \n " }
 	},`),
 				PlanOnly:    true,
-				ExpectError: regexp.MustCompile(`must contain a non-blank character`),
+				ExpectError: regexp.MustCompile(`must\s+contain\s+a\s+non-blank\s+character`),
 			},
 		},
 	})
@@ -393,7 +393,9 @@ func TestAccDatadogEventPipeline_InvalidVrl(t *testing.T) {
 	{
 		vrl_processor = { script = ".title = " }
 	},`),
-				ExpectError: regexp.MustCompile(`(?i)error creating event pipeline[\s\S]*(400|invalid)`),
+				// Compile errors come back as "[E<code>] ..." details. Matching the code, not
+				// just the 400, keeps the test from passing on the 400 for orgs without VRL.
+				ExpectError: regexp.MustCompile(`(?i)error\s+creating\s+event\s+pipeline[\s\S]*400\s+Bad\s+Request[\s\S]*\[E\d+\]`),
 			},
 		},
 	})
