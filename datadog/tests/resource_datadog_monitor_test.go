@@ -1019,6 +1019,12 @@ func TestAccDatadogMonitor_FormulaFunction_ApmMetrics(t *testing.T) {
 						"datadog_monitor.foo", "variables.0.apm_metrics_query.0.span_kind", "server"),
 					resource.TestCheckResourceAttr(
 						"datadog_monitor.foo", "variables.0.apm_metrics_query.0.operation_mode", "union"),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor.foo", "variables.0.apm_metrics_query.0.group_by.#", "2"),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor.foo", "variables.0.apm_metrics_query.0.group_by.0", "operation_name"),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor.foo", "variables.0.apm_metrics_query.0.group_by.1", "env"),
 				),
 			},
 		},
@@ -1932,7 +1938,7 @@ resource "datadog_monitor" "foo" {
   type = "apm-metric alert"
   message = "test"
 
-  query = "formula(\"query1\").last(\"5m\") > 0.1"
+  query = "formula(\"query1\").rollup(\"avg\").last(\"5m\") > 0.1"
 
   variables {
   	apm_metrics_query {
@@ -1959,7 +1965,7 @@ resource "datadog_monitor" "foo" {
   type = "apm-metric alert"
   message = "test"
 
-  query = "formula(\"query1\").last(\"5m\") > 500"
+  query = "formula(\"query1\").rollup(\"avg\").last(\"5m\") > 500"
 
   variables {
   	apm_metrics_query {
@@ -1970,7 +1976,7 @@ resource "datadog_monitor" "foo" {
 		resource_name  = "my-resource"
 		span_kind      = "server"
 		operation_mode = "union"
-		group_by       = ["env", "service"]
+		group_by       = ["operation_name", "env"]
 	}
   }
 
