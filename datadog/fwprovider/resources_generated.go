@@ -22,6 +22,7 @@ var generatedResources = []func() resource.Resource{
 	NewDatadogIntegrationNebiusCloudAccountResource,
 	NewDatadogIntegrationOpenaiAuditLogsAccountResource,
 	NewDatadogIntegrationOpenaiCodexAccountResource,
+	NewDatadogIntegrationOpenaiModelInferenceAccountResource,
 	NewDatadogIntegrationOpenaiUsageAndCostsAccountResource,
 	NewDatadogIntegrationSnowflakeAccountResource,
 	NewDatadogIntegrationTwilioAccountResource,
