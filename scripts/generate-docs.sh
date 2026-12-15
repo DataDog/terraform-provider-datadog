@@ -14,6 +14,7 @@ exclude_files=(
   "docs/resources/on_call_user_notification_rule.md"
   "docs/guides/dashboard_resource_names.md"
   "docs/guides/powerpack_v2_migration.md"
+  "docs/guides/security_findings_notification_rule_migration.md"
 )
 
 # Check if manual changes were made to any excluded files and exit
