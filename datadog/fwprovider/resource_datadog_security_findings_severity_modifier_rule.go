@@ -75,7 +75,7 @@ func (r *securityFindingsSeverityModifierRuleResource) Schema(_ context.Context,
 				Required:    true,
 			},
 			"enabled": schema.BoolAttribute{
-				Description: "Whether the severity modifier rule is enabled.",
+				Description: "Whether the severity modifier rule is enabled. Defaults to `true`.",
 				Optional:    true,
 				Computed:    true,
 				Default:     booldefault.StaticBool(true),

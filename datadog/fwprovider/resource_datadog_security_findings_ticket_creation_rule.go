@@ -71,7 +71,7 @@ func (r *securityFindingsTicketCreationRuleResource) Schema(_ context.Context, _
 				Required:    true,
 			},
 			"enabled": schema.BoolAttribute{
-				Description: "Whether the ticket creation rule is enabled.",
+				Description: "Whether the ticket creation rule is enabled. Defaults to `true`.",
 				Optional:    true,
 				Computed:    true,
 				Default:     booldefault.StaticBool(true),

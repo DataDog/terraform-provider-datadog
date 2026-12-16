@@ -72,7 +72,7 @@ func (r *securityFindingsDueDateRuleResource) Schema(_ context.Context, _ resour
 				Required:    true,
 			},
 			"enabled": schema.BoolAttribute{
-				Description: "Whether the due date rule is enabled.",
+				Description: "Whether the due date rule is enabled. Defaults to `true`.",
 				Optional:    true,
 				Computed:    true,
 				Default:     booldefault.StaticBool(true),

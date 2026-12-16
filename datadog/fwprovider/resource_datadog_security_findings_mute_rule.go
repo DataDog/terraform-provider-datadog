@@ -65,7 +65,7 @@ func (r *securityFindingsMuteRuleResource) Schema(_ context.Context, _ resource.
 				Required:    true,
 			},
 			"enabled": schema.BoolAttribute{
-				Description: "Whether the mute rule is enabled.",
+				Description: "Whether the mute rule is enabled. Defaults to `true`.",
 				Optional:    true,
 				Computed:    true,
 				Default:     booldefault.StaticBool(true),
