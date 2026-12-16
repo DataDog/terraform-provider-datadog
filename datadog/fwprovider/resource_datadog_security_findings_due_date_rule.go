@@ -6,7 +6,9 @@ import (
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/google/uuid"
+	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	frameworkPath "github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -70,6 +72,9 @@ func (r *securityFindingsDueDateRuleResource) Schema(_ context.Context, _ resour
 			"name": schema.StringAttribute{
 				Description: "The name of the due date rule.",
 				Required:    true,
+				Validators: []validator.String{
+					stringvalidator.LengthAtMost(255),
+				},
 			},
 			"enabled": schema.BoolAttribute{
 				Description: "Whether the due date rule is enabled. Defaults to `true`.",
@@ -90,6 +95,9 @@ func (r *securityFindingsDueDateRuleResource) Schema(_ context.Context, _ resour
 					"reason_description": schema.StringAttribute{
 						Description: "An optional description providing more context for the due date assignment.",
 						Optional:    true,
+						Validators: []validator.String{
+							stringvalidator.LengthAtMost(20000),
+						},
 					},
 					"due_days_per_severity": schema.ListNestedAttribute{
 						Description: "A list of severity-to-due-date mappings. Each severity may appear at most once. The rule only matches findings whose severity is listed here.",
@@ -104,6 +112,9 @@ func (r *securityFindingsDueDateRuleResource) Schema(_ context.Context, _ resour
 								"due_in_days": schema.Int64Attribute{
 									Description: "The number of days from the reference point until the finding is due.",
 									Required:    true,
+									Validators: []validator.Int64{
+										int64validator.Between(1, 365),
+									},
 								},
 							},
 						},

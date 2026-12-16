@@ -5,11 +5,13 @@ import (
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/google/uuid"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	frameworkPath "github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/utils"
@@ -62,6 +64,9 @@ func (r *securityFindingsInboxRuleResource) Schema(_ context.Context, _ resource
 			"name": schema.StringAttribute{
 				Description: "The name of the inbox rule.",
 				Required:    true,
+				Validators: []validator.String{
+					stringvalidator.LengthAtMost(255),
+				},
 			},
 			"enabled": schema.BoolAttribute{
 				Description: "Whether the inbox rule is enabled. Defaults to `true`.",
@@ -77,6 +82,9 @@ func (r *securityFindingsInboxRuleResource) Schema(_ context.Context, _ resource
 					"description": schema.StringAttribute{
 						Description: "An optional description providing more context for the rule.",
 						Optional:    true,
+						Validators: []validator.String{
+							stringvalidator.LengthAtMost(20000),
+						},
 					},
 				},
 			},

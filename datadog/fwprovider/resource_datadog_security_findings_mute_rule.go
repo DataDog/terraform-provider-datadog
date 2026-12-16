@@ -5,6 +5,7 @@ import (
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/google/uuid"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	frameworkPath "github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -63,6 +64,9 @@ func (r *securityFindingsMuteRuleResource) Schema(_ context.Context, _ resource.
 			"name": schema.StringAttribute{
 				Description: "The name of the mute rule.",
 				Required:    true,
+				Validators: []validator.String{
+					stringvalidator.LengthAtMost(255),
+				},
 			},
 			"enabled": schema.BoolAttribute{
 				Description: "Whether the mute rule is enabled. Defaults to `true`.",
@@ -83,6 +87,9 @@ func (r *securityFindingsMuteRuleResource) Schema(_ context.Context, _ resource.
 					"reason_description": schema.StringAttribute{
 						Description: "An optional description providing more context for the mute reason.",
 						Optional:    true,
+						Validators: []validator.String{
+							stringvalidator.LengthAtMost(20000),
+						},
 					},
 					"expire_at": schema.Int64Attribute{
 						Description: "The Unix timestamp in milliseconds (UTC) at which the mute expires. It must be in the future. If omitted, the mute does not expire.",

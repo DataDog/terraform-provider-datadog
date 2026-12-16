@@ -6,6 +6,7 @@ import (
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/google/uuid"
 	"github.com/hashicorp/terraform-plugin-framework-validators/objectvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	frameworkPath "github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -73,6 +74,9 @@ func (r *securityFindingsSeverityModifierRuleResource) Schema(_ context.Context,
 			"name": schema.StringAttribute{
 				Description: "The name of the severity modifier rule.",
 				Required:    true,
+				Validators: []validator.String{
+					stringvalidator.LengthAtMost(255),
+				},
 			},
 			"enabled": schema.BoolAttribute{
 				Description: "Whether the severity modifier rule is enabled. Defaults to `true`.",
@@ -97,6 +101,9 @@ func (r *securityFindingsSeverityModifierRuleResource) Schema(_ context.Context,
 							"description": schema.StringAttribute{
 								Description: "An optional free-form explanation for the severity change.",
 								Optional:    true,
+								Validators: []validator.String{
+									stringvalidator.LengthAtMost(20000),
+								},
 							},
 						},
 						Validators: []validator.Object{
@@ -115,6 +122,9 @@ func (r *securityFindingsSeverityModifierRuleResource) Schema(_ context.Context,
 							"description": schema.StringAttribute{
 								Description: "An optional free-form explanation for the severity change.",
 								Optional:    true,
+								Validators: []validator.String{
+									stringvalidator.LengthAtMost(20000),
+								},
 							},
 						},
 					},
