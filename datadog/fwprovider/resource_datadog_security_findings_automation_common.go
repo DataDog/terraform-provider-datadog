@@ -34,12 +34,13 @@ func securityFindingsAutomationRuleScopeAttribute() schema.Attribute {
 		Required:    true,
 		Attributes: map[string]schema.Attribute{
 			"finding_types": schema.ListAttribute{
-				Description: "The list of security finding types that the automation rule applies to. Valid values are `api_security`, `attack_path`, `host_and_container_vulnerability`, `iac_misconfiguration`, `identity_risk`, `library_vulnerability`, `misconfiguration`, `runtime_code_vulnerability`, `secret`, `static_code_vulnerability`, `workload_activity`.",
+				Description: "The security finding types that the automation rule applies to. Each type may appear only once. Valid values are `api_security`, `attack_path`, `host_and_container_vulnerability`, `iac_misconfiguration`, `identity_risk`, `library_vulnerability`, `misconfiguration`, `runtime_code_vulnerability`, `secret`, `static_code_vulnerability`, `workload_activity`.",
 				ElementType: types.StringType,
 				Required:    true,
 				Validators: []validator.List{
 					listvalidator.SizeAtLeast(1),
 					listvalidator.ValueStringsAre(validators.NewEnumValidator[validator.String](datadogV2.NewSecurityFindingTypeFromValue)),
+					uniqueFindingTypesValidator{},
 				},
 			},
 			"query": schema.StringAttribute{
@@ -47,6 +48,40 @@ func securityFindingsAutomationRuleScopeAttribute() schema.Attribute {
 				Optional:    true,
 			},
 		},
+	}
+}
+
+// uniqueFindingTypesValidator ensures each finding type appears at most once in
+// a finding_types list.
+type uniqueFindingTypesValidator struct{}
+
+func (v uniqueFindingTypesValidator) Description(_ context.Context) string {
+	return "each finding type may appear only once"
+}
+
+func (v uniqueFindingTypesValidator) MarkdownDescription(ctx context.Context) string {
+	return v.Description(ctx)
+}
+
+func (v uniqueFindingTypesValidator) ValidateList(_ context.Context, req validator.ListRequest, resp *validator.ListResponse) {
+	if req.ConfigValue.IsNull() || req.ConfigValue.IsUnknown() {
+		return
+	}
+	seen := make(map[string]bool)
+	for _, elem := range req.ConfigValue.Elements() {
+		str, ok := elem.(types.String)
+		if !ok || str.IsNull() || str.IsUnknown() {
+			continue
+		}
+		findingType := str.ValueString()
+		if seen[findingType] {
+			resp.Diagnostics.AddError(
+				"Duplicate finding type",
+				fmt.Sprintf("finding type %q is used more than once; each type may appear only once.", findingType),
+			)
+			return
+		}
+		seen[findingType] = true
 	}
 }
 
