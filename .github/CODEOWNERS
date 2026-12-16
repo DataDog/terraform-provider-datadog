@@ -301,6 +301,8 @@ datadog/**/*datadog_integration_openai_model_inference_account* @DataDog/api-rel
 examples/**/datadog_integration_openai_model_inference_account* @DataDog/api-reliability
 datadog/**/*datadog_feature_flag_environment*      @DataDog/api-reliability
 examples/**/datadog_feature_flag_environment*      @DataDog/api-reliability
+datadog/**/*datadog_security_analyst_skill*        @DataDog/api-reliability
+examples/**/datadog_security_analyst_skill*        @DataDog/api-reliability
 
 # Resource-specific sweepers
 datadog/tests/api_key_sweep_test.go               @DataDog/credential-management

@@ -32,4 +32,5 @@ var generatedResources = []func() resource.Resource{
 	NewDatadogOidcIdentityMappingResource,
 	NewDatadogOidcIntakeMappingResource,
 	NewDatadogOidcProviderResource,
+	NewDatadogSecurityAnalystSkillResource,
 }

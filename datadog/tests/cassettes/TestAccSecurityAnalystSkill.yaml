@@ -1,0 +1,373 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 200
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"content":"tf-TestAccSecurityAnalystSkill-local-1797249381: check the source IP.","name":"tf-TestAccSecurityAnalystSkill-local-1797249381","status":"enabled"},"type":"skills"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/skills
+        method: POST
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 361
+        uncompressed: false
+        body: '{"data":{"id":"7716b693-0cbc-40e1-b8f3-ebe81095b764","type":"skills","attributes":{"author_uuid":"8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f","content":"tf-TestAccSecurityAnalystSkill-local-1797249381: check the source IP.","modified_at":"2026-12-14T11:56:24.55606Z","name":"tf-TestAccSecurityAnalystSkill-local-1797249381","status":"enabled","tags":[],"version":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 201 Created
+        code: 201
+        duration: 418.241208ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/skills/7716b693-0cbc-40e1-b8f3-ebe81095b764
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 361
+        uncompressed: false
+        body: '{"data":{"id":"7716b693-0cbc-40e1-b8f3-ebe81095b764","type":"skills","attributes":{"author_uuid":"8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f","content":"tf-TestAccSecurityAnalystSkill-local-1797249381: check the source IP.","modified_at":"2026-12-14T11:56:24.55606Z","name":"tf-TestAccSecurityAnalystSkill-local-1797249381","status":"enabled","tags":[],"version":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 310.159583ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/skills/7716b693-0cbc-40e1-b8f3-ebe81095b764
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 361
+        uncompressed: false
+        body: '{"data":{"id":"7716b693-0cbc-40e1-b8f3-ebe81095b764","type":"skills","attributes":{"author_uuid":"8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f","content":"tf-TestAccSecurityAnalystSkill-local-1797249381: check the source IP.","modified_at":"2026-12-14T11:56:24.55606Z","name":"tf-TestAccSecurityAnalystSkill-local-1797249381","status":"enabled","tags":[],"version":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 339.732584ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 267
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"content":"tf-TestAccSecurityAnalystSkill-local-1797249381: check the source IP.","name":"tf-TestAccSecurityAnalystSkill-local-1797249381","status":"enabled","tags":["source:okta"]},"id":"7716b693-0cbc-40e1-b8f3-ebe81095b764","type":"skills"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/skills/7716b693-0cbc-40e1-b8f3-ebe81095b764
+        method: PUT
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 374
+        uncompressed: false
+        body: '{"data":{"id":"7716b693-0cbc-40e1-b8f3-ebe81095b764","type":"skills","attributes":{"author_uuid":"8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f","content":"tf-TestAccSecurityAnalystSkill-local-1797249381: check the source IP.","modified_at":"2026-12-14T11:56:27.95693Z","name":"tf-TestAccSecurityAnalystSkill-local-1797249381","status":"enabled","tags":["source:okta"],"version":2}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 318.862875ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/skills/7716b693-0cbc-40e1-b8f3-ebe81095b764
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 374
+        uncompressed: false
+        body: '{"data":{"id":"7716b693-0cbc-40e1-b8f3-ebe81095b764","type":"skills","attributes":{"author_uuid":"8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f","content":"tf-TestAccSecurityAnalystSkill-local-1797249381: check the source IP.","modified_at":"2026-12-14T11:56:27.95693Z","name":"tf-TestAccSecurityAnalystSkill-local-1797249381","status":"enabled","tags":["source:okta"],"version":2}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 318.314458ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/skills/7716b693-0cbc-40e1-b8f3-ebe81095b764
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 374
+        uncompressed: false
+        body: '{"data":{"id":"7716b693-0cbc-40e1-b8f3-ebe81095b764","type":"skills","attributes":{"author_uuid":"8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f","content":"tf-TestAccSecurityAnalystSkill-local-1797249381: check the source IP.","modified_at":"2026-12-14T11:56:27.95693Z","name":"tf-TestAccSecurityAnalystSkill-local-1797249381","status":"enabled","tags":["source:okta"],"version":2}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 343.883792ms
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 289
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"content":"tf-TestAccSecurityAnalystSkill-local-1797249381: check the source IP and the device.","name":"tf-TestAccSecurityAnalystSkill-local-1797249381","status":"disabled","tags":["source:cloudtrail"]},"id":"7716b693-0cbc-40e1-b8f3-ebe81095b764","type":"skills"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/skills/7716b693-0cbc-40e1-b8f3-ebe81095b764
+        method: PUT
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 397
+        uncompressed: false
+        body: '{"data":{"id":"7716b693-0cbc-40e1-b8f3-ebe81095b764","type":"skills","attributes":{"author_uuid":"8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f","content":"tf-TestAccSecurityAnalystSkill-local-1797249381: check the source IP and the device.","modified_at":"2026-12-14T11:56:33.420131Z","name":"tf-TestAccSecurityAnalystSkill-local-1797249381","status":"disabled","tags":["source:cloudtrail"],"version":3}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 351.882709ms
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/skills/7716b693-0cbc-40e1-b8f3-ebe81095b764
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 397
+        uncompressed: false
+        body: '{"data":{"id":"7716b693-0cbc-40e1-b8f3-ebe81095b764","type":"skills","attributes":{"author_uuid":"8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f","content":"tf-TestAccSecurityAnalystSkill-local-1797249381: check the source IP and the device.","modified_at":"2026-12-14T11:56:33.420131Z","name":"tf-TestAccSecurityAnalystSkill-local-1797249381","status":"disabled","tags":["source:cloudtrail"],"version":3}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 312.550625ms
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/skills/7716b693-0cbc-40e1-b8f3-ebe81095b764
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 397
+        uncompressed: false
+        body: '{"data":{"id":"7716b693-0cbc-40e1-b8f3-ebe81095b764","type":"skills","attributes":{"author_uuid":"8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f","content":"tf-TestAccSecurityAnalystSkill-local-1797249381: check the source IP and the device.","modified_at":"2026-12-14T11:56:33.420131Z","name":"tf-TestAccSecurityAnalystSkill-local-1797249381","status":"disabled","tags":["source:cloudtrail"],"version":3}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 297.990875ms
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/skills/7716b693-0cbc-40e1-b8f3-ebe81095b764
+        method: DELETE
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 406.386875ms
+    - id: 10
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/skills/7716b693-0cbc-40e1-b8f3-ebe81095b764
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 66
+        uncompressed: false
+        body: '{"errors":[{"status":"404","detail":"knowledge entry not found"}]}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 404 Not Found
+        code: 404
+        duration: 289.678667ms
