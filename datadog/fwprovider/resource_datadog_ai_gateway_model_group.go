@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"time"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
@@ -43,6 +44,8 @@ type aiGatewayModelGroupModel struct {
 	RoutingRuleSlugs  types.Set    `tfsdk:"routing_rule_slugs"`
 	AllowFastMode     types.Bool   `tfsdk:"allow_fast_mode"`
 	MaxReasoningLevel types.String `tfsdk:"max_reasoning_level"`
+	ExpiresAt         types.String `tfsdk:"expires_at"`
+	Expired           types.Bool   `tfsdk:"expired"`
 }
 
 func NewAiGatewayModelGroupResource() resource.Resource {
@@ -109,6 +112,20 @@ func (r *aiGatewayModelGroupResource) Schema(_ context.Context, _ resource.Schem
 				Validators: []validator.String{
 					validators.NewEnumValidator[validator.String](datadogV2.NewAiGatewayMaxReasoningLevelFromValue),
 				},
+			},
+			"expires_at": schema.StringAttribute{
+				Description: "RFC 3339 time when the model group stops granting access, such as `2027-01-31T17:00:00Z`, for a time-limited trial. " +
+					"The API stores it in UTC at whole-second precision. It must be in the future when the model group is created; " +
+					"setting a past time on an existing model group expires it immediately. Remove the attribute to make the model group permanent again. " +
+					"Not supported on the default model group.",
+				Optional: true,
+				Validators: []validator.String{
+					validators.TimeFormatValidator(time.RFC3339),
+				},
+			},
+			"expired": schema.BoolAttribute{
+				Description: "Whether `expires_at` has passed. An expired model group grants no access until `expires_at` is moved or removed.",
+				Computed:    true,
 			},
 		},
 	}
@@ -205,8 +222,14 @@ func (r *aiGatewayModelGroupResource) Update(ctx context.Context, request resour
 		return
 	}
 
+	var prior aiGatewayModelGroupModel
+	response.Diagnostics.Append(request.State.Get(ctx, &prior)...)
+	if response.Diagnostics.HasError() {
+		return
+	}
+
 	id := state.ID.ValueString()
-	attributes, diags := buildAiGatewayModelGroupUpdateAttributes(ctx, &state)
+	attributes, diags := buildAiGatewayModelGroupUpdateAttributes(ctx, &state, &prior)
 	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
 		return
@@ -278,8 +301,33 @@ func updateAiGatewayModelGroupState(ctx context.Context, state *aiGatewayModelGr
 	} else {
 		state.MaxReasoningLevel = types.StringNull()
 	}
+	state.ExpiresAt = aiGatewayModelGroupExpiresAtValue(state.ExpiresAt, attributes.ExpiresAt.Get())
+	state.Expired = types.BoolValue(attributes.GetExpired())
 
 	return diags
+}
+
+// aiGatewayModelGroupExpiresAtValue keeps the configured string when it names the instant the API returned, so a
+// time written with an offset or fractional seconds does not diff against the API's UTC, whole-second form.
+func aiGatewayModelGroupExpiresAtValue(prior types.String, expiresAt *time.Time) types.String {
+	if expiresAt == nil {
+		return types.StringNull()
+	}
+	if !prior.IsNull() && !prior.IsUnknown() {
+		if configured, err := time.Parse(time.RFC3339, prior.ValueString()); err == nil && configured.Truncate(time.Second).Equal(*expiresAt) {
+			return prior
+		}
+	}
+	return types.StringValue(expiresAt.UTC().Format(time.RFC3339))
+}
+
+func aiGatewayModelGroupExpiresAt(value types.String) (time.Time, diag.Diagnostics) {
+	var diags diag.Diagnostics
+	parsed, err := time.Parse(time.RFC3339, value.ValueString())
+	if err != nil {
+		diags.AddAttributeError(path.Root("expires_at"), "Invalid RFC 3339 timestamp", err.Error())
+	}
+	return parsed, diags
 }
 
 const aiGatewayModelGroupRevisionKey = "revision"
@@ -326,13 +374,19 @@ func buildAiGatewayModelGroupCreateAttributes(ctx context.Context, state *aiGate
 	if !state.MaxReasoningLevel.IsNull() {
 		attributes.SetMaxReasoningLevel(datadogV2.AiGatewayMaxReasoningLevel(state.MaxReasoningLevel.ValueString()))
 	}
+	if !state.ExpiresAt.IsNull() && !state.ExpiresAt.IsUnknown() {
+		expiresAt, d := aiGatewayModelGroupExpiresAt(state.ExpiresAt)
+		diags.Append(d...)
+		attributes.SetExpiresAt(expiresAt)
+	}
 
 	return attributes, diags
 }
 
-// buildAiGatewayModelGroupUpdateAttributes sends every field. The API keeps a selection that is omitted, so a
-// selection removed from the configuration is sent as [], and an unset max_reasoning_level is sent as null.
-func buildAiGatewayModelGroupUpdateAttributes(ctx context.Context, state *aiGatewayModelGroupModel) (*datadogV2.AiGatewayModelGroupUpdateAttributes, diag.Diagnostics) {
+// buildAiGatewayModelGroupUpdateAttributes sends every field except expires_at. The API keeps a selection that is
+// omitted, so a selection removed from the configuration is sent as [], and an unset max_reasoning_level is sent as
+// null. expires_at is sent when configured, and as null only to remove one the prior state had.
+func buildAiGatewayModelGroupUpdateAttributes(ctx context.Context, state, prior *aiGatewayModelGroupModel) (*datadogV2.AiGatewayModelGroupUpdateAttributes, diag.Diagnostics) {
 	var diags diag.Diagnostics
 	attributes := datadogV2.NewAiGatewayModelGroupUpdateAttributes()
 
@@ -345,6 +399,14 @@ func buildAiGatewayModelGroupUpdateAttributes(ctx context.Context, state *aiGate
 		attributes.SetMaxReasoningLevelNil()
 	} else {
 		attributes.SetMaxReasoningLevel(datadogV2.AiGatewayNullableMaxReasoningLevel(state.MaxReasoningLevel.ValueString()))
+	}
+	switch {
+	case !state.ExpiresAt.IsNull() && !state.ExpiresAt.IsUnknown():
+		expiresAt, d := aiGatewayModelGroupExpiresAt(state.ExpiresAt)
+		diags.Append(d...)
+		attributes.SetExpiresAt(expiresAt)
+	case prior != nil && !prior.ExpiresAt.IsNull():
+		attributes.SetExpiresAtNil()
 	}
 
 	return attributes, diags
