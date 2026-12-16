@@ -17,6 +17,8 @@ import (
 	frameworkPath "github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 
@@ -70,6 +72,7 @@ type observabilityPipelineModel struct {
 }
 
 type configModel struct {
+	UIMetadata            types.String            `tfsdk:"ui_metadata"`
 	PipelineType          types.String            `tfsdk:"pipeline_type"`
 	UseLegacySearchSyntax types.Bool              `tfsdk:"use_legacy_search_syntax"`
 	AnomalyDetection      []anomalyDetectionModel `tfsdk:"anomaly_detection"`
@@ -860,6 +863,12 @@ func (r *observabilityPipelineResource) Schema(_ context.Context, _ resource.Sch
 				Description: "Configuration for the pipeline.",
 				NestedObject: schema.NestedBlockObject{
 					Attributes: map[string]schema.Attribute{
+						"ui_metadata": schema.StringAttribute{
+							Optional:      true,
+							Computed:      true,
+							Description:   "Optional base64-encoded metadata used for UI rendering. Treat this value as opaque and do not edit it manually. Metadata returned by the API is preserved in state and sent unchanged during subsequent updates when this attribute is not configured.",
+							PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
+						},
 						"pipeline_type": schema.StringAttribute{
 							Optional:    true,
 							Computed:    true,
@@ -3085,6 +3094,7 @@ func (r *observabilityPipelineResource) Create(ctx context.Context, req resource
 
 	flattenPipeline(ctx, &state, &result)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...) // Save to state
+	resp.Diagnostics.Append(pipelineUIMetadataResponseDiags(body.Data.Attributes.GetConfig(), result.Data.Attributes.GetConfig())...)
 }
 
 func (r *observabilityPipelineResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
@@ -3151,6 +3161,7 @@ func (r *observabilityPipelineResource) Update(ctx context.Context, req resource
 
 	flattenPipeline(ctx, &state, &result)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...) // Save to state
+	resp.Diagnostics.Append(pipelineUIMetadataResponseDiags(body.Data.Attributes.GetConfig(), result.Data.Attributes.GetConfig())...)
 }
 
 func (r *observabilityPipelineResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
@@ -3188,6 +3199,10 @@ func expandPipeline(ctx context.Context, state *observabilityPipelineModel) (*da
 	}
 
 	config := datadogV2.NewObservabilityPipelineConfigWithDefaults()
+
+	if len(state.Config) > 0 && !state.Config[0].UIMetadata.IsNull() && !state.Config[0].UIMetadata.IsUnknown() {
+		config.SetUiMetadata(state.Config[0].UIMetadata.ValueString())
+	}
 
 	// Always set pipeline_type, defaulting to "logs" if not specified
 	pipelineType := "logs"
@@ -3395,6 +3410,22 @@ func expandPipeline(ctx context.Context, state *observabilityPipelineModel) (*da
 	return req, diags
 }
 
+func pipelineUIMetadataResponseDiags(request, response datadogV2.ObservabilityPipelineConfig) diag.Diagnostics {
+	expected, configured := request.GetUiMetadataOk()
+	if !configured {
+		return nil
+	}
+	actual, present := response.GetUiMetadataOk()
+	if present && *actual == *expected {
+		return nil
+	}
+	return diag.Diagnostics{diag.NewAttributeErrorDiagnostic(
+		frameworkPath.Root("config").AtListIndex(0).AtName("ui_metadata"),
+		"UI metadata was not accepted",
+		"The Datadog API did not return the requested ui_metadata value. Pipeline changes may already have been applied. You can safely omit ui_metadata to use the value returned by the API.",
+	)}
+}
+
 // --- Flattening - converting API model to TF state ---
 func flattenPipeline(ctx context.Context, state *observabilityPipelineModel, resp *datadogV2.ObservabilityPipeline) {
 	state.ID = types.StringValue(resp.Data.GetId())
@@ -3402,7 +3433,10 @@ func flattenPipeline(ctx context.Context, state *observabilityPipelineModel, res
 	state.Name = types.StringValue(attrs.GetName())
 
 	cfg := attrs.GetConfig()
-	outCfg := configModel{}
+	outCfg := configModel{UIMetadata: types.StringNull()}
+	if metadata, ok := cfg.GetUiMetadataOk(); ok {
+		outCfg.UIMetadata = types.StringValue(*metadata)
+	}
 
 	if pt, ok := cfg.GetPipelineTypeOk(); ok {
 		outCfg.PipelineType = types.StringValue(string(*pt))
