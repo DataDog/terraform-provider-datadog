@@ -56,7 +56,7 @@ func (d *securityFindingsNotificationRuleDataSource) Schema(_ context.Context, _
 						Description: "The routing mode for the notification rule.",
 						Computed:    true,
 					},
-					"targets": schema.ListAttribute{
+					"targets": schema.SetAttribute{
 						Description: "The targets to notify when the routing mode is `manual`.",
 						Computed:    true,
 						ElementType: types.StringType,

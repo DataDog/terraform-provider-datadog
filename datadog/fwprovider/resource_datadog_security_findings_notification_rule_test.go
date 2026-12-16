@@ -41,48 +41,48 @@ func TestFindingsNotificationRuleRoutingValidator(t *testing.T) {
 	manual := types.ObjectValueMust(
 		map[string]attr.Type{
 			"mode":     types.StringType,
-			"targets":  types.ListType{ElemType: types.StringType},
+			"targets":  types.SetType{ElemType: types.StringType},
 			"fallback": types.StringType,
 		},
 		map[string]attr.Value{
 			"mode":     types.StringValue("manual"),
-			"targets":  types.ListValueMust(types.StringType, []attr.Value{types.StringValue("@slack-test")}),
+			"targets":  types.SetValueMust(types.StringType, []attr.Value{types.StringValue("@slack-test")}),
 			"fallback": types.StringNull(),
 		},
 	)
 	manualWithoutTargets := types.ObjectValueMust(
 		map[string]attr.Type{
 			"mode":     types.StringType,
-			"targets":  types.ListType{ElemType: types.StringType},
+			"targets":  types.SetType{ElemType: types.StringType},
 			"fallback": types.StringType,
 		},
 		map[string]attr.Value{
 			"mode":     types.StringValue("manual"),
-			"targets":  types.ListNull(types.StringType),
+			"targets":  types.SetNull(types.StringType),
 			"fallback": types.StringNull(),
 		},
 	)
 	dynamic := types.ObjectValueMust(
 		map[string]attr.Type{
 			"mode":     types.StringType,
-			"targets":  types.ListType{ElemType: types.StringType},
+			"targets":  types.SetType{ElemType: types.StringType},
 			"fallback": types.StringType,
 		},
 		map[string]attr.Value{
 			"mode":     types.StringValue("dynamic"),
-			"targets":  types.ListNull(types.StringType),
+			"targets":  types.SetNull(types.StringType),
 			"fallback": types.StringValue("@slack-fallback"),
 		},
 	)
 	dynamicWithTargets := types.ObjectValueMust(
 		map[string]attr.Type{
 			"mode":     types.StringType,
-			"targets":  types.ListType{ElemType: types.StringType},
+			"targets":  types.SetType{ElemType: types.StringType},
 			"fallback": types.StringType,
 		},
 		map[string]attr.Value{
 			"mode":     types.StringValue("dynamic"),
-			"targets":  types.ListValueMust(types.StringType, []attr.Value{types.StringValue("@slack-test")}),
+			"targets":  types.SetValueMust(types.StringType, []attr.Value{types.StringValue("@slack-test")}),
 			"fallback": types.StringValue("@slack-fallback"),
 		},
 	)

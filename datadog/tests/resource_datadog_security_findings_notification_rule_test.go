@@ -54,6 +54,11 @@ func TestAccDatadogSecurityFindingsNotificationRule(t *testing.T) {
 				ExpectError: regexp.MustCompile("targets is required and must not be empty"),
 			},
 			{
+				// the API caps the target list at 20, checked at plan time
+				Config:      findingsNotificationRuleConfig(uniq, "manual", `targets = ["@t1", "@t2", "@t3", "@t4", "@t5", "@t6", "@t7", "@t8", "@t9", "@t10", "@t11", "@t12", "@t13", "@t14", "@t15", "@t16", "@t17", "@t18", "@t19", "@t20", "@t21"]`, `finding_types = ["misconfiguration"]`, `query = "@severity:critical"`, 0),
+				ExpectError: regexp.MustCompile("at most 20 elements"),
+			},
+			{
 				// The update replaces all the attributes: switch to dynamic routing, a new
 				// scope, and no aggregation.
 				Config: findingsNotificationRuleConfig(uniq, "dynamic", `fallback = "@slack-fallback"`, `finding_types = ["misconfiguration", "static_code_vulnerability"]`, `query = "@risk.has_exploit_available:true @severity:high"`, 0),

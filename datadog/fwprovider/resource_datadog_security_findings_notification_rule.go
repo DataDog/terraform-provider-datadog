@@ -59,7 +59,7 @@ var findingsNotificationRuleUserAttrTypes = map[string]attr.Type{
 
 type findingsNotificationRuleRoutingModel struct {
 	Mode     types.String `tfsdk:"mode"`
-	Targets  types.List   `tfsdk:"targets"`
+	Targets  types.Set    `tfsdk:"targets"`
 	Fallback types.String `tfsdk:"fallback"`
 }
 
@@ -94,6 +94,9 @@ func (r *securityFindingsNotificationRuleResource) Schema(_ context.Context, _ r
 			"name": schema.StringAttribute{
 				Description: "The name of the notification rule.",
 				Required:    true,
+				Validators: []validator.String{
+					stringvalidator.LengthBetween(1, 500),
+				},
 			},
 			"enabled": schema.BoolAttribute{
 				Description: "Whether the notification rule is enabled. When `false`, the rule doesn't generate notifications.",
@@ -151,14 +154,21 @@ func (r *securityFindingsNotificationRuleResource) Schema(_ context.Context, _ r
 							stringvalidator.OneOf(findingsNotificationRuleRoutingModeManual, findingsNotificationRuleRoutingModeDynamic),
 						},
 					},
-					"targets": schema.ListAttribute{
+					"targets": schema.SetAttribute{
 						Description: "The targets to notify when the routing mode is `manual`. Target types include email addresses, Slack channels, and PagerDuty services. Targets that rely on an integration only receive notifications when it is set up. Case, incident, Jira, and Linear targets are not supported; to create tickets automatically, use the `datadog_security_findings_ticket_creation_rule` resource. Workflow targets are not allowed when the aggregation window is not `0`. Webhook targets are not available to organizations with HIPAA security restrictions enabled: the request returns 403. Datadog can lift the restriction on request. Required when the mode is `manual`, not allowed when the mode is `dynamic`.",
 						Optional:    true,
 						ElementType: types.StringType,
+						Validators: []validator.Set{
+							setvalidator.SizeAtLeast(1),
+							setvalidator.SizeAtMost(20),
+						},
 					},
 					"fallback": schema.StringAttribute{
 						Description: "The target notified when the finding cannot be routed to a team. It accepts the same target types as `targets`. Case, incident, Jira, and Linear targets are not supported. Webhook targets are not available to organizations with HIPAA security restrictions enabled: the request returns 403. Datadog can lift the restriction on request. Required when the mode is `dynamic`, not allowed when the mode is `manual`.",
 						Optional:    true,
+						Validators: []validator.String{
+							stringvalidator.LengthBetween(1, 500),
+						},
 					},
 				},
 			},
@@ -180,6 +190,9 @@ func (r *securityFindingsNotificationRuleResource) Schema(_ context.Context, _ r
 						Optional:    true,
 						Computed:    true,
 						Default:     stringdefault.StaticString(""),
+						Validators: []validator.String{
+							stringvalidator.LengthAtMost(6000),
+						},
 					},
 				},
 			},
@@ -497,14 +510,14 @@ func flattenFindingsNotificationRuleRouting(ctx context.Context, routing datadog
 	case routing.FindingNotificationRuleManualRouting != nil:
 		manual := routing.FindingNotificationRuleManualRouting
 		m.Mode = types.StringValue(findingsNotificationRuleRoutingModeManual)
-		targets, d := types.ListValueFrom(ctx, types.StringType, manual.GetTargets())
+		targets, d := types.SetValueFrom(ctx, types.StringType, manual.GetTargets())
 		diags.Append(d...)
 		m.Targets = targets
 		m.Fallback = types.StringNull()
 	case routing.FindingNotificationRuleDynamicRouting != nil:
 		dynamic := routing.FindingNotificationRuleDynamicRouting
 		m.Mode = types.StringValue(findingsNotificationRuleRoutingModeDynamic)
-		m.Targets = types.ListNull(types.StringType)
+		m.Targets = types.SetNull(types.StringType)
 		m.Fallback = types.StringValue(dynamic.GetFallback())
 	default:
 		diags.AddError("unexpected routing", "the notification rule routing matches neither the manual nor the dynamic variant")
@@ -589,7 +602,7 @@ func (findingsNotificationRuleRoutingValidator) ValidateObject(_ context.Context
 	fallback := attributes["fallback"]
 
 	if modeValue == findingsNotificationRuleRoutingModeManual {
-		if targets == nil || targets.IsNull() || len(targets.(basetypes.ListValue).Elements()) == 0 {
+		if targets == nil || targets.IsNull() || len(targets.(basetypes.SetValue).Elements()) == 0 {
 			resp.Diagnostics.AddError("Invalid routing", "targets is required and must not be empty when the routing mode is manual.")
 		}
 		if fallback != nil && !fallback.IsNull() {

@@ -64,7 +64,7 @@ Read-Only:
 
 - `fallback` (String) The target notified when the finding cannot be routed to a team.
 - `mode` (String) The routing mode for the notification rule.
-- `targets` (List of String) The targets to notify when the routing mode is `manual`.
+- `targets` (Set of String) The targets to notify when the routing mode is `manual`.
 
 
 <a id="nestedatt--rule"></a>
