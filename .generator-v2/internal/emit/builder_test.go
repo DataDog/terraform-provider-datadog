@@ -351,8 +351,8 @@ var _ = Describe("BuildDataSourceView envelope id collision", func() {
 			}
 		}
 		Expect(itemAttrs).To(Equal([]string{
-			"creator_user_id", "creator_user_uuid", "description", "id", "name",
-			"org_id", "primary_column_name", "primary_key_generation_strategy",
+			"created_at", "creator_user_id", "creator_user_uuid", "description", "id",
+			"modified_at", "name", "org_id", "primary_column_name", "primary_key_generation_strategy",
 		}))
 		Expect(view.Dropped).To(ContainElement(And(
 			HaveField("Message", ContainSubstring("attributes.id")),
@@ -374,8 +374,8 @@ var _ = Describe("BuildDataSourceView envelope id collision", func() {
 			}
 		}
 		Expect(itemAttrs).To(Equal([]string{
-			"creator_user_id", "creator_user_uuid", "description", "id", "name",
-			"org_id", "primary_column_name", "primary_key_generation_strategy",
+			"created_at", "creator_user_id", "creator_user_uuid", "description", "id",
+			"modified_at", "name", "org_id", "primary_column_name", "primary_key_generation_strategy",
 		}))
 		Expect(view.Dropped).NotTo(ContainElement(
 			HaveField("Message", ContainSubstring("collides with the envelope id"))))
@@ -496,7 +496,7 @@ var _ = Describe("RenderDataSource duplicate field guard", func() {
 })
 
 var _ = Describe("BuildDataSourceView audit fields", func() {
-	It("drops server-managed created_at/updated_at/created_by/updated_by/modified_at from a singular record and records them", func() {
+	It("keeps top-level created_at/updated_at/created_by/updated_by/modified_at on a singular record without dropping them", func() {
 		op := incidentTypeOperation()
 		attrs := op.ResponseSchema.Properties["data"].Properties["attributes"].Properties
 		for _, f := range []string{"created_at", "updated_at", "created_by", "updated_by", "modified_at"} {
@@ -504,13 +504,12 @@ var _ = Describe("BuildDataSourceView audit fields", func() {
 		}
 		view := mustView(op)
 
+		var topLevel []string
 		for _, a := range view.Schema.Attributes {
-			Expect(a.TFName).NotTo(BeElementOf("created_at", "updated_at", "created_by", "updated_by", "modified_at"))
+			topLevel = append(topLevel, a.TFName)
 		}
-		Expect(view.Dropped).To(ContainElement(And(
-			HaveField("Message", ContainSubstring("created_at")),
-			HaveField("Severity", model.SeverityInfo),
-		)))
+		Expect(topLevel).To(ContainElements("created_at", "updated_at", "created_by", "updated_by", "modified_at"))
+		Expect(view.Dropped).To(BeEmpty())
 	})
 
 	It("keeps an audit-named field nested inside an object", func() {
@@ -531,7 +530,7 @@ var _ = Describe("BuildDataSourceView audit fields", func() {
 		Expect(nested).To(ContainElement("created_by"))
 	})
 
-	It("drops top-level audit fields from plural item attributes but keeps non-audit siblings", func() {
+	It("keeps top-level audit fields on plural item attributes alongside non-audit siblings", func() {
 		view := mustView(datastoresOperation())
 
 		var itemAttrs []string
@@ -540,9 +539,7 @@ var _ = Describe("BuildDataSourceView audit fields", func() {
 				itemAttrs = append(itemAttrs, a.TFName)
 			}
 		}
-		Expect(itemAttrs).NotTo(ContainElement("created_at"))
-		Expect(itemAttrs).NotTo(ContainElement("modified_at"))
-		Expect(itemAttrs).To(ContainElement("description"))
+		Expect(itemAttrs).To(ContainElements("created_at", "modified_at", "description"))
 	})
 })
 

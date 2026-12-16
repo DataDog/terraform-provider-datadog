@@ -131,7 +131,7 @@ a hand-written artifact already occupies that path. Intentional takeover needs
 
 | Severity | What to do |
 |---|---|
-| `info` | Read it. Dropped audit fields and envelope flattening are normal, but this is also how the generator tells you a field you may care about is gone. |
+| `info` | Read it. Envelope flattening diagnostics are normal, but this is also how the generator tells you a field you may care about is gone. |
 | `warning` | Investigate before merging. Generation continued, but something needs a human. An unexamined warning is the most common route for a real problem to reach merge. |
 | `error` | The artifact failed. |
 
