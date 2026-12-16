@@ -2921,16 +2921,20 @@ func buildOneOfRequestField(
 		return RequestFieldView{}, requestImports{}, false
 	}
 
-	if isCollectionForm(a.TfType) {
-		return fail("a collection whose element is a oneOf union is not yet settable on a resource request; " +
-			"the union itself is supported at its own position")
-	}
+	collection := isCollectionForm(a.TfType)
 	if role == nil || role.OneOf == nil {
 		return fail("this role's own request body does not describe a oneOf union here, so the SDK oneOf " +
 			"wrapper to build cannot be resolved")
 	}
 	if role.OneOf.SDKType == "" {
 		return fail("this role's oneOf union has no resolved SDK wrapper type (internal/sdkbind left it empty)")
+	}
+
+	base := leafVar(tfName)
+	loopVar := base + "Item"
+	elemExpr := modelExpr
+	if collection {
+		elemExpr = loopVar
 	}
 
 	roleVariants := make(map[string]model.OneOfVariant, len(role.OneOf.Variants))
@@ -2961,7 +2965,7 @@ func buildOneOfRequestField(
 			// role's request has no member for it: refuse before any SDK call.
 			view.Rejected = append(view.Rejected, RequestOneOfRejectedView{
 				TFName:    v.TFName,
-				ModelExpr: modelExpr + "." + v.GoField,
+				ModelExpr: elemExpr + "." + v.GoField,
 				Message: fmt.Sprintf("%s: %q cannot be set on %s; set exactly one of %s instead",
 					env.Path, v.TFName, lifecycle, accepted),
 			})
@@ -2977,7 +2981,7 @@ func buildOneOfRequestField(
 		if roleVariant.SDKConstructor == "" {
 			return fail(fmt.Sprintf("variant %q has no SDK convenience constructor for this role's wrapper", v.TFName))
 		}
-		variant, variantImports, reason := oneOfRequestVariant(v, roleVariant, modelExpr, lifecycle, sdkPackage, unsupported)
+		variant, variantImports, reason := oneOfRequestVariant(v, roleVariant, elemExpr, lifecycle, sdkPackage, unsupported)
 		if reason != "" {
 			return fail(reason)
 		}
@@ -2985,6 +2989,27 @@ func buildOneOfRequestField(
 		imports = imports.or(variantImports)
 	}
 	view.SelectionMessage = fmt.Sprintf("%s: exactly one of %s must be set, got %%d", env.Path, accepted)
+
+	if collection {
+		rf = RequestFieldView{
+			GoField:  field,
+			Target:   target,
+			Required: a.Required,
+			Collection: &RequestCollectionView{
+				Kind:          "oneof",
+				ConvertVar:    base + "Elements",
+				RangeExpr:     modelExpr,
+				LoopVar:       loopVar,
+				ElementGoType: view.SDKType,
+				OneOf:         view,
+			},
+		}
+		if !a.Required {
+			rf.NullCheck = modelExpr + " != nil"
+		}
+		// The selection diagnostic is a fmt.Sprintf.
+		return rf, imports.or(requestImports{fmt: true}), true
+	}
 
 	// The envelope pointer is guarded even when the union is required, so an
 	// absent block is reported rather than dereferenced. Same guard as a nested
