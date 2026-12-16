@@ -698,10 +698,6 @@ func (b *dataSourceBuilder) flattenEnvelope(topLevel []*model.Attribute, idStrat
 	// attributes, object-list attributes, and bare nested objects are in scope.
 	leaves := make([]*model.Attribute, 0, len(attributes.Children))
 	for _, child := range attributes.Children {
-		if isAuditField(tfNameOf(child.Path)) {
-			b.dropped = append(b.dropped, droppedAuditField(child.Path))
-			continue
-		}
 		// The root model claims "id" for Terraform identity (even when the response
 		// has no data.id getter) and each path parameter the caller passed, which
 		// the API merely echoes back here. One gate for every claimed name.
@@ -932,15 +928,6 @@ func (b *dataSourceBuilder) oneOfVariantValidators(env *model.OneOfEnvelope, cur
 func droppedEnvelopeMember(path string) DroppedMember {
 	return DroppedMember{
 		Message:  fmt.Sprintf("dropped %q: not part of the surfaced {id, type, attributes} envelope", path),
-		Severity: model.SeverityInfo,
-	}
-}
-
-// droppedAuditField is the info-diagnostic note for a top-level audit attribute
-// omitted from a generated data source.
-func droppedAuditField(path string) DroppedMember {
-	return DroppedMember{
-		Message:  fmt.Sprintf("dropped %q: server-managed audit field", path),
 		Severity: model.SeverityInfo,
 	}
 }
@@ -1429,20 +1416,6 @@ func isMapType(tfType string) bool { return tfType == "schema.MapAttribute" }
 // hoists into single-object machinery (schema.SingleNestedAttribute).
 func isObjectType(tfType string) bool { return tfType == "schema.SingleNestedAttribute" }
 
-// auditFields are server-managed timestamps and actor handles, dropped from the
-// top level of a generated data source as schema noise.
-var auditFields = map[string]bool{
-	"created_at":  true,
-	"updated_at":  true,
-	"created_by":  true,
-	"updated_by":  true,
-	"modified_at": true,
-}
-
-// isAuditField reports whether a top-level record attribute is server-managed
-// audit metadata the emit path drops rather than surfacing.
-func isAuditField(tfName string) bool { return auditFields[tfName] }
-
 // tfNameOf returns the Terraform attribute key for an attribute path: its last
 // dot-segment with array/map markers stripped.
 func tfNameOf(path string) string {
@@ -1841,10 +1814,6 @@ func flattenItemElement(block *model.Attribute, unsupported *[]UnsupportedNode, 
 				continue
 			}
 			for _, leaf := range child.Children {
-				if isAuditField(tfNameOf(leaf.Path)) {
-					*dropped = append(*dropped, droppedAuditField(leaf.Path))
-					continue
-				}
 				if envelopeHasID && tfNameOf(leaf.Path) == "id" {
 					*dropped = append(*dropped, droppedIDCollision(leaf.Path))
 					continue

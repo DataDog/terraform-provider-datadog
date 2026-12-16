@@ -40,7 +40,6 @@ schema:
 - `data.attributes.*` → top-level attributes
 - `data.type` omitted
 - relationships, sideloaded data, request metadata omitted
-- `created_at`, `created_by`, `modified_at` omitted, each with an `info` diagnostic
 
 It is also where `id_strategy` is enforced: anything other than `data.id` fails
 here with `id_strategy %q is not yet supported (only data.id)`. For a plural data

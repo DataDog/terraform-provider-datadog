@@ -83,8 +83,6 @@ manage, each with an informational diagnostic in the run report:
 - response `data.id` becomes the top-level computed `id`; `data.type` is omitted
 - fields under `data.attributes` are lifted to top level
 - `data.relationships`, sideloaded data, and request metadata are omitted
-- server-managed audit fields (`created_at`, `created_by`, `modified_at`) are
-  dropped
 
 If something you consider essential is dropped, the run report says so explicitly.
 Read it rather than assuming the generator missed it.

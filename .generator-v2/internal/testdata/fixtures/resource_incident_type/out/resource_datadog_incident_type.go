@@ -29,9 +29,12 @@ var (
 type resourceDatadogIncidentType_Model struct {
 	ID             types.String                                                `tfsdk:"id"`
 	Configuration  *resourceDatadogIncidentType_IncidentTypeConfigurationModel `tfsdk:"configuration"`
+	CreatedAt      types.String                                                `tfsdk:"created_at"`
+	CreatedBy      types.String                                                `tfsdk:"created_by"`
 	Description    types.String                                                `tfsdk:"description"`
 	IsDefault      types.Bool                                                  `tfsdk:"is_default"`
 	LastModifiedBy types.String                                                `tfsdk:"last_modified_by"`
+	ModifiedAt     types.String                                                `tfsdk:"modified_at"`
 	Name           types.String                                                `tfsdk:"name"`
 	Prefix         types.String                                                `tfsdk:"prefix"`
 }
@@ -72,6 +75,14 @@ func (r *datadogIncidentTypeResource) Schema(_ context.Context, _ resource.Schem
 
 		Attributes: map[string]schema.Attribute{
 			"id": utils.ResourceIDAttribute(),
+			"created_at": schema.StringAttribute{
+				Description: "Timestamp when the incident type was created.",
+				Computed:    true,
+			},
+			"created_by": schema.StringAttribute{
+				Description: "A unique identifier that represents the user that created the incident type.",
+				Computed:    true,
+			},
 			"description": schema.StringAttribute{
 				Description: "Text that describes the incident type.",
 				Optional:    true,
@@ -93,6 +104,10 @@ func (r *datadogIncidentTypeResource) Schema(_ context.Context, _ resource.Schem
 			},
 			"last_modified_by": schema.StringAttribute{
 				Description: "A unique identifier that represents the user that last modified the incident type.",
+				Computed:    true,
+			},
+			"modified_at": schema.StringAttribute{
+				Description: "Timestamp when the incident type was last modified.",
 				Computed:    true,
 			},
 			"name": schema.StringAttribute{
@@ -263,6 +278,12 @@ func (r *datadogIncidentTypeResource) Create(ctx context.Context, request resour
 			state.Configuration.TestIncidents = types.BoolNull()
 		}
 	}
+	if state.CreatedAt.IsUnknown() {
+		state.CreatedAt = types.StringNull()
+	}
+	if state.CreatedBy.IsUnknown() {
+		state.CreatedBy = types.StringNull()
+	}
 	if state.Description.IsUnknown() {
 		state.Description = types.StringNull()
 	}
@@ -271,6 +292,9 @@ func (r *datadogIncidentTypeResource) Create(ctx context.Context, request resour
 	}
 	if state.LastModifiedBy.IsUnknown() {
 		state.LastModifiedBy = types.StringNull()
+	}
+	if state.ModifiedAt.IsUnknown() {
+		state.ModifiedAt = types.StringNull()
 	}
 	if state.Prefix.IsUnknown() {
 		state.Prefix = types.StringNull()
@@ -382,6 +406,12 @@ func (r *datadogIncidentTypeResource) Create(ctx context.Context, request resour
 				state.Configuration.TestIncidents = types.BoolNull()
 			}
 		}
+		if state.CreatedAt.IsUnknown() {
+			state.CreatedAt = types.StringNull()
+		}
+		if state.CreatedBy.IsUnknown() {
+			state.CreatedBy = types.StringNull()
+		}
 		if state.Description.IsUnknown() {
 			state.Description = types.StringNull()
 		}
@@ -390,6 +420,9 @@ func (r *datadogIncidentTypeResource) Create(ctx context.Context, request resour
 		}
 		if state.LastModifiedBy.IsUnknown() {
 			state.LastModifiedBy = types.StringNull()
+		}
+		if state.ModifiedAt.IsUnknown() {
+			state.ModifiedAt = types.StringNull()
 		}
 		if state.Prefix.IsUnknown() {
 			state.Prefix = types.StringNull()
@@ -524,6 +557,12 @@ func (r *datadogIncidentTypeResource) Update(ctx context.Context, request resour
 			state.Configuration.TestIncidents = types.BoolNull()
 		}
 	}
+	if state.CreatedAt.IsUnknown() {
+		state.CreatedAt = types.StringNull()
+	}
+	if state.CreatedBy.IsUnknown() {
+		state.CreatedBy = types.StringNull()
+	}
 	if state.Description.IsUnknown() {
 		state.Description = types.StringNull()
 	}
@@ -532,6 +571,9 @@ func (r *datadogIncidentTypeResource) Update(ctx context.Context, request resour
 	}
 	if state.LastModifiedBy.IsUnknown() {
 		state.LastModifiedBy = types.StringNull()
+	}
+	if state.ModifiedAt.IsUnknown() {
+		state.ModifiedAt = types.StringNull()
 	}
 	if state.Prefix.IsUnknown() {
 		state.Prefix = types.StringNull()
@@ -564,6 +606,16 @@ func (r *datadogIncidentTypeResource) updateState(ctx context.Context, state *re
 	if id, ok := resp.Data.GetIdOk(); ok && id != nil {
 		state.ID = types.StringValue(*id)
 	}
+	if createdAt, ok := attributes.GetCreatedAtOk(); ok && createdAt != nil {
+		state.CreatedAt = types.StringValue(createdAt.String())
+	} else if ok {
+		state.CreatedAt = types.StringNull()
+	}
+	if createdBy, ok := attributes.GetCreatedByOk(); ok && createdBy != nil {
+		state.CreatedBy = types.StringValue(*createdBy)
+	} else if ok {
+		state.CreatedBy = types.StringNull()
+	}
 	if description, ok := attributes.GetDescriptionOk(); ok && description != nil {
 		state.Description = types.StringValue(*description)
 	}
@@ -574,6 +626,11 @@ func (r *datadogIncidentTypeResource) updateState(ctx context.Context, state *re
 		state.LastModifiedBy = types.StringValue(*lastModifiedBy)
 	} else if ok {
 		state.LastModifiedBy = types.StringNull()
+	}
+	if modifiedAt, ok := attributes.GetModifiedAtOk(); ok && modifiedAt != nil {
+		state.ModifiedAt = types.StringValue(modifiedAt.String())
+	} else if ok {
+		state.ModifiedAt = types.StringNull()
 	}
 	if name, ok := attributes.GetNameOk(); ok && name != nil {
 		state.Name = types.StringValue(*name)

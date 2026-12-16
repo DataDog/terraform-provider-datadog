@@ -59,8 +59,8 @@ report together.
 
 ## The run report
 
-- [ ] Every `info` diagnostic is something you are content to lose. Dropped audit
-      fields are normal; a dropped field practitioners need is not.
+- [ ] Every `info` diagnostic is something you are content to lose. Envelope
+      flattening diagnostics are normal; a dropped field practitioners need is not.
 - [ ] No `warning` left unexamined. An unresolved warning is the most common way a
       real problem reaches merge.
 - [ ] Nothing in the diff contradicts the report.

@@ -70,8 +70,7 @@ func twoTagFiltersOperation() *model.Operation {
 
 // sharedComponentOperation reaches one component from two properties in one
 // artifact. Both sites must converge on a single declaration rather than
-// redeclaring the type. The properties deliberately avoid created_by/updated_by,
-// which flattenEnvelope drops as server-managed audit fields.
+// redeclaring the type.
 func sharedComponentOperation() *model.Operation {
 	creator := func() *model.Schema {
 		return component("Creator", map[string]*model.Schema{

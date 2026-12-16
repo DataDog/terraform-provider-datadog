@@ -18,7 +18,7 @@ resource whose group names all four operations — `CreateIncidentType` (POST),
 | The update body's `data.id` (T140) | `bodyData.SetId(state.ID.ValueString())`, sourced from state rather than from the path parameter alone |
 | A request-settable nested object | the `configuration` nested attribute, expanded into `NewIncidentTypeConfigurationWithDefaults()` and mapped back in `updateState` |
 | An enum leaf under that nested object | `slug_source`, validated with `stringvalidator.OneOf` and converted through `datadogV2.IncidentTypeSlugSource` |
-| Audit-field and relationship drops | `created_at`, `created_by`, `modified_at` and `data.relationships` are absent, each with an info diagnostic |
+| Relationship drops | `data.relationships` is absent, with an info diagnostic (audit fields `created_at`, `created_by`, `modified_at` are retained as computed attributes) |
 | A `$ref` carrying a `readOnly` sibling | `data.attributes.configuration` is `{$ref: IncidentTypeConfiguration, readOnly: true}` on the create/read side and a bare `$ref` on the update side |
 
 That last row is why this fixture exists in the shape it does, and it is the
