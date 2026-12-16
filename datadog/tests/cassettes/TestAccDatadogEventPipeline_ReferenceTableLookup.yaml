@@ -1,0 +1,202 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 399
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"filter":{"query":"source:tf-acc-test-no-match"},"is_enabled":false,"name":"tf-TestAccDatadogEventPipeline_ReferenceTableLookup-local-1797454110","processors":[{"is_enabled":false,"lookup_enrichment_table":"tf_acc_test_event_pipeline_reference_table","name":"reference table lookup","source":"host","target":"host_owner","type":"lookup-processor"}]},"type":"event_pipeline"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 476
+        uncompressed: false
+        body: '{"data":{"id":"AqjnxYDQTS2k9gRZR9tiVg","type":"event_pipeline","attributes":{"description":"","filter":{"query":"source:tf-acc-test-no-match"},"is_enabled":false,"is_read_only":false,"name":"tf-TestAccDatadogEventPipeline_ReferenceTableLookup-local-1797454110","processors":[{"type":"lookup-processor","name":"reference table lookup","is_enabled":false,"source":"host","target":"host_owner","lookup_enrichment_table":"tf_acc_test_event_pipeline_reference_table"}],"tags":[]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 201 Created
+        code: 201
+        duration: 205.401208ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines/AqjnxYDQTS2k9gRZR9tiVg
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 476
+        uncompressed: false
+        body: '{"data":{"id":"AqjnxYDQTS2k9gRZR9tiVg","type":"event_pipeline","attributes":{"description":"","filter":{"query":"source:tf-acc-test-no-match"},"is_enabled":false,"is_read_only":false,"name":"tf-TestAccDatadogEventPipeline_ReferenceTableLookup-local-1797454110","processors":[{"type":"lookup-processor","name":"reference table lookup","is_enabled":false,"source":"host","target":"host_owner","lookup_enrichment_table":"tf_acc_test_event_pipeline_reference_table"}],"tags":[]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 74.795375ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines/AqjnxYDQTS2k9gRZR9tiVg
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 476
+        uncompressed: false
+        body: '{"data":{"id":"AqjnxYDQTS2k9gRZR9tiVg","type":"event_pipeline","attributes":{"description":"","filter":{"query":"source:tf-acc-test-no-match"},"is_enabled":false,"is_read_only":false,"name":"tf-TestAccDatadogEventPipeline_ReferenceTableLookup-local-1797454110","processors":[{"type":"lookup-processor","name":"reference table lookup","is_enabled":false,"source":"host","target":"host_owner","lookup_enrichment_table":"tf_acc_test_event_pipeline_reference_table"}],"tags":[]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 36.217416ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines/AqjnxYDQTS2k9gRZR9tiVg
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 476
+        uncompressed: false
+        body: '{"data":{"id":"AqjnxYDQTS2k9gRZR9tiVg","type":"event_pipeline","attributes":{"description":"","filter":{"query":"source:tf-acc-test-no-match"},"is_enabled":false,"is_read_only":false,"name":"tf-TestAccDatadogEventPipeline_ReferenceTableLookup-local-1797454110","processors":[{"type":"lookup-processor","name":"reference table lookup","is_enabled":false,"source":"host","target":"host_owner","lookup_enrichment_table":"tf_acc_test_event_pipeline_reference_table"}],"tags":[]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 85.751666ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines/AqjnxYDQTS2k9gRZR9tiVg
+        method: DELETE
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 54.448458ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines/AqjnxYDQTS2k9gRZR9tiVg
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 49
+        uncompressed: false
+        body: '{"errors":[{"status":"404","title":"Not Found"}]}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 404 Not Found
+        code: 404
+        duration: 76.68025ms
