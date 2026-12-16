@@ -109,7 +109,7 @@ func (d *datadogCustomAllocationRuleDataSource) Schema(_ context.Context, _ data
 			},
 			"providernames": schema.ListAttribute{
 				Computed:    true,
-				Description: "List of cloud providers the rule applies to (e.g., `aws`, `azure`, `gcp`).",
+				Description: "List of cloud providers the rule applies to (e.g., `aws`, `azure`, `gcp`, `Oracle`).",
 				ElementType: types.StringType,
 			},
 		},
