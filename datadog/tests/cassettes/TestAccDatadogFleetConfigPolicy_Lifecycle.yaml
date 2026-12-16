@@ -1,0 +1,787 @@
+---
+version: 2
+interactions:
+- id: 0
+  request:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    content_length: 419
+    transfer_encoding: []
+    trailer: {}
+    host: api.datadoghq.com
+    remote_addr: ''
+    request_uri: ''
+    body: '{"data":{"attributes":{"config_operations":"[{\"file_op\":\"merge-patch\",\"file_path\":\"/datadog.yaml\",\"patch\":{\"log_level\":\"info\"}}]","description":"Initial
+      Terraform policy","name":"tf-TestAccDatadogFleetConfigPolicy_Lifecycle-local-1797427405","query":"env:terraform-fleet-test
+      host:nonexistent-1797427405","status":"inactive","tags":["env:test","team:fleet"],"target_packages":[]},"type":"config_policy"}}
+
+      '
+    form: {}
+    headers:
+      Accept:
+      - application/json
+      Content-Type:
+      - application/json
+    url: https://api.datadoghq.com/api/v2/fleet/config_policies
+    method: POST
+  response:
+    proto: HTTP/2.0
+    proto_major: 2
+    proto_minor: 0
+    transfer_encoding: []
+    trailer: {}
+    content_length: 581
+    uncompressed: false
+    body: '{"data":{"id":"kqea-k6tly-eat1","type":"config_policy","attributes":{"config_operations":"[{\"patch\": {\"log_level\":
+      \"info\"}, \"file_op\": \"merge-patch\", \"file_path\": \"/datadog.yaml\"}]","created_at_unix":1797427408,"created_by":"test@example.com","description":"Initial
+      Terraform policy","name":"tf-TestAccDatadogFleetConfigPolicy_Lifecycle-local-1797427405","query":"env:terraform-fleet-test
+      host:nonexistent-1797427405","status":"inactive","tags":["env:test","team:fleet"],"target_packages":[],"updated_at_unix":1797427408,"updated_by":"test@example.com","version":1}}}'
+    headers:
+      Content-Type:
+      - application/vnd.api+json
+    status: 201 Created
+    code: 201
+    duration: 187.424042ms
+- id: 1
+  request:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    content_length: 0
+    transfer_encoding: []
+    trailer: {}
+    host: api.datadoghq.com
+    remote_addr: ''
+    request_uri: ''
+    body: ''
+    form: {}
+    headers:
+      Accept:
+      - application/json
+    url: https://api.datadoghq.com/api/v2/fleet/config_policies
+    method: GET
+  response:
+    proto: HTTP/2.0
+    proto_major: 2
+    proto_minor: 0
+    transfer_encoding: []
+    trailer: {}
+    content_length: 646
+    uncompressed: true
+    body: '{"data":[{"id":"kqea-k6tly-eat1","type":"config_policy","attributes":{"config_operations":"[{\"patch\": {\"log_level\":
+      \"info\"}, \"file_op\": \"merge-patch\", \"file_path\": \"/datadog.yaml\"}]","created_at_unix":1797427408,"created_by":"test@example.com","description":"Initial
+      Terraform policy","latest_reconciliation":null,"name":"tf-TestAccDatadogFleetConfigPolicy_Lifecycle-local-1797427405","query":"env:terraform-fleet-test
+      host:nonexistent-1797427405","status":"inactive","tags":["env:test","team:fleet"],"target_packages":[],"updated_at_unix":1797427408,"updated_by":"test@example.com","version":1}}],"meta":{"page":{"total_count":1}}}'
+    headers:
+      Content-Type:
+      - application/vnd.api+json
+    status: 200 OK
+    code: 200
+    duration: 110.930466ms
+- id: 2
+  request:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    content_length: 0
+    transfer_encoding: []
+    trailer: {}
+    host: api.datadoghq.com
+    remote_addr: ''
+    request_uri: ''
+    body: ''
+    form: {}
+    headers:
+      Accept:
+      - application/json
+    url: https://api.datadoghq.com/api/v2/fleet/config_policies/kqea-k6tly-eat1
+    method: GET
+  response:
+    proto: HTTP/2.0
+    proto_major: 2
+    proto_minor: 0
+    transfer_encoding: []
+    trailer: {}
+    content_length: 610
+    uncompressed: false
+    body: '{"data":{"id":"kqea-k6tly-eat1","type":"config_policy","attributes":{"config_operations":"[{\"patch\": {\"log_level\":
+      \"info\"}, \"file_op\": \"merge-patch\", \"file_path\": \"/datadog.yaml\"}]","created_at_unix":1797427408,"created_by":"test@example.com","description":"Initial
+      Terraform policy","latest_reconciliation":null,"name":"tf-TestAccDatadogFleetConfigPolicy_Lifecycle-local-1797427405","query":"env:terraform-fleet-test
+      host:nonexistent-1797427405","status":"inactive","tags":["env:test","team:fleet"],"target_packages":[],"updated_at_unix":1797427408,"updated_by":"test@example.com","version":1}}}'
+    headers:
+      Content-Type:
+      - application/vnd.api+json
+    status: 200 OK
+    code: 200
+    duration: 121.80488ms
+- id: 3
+  request:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    content_length: 0
+    transfer_encoding: []
+    trailer: {}
+    host: api.datadoghq.com
+    remote_addr: ''
+    request_uri: ''
+    body: ''
+    form: {}
+    headers:
+      Accept:
+      - application/json
+    url: https://api.datadoghq.com/api/v2/fleet/config_policies/kqea-k6tly-eat1
+    method: GET
+  response:
+    proto: HTTP/2.0
+    proto_major: 2
+    proto_minor: 0
+    transfer_encoding: []
+    trailer: {}
+    content_length: 610
+    uncompressed: false
+    body: '{"data":{"id":"kqea-k6tly-eat1","type":"config_policy","attributes":{"config_operations":"[{\"patch\": {\"log_level\":
+      \"info\"}, \"file_op\": \"merge-patch\", \"file_path\": \"/datadog.yaml\"}]","created_at_unix":1797427408,"created_by":"test@example.com","description":"Initial
+      Terraform policy","latest_reconciliation":null,"name":"tf-TestAccDatadogFleetConfigPolicy_Lifecycle-local-1797427405","query":"env:terraform-fleet-test
+      host:nonexistent-1797427405","status":"inactive","tags":["env:test","team:fleet"],"target_packages":[],"updated_at_unix":1797427408,"updated_by":"test@example.com","version":1}}}'
+    headers:
+      Content-Type:
+      - application/vnd.api+json
+    status: 200 OK
+    code: 200
+    duration: 116.026046ms
+- id: 4
+  request:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    content_length: 0
+    transfer_encoding: []
+    trailer: {}
+    host: api.datadoghq.com
+    remote_addr: ''
+    request_uri: ''
+    body: ''
+    form: {}
+    headers:
+      Accept:
+      - application/json
+    url: https://api.datadoghq.com/api/v2/fleet/config_policies
+    method: GET
+  response:
+    proto: HTTP/2.0
+    proto_major: 2
+    proto_minor: 0
+    transfer_encoding: []
+    trailer: {}
+    content_length: 646
+    uncompressed: true
+    body: '{"data":[{"id":"kqea-k6tly-eat1","type":"config_policy","attributes":{"config_operations":"[{\"patch\": {\"log_level\":
+      \"info\"}, \"file_op\": \"merge-patch\", \"file_path\": \"/datadog.yaml\"}]","created_at_unix":1797427408,"created_by":"test@example.com","description":"Initial
+      Terraform policy","latest_reconciliation":null,"name":"tf-TestAccDatadogFleetConfigPolicy_Lifecycle-local-1797427405","query":"env:terraform-fleet-test
+      host:nonexistent-1797427405","status":"inactive","tags":["env:test","team:fleet"],"target_packages":[],"updated_at_unix":1797427408,"updated_by":"test@example.com","version":1}}],"meta":{"page":{"total_count":1}}}'
+    headers:
+      Content-Type:
+      - application/vnd.api+json
+    status: 200 OK
+    code: 200
+    duration: 129.454964ms
+- id: 5
+  request:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    content_length: 0
+    transfer_encoding: []
+    trailer: {}
+    host: api.datadoghq.com
+    remote_addr: ''
+    request_uri: ''
+    body: ''
+    form: {}
+    headers:
+      Accept:
+      - application/json
+    url: https://api.datadoghq.com/api/v2/fleet/config_policies/kqea-k6tly-eat1
+    method: GET
+  response:
+    proto: HTTP/2.0
+    proto_major: 2
+    proto_minor: 0
+    transfer_encoding: []
+    trailer: {}
+    content_length: 610
+    uncompressed: false
+    body: '{"data":{"id":"kqea-k6tly-eat1","type":"config_policy","attributes":{"config_operations":"[{\"patch\": {\"log_level\":
+      \"info\"}, \"file_op\": \"merge-patch\", \"file_path\": \"/datadog.yaml\"}]","created_at_unix":1797427408,"created_by":"test@example.com","description":"Initial
+      Terraform policy","latest_reconciliation":null,"name":"tf-TestAccDatadogFleetConfigPolicy_Lifecycle-local-1797427405","query":"env:terraform-fleet-test
+      host:nonexistent-1797427405","status":"inactive","tags":["env:test","team:fleet"],"target_packages":[],"updated_at_unix":1797427408,"updated_by":"test@example.com","version":1}}}'
+    headers:
+      Content-Type:
+      - application/vnd.api+json
+    status: 200 OK
+    code: 200
+    duration: 108.904635ms
+- id: 6
+  request:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    content_length: 0
+    transfer_encoding: []
+    trailer: {}
+    host: api.datadoghq.com
+    remote_addr: ''
+    request_uri: ''
+    body: ''
+    form: {}
+    headers:
+      Accept:
+      - application/json
+    url: https://api.datadoghq.com/api/v2/fleet/config_policies/kqea-k6tly-eat1
+    method: GET
+  response:
+    proto: HTTP/2.0
+    proto_major: 2
+    proto_minor: 0
+    transfer_encoding: []
+    trailer: {}
+    content_length: 610
+    uncompressed: false
+    body: '{"data":{"id":"kqea-k6tly-eat1","type":"config_policy","attributes":{"config_operations":"[{\"patch\": {\"log_level\":
+      \"info\"}, \"file_op\": \"merge-patch\", \"file_path\": \"/datadog.yaml\"}]","created_at_unix":1797427408,"created_by":"test@example.com","description":"Initial
+      Terraform policy","latest_reconciliation":null,"name":"tf-TestAccDatadogFleetConfigPolicy_Lifecycle-local-1797427405","query":"env:terraform-fleet-test
+      host:nonexistent-1797427405","status":"inactive","tags":["env:test","team:fleet"],"target_packages":[],"updated_at_unix":1797427408,"updated_by":"test@example.com","version":1}}}'
+    headers:
+      Content-Type:
+      - application/vnd.api+json
+    status: 200 OK
+    code: 200
+    duration: 109.538829ms
+- id: 7
+  request:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    content_length: 0
+    transfer_encoding: []
+    trailer: {}
+    host: api.datadoghq.com
+    remote_addr: ''
+    request_uri: ''
+    body: ''
+    form: {}
+    headers:
+      Accept:
+      - application/json
+    url: https://api.datadoghq.com/api/v2/fleet/config_policies
+    method: GET
+  response:
+    proto: HTTP/2.0
+    proto_major: 2
+    proto_minor: 0
+    transfer_encoding: []
+    trailer: {}
+    content_length: 646
+    uncompressed: true
+    body: '{"data":[{"id":"kqea-k6tly-eat1","type":"config_policy","attributes":{"config_operations":"[{\"patch\": {\"log_level\":
+      \"info\"}, \"file_op\": \"merge-patch\", \"file_path\": \"/datadog.yaml\"}]","created_at_unix":1797427408,"created_by":"test@example.com","description":"Initial
+      Terraform policy","latest_reconciliation":null,"name":"tf-TestAccDatadogFleetConfigPolicy_Lifecycle-local-1797427405","query":"env:terraform-fleet-test
+      host:nonexistent-1797427405","status":"inactive","tags":["env:test","team:fleet"],"target_packages":[],"updated_at_unix":1797427408,"updated_by":"test@example.com","version":1}}],"meta":{"page":{"total_count":1}}}'
+    headers:
+      Content-Type:
+      - application/vnd.api+json
+    status: 200 OK
+    code: 200
+    duration: 114.919406ms
+- id: 8
+  request:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    content_length: 0
+    transfer_encoding: []
+    trailer: {}
+    host: api.datadoghq.com
+    remote_addr: ''
+    request_uri: ''
+    body: ''
+    form: {}
+    headers:
+      Accept:
+      - application/json
+    url: https://api.datadoghq.com/api/v2/fleet/config_policies/kqea-k6tly-eat1
+    method: GET
+  response:
+    proto: HTTP/2.0
+    proto_major: 2
+    proto_minor: 0
+    transfer_encoding: []
+    trailer: {}
+    content_length: 610
+    uncompressed: false
+    body: '{"data":{"id":"kqea-k6tly-eat1","type":"config_policy","attributes":{"config_operations":"[{\"patch\": {\"log_level\":
+      \"info\"}, \"file_op\": \"merge-patch\", \"file_path\": \"/datadog.yaml\"}]","created_at_unix":1797427408,"created_by":"test@example.com","description":"Initial
+      Terraform policy","latest_reconciliation":null,"name":"tf-TestAccDatadogFleetConfigPolicy_Lifecycle-local-1797427405","query":"env:terraform-fleet-test
+      host:nonexistent-1797427405","status":"inactive","tags":["env:test","team:fleet"],"target_packages":[],"updated_at_unix":1797427408,"updated_by":"test@example.com","version":1}}}'
+    headers:
+      Content-Type:
+      - application/vnd.api+json
+    status: 200 OK
+    code: 200
+    duration: 109.470746ms
+- id: 9
+  request:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    content_length: 437
+    transfer_encoding: []
+    trailer: {}
+    host: api.datadoghq.com
+    remote_addr: ''
+    request_uri: ''
+    body: '{"data":{"attributes":{"config_operations":"[{\"file_op\":\"merge-patch\",\"file_path\":\"/datadog.yaml\",\"patch\":{\"log_level\":\"warn\"}}]","description":"","name":"tf-TestAccDatadogFleetConfigPolicy_Lifecycle-local-1797427405-updated","query":"env:terraform-fleet-test
+      host:nonexistent-1797427405 service:provider-test","status":"inactive","tags":[],"target_packages":[],"version":1},"id":"kqea-k6tly-eat1","type":"config_policy"}}
+
+      '
+    form: {}
+    headers:
+      Accept:
+      - application/json
+      Content-Type:
+      - application/json
+    url: https://api.datadoghq.com/api/v2/fleet/config_policies/kqea-k6tly-eat1
+    method: PUT
+  response:
+    proto: HTTP/2.0
+    proto_major: 2
+    proto_minor: 0
+    transfer_encoding: []
+    trailer: {}
+    content_length: 564
+    uncompressed: false
+    body: '{"data":{"id":"kqea-k6tly-eat1","type":"config_policy","attributes":{"config_operations":"[{\"patch\": {\"log_level\":
+      \"warn\"}, \"file_op\": \"merge-patch\", \"file_path\": \"/datadog.yaml\"}]","created_at_unix":1797427408,"created_by":"test@example.com","description":"","name":"tf-TestAccDatadogFleetConfigPolicy_Lifecycle-local-1797427405-updated","query":"env:terraform-fleet-test
+      host:nonexistent-1797427405 service:provider-test","status":"inactive","tags":[],"target_packages":[],"updated_at_unix":1797427414,"updated_by":"test@example.com","version":2}}}'
+    headers:
+      Content-Type:
+      - application/vnd.api+json
+    status: 200 OK
+    code: 200
+    duration: 328.982941ms
+- id: 10
+  request:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    content_length: 0
+    transfer_encoding: []
+    trailer: {}
+    host: api.datadoghq.com
+    remote_addr: ''
+    request_uri: ''
+    body: ''
+    form: {}
+    headers:
+      Accept:
+      - application/json
+    url: https://api.datadoghq.com/api/v2/fleet/config_policies/kqea-k6tly-eat1
+    method: GET
+  response:
+    proto: HTTP/2.0
+    proto_major: 2
+    proto_minor: 0
+    transfer_encoding: []
+    trailer: {}
+    content_length: 593
+    uncompressed: false
+    body: '{"data":{"id":"kqea-k6tly-eat1","type":"config_policy","attributes":{"config_operations":"[{\"patch\": {\"log_level\":
+      \"warn\"}, \"file_op\": \"merge-patch\", \"file_path\": \"/datadog.yaml\"}]","created_at_unix":1797427408,"created_by":"test@example.com","description":"","latest_reconciliation":null,"name":"tf-TestAccDatadogFleetConfigPolicy_Lifecycle-local-1797427405-updated","query":"env:terraform-fleet-test
+      host:nonexistent-1797427405 service:provider-test","status":"inactive","tags":[],"target_packages":[],"updated_at_unix":1797427414,"updated_by":"test@example.com","version":2}}}'
+    headers:
+      Content-Type:
+      - application/vnd.api+json
+    status: 200 OK
+    code: 200
+    duration: 107.737116ms
+- id: 11
+  request:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    content_length: 0
+    transfer_encoding: []
+    trailer: {}
+    host: api.datadoghq.com
+    remote_addr: ''
+    request_uri: ''
+    body: ''
+    form: {}
+    headers:
+      Accept:
+      - application/json
+    url: https://api.datadoghq.com/api/v2/fleet/config_policies
+    method: GET
+  response:
+    proto: HTTP/2.0
+    proto_major: 2
+    proto_minor: 0
+    transfer_encoding: []
+    trailer: {}
+    content_length: 629
+    uncompressed: true
+    body: '{"data":[{"id":"kqea-k6tly-eat1","type":"config_policy","attributes":{"config_operations":"[{\"patch\": {\"log_level\":
+      \"warn\"}, \"file_op\": \"merge-patch\", \"file_path\": \"/datadog.yaml\"}]","created_at_unix":1797427408,"created_by":"test@example.com","description":"","latest_reconciliation":null,"name":"tf-TestAccDatadogFleetConfigPolicy_Lifecycle-local-1797427405-updated","query":"env:terraform-fleet-test
+      host:nonexistent-1797427405 service:provider-test","status":"inactive","tags":[],"target_packages":[],"updated_at_unix":1797427414,"updated_by":"test@example.com","version":2}}],"meta":{"page":{"total_count":1}}}'
+    headers:
+      Content-Type:
+      - application/vnd.api+json
+    status: 200 OK
+    code: 200
+    duration: 112.085818ms
+- id: 12
+  request:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    content_length: 0
+    transfer_encoding: []
+    trailer: {}
+    host: api.datadoghq.com
+    remote_addr: ''
+    request_uri: ''
+    body: ''
+    form: {}
+    headers:
+      Accept:
+      - application/json
+    url: https://api.datadoghq.com/api/v2/fleet/config_policies/kqea-k6tly-eat1
+    method: GET
+  response:
+    proto: HTTP/2.0
+    proto_major: 2
+    proto_minor: 0
+    transfer_encoding: []
+    trailer: {}
+    content_length: 593
+    uncompressed: false
+    body: '{"data":{"id":"kqea-k6tly-eat1","type":"config_policy","attributes":{"config_operations":"[{\"patch\": {\"log_level\":
+      \"warn\"}, \"file_op\": \"merge-patch\", \"file_path\": \"/datadog.yaml\"}]","created_at_unix":1797427408,"created_by":"test@example.com","description":"","latest_reconciliation":null,"name":"tf-TestAccDatadogFleetConfigPolicy_Lifecycle-local-1797427405-updated","query":"env:terraform-fleet-test
+      host:nonexistent-1797427405 service:provider-test","status":"inactive","tags":[],"target_packages":[],"updated_at_unix":1797427414,"updated_by":"test@example.com","version":2}}}'
+    headers:
+      Content-Type:
+      - application/vnd.api+json
+    status: 200 OK
+    code: 200
+    duration: 108.408689ms
+- id: 13
+  request:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    content_length: 0
+    transfer_encoding: []
+    trailer: {}
+    host: api.datadoghq.com
+    remote_addr: ''
+    request_uri: ''
+    body: ''
+    form: {}
+    headers:
+      Accept:
+      - application/json
+    url: https://api.datadoghq.com/api/v2/fleet/config_policies
+    method: GET
+  response:
+    proto: HTTP/2.0
+    proto_major: 2
+    proto_minor: 0
+    transfer_encoding: []
+    trailer: {}
+    content_length: 629
+    uncompressed: true
+    body: '{"data":[{"id":"kqea-k6tly-eat1","type":"config_policy","attributes":{"config_operations":"[{\"patch\": {\"log_level\":
+      \"warn\"}, \"file_op\": \"merge-patch\", \"file_path\": \"/datadog.yaml\"}]","created_at_unix":1797427408,"created_by":"test@example.com","description":"","latest_reconciliation":null,"name":"tf-TestAccDatadogFleetConfigPolicy_Lifecycle-local-1797427405-updated","query":"env:terraform-fleet-test
+      host:nonexistent-1797427405 service:provider-test","status":"inactive","tags":[],"target_packages":[],"updated_at_unix":1797427414,"updated_by":"test@example.com","version":2}}],"meta":{"page":{"total_count":1}}}'
+    headers:
+      Content-Type:
+      - application/vnd.api+json
+    status: 200 OK
+    code: 200
+    duration: 109.093156ms
+- id: 14
+  request:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    content_length: 0
+    transfer_encoding: []
+    trailer: {}
+    host: api.datadoghq.com
+    remote_addr: ''
+    request_uri: ''
+    body: ''
+    form: {}
+    headers:
+      Accept:
+      - application/json
+    url: https://api.datadoghq.com/api/v2/fleet/config_policies/kqea-k6tly-eat1
+    method: GET
+  response:
+    proto: HTTP/2.0
+    proto_major: 2
+    proto_minor: 0
+    transfer_encoding: []
+    trailer: {}
+    content_length: 593
+    uncompressed: false
+    body: '{"data":{"id":"kqea-k6tly-eat1","type":"config_policy","attributes":{"config_operations":"[{\"patch\": {\"log_level\":
+      \"warn\"}, \"file_op\": \"merge-patch\", \"file_path\": \"/datadog.yaml\"}]","created_at_unix":1797427408,"created_by":"test@example.com","description":"","latest_reconciliation":null,"name":"tf-TestAccDatadogFleetConfigPolicy_Lifecycle-local-1797427405-updated","query":"env:terraform-fleet-test
+      host:nonexistent-1797427405 service:provider-test","status":"inactive","tags":[],"target_packages":[],"updated_at_unix":1797427414,"updated_by":"test@example.com","version":2}}}'
+    headers:
+      Content-Type:
+      - application/vnd.api+json
+    status: 200 OK
+    code: 200
+    duration: 117.512167ms
+- id: 15
+  request:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    content_length: 0
+    transfer_encoding: []
+    trailer: {}
+    host: api.datadoghq.com
+    remote_addr: ''
+    request_uri: ''
+    body: ''
+    form: {}
+    headers:
+      Accept:
+      - application/json
+    url: https://api.datadoghq.com/api/v2/fleet/config_policies
+    method: GET
+  response:
+    proto: HTTP/2.0
+    proto_major: 2
+    proto_minor: 0
+    transfer_encoding: []
+    trailer: {}
+    content_length: 629
+    uncompressed: true
+    body: '{"data":[{"id":"kqea-k6tly-eat1","type":"config_policy","attributes":{"config_operations":"[{\"patch\": {\"log_level\":
+      \"warn\"}, \"file_op\": \"merge-patch\", \"file_path\": \"/datadog.yaml\"}]","created_at_unix":1797427408,"created_by":"test@example.com","description":"","latest_reconciliation":null,"name":"tf-TestAccDatadogFleetConfigPolicy_Lifecycle-local-1797427405-updated","query":"env:terraform-fleet-test
+      host:nonexistent-1797427405 service:provider-test","status":"inactive","tags":[],"target_packages":[],"updated_at_unix":1797427414,"updated_by":"test@example.com","version":2}}],"meta":{"page":{"total_count":1}}}'
+    headers:
+      Content-Type:
+      - application/vnd.api+json
+    status: 200 OK
+    code: 200
+    duration: 112.100723ms
+- id: 16
+  request:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    content_length: 0
+    transfer_encoding: []
+    trailer: {}
+    host: api.datadoghq.com
+    remote_addr: ''
+    request_uri: ''
+    body: ''
+    form: {}
+    headers:
+      Accept:
+      - application/json
+    url: https://api.datadoghq.com/api/v2/fleet/config_policies/kqea-k6tly-eat1
+    method: GET
+  response:
+    proto: HTTP/2.0
+    proto_major: 2
+    proto_minor: 0
+    transfer_encoding: []
+    trailer: {}
+    content_length: 593
+    uncompressed: false
+    body: '{"data":{"id":"kqea-k6tly-eat1","type":"config_policy","attributes":{"config_operations":"[{\"patch\": {\"log_level\":
+      \"warn\"}, \"file_op\": \"merge-patch\", \"file_path\": \"/datadog.yaml\"}]","created_at_unix":1797427408,"created_by":"test@example.com","description":"","latest_reconciliation":null,"name":"tf-TestAccDatadogFleetConfigPolicy_Lifecycle-local-1797427405-updated","query":"env:terraform-fleet-test
+      host:nonexistent-1797427405 service:provider-test","status":"inactive","tags":[],"target_packages":[],"updated_at_unix":1797427414,"updated_by":"test@example.com","version":2}}}'
+    headers:
+      Content-Type:
+      - application/vnd.api+json
+    status: 200 OK
+    code: 200
+    duration: 112.676059ms
+- id: 17
+  request:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    content_length: 0
+    transfer_encoding: []
+    trailer: {}
+    host: api.datadoghq.com
+    remote_addr: ''
+    request_uri: ''
+    body: ''
+    form: {}
+    headers:
+      Accept:
+      - application/json
+    url: https://api.datadoghq.com/api/v2/fleet/config_policies/kqea-k6tly-eat1
+    method: GET
+  response:
+    proto: HTTP/2.0
+    proto_major: 2
+    proto_minor: 0
+    transfer_encoding: []
+    trailer: {}
+    content_length: 593
+    uncompressed: false
+    body: '{"data":{"id":"kqea-k6tly-eat1","type":"config_policy","attributes":{"config_operations":"[{\"patch\": {\"log_level\":
+      \"warn\"}, \"file_op\": \"merge-patch\", \"file_path\": \"/datadog.yaml\"}]","created_at_unix":1797427408,"created_by":"test@example.com","description":"","latest_reconciliation":null,"name":"tf-TestAccDatadogFleetConfigPolicy_Lifecycle-local-1797427405-updated","query":"env:terraform-fleet-test
+      host:nonexistent-1797427405 service:provider-test","status":"inactive","tags":[],"target_packages":[],"updated_at_unix":1797427414,"updated_by":"test@example.com","version":2}}}'
+    headers:
+      Content-Type:
+      - application/vnd.api+json
+    status: 200 OK
+    code: 200
+    duration: 113.6923ms
+- id: 18
+  request:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    content_length: 0
+    transfer_encoding: []
+    trailer: {}
+    host: api.datadoghq.com
+    remote_addr: ''
+    request_uri: ''
+    body: ''
+    form: {}
+    headers:
+      Accept:
+      - application/json
+    url: https://api.datadoghq.com/api/v2/fleet/config_policies/kqea-k6tly-eat1
+    method: GET
+  response:
+    proto: HTTP/2.0
+    proto_major: 2
+    proto_minor: 0
+    transfer_encoding: []
+    trailer: {}
+    content_length: 593
+    uncompressed: false
+    body: '{"data":{"id":"kqea-k6tly-eat1","type":"config_policy","attributes":{"config_operations":"[{\"patch\": {\"log_level\":
+      \"warn\"}, \"file_op\": \"merge-patch\", \"file_path\": \"/datadog.yaml\"}]","created_at_unix":1797427408,"created_by":"test@example.com","description":"","latest_reconciliation":null,"name":"tf-TestAccDatadogFleetConfigPolicy_Lifecycle-local-1797427405-updated","query":"env:terraform-fleet-test
+      host:nonexistent-1797427405 service:provider-test","status":"inactive","tags":[],"target_packages":[],"updated_at_unix":1797427414,"updated_by":"test@example.com","version":2}}}'
+    headers:
+      Content-Type:
+      - application/vnd.api+json
+    status: 200 OK
+    code: 200
+    duration: 105.516404ms
+- id: 19
+  request:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    content_length: 0
+    transfer_encoding: []
+    trailer: {}
+    host: api.datadoghq.com
+    remote_addr: ''
+    request_uri: ''
+    body: ''
+    form: {}
+    headers:
+      Accept:
+      - application/json
+    url: https://api.datadoghq.com/api/v2/fleet/config_policies
+    method: GET
+  response:
+    proto: HTTP/2.0
+    proto_major: 2
+    proto_minor: 0
+    transfer_encoding: []
+    trailer: {}
+    content_length: 629
+    uncompressed: true
+    body: '{"data":[{"id":"kqea-k6tly-eat1","type":"config_policy","attributes":{"config_operations":"[{\"patch\": {\"log_level\":
+      \"warn\"}, \"file_op\": \"merge-patch\", \"file_path\": \"/datadog.yaml\"}]","created_at_unix":1797427408,"created_by":"test@example.com","description":"","latest_reconciliation":null,"name":"tf-TestAccDatadogFleetConfigPolicy_Lifecycle-local-1797427405-updated","query":"env:terraform-fleet-test
+      host:nonexistent-1797427405 service:provider-test","status":"inactive","tags":[],"target_packages":[],"updated_at_unix":1797427414,"updated_by":"test@example.com","version":2}}],"meta":{"page":{"total_count":1}}}'
+    headers:
+      Content-Type:
+      - application/vnd.api+json
+    status: 200 OK
+    code: 200
+    duration: 111.549629ms
+- id: 20
+  request:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    content_length: 0
+    transfer_encoding: []
+    trailer: {}
+    host: api.datadoghq.com
+    remote_addr: ''
+    request_uri: ''
+    body: ''
+    form: {}
+    headers:
+      Accept:
+      - '*/*'
+    url: https://api.datadoghq.com/api/v2/fleet/config_policies/kqea-k6tly-eat1
+    method: DELETE
+  response:
+    proto: HTTP/2.0
+    proto_major: 2
+    proto_minor: 0
+    transfer_encoding: []
+    trailer: {}
+    content_length: 0
+    uncompressed: false
+    body: ''
+    headers: {}
+    status: 204 No Content
+    code: 204
+    duration: 108.480875ms
+- id: 21
+  request:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    content_length: 0
+    transfer_encoding: []
+    trailer: {}
+    host: api.datadoghq.com
+    remote_addr: ''
+    request_uri: ''
+    body: ''
+    form: {}
+    headers:
+      Accept:
+      - '*/*'
+    url: https://api.datadoghq.com/api/v2/fleet/config_policies/kqea-k6tly-eat1
+    method: DELETE
+  response:
+    proto: HTTP/2.0
+    proto_major: 2
+    proto_minor: 0
+    transfer_encoding: []
+    trailer: {}
+    content_length: 84
+    uncompressed: false
+    body: '{"errors":[{"status":"404","title":"Not Found","detail":"config policy not found"}]}'
+    headers:
+      Content-Type:
+      - application/vnd.api+json
+    status: 404 Not Found
+    code: 404
+    duration: 105.787626ms
