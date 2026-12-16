@@ -4,7 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"log"
+	"net/http"
 	"os"
+	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
@@ -16,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/fwprovider/observability_pipeline"
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/utils"
@@ -25,6 +28,28 @@ var (
 	_ resource.ResourceWithConfigure   = &observabilityPipelineResource{}
 	_ resource.ResourceWithImportState = &observabilityPipelineResource{}
 )
+
+// observabilityPipelineRetryOnConflictTimeout bounds how long create/update/delete
+// keep retrying when the API answers 409 Conflict. Concurrent pipeline writes in the
+// same org (e.g. Terraform's default parallelism) can transiently conflict on the
+// org-wide Remote Config version, and a retry after a short backoff succeeds.
+const observabilityPipelineRetryOnConflictTimeout = 2 * time.Minute
+
+// observabilityPipelineRetryOnConflict runs call, retrying with backoff while it fails with HTTP 409.
+// Any other error, or a nil response, is returned immediately.
+func observabilityPipelineRetryOnConflict(ctx context.Context, call func() (*http.Response, error)) error {
+	return retry.RetryContext(ctx, observabilityPipelineRetryOnConflictTimeout, func() *retry.RetryError {
+		httpResp, err := call()
+		if err == nil {
+			return nil
+		}
+		if httpResp != nil && httpResp.StatusCode == http.StatusConflict {
+			log.Printf("[DEBUG] observability pipeline API returned 409 Conflict, retrying: %v", err)
+			return retry.RetryableError(err)
+		}
+		return retry.NonRetryableError(err)
+	})
+}
 
 type observabilityPipelineResource struct {
 	Api  *datadogV2.ObservabilityPipelinesApi
@@ -3042,7 +3067,13 @@ func (r *observabilityPipelineResource) Create(ctx context.Context, req resource
 		log.Printf("[DEBUG] Creating pipeline with request: %s", string(reqBytes))
 	}
 
-	result, _, err := r.Api.CreatePipeline(r.Auth, *createReq)
+	var result datadogV2.ObservabilityPipeline
+	err := observabilityPipelineRetryOnConflict(ctx, func() (*http.Response, error) {
+		var httpResp *http.Response
+		var callErr error
+		result, httpResp, callErr = r.Api.CreatePipeline(r.Auth, *createReq)
+		return httpResp, callErr
+	})
 	if err != nil {
 		resp.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error creating Pipeline"))
 		return
@@ -3102,7 +3133,13 @@ func (r *observabilityPipelineResource) Update(ctx context.Context, req resource
 		log.Printf("[DEBUG] Updating pipeline %s with request: %s", id, string(reqBytes))
 	}
 
-	result, _, err := r.Api.UpdatePipeline(r.Auth, id, *body)
+	var result datadogV2.ObservabilityPipeline
+	err := observabilityPipelineRetryOnConflict(ctx, func() (*http.Response, error) {
+		var httpResp *http.Response
+		var callErr error
+		result, httpResp, callErr = r.Api.UpdatePipeline(r.Auth, id, *body)
+		return httpResp, callErr
+	})
 	if err != nil {
 		resp.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error updating Pipeline"))
 		return
@@ -3124,11 +3161,15 @@ func (r *observabilityPipelineResource) Delete(ctx context.Context, req resource
 	}
 
 	id := state.ID.ValueString()
-	httpResp, err := r.Api.DeletePipeline(r.Auth, id)
-	if err != nil {
-		if httpResp != nil && httpResp.StatusCode == 404 {
-			return
+	err := observabilityPipelineRetryOnConflict(ctx, func() (*http.Response, error) {
+		httpResp, callErr := r.Api.DeletePipeline(r.Auth, id)
+		if callErr != nil && httpResp != nil && httpResp.StatusCode == http.StatusNotFound {
+			// Already gone (possibly removed by an earlier attempt that conflicted late).
+			return httpResp, nil
 		}
+		return httpResp, callErr
+	})
+	if err != nil {
 		resp.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error deleting Pipeline"))
 		return
 	}

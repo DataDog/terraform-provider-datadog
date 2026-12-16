@@ -6,6 +6,8 @@ exclude_files=(
   "docs/guides/v4-upgrade-guide.md"
   "docs/resources/integration_aws_account.md"
   "docs/resources/compliance_custom_framework.md"
+  # Preserve GA documentation while agent targets are in preview.
+  "docs/resources/on_call_escalation_policy.md"
   "docs/resources/on_call_schedule.md"
   "docs/resources/on_call_team_routing_rules.md"
   "docs/resources/on_call_user_notification_channel.md"

@@ -18,6 +18,8 @@ class WaitForPushTestsTest(unittest.TestCase):
         head_sha="abc123",
         head_branch="datadog-api-spec/generated/421",
         poll_interval=30,
+        fast_poll_interval=None,
+        fast_poll_window_seconds=0,
         missing_grace_seconds=60,
         max_wait_seconds=90,
         fail_api=False,
@@ -114,6 +116,14 @@ class WaitForPushTestsTest(unittest.TestCase):
                 "MISSING_GRACE_SECONDS": str(missing_grace_seconds),
                 "MAX_WAIT_SECONDS": str(max_wait_seconds),
             }
+            if fast_poll_interval is not None:
+                env["FAST_POLL_INTERVAL"] = str(fast_poll_interval)
+            else:
+                env.pop("FAST_POLL_INTERVAL", None)
+            if fast_poll_window_seconds is not None:
+                env["FAST_POLL_WINDOW_SECONDS"] = str(fast_poll_window_seconds)
+            else:
+                env.pop("FAST_POLL_WINDOW_SECONDS", None)
             result = subprocess.run(["bash", str(SCRIPT)], env=env, capture_output=True, text=True)
             raw_calls = [json.loads(line) for line in calls.read_text().splitlines()] if calls.exists() else []
             api_calls = [entry["argv"] for entry in raw_calls]
@@ -132,13 +142,36 @@ class WaitForPushTestsTest(unittest.TestCase):
         }
 
     @staticmethod
-    def _job(job_id, name, status, conclusion=None):
-        return {
+    def _job(job_id, name, status, conclusion=None, steps=None):
+        job = {
             "id": job_id,
             "name": name,
             "status": status,
             "conclusion": conclusion,
         }
+        if steps is not None:
+            job["steps"] = steps
+        return job
+
+    @classmethod
+    def _repin_job(
+        cls,
+        job_id=4,
+        status="completed",
+        conclusion="success",
+        marker_status="completed",
+        marker_conclusion="success",
+        marker_name="Mark verified Go client repin fast path",
+    ):
+        steps = [
+            {"name": "Checkout code", "status": "completed", "conclusion": "success"},
+            {"name": "Verify Go client repin commit", "status": "completed", "conclusion": "success"},
+        ]
+        if marker_name is not None:
+            steps.append(
+                {"name": marker_name, "status": marker_status, "conclusion": marker_conclusion}
+            )
+        return cls._job(job_id, "check-go-client-repin", status, conclusion, steps=steps)
 
     def test_required_jobs_success_passes(self):
         result, calls, sleeps = self.run_wait(
@@ -366,6 +399,89 @@ class WaitForPushTestsTest(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertEqual(calls, [])
         self.assertEqual(sleeps, [])
+
+    def test_verified_repin_fast_path_passes_with_skipped_pre_commit(self):
+        result, calls, sleeps = self.run_wait(
+            [{"workflow_runs": [self._run(10, "completed", "success")]}],
+            [{"jobs": [
+                self._job(1, "all-checks", "completed", "success"),
+                self._job(2, "pre-commit", "completed", "skipped"),
+                self._repin_job(3),
+            ]}],
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(sleeps, [])
+        self.assertIn("verified Go client repin fast path", result.stdout)
+
+    def test_skipped_pre_commit_without_verified_fast_path_marker_fails(self):
+        cases = [
+            ("missing repin job", None),
+            ("failed repin job", self._repin_job(3, conclusion="failure")),
+            ("skipped marker step", self._repin_job(3, marker_conclusion="skipped")),
+            ("in-progress marker step", self._repin_job(3, marker_status="in_progress", marker_conclusion=None)),
+            ("missing marker step", self._repin_job(3, marker_name=None)),
+            ("wrong marker step name", self._repin_job(3, marker_name="Other step")),
+        ]
+        for label, repin_job in cases:
+            with self.subTest(label=label):
+                jobs = [
+                    self._job(1, "all-checks", "completed", "success"),
+                    self._job(2, "pre-commit", "completed", "skipped"),
+                ]
+                if repin_job is not None:
+                    jobs.append(repin_job)
+                result, calls, sleeps = self.run_wait(
+                    [{"workflow_runs": [self._run(10, "completed", "success")]}],
+                    [{"jobs": jobs}],
+                )
+                self.assertNotEqual(result.returncode, 0, f"{label} unexpectedly passed")
+                self.assertEqual(len(calls), 2)
+                self.assertEqual(sleeps, [])
+
+    def test_fast_poll_window_transitions_to_steady_poll_interval(self):
+        # Exercises real script defaults (FAST_POLL_INTERVAL=5, FAST_POLL_WINDOW_SECONDS=90)
+        # across simulated clock ticks: 18 sleeps of 5s (t=1000..1090), then 30s at t=1090.
+        in_progress_run = {"workflow_runs": [self._run(10, "in_progress")]}
+        completed_run = {"workflow_runs": [self._run(10, "completed", "success")]}
+        in_progress_jobs = {"jobs": [
+            self._job(1, "all-checks", "in_progress"),
+            self._job(2, "pre-commit", "in_progress"),
+        ]}
+        completed_jobs = {"jobs": [
+            self._job(1, "all-checks", "completed", "success"),
+            self._job(2, "pre-commit", "completed", "success"),
+        ]}
+        # 19 in-progress polls (18 fast sleeps + 1 steady sleep), then completed on 20th poll.
+        result, calls, sleeps = self.run_wait(
+            [in_progress_run] * 19 + [completed_run],
+            [in_progress_jobs] * 19 + [completed_jobs],
+            poll_interval=30,
+            fast_poll_interval=None,
+            fast_poll_window_seconds=None,
+            max_wait_seconds=200,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(sleeps, [["5"]] * 18 + [["30"]])
+        self.assertEqual(self.last_call_times[-1], 1120)
+
+    def test_fast_poll_clamped_by_poll_interval_and_remaining_deadline(self):
+        result, calls, sleeps = self.run_wait(
+            [{"workflow_runs": []}],
+            poll_interval=3,
+            fast_poll_interval=5,
+            fast_poll_window_seconds=30,
+            missing_grace_seconds=8,
+            max_wait_seconds=30,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(sleeps, [["3"], ["3"], ["2"]])
+
+    def test_fast_path_marker_step_name_matches_workflow(self):
+        marker = "Mark verified Go client repin fast path"
+        workflow = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "test.yml"
+        self.assertIn(marker, workflow.read_text())
+        self.assertIn(marker, SCRIPT.read_text())
 
     def test_api_error_fails(self):
         result, calls, sleeps = self.run_wait([{"workflow_runs": []}], fail_api=True)

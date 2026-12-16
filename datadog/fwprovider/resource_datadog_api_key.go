@@ -177,7 +177,8 @@ func (r *apiKeyResource) buildDatadogApiKeyCreateV2Struct(state *apiKeyResourceM
 }
 
 func (r *apiKeyResource) buildDatadogApiKeyUpdateV2Struct(state *apiKeyResourceModel) *datadogV2.APIKeyUpdateRequest {
-	apiKeyAttributes := datadogV2.NewAPIKeyUpdateAttributes(state.Name.ValueString())
+	apiKeyAttributes := datadogV2.NewAPIKeyUpdateAttributesWithDefaults()
+	apiKeyAttributes.SetName(state.Name.ValueString())
 	if !(state.RemoteConfig.IsUnknown() || state.RemoteConfig.IsNull()) {
 		apiKeyAttributes.SetRemoteConfigReadEnabled(state.RemoteConfig.ValueBool())
 	}
