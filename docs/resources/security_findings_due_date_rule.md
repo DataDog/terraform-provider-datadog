@@ -3,12 +3,12 @@
 page_title: "datadog_security_findings_due_date_rule Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Provides a Datadog security findings automation due date rule resource. This can be used to create and manage due date rules that automatically assign remediation deadlines to matching security findings. Use the datadog_security_findings_due_date_rules_order resource to manage the evaluation order of due date rules.
+  Provides a Datadog security findings automation due date rule resource. This can be used to create and manage due date rules that automatically assign remediation deadlines to matching security findings. Use the datadog_security_findings_due_date_rules_order resource to manage the evaluation order of due date rules. The rule applies immediately to new findings; existing findings can take up to two hours to update. Deleting the resource removes the due dates the rule set, unless another due date rule matches them. To stop a rule without deleting it, set enabled to false. An organization can have at most 1,000 due date rules; creating more fails with a 422 error.
 ---
 
 # datadog_security_findings_due_date_rule (Resource)
 
-Provides a Datadog security findings automation due date rule resource. This can be used to create and manage due date rules that automatically assign remediation deadlines to matching security findings. Use the `datadog_security_findings_due_date_rules_order` resource to manage the evaluation order of due date rules.
+Provides a Datadog security findings automation due date rule resource. This can be used to create and manage due date rules that automatically assign remediation deadlines to matching security findings. Use the `datadog_security_findings_due_date_rules_order` resource to manage the evaluation order of due date rules. The rule applies immediately to new findings; existing findings can take up to two hours to update. Deleting the resource removes the due dates the rule set, unless another due date rule matches them. To stop a rule without deleting it, set `enabled` to `false`. An organization can have at most 1,000 due date rules; creating more fails with a `422` error.
 
 ## Example Usage
 

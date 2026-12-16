@@ -3,12 +3,12 @@
 page_title: "datadog_security_findings_severity_modifier_rule Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Provides a Datadog security findings automation severity modifier rule resource. This can be used to create and manage rules that automatically adjust the severity of matching security findings. Use the datadog_security_findings_severity_modifier_rules_order resource to manage the evaluation order of severity modifier rules.
+  Provides a Datadog security findings automation severity modifier rule resource. This can be used to create and manage rules that automatically adjust the severity of matching security findings. Use the datadog_security_findings_severity_modifier_rules_order resource to manage the evaluation order of severity modifier rules. The rule applies immediately to new findings; existing findings can take up to two hours to update. Deleting the resource reverts the severity of unresolved findings to their Datadog severity, unless another severity modifier rule matches them; resolved findings keep their severity. To stop a rule without deleting it, set enabled to false. An organization can have at most 1,000 severity modifier rules; creating more fails with a 422 error.
 ---
 
 # datadog_security_findings_severity_modifier_rule (Resource)
 
-Provides a Datadog security findings automation severity modifier rule resource. This can be used to create and manage rules that automatically adjust the severity of matching security findings. Use the `datadog_security_findings_severity_modifier_rules_order` resource to manage the evaluation order of severity modifier rules.
+Provides a Datadog security findings automation severity modifier rule resource. This can be used to create and manage rules that automatically adjust the severity of matching security findings. Use the `datadog_security_findings_severity_modifier_rules_order` resource to manage the evaluation order of severity modifier rules. The rule applies immediately to new findings; existing findings can take up to two hours to update. Deleting the resource reverts the severity of unresolved findings to their Datadog severity, unless another severity modifier rule matches them; resolved findings keep their severity. To stop a rule without deleting it, set `enabled` to `false`. An organization can have at most 1,000 severity modifier rules; creating more fails with a `422` error.
 
 ## Example Usage
 

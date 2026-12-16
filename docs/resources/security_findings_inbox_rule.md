@@ -3,12 +3,12 @@
 page_title: "datadog_security_findings_inbox_rule Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Provides a Datadog security findings automation inbox rule resource. This can be used to create and manage inbox rules that push matching security findings into the Security Inbox triage view. Use the datadog_security_findings_inbox_rules_order resource to manage the evaluation order of inbox rules.
+  Provides a Datadog security findings automation inbox rule resource. This can be used to create and manage inbox rules that push matching security findings into the Security Inbox triage view. Use the datadog_security_findings_inbox_rules_order resource to manage the evaluation order of inbox rules. The rule applies immediately to new findings; existing findings can take up to two hours to update. Deleting the resource removes the findings the rule added from the Security Inbox, unless another inbox rule matches them. To stop a rule without deleting it, set enabled to false. An organization can have at most 1,000 inbox rules; creating more fails with a 422 error.
 ---
 
 # datadog_security_findings_inbox_rule (Resource)
 
-Provides a Datadog security findings automation inbox rule resource. This can be used to create and manage inbox rules that push matching security findings into the Security Inbox triage view. Use the `datadog_security_findings_inbox_rules_order` resource to manage the evaluation order of inbox rules.
+Provides a Datadog security findings automation inbox rule resource. This can be used to create and manage inbox rules that push matching security findings into the Security Inbox triage view. Use the `datadog_security_findings_inbox_rules_order` resource to manage the evaluation order of inbox rules. The rule applies immediately to new findings; existing findings can take up to two hours to update. Deleting the resource removes the findings the rule added from the Security Inbox, unless another inbox rule matches them. To stop a rule without deleting it, set `enabled` to `false`. An organization can have at most 1,000 inbox rules; creating more fails with a `422` error.
 
 ## Example Usage
 

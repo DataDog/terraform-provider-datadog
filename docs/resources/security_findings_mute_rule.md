@@ -3,12 +3,12 @@
 page_title: "datadog_security_findings_mute_rule Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Provides a Datadog security findings automation mute rule resource. This can be used to create and manage mute rules that automatically suppress matching security findings. Use the datadog_security_findings_mute_rules_order resource to manage the evaluation order of mute rules.
+  Provides a Datadog security findings automation mute rule resource. This can be used to create and manage mute rules that automatically suppress matching security findings. Use the datadog_security_findings_mute_rules_order resource to manage the evaluation order of mute rules. The rule applies immediately to new findings; existing findings can take up to two hours to update. Mute rules don't change manually muted findings. Deleting the resource unmutes the findings the rule muted, unless another mute rule matches them; manually muted findings stay muted. To stop a rule without deleting it, set enabled to false. An organization can have at most 1,000 mute rules; creating more fails with a 422 error.
 ---
 
 # datadog_security_findings_mute_rule (Resource)
 
-Provides a Datadog security findings automation mute rule resource. This can be used to create and manage mute rules that automatically suppress matching security findings. Use the `datadog_security_findings_mute_rules_order` resource to manage the evaluation order of mute rules.
+Provides a Datadog security findings automation mute rule resource. This can be used to create and manage mute rules that automatically suppress matching security findings. Use the `datadog_security_findings_mute_rules_order` resource to manage the evaluation order of mute rules. The rule applies immediately to new findings; existing findings can take up to two hours to update. Mute rules don't change manually muted findings. Deleting the resource unmutes the findings the rule muted, unless another mute rule matches them; manually muted findings stay muted. To stop a rule without deleting it, set `enabled` to `false`. An organization can have at most 1,000 mute rules; creating more fails with a `422` error.
 
 ## Example Usage
 

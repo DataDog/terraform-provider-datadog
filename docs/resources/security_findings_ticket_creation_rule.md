@@ -3,12 +3,12 @@
 page_title: "datadog_security_findings_ticket_creation_rule Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Provides a Datadog security findings automation ticket creation rule resource. This can be used to create and manage rules that automatically open tickets for matching security findings. Use the datadog_security_findings_ticket_creation_rules_order resource to manage the evaluation order of ticket creation rules.
+  Provides a Datadog security findings automation ticket creation rule resource. This can be used to create and manage rules that automatically open tickets for matching security findings. Use the datadog_security_findings_ticket_creation_rules_order resource to manage the evaluation order of ticket creation rules. The rule creates tickets only for findings detected after its creation; it doesn't create tickets for findings that existed before it. Tickets the rule already created stay attached to their findings when the resource is deleted. To stop a rule without deleting it, set enabled to false. An organization can have at most 1,000 ticket creation rules; creating more fails with a 422 error.
 ---
 
 # datadog_security_findings_ticket_creation_rule (Resource)
 
-Provides a Datadog security findings automation ticket creation rule resource. This can be used to create and manage rules that automatically open tickets for matching security findings. Use the `datadog_security_findings_ticket_creation_rules_order` resource to manage the evaluation order of ticket creation rules.
+Provides a Datadog security findings automation ticket creation rule resource. This can be used to create and manage rules that automatically open tickets for matching security findings. Use the `datadog_security_findings_ticket_creation_rules_order` resource to manage the evaluation order of ticket creation rules. The rule creates tickets only for findings detected after its creation; it doesn't create tickets for findings that existed before it. Tickets the rule already created stay attached to their findings when the resource is deleted. To stop a rule without deleting it, set `enabled` to `false`. An organization can have at most 1,000 ticket creation rules; creating more fails with a `422` error.
 
 ## Example Usage
 
