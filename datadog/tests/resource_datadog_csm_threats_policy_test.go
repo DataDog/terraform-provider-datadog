@@ -28,7 +28,7 @@ func TestAccCSMThreatsPolicy_CreateAndUpdate(t *testing.T) {
 				Config: fmt.Sprintf(`
 				resource "datadog_csm_threats_policy" "policy_test" {
 					name              = "%s"
-					enabled           = true
+					enabled           = false
 					description       = "im a policy"
 					tags              = ["host_name:test_host"]
 				}
@@ -48,7 +48,7 @@ func TestAccCSMThreatsPolicy_CreateAndUpdate(t *testing.T) {
 				Config: fmt.Sprintf(`
 				resource "datadog_csm_threats_policy" "policy_test" {
 					name              = "%s"
-					enabled           = true
+					enabled           = false
 					description       = "updated policy for terraform provider test"
 					tags              = ["host_name:test_host"]
 				}
@@ -90,7 +90,7 @@ func TestAccCSMThreatsPolicy_CreateAndUpdateWithHostTagsLists(t *testing.T) {
 				Config: fmt.Sprintf(`
 				resource "datadog_csm_threats_policy" "policy_test" {
 					name              = "%s"
-					enabled           = true
+					enabled           = false
 					description       = "im a policy"
 					host_tags_lists   = [["host_name:test_host", "env:prod"], ["host_name:test_host2", "env:staging"]]
 				}
@@ -110,7 +110,7 @@ func TestAccCSMThreatsPolicy_CreateAndUpdateWithHostTagsLists(t *testing.T) {
 				Config: fmt.Sprintf(`
 				resource "datadog_csm_threats_policy" "policy_test" {
 					name              = "%s"
-					enabled           = true
+					enabled           = false
 					description       = "updated policy for terraform provider test"
 					host_tags_lists   = [["host_name:test", "env:prod"], ["host_name:test_host2", "env:test"]]
 				}
@@ -133,7 +133,7 @@ func checkCSMThreatsPolicyContent(resourceName string, name string, description 
 	return resource.ComposeTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceName, "name", name),
 		resource.TestCheckResourceAttr(resourceName, "description", description),
-		resource.TestCheckResourceAttr(resourceName, "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceName, "enabled", "false"),
 		resource.TestCheckResourceAttr(resourceName, "tags.0", tags[0]),
 	)
 }
@@ -142,7 +142,7 @@ func checkCSMThreatsPolicyContentWithHostTagsLists(resourceName string, name str
 	checks := []resource.TestCheckFunc{
 		resource.TestCheckResourceAttr(resourceName, "name", name),
 		resource.TestCheckResourceAttr(resourceName, "description", description),
-		resource.TestCheckResourceAttr(resourceName, "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceName, "enabled", "false"),
 	}
 
 	// Add checks for each host tags list
