@@ -1,0 +1,374 @@
+---
+openapi: 3.0.0
+info:
+  title: 'Saved-filter public API slice: migration metadata remains in API schemas'
+  version: 1.0.0
+tags:
+- name: Feature Flags
+  x-datadog-tf-generator:
+    feature_flag_saved_filter_probe:
+      resource:
+        tf_description: Test-only saved-filter exclusion probe.
+        id_parameter: saved_filter_id
+        exclude_fields:
+        - data.attributes.migration_metadata
+        group:
+          create: CreateSavedFilter
+          read: GetSavedFilter
+          update: UpdateSavedFilterAttributes
+          delete: ArchiveSavedFilter
+paths:
+  "/api/v2/feature-flags/saved-filters":
+    post:
+      operationId: CreateSavedFilter
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CreateSavedFilterRequest"
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SavedFilterResponse"
+      summary: Create a saved filter
+      tags:
+      - Feature Flags
+      x-datadog-generators:
+        generators:
+          pup: false
+          terraform: true
+        pup_exclusion_reason: backfilled
+      x-permission:
+        operator: AND
+        permissions:
+        - feature_flag_config_write
+  "/api/v2/feature-flags/saved-filters/{saved_filter_id}":
+    get:
+      operationId: GetSavedFilter
+      parameters:
+      - in: path
+        name: saved_filter_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SavedFilterResponse"
+      summary: Get a saved filter
+      tags:
+      - Feature Flags
+      x-datadog-generators:
+        generators:
+          pup: false
+          terraform: true
+        pup_exclusion_reason: backfilled
+      x-permission:
+        operator: AND
+        permissions:
+        - feature_flag_config_read
+    patch:
+      operationId: UpdateSavedFilterAttributes
+      parameters:
+      - in: path
+        name: saved_filter_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/PatchSavedFilterRequest"
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SavedFilterResponse"
+      summary: Patch a saved filter
+      tags:
+      - Feature Flags
+      x-datadog-generators:
+        generators:
+          pup: false
+          terraform: true
+        pup_exclusion_reason: backfilled
+      x-permission:
+        operator: AND
+        permissions:
+        - feature_flag_config_write
+  "/api/v2/feature-flags/saved-filters/{saved_filter_id}/archive":
+    post:
+      operationId: ArchiveSavedFilter
+      parameters:
+      - in: path
+        name: saved_filter_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        '204': {}
+      summary: Archive a saved filter
+      tags:
+      - Feature Flags
+      x-datadog-generators:
+        generators:
+          pup: false
+          terraform: true
+        public: true
+        pup_exclusion_reason: unsupported
+      x-permission:
+        operator: AND
+        permissions:
+        - feature_flag_config_write
+components:
+  schemas:
+    CreateSavedFilterRequest:
+      properties:
+        data:
+          "$ref": "#/components/schemas/CreateSavedFilterData"
+      required:
+      - data
+      type: object
+    CreateSavedFilterData:
+      properties:
+        attributes:
+          "$ref": "#/components/schemas/CreateSavedFilterAttributes"
+        type:
+          "$ref": "#/components/schemas/SavedFilterDataType"
+      required:
+      - type
+      - attributes
+      type: object
+    CreateSavedFilterAttributes:
+      properties:
+        creation_type:
+          "$ref": "#/components/schemas/SavedFilterCreationType"
+        description:
+          maxLength: 4096
+          type: string
+        migration_metadata:
+          additionalProperties: {}
+          type: object
+        name:
+          maxLength: 255
+          minLength: 1
+          type: string
+        targeting_rules:
+          items:
+            "$ref": "#/components/schemas/SavedFilterTargetingRuleRequest"
+          minItems: 1
+          type: array
+      required:
+      - name
+      - targeting_rules
+      type: object
+    SavedFilterCreationType:
+      enum:
+      - RULES
+      - LIST
+      type: string
+      x-enum-varnames:
+      - RULES
+      - LIST
+    SavedFilterTargetingRuleRequest:
+      properties:
+        conditions:
+          items:
+            "$ref": "#/components/schemas/SavedFilterConditionRequest"
+          minItems: 1
+          type: array
+      required:
+      - conditions
+      type: object
+    SavedFilterConditionRequest:
+      properties:
+        attribute:
+          minLength: 1
+          type: string
+        operator:
+          "$ref": "#/components/schemas/SavedFilterConditionOperator"
+        value:
+          items:
+            type: string
+          minItems: 1
+          type: array
+      required:
+      - operator
+      - attribute
+      - value
+      type: object
+    SavedFilterConditionOperator:
+      enum:
+      - LT
+      - LTE
+      - GT
+      - GTE
+      - MATCHES
+      - NOT_MATCHES
+      - ONE_OF
+      - NOT_ONE_OF
+      - IS_NULL
+      - EQUALS
+      - SEMVER_EQ
+      - SEMVER_NEQ
+      - SEMVER_LT
+      - SEMVER_LTE
+      - SEMVER_GT
+      - SEMVER_GTE
+      type: string
+      x-enum-varnames:
+      - LT
+      - LTE
+      - GT
+      - GTE
+      - MATCHES
+      - NOT_MATCHES
+      - ONE_OF
+      - NOT_ONE_OF
+      - IS_NULL
+      - EQUALS
+      - SEMVER_EQ
+      - SEMVER_NEQ
+      - SEMVER_LT
+      - SEMVER_LTE
+      - SEMVER_GT
+      - SEMVER_GTE
+    SavedFilterDataType:
+      enum:
+      - saved-filters
+      type: string
+      x-enum-varnames:
+      - SAVED_FILTERS
+    SavedFilterResponse:
+      properties:
+        data:
+          "$ref": "#/components/schemas/SavedFilterData"
+      required:
+      - data
+      type: object
+    SavedFilterData:
+      properties:
+        attributes:
+          "$ref": "#/components/schemas/SavedFilterAttributes"
+        id:
+          format: uuid
+          type: string
+        type:
+          "$ref": "#/components/schemas/SavedFilterDataType"
+      required:
+      - id
+      - type
+      - attributes
+      type: object
+    SavedFilterAttributes:
+      properties:
+        archived_at:
+          format: date-time
+          type: string
+        created_at:
+          format: date-time
+          type: string
+        created_by:
+          type: string
+        creation_type:
+          "$ref": "#/components/schemas/SavedFilterCreationType"
+        description:
+          type: string
+        migration_metadata: {}
+        name:
+          type: string
+        targeting_rules:
+          items:
+            "$ref": "#/components/schemas/SavedFilterTargetingRule"
+          type: array
+        updated_at:
+          format: date-time
+          type: string
+      required:
+      - name
+      - creation_type
+      - targeting_rules
+      - created_by
+      - created_at
+      - updated_at
+      type: object
+    SavedFilterTargetingRule:
+      properties:
+        conditions:
+          items:
+            "$ref": "#/components/schemas/SavedFilterCondition"
+          type: array
+        id:
+          format: uuid
+          type: string
+      required:
+      - id
+      - conditions
+      type: object
+    SavedFilterCondition:
+      properties:
+        attribute:
+          type: string
+        id:
+          format: uuid
+          type: string
+        operator:
+          "$ref": "#/components/schemas/SavedFilterConditionOperator"
+        value:
+          items:
+            type: string
+          type: array
+      required:
+      - id
+      - operator
+      - attribute
+      - value
+      type: object
+    PatchSavedFilterRequest:
+      properties:
+        data:
+          "$ref": "#/components/schemas/PatchSavedFilterData"
+      required:
+      - data
+      type: object
+    PatchSavedFilterData:
+      properties:
+        attributes:
+          "$ref": "#/components/schemas/PatchSavedFilterAttributes"
+        type:
+          "$ref": "#/components/schemas/SavedFilterDataType"
+      required:
+      - type
+      - attributes
+      type: object
+    PatchSavedFilterAttributes:
+      properties:
+        description:
+          nullable: true
+          type: string
+        last_updated_at:
+          format: date-time
+          nullable: true
+          type: string
+        name:
+          minLength: 1
+          nullable: true
+          type: string
+        targeting_rules:
+          items:
+            "$ref": "#/components/schemas/SavedFilterTargetingRuleRequest"
+          minItems: 1
+          nullable: true
+          type: array
+      type: object

@@ -105,6 +105,7 @@ type artifactBlock struct {
 	TfDescription string                `json:"tf_description,omitempty"`
 	IdStrategy    model.IdStrategy      `json:"id_strategy,omitempty"`
 	IdParameter   string                `json:"id_parameter,omitempty"`
+	ExcludeFields []string              `json:"exclude_fields,omitempty"`
 	Overwrites    string                `json:"overwrites,omitempty"`
 	Skip          bool                  `json:"skip,omitempty"`
 	Group         *model.OperationGroup `json:"group,omitempty"`
@@ -195,6 +196,7 @@ func desugarBlock(family, blockName string, block *artifactBlock) (*model.Tracki
 		IdStrategy:    block.IdStrategy,
 		IdParameter:   block.IdParameter,
 		Overwrites:    block.Overwrites,
+		ExcludeFields: append([]string(nil), block.ExcludeFields...),
 	}
 	switch blockName {
 	case BlockResource:

@@ -41,6 +41,9 @@ type TrackingFieldMetadata struct {
 	// removed from the FrameworkProvider Datasources slice, and the generated one
 	// is registered in generatedDatasources. Empty when purely additive.
 	Overwrites string `json:"overwrites,omitempty"`
+	// ExcludeFields names API body properties omitted from this resource only,
+	// before merging schemas and deriving request/state mappings. See exclusions.go.
+	ExcludeFields []string `json:"exclude_fields,omitempty"`
 }
 
 // OperationGroup references, by operationId, the OpenAPI operations backing an

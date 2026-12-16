@@ -144,3 +144,40 @@ func TestGenerateWiresResourceOverwrite(t *testing.T) {
 		t.Errorf("removal disturbed neighboring Resources entries:\n%s", prov)
 	}
 }
+
+// End-to-end annotation parsing, model projection, Go emission and
+// reporting. The original public schema stays unchanged across both runs.
+func TestGenerateResourceExcludesAPIMetadata(t *testing.T) {
+	spec := strings.Replace(readThingResourceFixture(t), "      required: [name]\n      properties:", "      required: [name]\n      properties:\n        migration_metadata:\n          type: object\n          additionalProperties: {}", 1)
+	dir := t.TempDir()
+	specPath := filepath.Join(dir, "thing.yaml")
+	run := func(input string) error {
+		if err := os.WriteFile(specPath, []byte(input), 0600); err != nil {
+			t.Fatal(err)
+		}
+		return runTfgen("generate", "--spec", specPath, "--output-root", dir, "--examples-output-root", filepath.Join(dir, "examples"), "--tests-output-root", filepath.Join(dir, "tests"), "--report", filepath.Join(dir, "report.json"))
+	}
+	if err := run(spec); err == nil {
+		t.Fatal("unconstrained metadata generated without opt-out")
+	}
+	annotated := strings.Replace(spec, "        artifact_name: thing\n", "        artifact_name: thing\n        exclude_fields: [data.attributes.migration_metadata]\n", 1)
+	if err := run(annotated); err != nil {
+		t.Fatalf("excluded metadata should generate: %v", err)
+	}
+	source := mustRead(t, filepath.Join(dir, "resource_datadog_thing.go"))
+	for _, unwanted := range []string{"migration_metadata", "MigrationMetadata"} {
+		if strings.Contains(source, unwanted) {
+			t.Fatalf("excluded field %q leaked into Go", unwanted)
+		}
+	}
+	if !strings.Contains(source, "SetName") || !strings.Contains(source, "GetNameOk") {
+		t.Fatal("name mapping lost")
+	}
+	report := mustRead(t, filepath.Join(dir, "report.json"))
+	if !strings.Contains(report, "exclude_fields omitted") {
+		t.Fatal("report omitted exclusion diagnostic")
+	}
+	if err := run(spec); err == nil {
+		t.Fatal("second unannotated run silently reused excluded schema")
+	}
+}

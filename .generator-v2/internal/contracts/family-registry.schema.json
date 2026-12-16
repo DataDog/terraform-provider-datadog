@@ -52,6 +52,13 @@
             "minLength": 1,
             "description": "Exact OpenAPI path parameter name receiving Terraform's computed id in every declared Read, Update, and Delete operation. Resource-only. Overrides positional ID inference without changing id_strategy or response ID extraction. The selected parameter must not be required during Create; other path inputs remain configurable. The author asserts that the response ID is valid for this parameter. Omit to preserve existing inference."
           },
+          "exclude_fields": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "pattern": "^data\\.attributes\\.[A-Za-z_][A-Za-z0-9_-]*(\\.[A-Za-z_][A-Za-z0-9_-]*)*$" },
+            "description": "Explicit resource-only API body property paths to omit from Terraform configuration, request setters and response state, before schema merging. Paths start with data.attributes and traverse named objects only; no wildcards or array/map/union traversal. Each path must match at least one CRUD request or response. Identity fields, required or defaulted request fields, and oneOf nodes cannot be excluded. Other artifacts and the public API schemas remain unchanged. Only use when omission is safe for both new and imported objects; removing a previously released Terraform attribute is still a compatibility change."
+          },
           "overwrites": { "$ref": "#/$defs/overwrites" },
           "skip": { "$ref": "#/$defs/block_skip" },
           "group": {
