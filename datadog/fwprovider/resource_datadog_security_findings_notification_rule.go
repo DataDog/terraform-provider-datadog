@@ -96,7 +96,7 @@ func (r *securityFindingsNotificationRuleResource) Schema(_ context.Context, _ r
 				Description: "Whether the notification rule is enabled. When `false`, the rule doesn't generate notifications.",
 				Optional:    true,
 				Computed:    true,
-				Default:     booldefault.StaticBool(false),
+				Default:     booldefault.StaticBool(true),
 			},
 			"created_at": schema.Int64Attribute{
 				Description: "The Unix timestamp in milliseconds (UTC) when the notification rule was created.",

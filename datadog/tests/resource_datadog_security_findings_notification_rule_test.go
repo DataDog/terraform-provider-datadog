@@ -25,11 +25,12 @@ func TestAccDatadogSecurityFindingsNotificationRule(t *testing.T) {
 		CheckDestroy:             testAccCheckDatadogSecurityFindingsNotificationRuleDestroy(providers.frameworkProvider),
 		Steps: []resource.TestStep{
 			{
-				// enabled is omitted on purpose: the API saves an omitted enabled as false
+				// enabled is omitted on purpose: the resource defaults it to true, like the
+				// automation rules resources
 				Config: findingsNotificationRuleConfigWithoutEnabled(uniq),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckDatadogSecurityFindingsNotificationRuleExists(providers.frameworkProvider, resourceName),
-					resource.TestCheckResourceAttr(resourceName, "enabled", "false"),
+					resource.TestCheckResourceAttr(resourceName, "enabled", "true"),
 				),
 			},
 			{

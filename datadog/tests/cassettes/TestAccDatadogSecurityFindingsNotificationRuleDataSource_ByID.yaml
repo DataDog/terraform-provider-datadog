@@ -13,7 +13,7 @@ interactions:
         remote_addr: ""
         request_uri: ""
         body: |
-            {"data":{"attributes":{"aggregation":{"window":86400000},"enabled":true,"name":"test-ds-id-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_ByID-local-1797361311","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}},"type":"notification_rules"}}
+            {"data":{"attributes":{"aggregation":{"window":86400000},"enabled":true,"name":"test-ds-id-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_ByID-local-1797414511","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}},"type":"notification_rules"}}
         form: {}
         headers:
             Accept:
@@ -30,13 +30,13 @@ interactions:
         trailer: {}
         content_length: 572
         uncompressed: false
-        body: '{"data":{"id":"9qa-map-3vu","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797361314764,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797361314764,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"test-ds-id-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_ByID-local-1797361311","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
+        body: '{"data":{"id":"q0q-ftr-lh5","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797414514247,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797414514247,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"test-ds-id-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_ByID-local-1797414511","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 201 Created
         code: 201
-        duration: 332.300917ms
+        duration: 285.112834ms
     - id: 1
       request:
         proto: HTTP/1.1
@@ -53,7 +53,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/9qa-map-3vu
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/q0q-ftr-lh5
         method: GET
       response:
         proto: HTTP/1.1
@@ -63,13 +63,13 @@ interactions:
         trailer: {}
         content_length: 572
         uncompressed: false
-        body: '{"data":{"id":"9qa-map-3vu","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797361314764,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797361314764,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"test-ds-id-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_ByID-local-1797361311","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
+        body: '{"data":{"id":"q0q-ftr-lh5","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797414514247,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797414514247,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"test-ds-id-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_ByID-local-1797414511","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 108.343833ms
+        duration: 106.48025ms
     - id: 2
       request:
         proto: HTTP/1.1
@@ -86,7 +86,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/9qa-map-3vu
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/q0q-ftr-lh5
         method: GET
       response:
         proto: HTTP/1.1
@@ -96,13 +96,13 @@ interactions:
         trailer: {}
         content_length: 572
         uncompressed: false
-        body: '{"data":{"id":"9qa-map-3vu","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797361314764,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797361314764,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"test-ds-id-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_ByID-local-1797361311","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
+        body: '{"data":{"id":"q0q-ftr-lh5","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797414514247,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797414514247,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"test-ds-id-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_ByID-local-1797414511","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 104.505125ms
+        duration: 101.1385ms
     - id: 3
       request:
         proto: HTTP/1.1
@@ -119,7 +119,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/9qa-map-3vu
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/q0q-ftr-lh5
         method: GET
       response:
         proto: HTTP/1.1
@@ -129,13 +129,13 @@ interactions:
         trailer: {}
         content_length: 572
         uncompressed: false
-        body: '{"data":{"id":"9qa-map-3vu","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797361314764,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797361314764,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"test-ds-id-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_ByID-local-1797361311","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
+        body: '{"data":{"id":"q0q-ftr-lh5","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797414514247,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797414514247,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"test-ds-id-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_ByID-local-1797414511","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 104.4595ms
+        duration: 107.723833ms
     - id: 4
       request:
         proto: HTTP/1.1
@@ -152,7 +152,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/9qa-map-3vu
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/q0q-ftr-lh5
         method: GET
       response:
         proto: HTTP/1.1
@@ -162,13 +162,13 @@ interactions:
         trailer: {}
         content_length: 572
         uncompressed: false
-        body: '{"data":{"id":"9qa-map-3vu","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797361314764,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797361314764,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"test-ds-id-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_ByID-local-1797361311","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
+        body: '{"data":{"id":"q0q-ftr-lh5","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797414514247,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797414514247,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"test-ds-id-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_ByID-local-1797414511","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 103.115208ms
+        duration: 107.672208ms
     - id: 5
       request:
         proto: HTTP/1.1
@@ -185,7 +185,7 @@ interactions:
         headers:
             Accept:
                 - '*/*'
-        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/9qa-map-3vu
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/q0q-ftr-lh5
         method: DELETE
       response:
         proto: HTTP/1.1
@@ -199,4 +199,4 @@ interactions:
         headers: {}
         status: 204 No Content
         code: 204
-        duration: 110.54475ms
+        duration: 110.215875ms

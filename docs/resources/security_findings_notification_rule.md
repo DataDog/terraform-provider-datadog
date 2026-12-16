@@ -66,7 +66,7 @@ resource "datadog_security_findings_notification_rule" "dynamic_rule" {
 
 ### Optional
 
-- `enabled` (Boolean) Whether the notification rule is enabled. When `false`, the rule doesn't generate notifications. Defaults to `false`.
+- `enabled` (Boolean) Whether the notification rule is enabled. When `false`, the rule doesn't generate notifications. Defaults to `true`.
 
 ### Read-Only
 
