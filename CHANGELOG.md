@@ -3,10 +3,10 @@
 ### BUGFIXES
 * [datadog_status_page_degradation_template] Read through the page listing to avoid rate limiting by @ambika-agra in https://github.com/DataDog/terraform-provider-datadog/pull/4361
 * [datadog_status_page_component] Read through the page listing to avoid rate limiting by @ambika-agra in https://github.com/DataDog/terraform-provider-datadog/pull/4362
-* [generated] Fix listSecurityMonitoringRules response drift by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4664
+* [datadog_oidc_intake_mappings] Fix listSecurityMonitoringRules response drift by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4664
 ### IMPROVEMENTS
-* [generated] Type RUM application IDs as UUID by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4825
-* [generated] Uppercase RUM acronym in tags, operationIds and schemas by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4633
+* [datadog_rum_*] Type RUM application IDs as UUID by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4825
+* [datadog_rum_*] Uppercase RUM acronym in tags, operationIds and schemas by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4633
 * [datadog_rum_application] List all supported type values by @guillaumerob-dd in https://github.com/DataDog/terraform-provider-datadog/pull/4874
 * [datadog_reference_table] Support create-only additional properties by @karanbokil in https://github.com/DataDog/terraform-provider-datadog/pull/4844
 ### FEATURES
@@ -14,15 +14,15 @@
 * [datadog_rum_retention_filter] Add cross_product_sampling by @alexr-opendoor in https://github.com/DataDog/terraform-provider-datadog/pull/4674
 * [datadog_deployment_gate] Support bits_deployment_analysis rules by @Aaron-9900 in https://github.com/DataDog/terraform-provider-datadog/pull/4510
 * [datadog_monitor_notification_rule] Add `enabled` to Monitor Notification Rule by @shaneyuandd in https://github.com/DataDog/terraform-provider-datadog/pull/4855
-* [generated] Add intake mapping workload capabilities and AWS intake mapping update endpoint by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4845
+* [datadog_oidc_intake_mapping] Add intake mapping workload capabilities and AWS intake mapping update endpoint by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4845
 * [datadog_synthetics_test] Add video playback browser step support by @Samsam19191 in https://github.com/DataDog/terraform-provider-datadog/pull/4818
 * [datadog_integration_gcp_sts] Add project_filter_configs by @sujaysdesai in https://github.com/DataDog/terraform-provider-datadog/pull/4639
-* [generated] Add Integration Accounts v2 API for OpenAI Audit Logs by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4878
-* [generated] Add Integration Accounts v2 API for OpenAI Usage and Costs by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4587
+* [datadog_integration_openai_audit_logs_account] Add Integration Accounts v2 API for OpenAI Audit Logs by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4878
+* [datadog_integration_openai_usage_and_costs_account] Add Integration Accounts v2 API for OpenAI Usage and Costs by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4587
 * [datadog_on_call_escalation_policy] Support preview agent targets by @klara-kr in https://github.com/DataDog/terraform-provider-datadog/pull/4854
 * [datadog_observability_pipeline] Retry create/update/delete on 409 Conflict by @taylorchandleryoung in https://github.com/DataDog/terraform-provider-datadog/pull/4886
-* [generated] Add Integration Accounts v2 API for OpenAI Model Inference by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4586
-* [generated] Add Integration Accounts v2 API for Azure OpenAI by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4885
+* [datadog_integration_openai_model_inference_account] Add Integration Accounts v2 API for OpenAI Model Inference by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4586
+* [datadog_integration_azure_openai_account] Add Integration Accounts v2 API for Azure OpenAI by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4885
 * [datadog_ai_gateway_model_group] Add optional expires_at by @joaopcm1996 in https://github.com/DataDog/terraform-provider-datadog/pull/4894
 ### DOCUMENTATION
 * [datadog_synthetics_test] Document browser step locators in examples and schema by @Drarig29 in https://github.com/DataDog/terraform-provider-datadog/pull/4812
