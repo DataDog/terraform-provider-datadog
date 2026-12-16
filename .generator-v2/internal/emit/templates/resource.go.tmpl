@@ -506,6 +506,19 @@ response omitted from reaching final Create or Update state. */}}
 {{- end }}
 	}
 {{- end }}
+{{- else if eq .Collection.Kind "oneof" }}
+	{{ .Collection.ConvertVar }} := make([]{{ .Collection.ElementGoType }}, 0, len({{ .Collection.RangeExpr }}))
+	for _, {{ .Collection.LoopVar }} := range {{ .Collection.RangeExpr }} {
+		if {{ .Collection.LoopVar }} == nil {
+			response.Diagnostics.AddError(
+				{{ printf "Invalid %s" .Collection.OneOf.TFName | printf "%q" }},
+				fmt.Sprintf({{ printf "%q" .Collection.OneOf.SelectionMessage }}, 0),
+			)
+			return
+		}
+{{ template "requestOneOfValue" .Collection.OneOf }}
+		{{ .Collection.ConvertVar }} = append({{ .Collection.ConvertVar }}, {{ .Collection.OneOf.Var }})
+	}
 {{- else }}
 	var {{ .Collection.ConvertVar }} []{{ .Collection.ElementGoType }}
 	for _, {{ .Collection.LoopVar }} := range {{ .Collection.RangeExpr }} {

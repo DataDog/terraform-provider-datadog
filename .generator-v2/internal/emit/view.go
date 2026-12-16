@@ -930,12 +930,12 @@ type RequestNestedView struct {
 // RequestCollectionView is a list/map field a request body builds before
 // handing it to the parent's Set<GoField>(v) setter. "primitive" holds a raw
 // types.List/types.Map the setter cannot take, so it is decoded into a native
-// slice/map via ElementsAs, which reports diagnostics. "object" is already
-// decoded into []*<ElemModel> by the framework, so each element becomes its
-// own request value, appended one at a time.
+// slice/map via ElementsAs, which reports diagnostics. "object" and "oneof"
+// are already decoded into []*<ElemModel> by the framework, so each element
+// becomes its own request value, appended one at a time.
 type RequestCollectionView struct {
-	// Kind is "primitive" or "object", selecting which of the two strategies
-	// above the requestField template renders.
+	// Kind is "primitive", "object", or "oneof", selecting which of the
+	// strategies above the requestField template renders.
 	Kind string
 
 	// ConvertVar is the local variable that ends up holding the value passed
@@ -979,6 +979,10 @@ type RequestCollectionView struct {
 	// (int32, float32, time.Time, uuid.UUID, a named enum). Nil when the
 	// decoded collection is passed to the setter as is.
 	Element *RequestElementView
+
+	// OneOf builds each element's SDK oneOf wrapper for a Kind == "oneof"
+	// collection. Nil otherwise.
+	OneOf *RequestOneOfView
 }
 
 // RequestElementView converts a primitive collection's decoded native
