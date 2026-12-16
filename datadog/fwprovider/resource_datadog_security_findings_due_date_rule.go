@@ -92,7 +92,7 @@ func (r *securityFindingsDueDateRuleResource) Schema(_ context.Context, _ resour
 						Optional:    true,
 					},
 					"due_days_per_severity": schema.ListNestedAttribute{
-						Description: "A list of severity-to-due-date mappings. Each severity may appear at most once.",
+						Description: "A list of severity-to-due-date mappings. Each severity may appear at most once. The rule only matches findings whose severity is listed here.",
 						Required:    true,
 						NestedObject: schema.NestedAttributeObject{
 							Attributes: map[string]schema.Attribute{
