@@ -82,12 +82,12 @@ func (r *securityFindingsTicketCreationRuleResource) Schema(_ context.Context, _
 				Required:    true,
 				Attributes: map[string]schema.Attribute{
 					"project_id": schema.StringAttribute{
-						Description: "The UUID of the case management project.",
+						Description: "The UUID of the Datadog Work Management (formerly Case Management) project.",
 						Required:    true,
 						Validators:  []validator.String{uuidValidator},
 					},
 					"target": schema.StringAttribute{
-						Description: "The ticketing system to create tickets in.",
+						Description: "The ticketing system to create tickets in. `case_management` is Datadog Work Management, formerly called Case Management.",
 						Required:    true,
 						Validators:  []validator.String{validators.NewEnumValidator[validator.String](datadogV2.NewTicketCreationTargetFromValue)},
 					},
