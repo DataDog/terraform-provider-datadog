@@ -252,6 +252,8 @@ datadog/**/*datadog_tag_pipeline_ruleset*         @DataDog/cloud-cost-management
 examples/**/datadog_tag_pipeline_ruleset*         @DataDog/cloud-cost-management
 datadog/**/*datadog_tag_rule*                     @DataDog/aaa-governance-console @DataDog/odp-governance
 examples/**/datadog_tag_rule*                     @DataDog/aaa-governance-console @DataDog/odp-governance
+datadog/**/*datadog_telemetry_quota*              @DataDog/aaa-governance-console
+examples/**/datadog_telemetry_quota*              @DataDog/aaa-governance-console
 datadog/**/*datadog_team*                         @DataDog/teams-and-ownership
 examples/**/datadog_team*                         @DataDog/teams-and-ownership
 datadog/**/*datadog_user*                         @DataDog/team-aaa
@@ -352,6 +354,7 @@ scripts/*cloud-cost-import-existing-resources*            @DataDog/cloud-cost-ma
 templates/**/org_group*.md.tmpl                           @DataDog/org-management
 templates/resources/ai_gateway_*.md.tmpl                  @DataDog/frontier-prd-gateway
 docs/resources/governance_control.md                      @DataDog/aaa-governance-console
+docs/resources/telemetry_quota.md                         @DataDog/aaa-governance-console
 docs/resources/github_oidc_identity_mapping.md            @DataDog/delegated-auth-login @DataDog/credential-management
 docs/resources/github_oidc_intake_mapping.md              @DataDog/delegated-auth-login @DataDog/credential-management
 docs/resources/aws_wif_identity_mapping.md              @DataDog/delegated-auth-login @DataDog/credential-management
