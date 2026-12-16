@@ -304,7 +304,6 @@ func TestAccMonitorNotificationRuleWithBundleConfigEnabled_Update(t *testing.T) 
 }
 
 func TestAccMonitorNotificationRuleWithDynamicRecipients_Create(t *testing.T) {
-	skipIfNoCassette(t)
 	t.Parallel()
 	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
 	uniq := uniqueEntityName(ctx, t)
@@ -347,7 +346,6 @@ func TestAccMonitorNotificationRuleWithDynamicRecipients_Create(t *testing.T) {
 }
 
 func TestAccMonitorNotificationRuleWithDynamicRecipients_Update(t *testing.T) {
-	skipIfNoCassette(t)
 	t.Parallel()
 	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
 	uniq := uniqueEntityName(ctx, t)
@@ -399,15 +397,20 @@ func TestAccMonitorNotificationRuleWithDynamicRecipients_Update(t *testing.T) {
 				),
 			},
 			{
-				// channel_types removed from config: it isn't sent, so Datadog routes to every channel type again.
+				// channel_types removed from config while fallback_recipients changes: the update sends
+				// the stored channel_types, so Datadog keeps them.
 				Config: testAccCheckDatadogMonitorNotificationRule_dynamicRecipients(uniq, `dynamic_recipients = {
 	  type                = "service"
-	  fallback_recipients = ["slack-foo", "slack-bar"]
+	  fallback_recipients = ["slack-foo"]
 	}`),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckDatadogMonitorNotificationRuleExists(providers.frameworkProvider),
 					resource.TestCheckResourceAttr(
-						"datadog_monitor_notification_rule.r", "dynamic_recipients.channel_types.#", "6"),
+						"datadog_monitor_notification_rule.r", "dynamic_recipients.fallback_recipients.#", "1"),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor_notification_rule.r", "dynamic_recipients.channel_types.#", "1"),
+					resource.TestCheckTypeSetElemAttr(
+						"datadog_monitor_notification_rule.r", "dynamic_recipients.channel_types.*", "slack"),
 				),
 			},
 			{

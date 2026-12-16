@@ -173,7 +173,7 @@ func TestMonitorNotificationRuleBuildDynamicRecipientsRequest(t *testing.T) {
 		wantChannelTypes []datadogV2.MonitorNotificationRuleDynamicRecipientsChannelType
 	}{
 		{name: "null channel_types is not sent", channelTypes: types.SetNull(types.StringType)},
-		// On create without channel_types the planned value is unknown.
+		// When dynamic_recipients is first set without channel_types, the planned value is unknown.
 		{name: "unknown channel_types is not sent", channelTypes: types.SetUnknown(types.StringType)},
 		{
 			name: "channel_types are sent sorted",
