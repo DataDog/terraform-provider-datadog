@@ -2,6 +2,7 @@ package fwprovider
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
@@ -34,11 +35,13 @@ func (d *securityFindingsNotificationRuleDataSource) Schema(_ context.Context, _
 		Description: "Use this data source to retrieve information about an existing security findings notification rule.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
-				Description: "The ID of the security findings notification rule.",
-				Required:    true,
+				Description: "The ID of the security findings notification rule. Exactly one of `id` and `name` must be set.",
+				Optional:    true,
+				Computed:    true,
 			},
 			"name": schema.StringAttribute{
-				Description: "The name of the notification rule.",
+				Description: "The name of the notification rule. Rule names are unique, so a lookup by name returns exactly one rule. Exactly one of `id` and `name` must be set.",
+				Optional:    true,
 				Computed:    true,
 			},
 			"enabled": schema.BoolAttribute{
@@ -142,11 +145,31 @@ func (d *securityFindingsNotificationRuleDataSource) Read(ctx context.Context, r
 		return
 	}
 
-	id := state.ID.ValueString()
-	resp, _, err := d.Api.GetSecurityFindingsNotificationRule(d.Auth, id)
-	if err != nil {
-		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error retrieving notification rule"))
+	lookupByID := !state.ID.IsNull() && !state.ID.IsUnknown()
+	if lookupByID && (!state.Name.IsNull() && !state.Name.IsUnknown()) {
+		response.Diagnostics.AddError("Invalid lookup", "exactly one of `id` and `name` must be set, not both")
 		return
+	}
+	if !lookupByID && (state.Name.IsNull() || state.Name.IsUnknown()) {
+		response.Diagnostics.AddError("Invalid lookup", "exactly one of `id` and `name` must be set")
+		return
+	}
+
+	var resp datadogV2.FindingNotificationRuleResponse
+	if lookupByID {
+		byID, _, err := d.Api.GetSecurityFindingsNotificationRule(d.Auth, state.ID.ValueString())
+		if err != nil {
+			response.Diagnostics.Append(utils.FrameworkErrorDiag(err, fmt.Sprintf("error retrieving notification rule %s", state.ID.ValueString())))
+			return
+		}
+		resp = byID
+	} else {
+		rule, err := d.findByName(ctx, state.Name.ValueString())
+		if err != nil {
+			response.Diagnostics.AddError("error retrieving notification rule by name", err.Error())
+			return
+		}
+		resp = datadogV2.FindingNotificationRuleResponse{Data: *rule}
 	}
 	if err := utils.CheckForUnparsed(resp); err != nil {
 		response.Diagnostics.AddError("response contains unparsedObject", err.Error())
@@ -154,8 +177,40 @@ func (d *securityFindingsNotificationRuleDataSource) Read(ctx context.Context, r
 	}
 
 	// The read shares the response mapping with the resource: same rule, same state shape.
-	resource := &securityFindingsNotificationRuleResource{}
-	response.Diagnostics.Append(resource.updateState(ctx, &state, &resp)...)
+	response.Diagnostics.Append(updateFindingsNotificationRuleState(ctx, &state, &resp)...)
 
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
+}
+
+// findByName lists the rules and returns the single one with the exact name. Names are
+// unique, so anything else is an error.
+func (d *securityFindingsNotificationRuleDataSource) findByName(ctx context.Context, name string) (*datadogV2.FindingNotificationRule, error) {
+	var matches []datadogV2.FindingNotificationRule
+	pageSize := int64(1000)
+	for pageNumber := int64(0); ; pageNumber++ {
+		params := datadogV2.ListSecurityFindingsNotificationRulesOptionalParameters{}
+		params.PageSize = &pageSize
+		params.PageNumber = &pageNumber
+		listResp, _, err := d.Api.ListSecurityFindingsNotificationRules(d.Auth, params)
+		if err != nil {
+			return nil, err
+		}
+		for _, rule := range listResp.GetData() {
+			attributes := rule.GetAttributes()
+			if attributes.GetName() == name {
+				matches = append(matches, rule)
+			}
+		}
+		links := listResp.GetLinks()
+		if links.GetNext() == "" {
+			break
+		}
+	}
+	if len(matches) == 0 {
+		return nil, fmt.Errorf("no notification rule named %q", name)
+	}
+	if len(matches) > 1 {
+		return nil, fmt.Errorf("several notification rules named %q", name)
+	}
+	return &matches[0], nil
 }

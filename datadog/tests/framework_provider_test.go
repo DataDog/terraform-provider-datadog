@@ -49,6 +49,7 @@ func buildFrameworkDatadogClient(ctx context.Context, httpClient *http.Client) *
 	config.SetUnstableOperationEnabled("v2.DeleteRUMOperationStrongLink", true)
 	config.SetUnstableOperationEnabled("v2.CreateSecurityFindingsNotificationRule", true)
 	config.SetUnstableOperationEnabled("v2.GetSecurityFindingsNotificationRule", true)
+	config.SetUnstableOperationEnabled("v2.ListSecurityFindingsNotificationRules", true)
 	config.SetUnstableOperationEnabled("v2.UpdateSecurityFindingsNotificationRule", true)
 	config.SetUnstableOperationEnabled("v2.DeleteSecurityFindingsNotificationRule", true)
 	config.SetUnstableOperationEnabled("v2.CreateOpenAPI", true)

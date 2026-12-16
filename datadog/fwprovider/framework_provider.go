@@ -828,6 +828,7 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteRUMOperationStrongLink", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.CreateSecurityFindingsNotificationRule", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.GetSecurityFindingsNotificationRule", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.ListSecurityFindingsNotificationRules", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateSecurityFindingsNotificationRule", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteSecurityFindingsNotificationRule", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.CreateOpenAPI", true)
