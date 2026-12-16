@@ -471,7 +471,7 @@ func TestAccDowntimeScheduleRunAs(t *testing.T) {
 		CheckDestroy:             testAccCheckDatadogDowntimeScheduleDestroy(providers.frameworkProvider),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg1", "upper(datadog_user.a.id)"),
+				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg1", "datadog_user.a.id"),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckDatadogDowntimeScheduleExists(providers.frameworkProvider),
 					testAccCheckRunAsEqualFold("datadog_downtime_schedule.t", "data.datadog_current_user.me"),
@@ -479,7 +479,7 @@ func TestAccDowntimeScheduleRunAs(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg2", "upper(datadog_user.a.id)"),
+				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg2", "datadog_user.a.id"),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestMatchResourceAttr("datadog_downtime_schedule.t", "run_as.0.principals.0", uuidRe),
 					testAccCheckRunAsEqualFold("datadog_downtime_schedule.u", "datadog_user.a"),

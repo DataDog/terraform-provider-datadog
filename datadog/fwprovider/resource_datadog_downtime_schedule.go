@@ -2,7 +2,6 @@ package fwprovider
 
 import (
 	"context"
-	"strings"
 	"time"
 
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/planmodifiers"
@@ -302,7 +301,6 @@ func (r *DowntimeScheduleResource) Delete(ctx context.Context, request resource.
 }
 
 func (r *DowntimeScheduleResource) updateState(ctx context.Context, state *DowntimeScheduleModel, resp *datadogV2.DowntimeResponse) {
-	prevRunAs := state.RunAs
 	state.ID = types.StringValue(resp.Data.GetId())
 
 	data := resp.GetData()
@@ -331,13 +329,11 @@ func (r *DowntimeScheduleResource) updateState(ctx context.Context, state *Downt
 	}
 
 	if runAs := attributes.GetRunAs(); len(runAs) > 0 {
-		if !runAsEqualFold(buildDowntimeRunAs(ctx, prevRunAs), runAs) {
-			items := make([]downtimeRunAsModel, len(runAs))
-			for i, item := range runAs {
-				items[i].Principals, _ = types.ListValueFrom(ctx, types.StringType, item.Principals)
-			}
-			state.RunAs, _ = types.ListValueFrom(ctx, downtimeRunAsObjectType, items)
+		items := make([]downtimeRunAsModel, len(runAs))
+		for i, item := range runAs {
+			items[i].Principals, _ = types.ListValueFrom(ctx, types.StringType, item.Principals)
 		}
+		state.RunAs, _ = types.ListValueFrom(ctx, downtimeRunAsObjectType, items)
 	} else {
 		state.RunAs = types.ListNull(downtimeRunAsObjectType)
 	}
@@ -648,21 +644,4 @@ func buildDowntimeRunAs(ctx context.Context, runAs types.List) []datadogV2.Downt
 		item.Principals.ElementsAs(ctx, &result[i].Principals, false)
 	}
 	return result
-}
-
-func runAsEqualFold(a, b []datadogV2.DowntimeRunAsItem) bool {
-	if len(a) != len(b) {
-		return false
-	}
-	for i := range a {
-		if len(a[i].Principals) != len(b[i].Principals) {
-			return false
-		}
-		for j := range a[i].Principals {
-			if !strings.EqualFold(a[i].Principals[j], b[i].Principals[j]) {
-				return false
-			}
-		}
-	}
-	return true
 }
