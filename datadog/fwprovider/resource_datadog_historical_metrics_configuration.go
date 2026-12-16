@@ -24,8 +24,9 @@ var (
 )
 
 type resourceDatadogHistoricalMetricsConfiguration_Model struct {
-	ID   types.String `tfsdk:"id"`
-	Name types.String `tfsdk:"name"`
+	ID        types.String `tfsdk:"id"`
+	CreatedAt types.String `tfsdk:"created_at"`
+	Name      types.String `tfsdk:"name"`
 }
 
 type datadogHistoricalMetricsConfigurationResource struct {
@@ -64,6 +65,10 @@ func (r *datadogHistoricalMetricsConfigurationResource) Schema(_ context.Context
 					stringplanmodifier.RequiresReplace(),
 				},
 			},
+			"created_at": schema.StringAttribute{
+				Description: "Timestamp when historical metrics ingestion was enabled for the metric.",
+				Computed:    true,
+			},
 		},
 	}
 }
@@ -99,6 +104,9 @@ func (r *datadogHistoricalMetricsConfigurationResource) Create(ctx context.Conte
 		return
 	}
 
+	if state.CreatedAt.IsUnknown() {
+		state.CreatedAt = types.StringNull()
+	}
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
 
@@ -154,8 +162,14 @@ func (r *datadogHistoricalMetricsConfigurationResource) Delete(ctx context.Conte
 // types and can fail at a specific schema path. Shared by Create, Read and Update.
 func (r *datadogHistoricalMetricsConfigurationResource) updateState(ctx context.Context, state *resourceDatadogHistoricalMetricsConfiguration_Model, resp *datadogV2.HistoricalMetricsConfigurationResponse) diag.Diagnostics {
 	var diags diag.Diagnostics
+	attributes := resp.Data.GetAttributes()
 	if id, ok := resp.Data.GetIdOk(); ok && id != nil {
 		state.ID = types.StringValue(*id)
+	}
+	if createdAt, ok := attributes.GetCreatedAtOk(); ok && createdAt != nil {
+		state.CreatedAt = types.StringValue(createdAt.String())
+	} else if ok {
+		state.CreatedAt = types.StringNull()
 	}
 	return diags
 }
