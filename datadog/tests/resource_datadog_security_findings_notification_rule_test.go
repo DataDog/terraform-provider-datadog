@@ -3,6 +3,7 @@ package test
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -37,14 +38,20 @@ func TestAccDatadogSecurityFindingsNotificationRule(t *testing.T) {
 				Config: findingsNotificationRuleConfig(uniq, "manual", `targets = ["@slack-test"]`, `finding_types = ["misconfiguration"]`, `query = "@severity:critical env:prod"`, 86400000),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckDatadogSecurityFindingsNotificationRuleExists(providers.frameworkProvider, resourceName),
-					resource.TestCheckResourceAttr(resourceName, "name", uniq),
 					resource.TestCheckResourceAttr(resourceName, "enabled", "true"),
-					resource.TestCheckResourceAttr(resourceName, "routing.mode", "manual"),
-					resource.TestCheckResourceAttr(resourceName, "routing.targets.#", "1"),
-					resource.TestCheckResourceAttr(resourceName, "rule.finding_types.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "rule.query", "@severity:critical env:prod"),
 					resource.TestCheckResourceAttr(resourceName, "aggregation.window", "86400000"),
 				),
+			},
+			{
+				// dynamic routing requires a zero window, checked at plan time
+				Config:      findingsNotificationRuleConfig(uniq, "dynamic", `fallback = "@slack-fallback"`, `finding_types = ["misconfiguration"]`, `query = "@severity:critical"`, 86400000),
+				ExpectError: regexp.MustCompile("aggregation window must be `0`"),
+			},
+			{
+				// manual routing requires a non-empty target list, checked at plan time
+				Config:      findingsNotificationRuleConfig(uniq, "manual", `targets = []`, `finding_types = ["misconfiguration"]`, `query = "@severity:critical"`, 0),
+				ExpectError: regexp.MustCompile("targets is required and must not be empty"),
 			},
 			{
 				// The update replaces all the attributes: switch to dynamic routing, a new

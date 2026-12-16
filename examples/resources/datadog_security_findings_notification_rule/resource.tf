@@ -4,7 +4,7 @@ resource "datadog_security_findings_notification_rule" "manual_rule" {
 
   routing = {
     mode    = "manual"
-    targets = ["@slack-test", "@john@email.com"]
+    targets = ["@slack-test", "@john@example.com"]
   }
 
   rule = {

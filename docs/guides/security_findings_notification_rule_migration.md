@@ -35,7 +35,7 @@ This path requires Terraform 1.7 or later and does not touch the server at any p
 ### Step 1: Get the rule ID
 
 ```bash
-terraform state show datadog_security_notification_rule.my_rule | grep '^\s*id.*\"'
+terraform state show datadog_security_notification_rule.my_rule | grep 'id ='
 ```
 
 ### Step 2: Add `removed` and `import` blocks

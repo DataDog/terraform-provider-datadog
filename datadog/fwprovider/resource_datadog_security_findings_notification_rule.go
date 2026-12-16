@@ -2,10 +2,12 @@ package fwprovider
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	frameworkPath "github.com/hashicorp/terraform-plugin-framework/path"
@@ -22,8 +24,9 @@ import (
 )
 
 var (
-	_ resource.ResourceWithConfigure   = &securityFindingsNotificationRuleResource{}
-	_ resource.ResourceWithImportState = &securityFindingsNotificationRuleResource{}
+	_ resource.ResourceWithConfigure      = &securityFindingsNotificationRuleResource{}
+	_ resource.ResourceWithImportState    = &securityFindingsNotificationRuleResource{}
+	_ resource.ResourceWithValidateConfig = &securityFindingsNotificationRuleResource{}
 )
 
 const (
@@ -149,7 +152,7 @@ func (r *securityFindingsNotificationRuleResource) Schema(_ context.Context, _ r
 						},
 					},
 					"targets": schema.ListAttribute{
-						Description: "The targets to notify when the routing mode is `manual`. Target types include email addresses, Slack channels, and PagerDuty services. Targets that rely on an integration only receive notifications when it is set up. Case, incident, Jira, and Linear targets are not supported; to create tickets automatically, use `CreateSecurityFindingsAutomationTicketCreationRule`. Workflow targets are not allowed when the aggregation window is not `0`. Webhook targets are not available to organizations with HIPAA security restrictions enabled: the request returns 403. Datadog can lift the restriction on request. Required when the mode is `manual`, not allowed when the mode is `dynamic`.",
+						Description: "The targets to notify when the routing mode is `manual`. Target types include email addresses, Slack channels, and PagerDuty services. Targets that rely on an integration only receive notifications when it is set up. Case, incident, Jira, and Linear targets are not supported; to create tickets automatically, use the `datadog_security_findings_ticket_creation_rule` resource. Workflow targets are not allowed when the aggregation window is not `0`. Webhook targets are not available to organizations with HIPAA security restrictions enabled: the request returns 403. Datadog can lift the restriction on request. Required when the mode is `manual`, not allowed when the mode is `dynamic`.",
 						Optional:    true,
 						ElementType: types.StringType,
 					},
@@ -188,7 +191,7 @@ func (r *securityFindingsNotificationRuleResource) Schema(_ context.Context, _ r
 						Description: "The time window in milliseconds during which new findings are grouped into one notification. `0` sends one notification per new finding. Any other value must be between `1800000` (30 minutes) and `1209600000` (14 days), both bounds included; values between `1` and `1799999` are not supported. Must be `0` when the routing mode is `dynamic`.",
 						Required:    true,
 						Validators: []validator.Int64{
-							windowValidator(),
+							findingsNotificationRuleWindowValidator{},
 						},
 					},
 				},
@@ -199,6 +202,33 @@ func (r *securityFindingsNotificationRuleResource) Schema(_ context.Context, _ r
 
 func (r *securityFindingsNotificationRuleResource) ImportState(ctx context.Context, request resource.ImportStateRequest, response *resource.ImportStateResponse) {
 	resource.ImportStatePassthroughID(ctx, frameworkPath.Root("id"), request, response)
+}
+
+// ValidateConfig enforces the cross-attribute rules the attribute validators cannot see:
+// dynamic routing requires a zero aggregation window.
+func (r *securityFindingsNotificationRuleResource) ValidateConfig(ctx context.Context, request resource.ValidateConfigRequest, response *resource.ValidateConfigResponse) {
+	var config securityFindingsNotificationRuleModel
+	diags := request.Config.Get(ctx, &config)
+	response.Diagnostics.Append(diags...)
+	if response.Diagnostics.HasError() {
+		return
+	}
+	if config.Routing == nil || config.Aggregation == nil {
+		return
+	}
+	if config.Routing.Mode.IsNull() || config.Routing.Mode.IsUnknown() {
+		return
+	}
+	if config.Aggregation.Window.IsNull() || config.Aggregation.Window.IsUnknown() {
+		return
+	}
+	if config.Routing.Mode.ValueString() == findingsNotificationRuleRoutingModeDynamic && config.Aggregation.Window.ValueInt64() != 0 {
+		response.Diagnostics.AddAttributeError(
+			frameworkPath.Root("aggregation"),
+			"Invalid aggregation window",
+			"The aggregation window must be `0` when the routing mode is `dynamic`.",
+		)
+	}
 }
 
 func (r *securityFindingsNotificationRuleResource) Read(ctx context.Context, request resource.ReadRequest, response *resource.ReadResponse) {
@@ -215,7 +245,7 @@ func (r *securityFindingsNotificationRuleResource) Read(ctx context.Context, req
 			response.State.RemoveResource(ctx)
 			return
 		}
-		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error retrieving notification rule"))
+		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, fmt.Sprintf("error retrieving notification rule %s", id)))
 		return
 	}
 	if err := utils.CheckForUnparsed(resp); err != nil {
@@ -223,7 +253,7 @@ func (r *securityFindingsNotificationRuleResource) Read(ctx context.Context, req
 		return
 	}
 
-	response.Diagnostics.Append(r.updateState(ctx, &state, &resp)...)
+	response.Diagnostics.Append(updateFindingsNotificationRuleState(ctx, &state, &resp)...)
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
 
@@ -257,7 +287,7 @@ func (r *securityFindingsNotificationRuleResource) Create(ctx context.Context, r
 		return
 	}
 
-	response.Diagnostics.Append(r.updateState(ctx, &plan, &resp)...)
+	response.Diagnostics.Append(updateFindingsNotificationRuleState(ctx, &plan, &resp)...)
 	response.Diagnostics.Append(response.State.Set(ctx, &plan)...)
 }
 
@@ -287,7 +317,7 @@ func (r *securityFindingsNotificationRuleResource) Update(ctx context.Context, r
 
 	resp, _, err := r.Api.UpdateSecurityFindingsNotificationRule(r.Auth, id, *body)
 	if err != nil {
-		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error updating notification rule"))
+		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, fmt.Sprintf("error updating notification rule %s", id)))
 		return
 	}
 	if err := utils.CheckForUnparsed(resp); err != nil {
@@ -295,7 +325,7 @@ func (r *securityFindingsNotificationRuleResource) Update(ctx context.Context, r
 		return
 	}
 
-	response.Diagnostics.Append(r.updateState(ctx, &plan, &resp)...)
+	response.Diagnostics.Append(updateFindingsNotificationRuleState(ctx, &plan, &resp)...)
 	response.Diagnostics.Append(response.State.Set(ctx, &plan)...)
 }
 
@@ -311,12 +341,12 @@ func (r *securityFindingsNotificationRuleResource) Delete(ctx context.Context, r
 		if httpResp != nil && httpResp.StatusCode == 404 {
 			return
 		}
-		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error deleting notification rule"))
+		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, fmt.Sprintf("error deleting notification rule %s", state.ID.ValueString())))
 		return
 	}
 }
 
-func (r *securityFindingsNotificationRuleResource) updateState(ctx context.Context, state *securityFindingsNotificationRuleModel, resp *datadogV2.FindingNotificationRuleResponse) diag.Diagnostics {
+func updateFindingsNotificationRuleState(ctx context.Context, state *securityFindingsNotificationRuleModel, resp *datadogV2.FindingNotificationRuleResponse) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	data := resp.GetData()
@@ -411,7 +441,7 @@ func buildFindingsNotificationRuleAggregation(plan *securityFindingsNotification
 
 func (r *securityFindingsNotificationRuleResource) buildCreateAttributes(ctx context.Context, plan *securityFindingsNotificationRuleModel) (*datadogV2.CreateFindingNotificationRuleAttributes, diag.Diagnostics) {
 	attributes := datadogV2.NewCreateFindingNotificationRuleAttributesWithDefaults()
-	diags := r.setAttributes(ctx, attributes, plan)
+	diags := setFindingsNotificationRuleAttributes(ctx, attributes, plan)
 	if diags.HasError() {
 		return nil, diags
 	}
@@ -420,20 +450,24 @@ func (r *securityFindingsNotificationRuleResource) buildCreateAttributes(ctx con
 
 func (r *securityFindingsNotificationRuleResource) buildUpdateAttributes(ctx context.Context, plan *securityFindingsNotificationRuleModel) (*datadogV2.UpdateFindingNotificationRuleAttributes, diag.Diagnostics) {
 	attributes := datadogV2.NewUpdateFindingNotificationRuleAttributesWithDefaults()
-	diags := r.setAttributes(ctx, attributes, plan)
+	diags := setFindingsNotificationRuleAttributes(ctx, attributes, plan)
 	if diags.HasError() {
 		return nil, diags
 	}
 	return attributes, diags
 }
 
-func (r *securityFindingsNotificationRuleResource) setAttributes(ctx context.Context, attributes interface {
+// findingsNotificationRuleAttributeSetter is the shared write surface of the create and
+// update request attributes, which share every field but not a type.
+type findingsNotificationRuleAttributeSetter interface {
 	SetName(string)
 	SetEnabled(bool)
 	SetRouting(datadogV2.FindingNotificationRuleRouting)
 	SetRule(datadogV2.FindingNotificationRuleScope)
 	SetAggregation(datadogV2.FindingNotificationRuleAggregation)
-}, plan *securityFindingsNotificationRuleModel) diag.Diagnostics {
+}
+
+func setFindingsNotificationRuleAttributes(ctx context.Context, attributes findingsNotificationRuleAttributeSetter, plan *securityFindingsNotificationRuleModel) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	scope, d := buildFindingsNotificationRuleScope(ctx, plan)
@@ -528,10 +562,6 @@ func (findingsNotificationRuleWindowValidator) ValidateInt64(_ context.Context, 
 	)
 }
 
-func windowValidator() validator.Int64 {
-	return findingsNotificationRuleWindowValidator{}
-}
-
 // findingsNotificationRuleRoutingValidator enforces the API's routing contract at plan time:
 // manual routing requires targets and forbids a fallback, dynamic routing requires a fallback
 // and forbids targets.
@@ -559,8 +589,8 @@ func (findingsNotificationRuleRoutingValidator) ValidateObject(_ context.Context
 	fallback := attributes["fallback"]
 
 	if modeValue == findingsNotificationRuleRoutingModeManual {
-		if targets == nil || targets.IsNull() {
-			resp.Diagnostics.AddError("Invalid routing", "targets is required when the routing mode is manual.")
+		if targets == nil || targets.IsNull() || len(targets.(basetypes.ListValue).Elements()) == 0 {
+			resp.Diagnostics.AddError("Invalid routing", "targets is required and must not be empty when the routing mode is manual.")
 		}
 		if fallback != nil && !fallback.IsNull() {
 			resp.Diagnostics.AddError("Invalid routing", "fallback is not allowed when the routing mode is manual.")
