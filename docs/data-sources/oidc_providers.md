@@ -30,6 +30,8 @@ data "datadog_oidc_providers" "example" {}
 Read-Only:
 
 - `audiences` (List of String) Expected token audiences. At least one audience is required. When `org_uuid_source` is `aud`, include datadog/{org_uuid} for the organization creating the provider.
+- `created_at` (String) Time the configuration was created.
+- `created_by` (String) UUID of the user who created the configuration.
 - `discovery_type` (String) How the signing keys are discovered.
 - `id` (String) Unique resource identifier.
 - `identity_claim_name` (String) Claim used by legacy identity_pattern mappings and in identity logs.
@@ -39,6 +41,8 @@ Read-Only:
 - `org_uuid_source` (String) Source of the organization UUID in the signed token. The `aud` source accepts a datadog/{org_uuid} audience.
 - `provider_name` (String) Name identifying the provider within the organization.
 - `required_claims` (Attributes List) Claim matchers required for every token from this provider, in addition to the persona mapping matchers. Shared issuers can require an exact tenant claim. (see [below for nested schema](#nestedatt--oidc_providers--required_claims))
+- `updated_at` (String) Time the configuration was last updated.
+- `updated_by` (String) UUID of the user who last updated the configuration.
 
 <a id="nestedatt--oidc_providers--required_claims"></a>
 ### Nested Schema for `oidc_providers.required_claims`

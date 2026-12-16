@@ -33,6 +33,8 @@ type resourceDatadogOidcIdentityMapping_Model struct {
 	AccountIdentifier types.String                                                         `tfsdk:"account_identifier"`
 	AccountUuid       types.String                                                         `tfsdk:"account_uuid"`
 	ClaimMatchers     []*resourceDatadogOidcIdentityMapping_OIDCCloudAuthClaimMatcherModel `tfsdk:"claim_matchers"`
+	CreatedAt         types.String                                                         `tfsdk:"created_at"`
+	CreatedBy         types.String                                                         `tfsdk:"created_by"`
 	IdentityPattern   types.String                                                         `tfsdk:"identity_pattern"`
 	ProviderId        types.String                                                         `tfsdk:"provider_id"`
 }
@@ -79,6 +81,14 @@ func (r *datadogOidcIdentityMappingResource) Schema(_ context.Context, _ resourc
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
+			},
+			"created_at": schema.StringAttribute{
+				Description: "Time the configuration was created.",
+				Computed:    true,
+			},
+			"created_by": schema.StringAttribute{
+				Description: "UUID of the user who created the configuration.",
+				Computed:    true,
 			},
 			"identity_pattern": schema.StringAttribute{
 				Description: "Legacy glob pattern matched against the provider identity claim. Supply this or claim_matchers, but not both. Prefer claim_matchers with exact mode for a single Kubernetes service account.",
@@ -228,6 +238,12 @@ func (r *datadogOidcIdentityMappingResource) Create(ctx context.Context, request
 			}
 		}
 	}
+	if state.CreatedAt.IsUnknown() {
+		state.CreatedAt = types.StringNull()
+	}
+	if state.CreatedBy.IsUnknown() {
+		state.CreatedBy = types.StringNull()
+	}
 	if state.IdentityPattern.IsUnknown() {
 		state.IdentityPattern = types.StringNull()
 	}
@@ -304,6 +320,16 @@ func (r *datadogOidcIdentityMappingResource) updateState(ctx context.Context, st
 	}
 	if accountUuid, ok := attributes.GetAccountUuidOk(); ok && accountUuid != nil {
 		state.AccountUuid = types.StringValue(*accountUuid)
+	}
+	if createdAt, ok := attributes.GetCreatedAtOk(); ok && createdAt != nil {
+		state.CreatedAt = types.StringValue(createdAt.String())
+	} else if ok {
+		state.CreatedAt = types.StringNull()
+	}
+	if createdBy, ok := attributes.GetCreatedByOk(); ok && createdBy != nil {
+		state.CreatedBy = types.StringValue(createdBy.String())
+	} else if ok {
+		state.CreatedBy = types.StringNull()
 	}
 	if identityPattern, ok := attributes.GetIdentityPatternOk(); ok && identityPattern != nil {
 		state.IdentityPattern = types.StringValue(*identityPattern)

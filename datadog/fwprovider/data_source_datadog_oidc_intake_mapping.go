@@ -22,8 +22,12 @@ type datadogOidcIntakeMapping_Model struct {
 	ID              types.String                                               `tfsdk:"id"`
 	Capabilities    types.Set                                                  `tfsdk:"capabilities"`
 	ClaimMatchers   []*datadogOidcIntakeMapping_OIDCCloudAuthClaimMatcherModel `tfsdk:"claim_matchers"`
+	CreatedAt       types.String                                               `tfsdk:"created_at"`
+	CreatedBy       types.String                                               `tfsdk:"created_by"`
 	IdentityPattern types.String                                               `tfsdk:"identity_pattern"`
 	ProviderId      types.String                                               `tfsdk:"provider_id"`
+	UpdatedAt       types.String                                               `tfsdk:"updated_at"`
+	UpdatedBy       types.String                                               `tfsdk:"updated_by"`
 }
 
 type datadogOidcIntakeMapping_OIDCCloudAuthClaimMatcherModel struct {
@@ -64,12 +68,28 @@ func (d *datadogOidcIntakeMappingDataSource) Schema(_ context.Context, _ datasou
 				ElementType: types.StringType,
 				Computed:    true,
 			},
+			"created_at": schema.StringAttribute{
+				Description: "Time the configuration was created.",
+				Computed:    true,
+			},
+			"created_by": schema.StringAttribute{
+				Description: "UUID of the user who created the configuration.",
+				Computed:    true,
+			},
 			"identity_pattern": schema.StringAttribute{
 				Description: "Legacy glob pattern matched against the provider identity claim. A mapping uses either\n`identity_pattern` or `claim_matchers`.",
 				Computed:    true,
 			},
 			"provider_id": schema.StringAttribute{
 				Description: "UUID of the registered Custom OIDC provider.",
+				Computed:    true,
+			},
+			"updated_at": schema.StringAttribute{
+				Description: "Time the configuration was last updated.",
+				Computed:    true,
+			},
+			"updated_by": schema.StringAttribute{
+				Description: "UUID of the user who last updated the configuration.",
 				Computed:    true,
 			},
 
@@ -140,6 +160,16 @@ func (d *datadogOidcIntakeMappingDataSource) updateState(ctx context.Context, st
 	if id, ok := resp.Data.GetIdOk(); ok && id != nil {
 		state.ID = types.StringValue(id.String())
 	}
+	if createdAt, ok := attributes.GetCreatedAtOk(); ok && createdAt != nil {
+		state.CreatedAt = types.StringValue(createdAt.String())
+	} else if ok {
+		state.CreatedAt = types.StringNull()
+	}
+	if createdBy, ok := attributes.GetCreatedByOk(); ok && createdBy != nil {
+		state.CreatedBy = types.StringValue(createdBy.String())
+	} else if ok {
+		state.CreatedBy = types.StringNull()
+	}
 	if identityPattern, ok := attributes.GetIdentityPatternOk(); ok && identityPattern != nil {
 		state.IdentityPattern = types.StringValue(*identityPattern)
 	} else if ok {
@@ -149,6 +179,16 @@ func (d *datadogOidcIntakeMappingDataSource) updateState(ctx context.Context, st
 		state.ProviderId = types.StringValue(providerId.String())
 	} else if ok {
 		state.ProviderId = types.StringNull()
+	}
+	if updatedAt, ok := attributes.GetUpdatedAtOk(); ok && updatedAt != nil {
+		state.UpdatedAt = types.StringValue(updatedAt.String())
+	} else if ok {
+		state.UpdatedAt = types.StringNull()
+	}
+	if updatedBy, ok := attributes.GetUpdatedByOk(); ok && updatedBy != nil {
+		state.UpdatedBy = types.StringValue(updatedBy.String())
+	} else if ok {
+		state.UpdatedBy = types.StringNull()
 	}
 	if capabilities, ok := attributes.GetCapabilitiesOk(); ok && capabilities != nil {
 		var collectionDiags diag.Diagnostics

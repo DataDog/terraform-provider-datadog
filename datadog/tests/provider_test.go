@@ -419,6 +419,7 @@ var testFiles2EndpointTags = map[string]string{
 	"tests/resource_datadog_status_page_degradation_template_test":                       "status-page",
 	"tests/resource_datadog_status_page_email_access_policy_test":                        "status-page",
 	"tests/resource_datadog_status_page_maintenance_template_test":                       "status-page",
+	"tests/resource_datadog_feature_flag_environment_test":                               "feature-flags",
 }
 
 // getEndpointTagValue traverses callstack frames to find the test function that invoked this call;

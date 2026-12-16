@@ -31,10 +31,14 @@ Read-Only:
 
 - `capabilities` (Set of String) Workload capabilities enabled on the intake mapping. Supported values are `par_enrollment` (Private Action Runner enrollment; adding or removing it requires the `on_prem_runner_write` permission in addition to the permission to edit the mapping) and `remote_config` (ordinary Agent Remote Configuration, distinct from Remote Configuration Secrets; adding or removing it requires the permission to edit the mapping only). Private Action Runner requires Remote Configuration, so include `remote_config` when enabling `par_enrollment`. Removing a capability stops new workload token issuance for that capability once observed, while already-issued workload tokens for that capability remain valid until expiry (up to 5 minutes). If you omit this field when you create a mapping, no capabilities are enabled. The API rejects unknown and duplicate values.
 - `claim_matchers` (Attributes List) Claim conditions that a token must match. A mapping uses either `claim_matchers` or `identity_pattern`. (see [below for nested schema](#nestedatt--oidc_intake_mappings--claim_matchers))
+- `created_at` (String) Time the configuration was created.
+- `created_by` (String) UUID of the user who created the configuration.
 - `id` (String) Unique resource identifier.
 - `identity_pattern` (String) Legacy glob pattern matched against the provider identity claim. A mapping uses either
 `identity_pattern` or `claim_matchers`.
 - `provider_id` (String) UUID of the registered Custom OIDC provider.
+- `updated_at` (String) Time the configuration was last updated.
+- `updated_by` (String) UUID of the user who last updated the configuration.
 
 <a id="nestedatt--oidc_intake_mappings--claim_matchers"></a>
 ### Nested Schema for `oidc_intake_mappings.claim_matchers`

@@ -32,6 +32,8 @@ Read-Only:
 - `account_identifier` (String) Handle resolved when the mapping was created; not updated if the account handle changes.
 - `account_uuid` (String) UUID of the Datadog user or service account to authenticate as.
 - `claim_matchers` (Attributes List) Every claim condition must match. Supply claim_matchers or identity_pattern, but not both. (see [below for nested schema](#nestedatt--oidc_identity_mappings--claim_matchers))
+- `created_at` (String) Time the configuration was created.
+- `created_by` (String) UUID of the user who created the configuration.
 - `id` (String) Unique resource identifier.
 - `identity_pattern` (String) Legacy glob pattern matched against the provider identity claim. Supply this or claim_matchers, but not both. Prefer claim_matchers with exact mode for a single Kubernetes service account.
 - `provider_id` (String) UUID of the registered Custom OIDC provider.

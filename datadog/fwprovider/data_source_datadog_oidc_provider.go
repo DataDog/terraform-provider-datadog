@@ -21,6 +21,8 @@ var (
 type datadogOidcProvider_Model struct {
 	ID                types.String                                          `tfsdk:"id"`
 	Audiences         types.List                                            `tfsdk:"audiences"`
+	CreatedAt         types.String                                          `tfsdk:"created_at"`
+	CreatedBy         types.String                                          `tfsdk:"created_by"`
 	DiscoveryType     types.String                                          `tfsdk:"discovery_type"`
 	IdentityClaimName types.String                                          `tfsdk:"identity_claim_name"`
 	IssuerUrl         types.String                                          `tfsdk:"issuer_url"`
@@ -29,6 +31,8 @@ type datadogOidcProvider_Model struct {
 	OrgUuidSource     types.String                                          `tfsdk:"org_uuid_source"`
 	ProviderName      types.String                                          `tfsdk:"provider_name"`
 	RequiredClaims    []*datadogOidcProvider_OIDCCloudAuthClaimMatcherModel `tfsdk:"required_claims"`
+	UpdatedAt         types.String                                          `tfsdk:"updated_at"`
+	UpdatedBy         types.String                                          `tfsdk:"updated_by"`
 }
 
 type datadogOidcProvider_OIDCCloudAuthClaimMatcherModel struct {
@@ -69,6 +73,14 @@ func (d *datadogOidcProviderDataSource) Schema(_ context.Context, _ datasource.S
 				ElementType: types.StringType,
 				Computed:    true,
 			},
+			"created_at": schema.StringAttribute{
+				Description: "Time the configuration was created.",
+				Computed:    true,
+			},
+			"created_by": schema.StringAttribute{
+				Description: "UUID of the user who created the configuration.",
+				Computed:    true,
+			},
 			"discovery_type": schema.StringAttribute{
 				Description: "How the signing keys are discovered.",
 				Computed:    true,
@@ -95,6 +107,14 @@ func (d *datadogOidcProviderDataSource) Schema(_ context.Context, _ datasource.S
 			},
 			"provider_name": schema.StringAttribute{
 				Description: "Name identifying the provider within the organization.",
+				Computed:    true,
+			},
+			"updated_at": schema.StringAttribute{
+				Description: "Time the configuration was last updated.",
+				Computed:    true,
+			},
+			"updated_by": schema.StringAttribute{
+				Description: "UUID of the user who last updated the configuration.",
 				Computed:    true,
 			},
 
@@ -165,6 +185,16 @@ func (d *datadogOidcProviderDataSource) updateState(ctx context.Context, state *
 	if id, ok := resp.Data.GetIdOk(); ok && id != nil {
 		state.ID = types.StringValue(id.String())
 	}
+	if createdAt, ok := attributes.GetCreatedAtOk(); ok && createdAt != nil {
+		state.CreatedAt = types.StringValue(createdAt.String())
+	} else if ok {
+		state.CreatedAt = types.StringNull()
+	}
+	if createdBy, ok := attributes.GetCreatedByOk(); ok && createdBy != nil {
+		state.CreatedBy = types.StringValue(createdBy.String())
+	} else if ok {
+		state.CreatedBy = types.StringNull()
+	}
 	if discoveryType, ok := attributes.GetDiscoveryTypeOk(); ok && discoveryType != nil {
 		state.DiscoveryType = types.StringValue(string(*discoveryType))
 	} else if ok {
@@ -199,6 +229,16 @@ func (d *datadogOidcProviderDataSource) updateState(ctx context.Context, state *
 		state.ProviderName = types.StringValue(*providerName)
 	} else if ok {
 		state.ProviderName = types.StringNull()
+	}
+	if updatedAt, ok := attributes.GetUpdatedAtOk(); ok && updatedAt != nil {
+		state.UpdatedAt = types.StringValue(updatedAt.String())
+	} else if ok {
+		state.UpdatedAt = types.StringNull()
+	}
+	if updatedBy, ok := attributes.GetUpdatedByOk(); ok && updatedBy != nil {
+		state.UpdatedBy = types.StringValue(updatedBy.String())
+	} else if ok {
+		state.UpdatedBy = types.StringNull()
 	}
 	if audiences, ok := attributes.GetAudiencesOk(); ok && audiences != nil {
 		var collectionDiags diag.Diagnostics
