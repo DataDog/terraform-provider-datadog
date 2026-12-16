@@ -424,3 +424,17 @@ func fleetConfigPolicyReadDataJSON(id string, version int64, status string, with
 	}
 	return fmt.Sprintf(`{"id":%q,"type":"config_policy","attributes":{"version":%d,"name":"Production agent tags","description":"Managed by Terraform","target_packages":%s,"status":%q,"tags":["team:fleet"],"query":"env:staging","config_operations":"[{\"file_op\":\"merge-patch\",\"file_path\":\"/datadog.yaml\",\"patch\":{\"tags\":[\"env:staging\"]}}]","created_by":"user@example.com","updated_by":"user@example.com","created_at_unix":1735689600,"updated_at_unix":1735689700,"latest_reconciliation":%s}}`, id, version, pkgs, status, recon)
 }
+
+func TestCanonicalizeFleetConfigOperationsJSON(t *testing.T) {
+	t.Parallel()
+
+	input := `[{"patch": {"log_level": "warn", "count": 9007199254740993}, "file_op": "merge-patch", "file_path": "/datadog.yaml"}, {"jq": ".a > 1 && .b < 2", "file_path": "/datadog.yaml", "file_op": "jq"}]`
+	want := `[{"file_op":"merge-patch","file_path":"/datadog.yaml","patch":{"count":9007199254740993,"log_level":"warn"}},{"file_op":"jq","file_path":"/datadog.yaml","jq":".a > 1 && .b < 2"}]`
+	if got := canonicalizeFleetConfigOperationsJSON(input); got != want {
+		t.Fatalf("canonicalizeFleetConfigOperationsJSON() =\n%s\nwant:\n%s", got, want)
+	}
+
+	if got := canonicalizeFleetConfigOperationsJSON("not-json"); got != "not-json" {
+		t.Fatalf("expected invalid JSON to fall back verbatim, got %q", got)
+	}
+}

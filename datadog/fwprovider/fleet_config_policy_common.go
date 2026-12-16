@@ -491,7 +491,7 @@ func updateFleetConfigPolicyResourceModelFields(
 
 	// Keep the existing normalized JSON string when semantically equal so
 	// whitespace/key-order differences do not cause inconsistent apply errors.
-	serverOps := jsontypes.NewNormalizedValue(configOperations)
+	serverOps := jsontypes.NewNormalizedValue(canonicalizeFleetConfigOperationsJSON(configOperations))
 	if !model.ConfigOperations.IsNull() && !model.ConfigOperations.IsUnknown() {
 		equal, eqDiags := model.ConfigOperations.StringSemanticEquals(ctx, serverOps)
 		diags.Append(eqDiags...)
@@ -534,7 +534,7 @@ func fleetConfigPolicyDataSourceModelFromAPI(ctx context.Context, policy datadog
 		Status:           types.StringValue(string(attributes.GetStatus())),
 		Query:            types.StringValue(attributes.GetQuery()),
 		Tags:             tagSet,
-		ConfigOperations: jsontypes.NewNormalizedValue(attributes.GetConfigOperations()),
+		ConfigOperations: jsontypes.NewNormalizedValue(canonicalizeFleetConfigOperationsJSON(attributes.GetConfigOperations())),
 		TargetPackages:   targetPackages,
 		Version:          types.Int64Value(attributes.GetVersion()),
 		CreatedBy:        stringValueOrNull(attributes.CreatedBy),
@@ -566,4 +566,20 @@ func fleetConfigPolicyDataSourceModelFromAPI(ctx context.Context, policy datadog
 	}
 
 	return model, diags
+}
+
+func canonicalizeFleetConfigOperationsJSON(raw string) string {
+	dec := json.NewDecoder(strings.NewReader(raw))
+	dec.UseNumber()
+	var parsed any
+	if err := dec.Decode(&parsed); err != nil {
+		return raw
+	}
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(parsed); err != nil {
+		return raw
+	}
+	return strings.TrimSuffix(buf.String(), "\n")
 }
