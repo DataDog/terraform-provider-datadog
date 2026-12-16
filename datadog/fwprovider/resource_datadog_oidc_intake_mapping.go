@@ -33,8 +33,12 @@ type resourceDatadogOidcIntakeMapping_Model struct {
 	ID              types.String                                                       `tfsdk:"id"`
 	Capabilities    types.Set                                                          `tfsdk:"capabilities"`
 	ClaimMatchers   []*resourceDatadogOidcIntakeMapping_OIDCCloudAuthClaimMatcherModel `tfsdk:"claim_matchers"`
+	CreatedAt       types.String                                                       `tfsdk:"created_at"`
+	CreatedBy       types.String                                                       `tfsdk:"created_by"`
 	IdentityPattern types.String                                                       `tfsdk:"identity_pattern"`
 	ProviderId      types.String                                                       `tfsdk:"provider_id"`
+	UpdatedAt       types.String                                                       `tfsdk:"updated_at"`
+	UpdatedBy       types.String                                                       `tfsdk:"updated_by"`
 }
 
 type resourceDatadogOidcIntakeMapping_OIDCCloudAuthClaimMatcherModel struct {
@@ -79,6 +83,14 @@ func (r *datadogOidcIntakeMappingResource) Schema(_ context.Context, _ resource.
 					setplanmodifier.RequiresReplace(),
 				},
 			},
+			"created_at": schema.StringAttribute{
+				Description: "Time the configuration was created.",
+				Computed:    true,
+			},
+			"created_by": schema.StringAttribute{
+				Description: "UUID of the user who created the configuration.",
+				Computed:    true,
+			},
 			"identity_pattern": schema.StringAttribute{
 				Description: "Legacy glob pattern matched against the provider identity claim. A mapping uses either\n`identity_pattern` or `claim_matchers`.",
 				Optional:    true,
@@ -99,6 +111,14 @@ func (r *datadogOidcIntakeMappingResource) Schema(_ context.Context, _ resource.
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
+			},
+			"updated_at": schema.StringAttribute{
+				Description: "Time the configuration was last updated.",
+				Computed:    true,
+			},
+			"updated_by": schema.StringAttribute{
+				Description: "UUID of the user who last updated the configuration.",
+				Computed:    true,
 			},
 
 			"claim_matchers": schema.ListNestedAttribute{
@@ -234,8 +254,20 @@ func (r *datadogOidcIntakeMappingResource) Create(ctx context.Context, request r
 			}
 		}
 	}
+	if state.CreatedAt.IsUnknown() {
+		state.CreatedAt = types.StringNull()
+	}
+	if state.CreatedBy.IsUnknown() {
+		state.CreatedBy = types.StringNull()
+	}
 	if state.IdentityPattern.IsUnknown() {
 		state.IdentityPattern = types.StringNull()
+	}
+	if state.UpdatedAt.IsUnknown() {
+		state.UpdatedAt = types.StringNull()
+	}
+	if state.UpdatedBy.IsUnknown() {
+		state.UpdatedBy = types.StringNull()
 	}
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
@@ -303,11 +335,31 @@ func (r *datadogOidcIntakeMappingResource) updateState(ctx context.Context, stat
 	if id, ok := resp.Data.GetIdOk(); ok && id != nil {
 		state.ID = types.StringValue(id.String())
 	}
+	if createdAt, ok := attributes.GetCreatedAtOk(); ok && createdAt != nil {
+		state.CreatedAt = types.StringValue(createdAt.String())
+	} else if ok {
+		state.CreatedAt = types.StringNull()
+	}
+	if createdBy, ok := attributes.GetCreatedByOk(); ok && createdBy != nil {
+		state.CreatedBy = types.StringValue(createdBy.String())
+	} else if ok {
+		state.CreatedBy = types.StringNull()
+	}
 	if identityPattern, ok := attributes.GetIdentityPatternOk(); ok && identityPattern != nil {
 		state.IdentityPattern = types.StringValue(*identityPattern)
 	}
 	if providerId, ok := attributes.GetProviderIdOk(); ok && providerId != nil {
 		state.ProviderId = types.StringValue(providerId.String())
+	}
+	if updatedAt, ok := attributes.GetUpdatedAtOk(); ok && updatedAt != nil {
+		state.UpdatedAt = types.StringValue(updatedAt.String())
+	} else if ok {
+		state.UpdatedAt = types.StringNull()
+	}
+	if updatedBy, ok := attributes.GetUpdatedByOk(); ok && updatedBy != nil {
+		state.UpdatedBy = types.StringValue(updatedBy.String())
+	} else if ok {
+		state.UpdatedBy = types.StringNull()
 	}
 	if capabilities, ok := attributes.GetCapabilitiesOk(); ok && capabilities != nil {
 		var collectionDiags diag.Diagnostics

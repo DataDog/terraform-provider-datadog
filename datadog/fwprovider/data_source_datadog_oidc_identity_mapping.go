@@ -23,6 +23,8 @@ type datadogOidcIdentityMapping_Model struct {
 	AccountIdentifier types.String                                                 `tfsdk:"account_identifier"`
 	AccountUuid       types.String                                                 `tfsdk:"account_uuid"`
 	ClaimMatchers     []*datadogOidcIdentityMapping_OIDCCloudAuthClaimMatcherModel `tfsdk:"claim_matchers"`
+	CreatedAt         types.String                                                 `tfsdk:"created_at"`
+	CreatedBy         types.String                                                 `tfsdk:"created_by"`
 	IdentityPattern   types.String                                                 `tfsdk:"identity_pattern"`
 	ProviderId        types.String                                                 `tfsdk:"provider_id"`
 }
@@ -66,6 +68,14 @@ func (d *datadogOidcIdentityMappingDataSource) Schema(_ context.Context, _ datas
 			},
 			"account_uuid": schema.StringAttribute{
 				Description: "UUID of the Datadog user or service account to authenticate as.",
+				Computed:    true,
+			},
+			"created_at": schema.StringAttribute{
+				Description: "Time the configuration was created.",
+				Computed:    true,
+			},
+			"created_by": schema.StringAttribute{
+				Description: "UUID of the user who created the configuration.",
 				Computed:    true,
 			},
 			"identity_pattern": schema.StringAttribute{
@@ -153,6 +163,16 @@ func (d *datadogOidcIdentityMappingDataSource) updateState(ctx context.Context, 
 		state.AccountUuid = types.StringValue(*accountUuid)
 	} else if ok {
 		state.AccountUuid = types.StringNull()
+	}
+	if createdAt, ok := attributes.GetCreatedAtOk(); ok && createdAt != nil {
+		state.CreatedAt = types.StringValue(createdAt.String())
+	} else if ok {
+		state.CreatedAt = types.StringNull()
+	}
+	if createdBy, ok := attributes.GetCreatedByOk(); ok && createdBy != nil {
+		state.CreatedBy = types.StringValue(createdBy.String())
+	} else if ok {
+		state.CreatedBy = types.StringNull()
 	}
 	if identityPattern, ok := attributes.GetIdentityPatternOk(); ok && identityPattern != nil {
 		state.IdentityPattern = types.StringValue(*identityPattern)

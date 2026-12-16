@@ -32,7 +32,11 @@ Manages a Custom OIDC provider for Datadog workload identity federation. Changes
 
 ### Read-Only
 
+- `created_at` (String) Time the configuration was created.
+- `created_by` (String) UUID of the user who created the configuration.
 - `id` (String) The ID of this resource.
+- `updated_at` (String) Time the configuration was last updated.
+- `updated_by` (String) UUID of the user who last updated the configuration.
 
 <a id="nestedatt--required_claims"></a>
 ### Nested Schema for `required_claims`

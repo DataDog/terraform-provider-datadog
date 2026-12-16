@@ -299,6 +299,8 @@ datadog/**/*datadog_integration_temporal_cloud_openmetrics_account* @DataDog/api
 examples/**/datadog_integration_temporal_cloud_openmetrics_account* @DataDog/api-reliability
 datadog/**/*datadog_integration_openai_model_inference_account* @DataDog/api-reliability
 examples/**/datadog_integration_openai_model_inference_account* @DataDog/api-reliability
+datadog/**/*datadog_feature_flag_environment*      @DataDog/api-reliability
+examples/**/datadog_feature_flag_environment*      @DataDog/api-reliability
 
 # Resource-specific sweepers
 datadog/tests/api_key_sweep_test.go               @DataDog/credential-management

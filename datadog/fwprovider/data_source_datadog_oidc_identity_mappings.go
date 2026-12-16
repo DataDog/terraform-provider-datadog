@@ -27,6 +27,8 @@ type datadogOidcIdentityMappings_Model struct {
 type datadogOidcIdentityMappings_OIDCCloudAuthPersonaMappingDataResponseModel struct {
 	AccountIdentifier types.String                                                  `tfsdk:"account_identifier"`
 	AccountUuid       types.String                                                  `tfsdk:"account_uuid"`
+	CreatedAt         types.String                                                  `tfsdk:"created_at"`
+	CreatedBy         types.String                                                  `tfsdk:"created_by"`
 	ID                types.String                                                  `tfsdk:"id"`
 	IdentityPattern   types.String                                                  `tfsdk:"identity_pattern"`
 	ProviderId        types.String                                                  `tfsdk:"provider_id"`
@@ -74,6 +76,14 @@ func (d *datadogOidcIdentityMappingsDataSource) Schema(_ context.Context, _ data
 						},
 						"account_uuid": schema.StringAttribute{
 							Description: "UUID of the Datadog user or service account to authenticate as.",
+							Computed:    true,
+						},
+						"created_at": schema.StringAttribute{
+							Description: "Time the configuration was created.",
+							Computed:    true,
+						},
+						"created_by": schema.StringAttribute{
+							Description: "UUID of the user who created the configuration.",
 							Computed:    true,
 						},
 						"id": schema.StringAttribute{
@@ -152,6 +162,12 @@ func (d *datadogOidcIdentityMappingsDataSource) updateState(ctx context.Context,
 		}
 		if accountUuid, ok := item.Attributes.GetAccountUuidOk(); ok && accountUuid != nil {
 			r.AccountUuid = types.StringValue(*accountUuid)
+		}
+		if createdAt, ok := item.Attributes.GetCreatedAtOk(); ok && createdAt != nil {
+			r.CreatedAt = types.StringValue(createdAt.String())
+		}
+		if createdBy, ok := item.Attributes.GetCreatedByOk(); ok && createdBy != nil {
+			r.CreatedBy = types.StringValue(createdBy.String())
 		}
 		if identityPattern, ok := item.Attributes.GetIdentityPatternOk(); ok && identityPattern != nil {
 			r.IdentityPattern = types.StringValue(*identityPattern)

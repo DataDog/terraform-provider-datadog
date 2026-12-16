@@ -28,6 +28,8 @@ Manages a Custom OIDC identity mapping (called a persona mapping in the Datadog 
 ### Read-Only
 
 - `account_identifier` (String) Handle resolved when the mapping was created; not updated if the account handle changes.
+- `created_at` (String) Time the configuration was created.
+- `created_by` (String) UUID of the user who created the configuration.
 - `id` (String) The ID of this resource.
 
 <a id="nestedatt--claim_matchers"></a>

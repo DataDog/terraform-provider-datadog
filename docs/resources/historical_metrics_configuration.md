@@ -28,6 +28,7 @@ resource "datadog_historical_metrics_configuration" "queue_depth" {
 
 ### Read-Only
 
+- `created_at` (String) Timestamp when historical metrics ingestion was enabled for the metric.
 - `id` (String) The ID of this resource.
 
 ## Import
