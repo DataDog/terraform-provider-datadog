@@ -461,7 +461,7 @@ func TestAccDowntimeScheduleRunAs(t *testing.T) {
 	t.Parallel()
 	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
 	uniq := uniqueEntityName(ctx, t)
-	uuidRe := regexp.MustCompile("^[0-9a-f-]{36}$")
+	uuidRe := regexp.MustCompile("^user:[0-9a-f-]{36}$")
 	if !isReplaying() {
 		providers.frameworkProvider.Auth = testAccDowntimeServiceAccountAuth(ctx, t, uniq)
 	}
@@ -481,7 +481,7 @@ func TestAccDowntimeScheduleRunAs(t *testing.T) {
 			{
 				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg2", "upper(datadog_user.a.id)"),
 				Check: resource.ComposeTestCheckFunc(
-					resource.TestMatchResourceAttr("datadog_downtime_schedule.t", "run_as", uuidRe),
+					resource.TestMatchResourceAttr("datadog_downtime_schedule.t", "run_as.0.principals.0", uuidRe),
 					testAccCheckRunAsEqualFold("datadog_downtime_schedule.u", "datadog_user.a"),
 				),
 			},
@@ -565,8 +565,8 @@ func testAccDowntimeServiceAccountAuth(ctx context.Context, t *testing.T, uniq s
 
 func testAccCheckRunAsEqualFold(downtime, user string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		got := s.RootModule().Resources[downtime].Primary.Attributes["run_as"]
-		want := s.RootModule().Resources[user].Primary.ID
+		got := s.RootModule().Resources[downtime].Primary.Attributes["run_as.0.principals.0"]
+		want := "user:" + s.RootModule().Resources[user].Primary.ID
 		if !strings.EqualFold(got, want) {
 			return fmt.Errorf("%s run_as = %q, want %q (case-insensitive)", downtime, got, want)
 		}
@@ -576,8 +576,8 @@ func testAccCheckRunAsEqualFold(downtime, user string) resource.TestCheckFunc {
 
 func testAccCheckRunAsNotEqualFold(downtime, user string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		got := s.RootModule().Resources[downtime].Primary.Attributes["run_as"]
-		if strings.EqualFold(got, s.RootModule().Resources[user].Primary.ID) {
+		got := s.RootModule().Resources[downtime].Primary.Attributes["run_as.0.principals.0"]
+		if strings.EqualFold(got, "user:"+s.RootModule().Resources[user].Primary.ID) {
 			return fmt.Errorf("%s run_as still %q after removing it from config", downtime, got)
 		}
 		return nil
@@ -586,7 +586,7 @@ func testAccCheckRunAsNotEqualFold(downtime, user string) resource.TestCheckFunc
 
 func testAccCheckDatadogDowntimeScheduleRunAs(uniq, message, runAs string) string {
 	if runAs != "" {
-		runAs = "run_as = " + runAs
+		runAs = "run_as = [{ principals = [format(\"user:%s\", " + runAs + ")] }]"
 	}
 	return fmt.Sprintf(`
 data "datadog_current_user" "me" {}

@@ -12,6 +12,7 @@ import (
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/objectvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	frameworkPath "github.com/hashicorp/terraform-plugin-framework/path"
@@ -40,7 +41,7 @@ type DowntimeScheduleModel struct {
 	Scope                              types.String                        `tfsdk:"scope"`
 	NotifyEndStates                    types.Set                           `tfsdk:"notify_end_states"`
 	NotifyEndTypes                     types.Set                           `tfsdk:"notify_end_types"`
-	RunAs                              types.String                        `tfsdk:"run_as"`
+	RunAs                              types.List                          `tfsdk:"run_as"`
 	MonitorIdentifier                  *MonitorIdentifierModel             `tfsdk:"monitor_identifier"`
 	DowntimeScheduleRecurrenceSchedule *DowntimeScheduleRecurrenceSchedule `tfsdk:"recurring_schedule"`
 	DowntimeScheduleOneTimeSchedule    *DowntimeScheduleOneTimeSchedule    `tfsdk:"one_time_schedule"`
@@ -114,10 +115,20 @@ func (r *DowntimeScheduleResource) Schema(_ context.Context, _ resource.SchemaRe
 				Description: "Actions that will trigger a monitor notification if the downtime is in the `notify_end_types` state.",
 				ElementType: types.StringType,
 			},
-			"run_as": schema.StringAttribute{
-				Optional:    true,
-				Computed:    true,
-				Description: "UUID of the user the downtime runs as. Defaults to the user who creates or last updates the downtime. Only available to organizations in the `downtimes-dac-preview` preview; other organizations get a 400 error. Only service accounts can set a user other than themselves.",
+			"run_as": schema.ListNestedAttribute{
+				Optional: true,
+				Computed: true,
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"principals": schema.ListAttribute{
+							Optional:    true,
+							Computed:    true,
+							ElementType: types.StringType,
+							Description: "Principals the downtime runs as, formatted as `user:<user_uuid>`. Currently supports a single user principal.",
+						},
+					},
+				},
+				Description: "The user the downtime runs as. Defaults to the user who creates or last updates the downtime. Only available to organizations in the `downtimes-dac-preview` preview; other organizations get a 400 error. Only service accounts can set a user other than themselves.",
 			},
 			"id": utils.ResourceIDAttribute(),
 		},
@@ -319,13 +330,16 @@ func (r *DowntimeScheduleResource) updateState(ctx context.Context, state *Downt
 		state.NotifyEndTypes, _ = types.SetValueFrom(ctx, types.StringType, *notifyEndTypes)
 	}
 
-	if runAs := attributes.GetRunAs(); len(runAs) > 0 && len(runAs[0].Principals) > 0 {
-		apiRunAs := strings.TrimPrefix(runAs[0].Principals[0], runAsUserPrefix)
-		if !strings.EqualFold(prevRunAs.ValueString(), apiRunAs) {
-			state.RunAs = types.StringValue(apiRunAs)
+	if runAs := attributes.GetRunAs(); len(runAs) > 0 {
+		if !runAsEqualFold(buildDowntimeRunAs(ctx, prevRunAs), runAs) {
+			items := make([]downtimeRunAsModel, len(runAs))
+			for i, item := range runAs {
+				items[i].Principals, _ = types.ListValueFrom(ctx, types.StringType, item.Principals)
+			}
+			state.RunAs, _ = types.ListValueFrom(ctx, downtimeRunAsObjectType, items)
 		}
 	} else {
-		state.RunAs = types.StringNull()
+		state.RunAs = types.ListNull(downtimeRunAsObjectType)
 	}
 
 	state.MonitorIdentifier = &MonitorIdentifierModel{}
@@ -382,7 +396,7 @@ func (r *DowntimeScheduleResource) updateState(ctx context.Context, state *Downt
 func (r *DowntimeScheduleResource) buildDowntimeScheduleCreateRequestBody(ctx context.Context, state *DowntimeScheduleModel) (*datadogV2.DowntimeCreateRequest, diag.Diagnostics) {
 	diags := diag.Diagnostics{}
 	attributes := datadogV2.NewDowntimeCreateRequestAttributesWithDefaults()
-	if runAs := buildDowntimeRunAs(state.RunAs); runAs != nil {
+	if runAs := buildDowntimeRunAs(ctx, state.RunAs); runAs != nil {
 		attributes.SetRunAs(runAs)
 	}
 
@@ -496,7 +510,7 @@ func (r *DowntimeScheduleResource) buildDowntimeScheduleCreateRequestBody(ctx co
 func (r *DowntimeScheduleResource) buildDowntimeScheduleUpdateRequestBody(ctx context.Context, state *DowntimeScheduleModel) (*datadogV2.DowntimeUpdateRequest, diag.Diagnostics) {
 	diags := diag.Diagnostics{}
 	attributes := datadogV2.NewDowntimeUpdateRequestAttributesWithDefaults()
-	if runAs := buildDowntimeRunAs(state.RunAs); runAs != nil {
+	if runAs := buildDowntimeRunAs(ctx, state.RunAs); runAs != nil {
 		attributes.SetRunAs(runAs)
 	}
 
@@ -617,11 +631,38 @@ func (r *DowntimeScheduleResource) buildDowntimeScheduleUpdateRequestBody(ctx co
 	return req, diags
 }
 
-const runAsUserPrefix = "user:"
+type downtimeRunAsModel struct {
+	Principals types.List `tfsdk:"principals"`
+}
 
-func buildDowntimeRunAs(runAs types.String) []datadogV2.DowntimeRunAsItem {
+var downtimeRunAsObjectType = types.ObjectType{AttrTypes: map[string]attr.Type{"principals": types.ListType{ElemType: types.StringType}}}
+
+func buildDowntimeRunAs(ctx context.Context, runAs types.List) []datadogV2.DowntimeRunAsItem {
 	if runAs.IsNull() || runAs.IsUnknown() {
 		return nil
 	}
-	return []datadogV2.DowntimeRunAsItem{{Principals: []string{runAsUserPrefix + runAs.ValueString()}}}
+	var items []downtimeRunAsModel
+	runAs.ElementsAs(ctx, &items, false)
+	result := make([]datadogV2.DowntimeRunAsItem, len(items))
+	for i, item := range items {
+		item.Principals.ElementsAs(ctx, &result[i].Principals, false)
+	}
+	return result
+}
+
+func runAsEqualFold(a, b []datadogV2.DowntimeRunAsItem) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if len(a[i].Principals) != len(b[i].Principals) {
+			return false
+		}
+		for j := range a[i].Principals {
+			if !strings.EqualFold(a[i].Principals[j], b[i].Principals[j]) {
+				return false
+			}
+		}
+	}
+	return true
 }

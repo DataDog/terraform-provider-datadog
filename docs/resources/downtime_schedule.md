@@ -44,7 +44,9 @@ resource "datadog_downtime_schedule" "downtime_schedule_run_as_example" {
   one_time_schedule {
     start = "2050-01-02T03:04:05Z"
   }
-  run_as = "00000000-0000-0000-0000-000000000000"
+  run_as = [{
+    principals = ["user:00000000-0000-0000-0000-000000000000"]
+  }]
 }
 ```
 
@@ -65,7 +67,7 @@ resource "datadog_downtime_schedule" "downtime_schedule_run_as_example" {
 - `notify_end_types` (Set of String) Actions that will trigger a monitor notification if the downtime is in the `notify_end_types` state.
 - `one_time_schedule` (Block, Optional) (see [below for nested schema](#nestedblock--one_time_schedule))
 - `recurring_schedule` (Block, Optional) (see [below for nested schema](#nestedblock--recurring_schedule))
-- `run_as` (String) UUID of the user the downtime runs as. Defaults to the user who creates or last updates the downtime. Only available to organizations in the `downtimes-dac-preview` preview; other organizations get a 400 error. Only service accounts can set a user other than themselves.
+- `run_as` (Attributes List) The user the downtime runs as. Defaults to the user who creates or last updates the downtime. Only available to organizations in the `downtimes-dac-preview` preview; other organizations get a 400 error. Only service accounts can set a user other than themselves. (see [below for nested schema](#nestedatt--run_as))
 
 ### Read-Only
 
@@ -108,6 +110,15 @@ Required:
 Optional:
 
 - `start` (String) ISO-8601 Datetime to start the downtime. Must not include a UTC offset. If not provided, the downtime starts the moment it is created.
+
+
+
+<a id="nestedatt--run_as"></a>
+### Nested Schema for `run_as`
+
+Optional:
+
+- `principals` (List of String) Principals the downtime runs as, formatted as `user:<user_uuid>`. Currently supports a single user principal.
 
 ## Import
 

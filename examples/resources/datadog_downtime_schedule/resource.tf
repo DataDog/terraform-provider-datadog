@@ -30,5 +30,7 @@ resource "datadog_downtime_schedule" "downtime_schedule_run_as_example" {
   one_time_schedule {
     start = "2050-01-02T03:04:05Z"
   }
-  run_as = "00000000-0000-0000-0000-000000000000"
+  run_as = [{
+    principals = ["user:00000000-0000-0000-0000-000000000000"]
+  }]
 }
