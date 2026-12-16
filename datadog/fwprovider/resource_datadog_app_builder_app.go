@@ -143,6 +143,10 @@ func (r *appBuilderAppResource) Create(ctx context.Context, request resource.Cre
 
 	appID := createResp.Data.GetId()
 
+	if ok := handleAppBuilderTags(r.Auth, &response.Diagnostics, r.Api, appID, plan.AppJson.ValueString(), ""); !ok {
+		return
+	}
+
 	if ok := handleAppBuilderPublishState(r.Auth, &response.Diagnostics, r.Api, &plan, appID); !ok {
 		return
 	}
@@ -239,6 +243,10 @@ func (r *appBuilderAppResource) Update(ctx context.Context, request resource.Upd
 		} else {
 			response.Diagnostics.AddError("error updating app", err.Error())
 		}
+		return
+	}
+
+	if ok := handleAppBuilderTags(r.Auth, &response.Diagnostics, r.Api, appID, plan.AppJson.ValueString(), state.AppJson.ValueString()); !ok {
 		return
 	}
 
@@ -601,6 +609,69 @@ func replaceConnectionIDsInActionQueries(overrideActionQueryNamesToConnectionIDs
 	}
 
 	return nil
+}
+
+// CreateApp and UpdateApp ignore tags; they can only be set through the UpdateAppTags endpoint.
+func handleAppBuilderTags(ctx context.Context, diags *diag.Diagnostics, api *datadogV2.AppBuilderApi, appID uuid.UUID, planAppJson, stateAppJson string) (ok bool) {
+	tags, update, err := appBuilderAppTagsToUpdate(planAppJson, stateAppJson)
+	if err != nil {
+		diags.AddError("error reading tags from app_json", err.Error())
+		return false
+	}
+	if !update {
+		return true
+	}
+
+	data := datadogV2.NewUpdateAppTagsRequestData()
+	data.SetAttributes(*datadogV2.NewUpdateAppTagsRequestDataAttributes(tags))
+	req := datadogV2.NewUpdateAppTagsRequest()
+	req.SetData(*data)
+
+	httpResp, err := api.UpdateAppTags(ctx, appID, *req)
+	if err != nil {
+		if httpResp != nil {
+			body, _ := io.ReadAll(httpResp.Body)
+			diags.AddError("error updating app tags", string(body))
+		} else {
+			diags.AddError("error updating app tags", err.Error())
+		}
+		return false
+	}
+
+	return true
+}
+
+// appBuilderAppTagsToUpdate returns the tags from the planned app_json and whether they need to be sent.
+// Tags are left alone when app_json doesn't set them, so tags managed outside Terraform are kept.
+func appBuilderAppTagsToUpdate(planAppJson, stateAppJson string) (tags []string, update bool, err error) {
+	planTags, ok, err := appBuilderAppJSONTags(planAppJson)
+	if err != nil || !ok {
+		return nil, false, err
+	}
+	stateTags, _, err := appBuilderAppJSONTags(stateAppJson)
+	if err != nil {
+		return nil, false, err
+	}
+	if slices.Equal(slices.Sorted(slices.Values(planTags)), slices.Sorted(slices.Values(stateTags))) {
+		return nil, false, nil
+	}
+	return planTags, true, nil
+}
+
+func appBuilderAppJSONTags(appJson string) (tags []string, ok bool, err error) {
+	if appJson == "" {
+		return nil, false, nil
+	}
+	var parsed struct {
+		Tags *[]string `json:"tags"`
+	}
+	if err := json.Unmarshal([]byte(appJson), &parsed); err != nil {
+		return nil, false, fmt.Errorf("error unmarshalling app JSON: %s", err)
+	}
+	if parsed.Tags == nil {
+		return nil, false, nil
+	}
+	return *parsed.Tags, true, nil
 }
 
 func handleAppBuilderPublishState(ctx context.Context, diags *diag.Diagnostics, api *datadogV2.AppBuilderApi, plan *appBuilderAppResourceModel, appID uuid.UUID) (ok bool) {
