@@ -27,7 +27,9 @@ var (
 
 type resourceDatadogTfgenFeatureFlagFixture_Model struct {
 	ID          types.String                                           `tfsdk:"id"`
+	ArchivedAt  types.String                                           `tfsdk:"archived_at"`
 	Description types.String                                           `tfsdk:"description"`
+	JsonSchema  types.String                                           `tfsdk:"json_schema"`
 	Key         types.String                                           `tfsdk:"key"`
 	Name        types.String                                           `tfsdk:"name"`
 	ValueType   types.String                                           `tfsdk:"value_type"`
@@ -65,8 +67,21 @@ func (r *datadogTfgenFeatureFlagFixtureResource) Schema(_ context.Context, _ res
 
 		Attributes: map[string]schema.Attribute{
 			"id": utils.ResourceIDAttribute(),
+			"archived_at": schema.StringAttribute{
+				Description: "The timestamp at which the feature flag was archived, or null when it is active.",
+				Computed:    true,
+			},
 			"description": schema.StringAttribute{
 				Description: "The description of the feature flag.",
+				Optional:    true,
+				Computed:    true,
+
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
+			},
+			"json_schema": schema.StringAttribute{
+				Description: "The JSON schema used to validate JSON variant values.",
 				Optional:    true,
 				Computed:    true,
 
@@ -160,6 +175,10 @@ func (r *datadogTfgenFeatureFlagFixtureResource) Create(ctx context.Context, req
 		bodyAttributes.SetDescription(state.Description.ValueString())
 	}
 
+	if !state.JsonSchema.IsNull() && !state.JsonSchema.IsUnknown() {
+		bodyAttributes.SetJsonSchema(state.JsonSchema.ValueString())
+	}
+
 	bodyAttributes.SetKey(state.Key.ValueString())
 
 	bodyAttributes.SetName(state.Name.ValueString())
@@ -193,8 +212,14 @@ func (r *datadogTfgenFeatureFlagFixtureResource) Create(ctx context.Context, req
 		return
 	}
 
+	if state.ArchivedAt.IsUnknown() {
+		state.ArchivedAt = types.StringNull()
+	}
 	if state.Description.IsUnknown() {
 		state.Description = types.StringNull()
+	}
+	if state.JsonSchema.IsUnknown() {
+		state.JsonSchema = types.StringNull()
 	}
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
@@ -252,6 +277,10 @@ func (r *datadogTfgenFeatureFlagFixtureResource) Update(ctx context.Context, req
 		bodyAttributes.SetDescription(state.Description.ValueString())
 	}
 
+	if !state.JsonSchema.IsNull() && !state.JsonSchema.IsUnknown() {
+		bodyAttributes.SetJsonSchema(state.JsonSchema.ValueString())
+	}
+
 	bodyAttributes.SetName(state.Name.ValueString())
 	bodyData := datadogV2.NewUpdateFeatureFlagDataWithDefaults()
 	bodyData.SetType(datadogV2.UpdateFeatureFlagDataType("feature-flags"))
@@ -268,6 +297,15 @@ func (r *datadogTfgenFeatureFlagFixtureResource) Update(ctx context.Context, req
 		return
 	}
 
+	if state.ArchivedAt.IsUnknown() {
+		state.ArchivedAt = types.StringNull()
+	}
+	if state.Description.IsUnknown() {
+		state.Description = types.StringNull()
+	}
+	if state.JsonSchema.IsUnknown() {
+		state.JsonSchema = types.StringNull()
+	}
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
 
@@ -301,8 +339,16 @@ func (r *datadogTfgenFeatureFlagFixtureResource) updateState(ctx context.Context
 	if id, ok := resp.Data.GetIdOk(); ok && id != nil {
 		state.ID = types.StringValue(id.String())
 	}
+	if archivedAt, ok := attributes.GetArchivedAtOk(); ok && archivedAt != nil {
+		state.ArchivedAt = types.StringValue(archivedAt.String())
+	} else if ok {
+		state.ArchivedAt = types.StringNull()
+	}
 	if description, ok := attributes.GetDescriptionOk(); ok && description != nil {
 		state.Description = types.StringValue(*description)
+	}
+	if jsonSchema, ok := attributes.GetJsonSchemaOk(); ok && jsonSchema != nil {
+		state.JsonSchema = types.StringValue(*jsonSchema)
 	}
 	if key, ok := attributes.GetKeyOk(); ok && key != nil {
 		state.Key = types.StringValue(*key)

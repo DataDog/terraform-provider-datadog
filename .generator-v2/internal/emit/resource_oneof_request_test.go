@@ -1,7 +1,6 @@
 package emit
 
 import (
-	"errors"
 	"go/format"
 	"strings"
 
@@ -334,24 +333,54 @@ var _ = Describe("BuildResourceView oneOf request expansion", func() {
 		Expect(string(src)).To(ContainSubstring(`stringVariant := state.Auth.String.Value.ValueString()`))
 	})
 
-	It("rejects a collection whose element is a union rather than sending an unexpanded list", func() {
+	It("expands a list whose element is a union into a slice of SDK oneOf wrappers", func() {
 		listOf := func(union *model.Schema) *model.Schema {
 			return &model.Schema{Kind: model.SchemaKindArray, Items: union}
 		}
 		op := widgetUnionOperation(
-			listOf(roleUnion("WidgetAuthRequest", roleBasicAuth("WidgetBasicAuthRequest", true))),
-			listOf(roleUnion("WidgetAuthUpdate", roleBasicAuth("WidgetBasicAuthUpdate", true))),
-			listOf(roleUnion("WidgetAuthResponse", roleBasicAuth("WidgetBasicAuthResponse", false))),
+			listOf(roleUnionOf("WidgetAuthRequest", roleBasicAuth("WidgetBasicAuthRequest", true),
+				roleTokenAuth("WidgetTokenAuthRequest", false))),
+			listOf(roleUnionOf("WidgetAuthUpdate", roleBasicAuth("WidgetBasicAuthUpdate", true))),
+			listOf(roleUnionOf("WidgetAuthResponse", roleBasicAuth("WidgetBasicAuthResponse", false),
+				roleTokenAuth("WidgetTokenAuthResponse", false))),
 		)
-		for _, role := range []*model.Operation{op.ResolvedGroup.Create, op.ResolvedGroup.Update, op.ResolvedGroup.Read} {
-			Expect(sdkbind.BindOperation(role)).To(Succeed())
-		}
-		art, err := model.BuildArtifact(op)
-		Expect(err).NotTo(HaveOccurred())
+		view := buildUnionView(op)
+		Expect(view.UsesFmt).To(BeTrue())
 
-		_, err = BuildResourceView(art)
-		var unsupported *UnsupportedEmitError
-		Expect(errors.As(err, &unsupported)).To(BeTrue())
-		Expect(unsupported.Error()).To(ContainSubstring("collection whose element is a oneOf union"))
+		createAuth := requestFieldByGoField(view.Create.Envelope.Fields, "Auth")
+		Expect(createAuth.OneOf).To(BeNil())
+		Expect(createAuth.Collection).NotTo(BeNil())
+		Expect(createAuth.Collection.Kind).To(Equal("oneof"))
+		Expect(createAuth.Collection.ElementGoType).To(Equal("datadogV2.WidgetAuthRequest"))
+		Expect(createAuth.Collection.OneOf).NotTo(BeNil())
+		Expect(createAuth.Collection.OneOf.Rejected).To(BeEmpty())
+
+		updateAuth := requestFieldByGoField(view.Update.Envelope.Fields, "Auth")
+		Expect(updateAuth.Collection).NotTo(BeNil())
+		Expect(updateAuth.Collection.OneOf.Rejected).To(HaveLen(1))
+		Expect(updateAuth.Collection.OneOf.Rejected[0].ModelExpr).To(Equal("authItem.WidgetTokenAuth"))
+		Expect(updateAuth.Collection.OneOf.Rejected[0].Message).To(ContainSubstring(`"widget_token_auth" cannot be set on update`))
+
+		src, err := RenderResource(view)
+		Expect(err).NotTo(HaveOccurred())
+		_, err = format.Source(src)
+		Expect(err).NotTo(HaveOccurred(), "rendered output must already be gofmt-canonical Go:\n%s", src)
+
+		out := string(src)
+		for _, want := range []string{
+			`authElements := make([]datadogV2.WidgetAuthRequest, 0, len(state.Auth))`,
+			`for _, authItem := range state.Auth {`,
+			`if authItem == nil {`,
+			`var authUnion datadogV2.WidgetAuthRequest`,
+			`authMatches := 0`,
+			`if authItem.WidgetBasicAuth != nil {`,
+			`widgetBasicAuthVariant.SetPassword(authItem.WidgetBasicAuth.Password.ValueString())`,
+			`authUnion = datadogV2.WidgetBasicAuthRequestAsWidgetAuthRequest(widgetBasicAuthVariant)`,
+			`authElements = append(authElements, authUnion)`,
+			`bodyAttributes.SetAuth(authElements)`,
+			`authElements := make([]datadogV2.WidgetAuthUpdate, 0, len(state.Auth))`,
+		} {
+			Expect(out).To(ContainSubstring(want), "generated resource missing %q:\n%s", want, out)
+		}
 	})
 })

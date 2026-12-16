@@ -288,7 +288,7 @@ func (r *{{ .GoName }}Resource) updateState(ctx context.Context, state *{{ .Root
 {{- end -}}
 
 {{/* normalizeUnknowns prevents computed plan placeholders that a sparse
-response omitted from reaching final Create state. */}}
+response omitted from reaching final Create or Update state. */}}
 {{- define "normalizeUnknowns" -}}
 {{- range . }}
 {{- if eq .Kind "value" }}
@@ -432,7 +432,9 @@ response omitted from reaching final Create state. */}}
 {{- else }}
 	if {{ .NullCheck }} {
 {{ template "requestFieldBody" . }}
-	}
+	}{{ if .NullCheckToClear }} else if {{ .NullCheckToClear }} {
+		{{ .Target }}.Set{{ .GoField }}Nil()
+	}{{ end }}
 {{- end }}
 {{- end -}}
 
@@ -504,6 +506,19 @@ response omitted from reaching final Create state. */}}
 {{- end }}
 	}
 {{- end }}
+{{- else if eq .Collection.Kind "oneof" }}
+	{{ .Collection.ConvertVar }} := make([]{{ .Collection.ElementGoType }}, 0, len({{ .Collection.RangeExpr }}))
+	for _, {{ .Collection.LoopVar }} := range {{ .Collection.RangeExpr }} {
+		if {{ .Collection.LoopVar }} == nil {
+			response.Diagnostics.AddError(
+				{{ printf "Invalid %s" .Collection.OneOf.TFName | printf "%q" }},
+				fmt.Sprintf({{ printf "%q" .Collection.OneOf.SelectionMessage }}, 0),
+			)
+			return
+		}
+{{ template "requestOneOfValue" .Collection.OneOf }}
+		{{ .Collection.ConvertVar }} = append({{ .Collection.ConvertVar }}, {{ .Collection.OneOf.Var }})
+	}
 {{- else }}
 	var {{ .Collection.ConvertVar }} []{{ .Collection.ElementGoType }}
 	for _, {{ .Collection.LoopVar }} := range {{ .Collection.RangeExpr }} {

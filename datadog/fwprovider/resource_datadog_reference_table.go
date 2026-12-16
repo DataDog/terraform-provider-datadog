@@ -3,7 +3,9 @@ package fwprovider
 import (
 	"context"
 	"fmt"
+	"maps"
 	"slices"
+	"strings"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
@@ -31,18 +33,19 @@ type referenceTableResource struct {
 }
 
 type referenceTableModel struct {
-	ID            types.String       `tfsdk:"id"`
-	Source        types.String       `tfsdk:"source"`
-	TableName     types.String       `tfsdk:"table_name"`
-	FileMetadata  *fileMetadataModel `tfsdk:"file_metadata"`
-	Schema        *schemaModel       `tfsdk:"schema"`
-	CreatedBy     types.String       `tfsdk:"created_by"`
-	LastUpdatedBy types.String       `tfsdk:"last_updated_by"`
-	RowCount      types.Int64        `tfsdk:"row_count"`
-	Status        types.String       `tfsdk:"status"`
-	UpdatedAt     types.String       `tfsdk:"updated_at"`
-	Tags          types.List         `tfsdk:"tags"`
-	Description   types.String       `tfsdk:"description"`
+	ID                   types.String       `tfsdk:"id"`
+	Source               types.String       `tfsdk:"source"`
+	TableName            types.String       `tfsdk:"table_name"`
+	FileMetadata         *fileMetadataModel `tfsdk:"file_metadata"`
+	Schema               *schemaModel       `tfsdk:"schema"`
+	CreatedBy            types.String       `tfsdk:"created_by"`
+	LastUpdatedBy        types.String       `tfsdk:"last_updated_by"`
+	RowCount             types.Int64        `tfsdk:"row_count"`
+	Status               types.String       `tfsdk:"status"`
+	UpdatedAt            types.String       `tfsdk:"updated_at"`
+	Tags                 types.List         `tfsdk:"tags"`
+	Description          types.String       `tfsdk:"description"`
+	AdditionalProperties types.Map          `tfsdk:"additional_properties"`
 }
 
 type fileMetadataModel struct {
@@ -91,6 +94,11 @@ func (r *referenceTableResource) Schema(_ context.Context, _ resource.SchemaRequ
 				Optional:    true,
 				Description: "A list of tags to associate with the reference table.",
 				ElementType: types.StringType,
+			},
+			"additional_properties": schema.MapAttribute{
+				Optional:    true,
+				ElementType: types.StringType,
+				Description: "Additional string attributes to send when creating the reference table. Entries cannot override modeled request attributes or be added, changed, or removed after creation. The API does not return these values, so Terraform retains the configured map in state and leaves it unset when importing a table.",
 			},
 			// Computed attributes
 			"created_by": schema.StringAttribute{
@@ -257,6 +265,8 @@ func (r *referenceTableResource) ValidateConfig(ctx context.Context, request res
 		return
 	}
 
+	response.Diagnostics.Append(validateReferenceTableAdditionalProperties(config.AdditionalProperties, true)...)
+
 	// Validate that access_details matches source type
 	if config.FileMetadata != nil && config.FileMetadata.AccessDetails != nil {
 		source := config.Source.ValueString()
@@ -341,6 +351,10 @@ func (r *referenceTableResource) ModifyPlan(ctx context.Context, request resourc
 	var plan referenceTableModel
 	response.Diagnostics.Append(request.State.Get(ctx, &state)...)
 	response.Diagnostics.Append(request.Plan.Get(ctx, &plan)...)
+	if response.Diagnostics.HasError() {
+		return
+	}
+	response.Diagnostics.Append(validateReferenceTableAdditionalPropertiesUpdate(plan.AdditionalProperties, state.AdditionalProperties, true)...)
 	if response.Diagnostics.HasError() {
 		return
 	}
@@ -495,6 +509,10 @@ func (r *referenceTableResource) Update(ctx context.Context, request resource.Up
 	if response.Diagnostics.HasError() {
 		return
 	}
+	response.Diagnostics.Append(validateReferenceTableAdditionalPropertiesUpdate(planState.AdditionalProperties, currentState.AdditionalProperties, false)...)
+	if response.Diagnostics.HasError() {
+		return
+	}
 
 	id := planState.ID.ValueString()
 
@@ -549,6 +567,7 @@ func (r *referenceTableResource) Delete(ctx context.Context, request resource.De
 }
 
 func (r *referenceTableResource) updateState(ctx context.Context, state *referenceTableModel, resp *datadogV2.TableResultV2) {
+	// AdditionalProperties is create input. Retain it from the plan or prior state.
 	// Check if Data is present
 	if resp == nil || resp.Data == nil {
 		return
@@ -713,9 +732,61 @@ func (r *referenceTableResource) updateState(ctx context.Context, state *referen
 	}
 }
 
+func validateReferenceTableAdditionalProperties(properties types.Map, allowUnknown bool) diag.Diagnostics {
+	var diags diag.Diagnostics
+	mapPath := frameworkPath.Root("additional_properties")
+	if properties.IsUnknown() && !allowUnknown {
+		diags.AddAttributeError(mapPath, "Unknown additional properties", "The map must be known before applying the configuration.")
+	}
+
+	for key, value := range properties.Elements() {
+		keyPath := mapPath.AtMapKey(key)
+		// The generated SDK merges additional properties after its modeled fields.
+		switch strings.ToLower(key) {
+		case "description", "file_metadata", "schema", "source", "table_name", "tags":
+			diags.AddAttributeError(keyPath, "Reserved reference table attribute", "Additional properties cannot override modeled create request attributes.")
+		}
+		if value.IsNull() || (value.IsUnknown() && !allowUnknown) {
+			diags.AddAttributeError(keyPath, "Invalid additional property value", "Each additional property must have a known, non-null string value before applying the configuration.")
+		}
+	}
+	return diags
+}
+
+func validateReferenceTableAdditionalPropertiesUpdate(plan, state types.Map, allowUnknown bool) diag.Diagnostics {
+	diags := validateReferenceTableAdditionalProperties(plan, allowUnknown)
+	if diags.HasError() || plan.IsUnknown() {
+		return diags
+	}
+
+	planned := plan.Elements()
+	for _, value := range planned {
+		if value.IsUnknown() {
+			return diags
+		}
+	}
+	if !maps.Equal(planned, state.Elements()) {
+		diags.AddAttributeError(
+			frameworkPath.Root("additional_properties"),
+			"Additional properties are create-only",
+			"Reference table additional properties are set at creation. To change an entry, recreate the table. When importing a table, omit this map because the API does not return these values.",
+		)
+	}
+	return diags
+}
+
 func (r *referenceTableResource) buildReferenceTableRequestBody(ctx context.Context, state *referenceTableModel) (*datadogV2.CreateTableRequest, diag.Diagnostics) {
-	diags := diag.Diagnostics{}
+	diags := validateReferenceTableAdditionalProperties(state.AdditionalProperties, false)
+	if diags.HasError() {
+		return nil, diags
+	}
 	attributes := datadogV2.NewCreateTableRequestDataAttributesWithDefaults()
+	if properties := state.AdditionalProperties.Elements(); len(properties) > 0 {
+		attributes.AdditionalProperties = make(map[string]interface{}, len(properties))
+		for key, value := range properties {
+			attributes.AdditionalProperties[key] = value.(types.String).ValueString()
+		}
+	}
 
 	if !state.Description.IsNull() {
 		attributes.SetDescription(state.Description.ValueString())

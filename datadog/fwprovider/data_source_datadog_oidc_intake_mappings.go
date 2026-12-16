@@ -28,6 +28,7 @@ type datadogOidcIntakeMappings_OIDCCloudAuthIntakeMappingDataResponseModel struc
 	ID              types.String                                                `tfsdk:"id"`
 	IdentityPattern types.String                                                `tfsdk:"identity_pattern"`
 	ProviderId      types.String                                                `tfsdk:"provider_id"`
+	Capabilities    types.Set                                                   `tfsdk:"capabilities"`
 	ClaimMatchers   []*datadogOidcIntakeMappings_OIDCCloudAuthClaimMatcherModel `tfsdk:"claim_matchers"`
 }
 
@@ -76,6 +77,11 @@ func (d *datadogOidcIntakeMappingsDataSource) Schema(_ context.Context, _ dataso
 						},
 						"provider_id": schema.StringAttribute{
 							Description: "UUID of the registered Custom OIDC provider.",
+							Computed:    true,
+						},
+						"capabilities": schema.SetAttribute{
+							Description: "Workload capabilities enabled on the intake mapping. Supported values are `par_enrollment` (Private Action Runner enrollment; adding or removing it requires the `on_prem_runner_write` permission in addition to the permission to edit the mapping) and `remote_config` (ordinary Agent Remote Configuration, distinct from Remote Configuration Secrets; adding or removing it requires the permission to edit the mapping only). Private Action Runner requires Remote Configuration, so include `remote_config` when enabling `par_enrollment`. Removing a capability stops new workload token issuance for that capability once observed, while already-issued workload tokens for that capability remain valid until expiry (up to 5 minutes). If you omit this field when you create a mapping, no capabilities are enabled. The API rejects unknown and duplicate values.",
+							ElementType: types.StringType,
 							Computed:    true,
 						},
 
@@ -143,14 +149,25 @@ func (d *datadogOidcIntakeMappingsDataSource) updateState(ctx context.Context, s
 		if providerId, ok := item.Attributes.GetProviderIdOk(); ok && providerId != nil {
 			r.ProviderId = types.StringValue(providerId.String())
 		}
+		if capabilities, ok := item.Attributes.GetCapabilitiesOk(); ok && capabilities != nil {
+			var collectionDiags diag.Diagnostics
+			r.Capabilities, collectionDiags = types.SetValueFrom(ctx, types.StringType, *capabilities)
+			diags.Append(collectionDiags...)
+		} else {
+			r.Capabilities = types.SetNull(types.StringType)
+		}
 		if claimMatchers, ok := item.Attributes.GetClaimMatchersOk(); ok && claimMatchers != nil {
 			for _, claimMatchersItem := range *claimMatchers {
 				claimMatchersModel := &datadogOidcIntakeMappings_OIDCCloudAuthClaimMatcherModel{}
 				if claim, ok := claimMatchersItem.GetClaimOk(); ok && claim != nil {
 					claimMatchersModel.Claim = types.StringValue(*claim)
+				} else if ok {
+					claimMatchersModel.Claim = types.StringNull()
 				}
 				if mode, ok := claimMatchersItem.GetModeOk(); ok && mode != nil {
 					claimMatchersModel.Mode = types.StringValue(string(*mode))
+				} else if ok {
+					claimMatchersModel.Mode = types.StringNull()
 				}
 				if values, ok := claimMatchersItem.GetValuesOk(); ok && values != nil {
 					var collectionDiags diag.Diagnostics

@@ -26,3 +26,15 @@ assertion to fail, so an unrelated compilation failure cannot satisfy it.
 This is maintained local/mock evidence, derived from the feature flag prototype;
 it establishes no live-API behavior. The separate feature flag sandbox with its
 local SDK extension exercises the proposed Terraform-specific Update operation.
+
+The fixture also keeps two real SDK nullable response fields: `archived_at`
+(response-only `NullableTime`, so a computed-only attribute) and `json_schema`
+(request and response `NullableString`, so optional+computed).
+`TestGenerateFeatureFlagExplicitNull` overlays `explicit_null_test.go.txt` and
+drives Create, Read and Update against mock responses carrying explicit JSON
+`null`, set values and omitted members. An explicit `null` clears
+`archived_at` on Read and Update, `json_schema` keeps its configured or planned
+value, and a sparse Update normalizes the unknown `archived_at` to `null`.
+Three negative controls remove the explicit-null branch, remove the Update
+normalization, or add a null branch for `json_schema`. Each one must make the
+probe fail.
