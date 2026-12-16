@@ -85,7 +85,7 @@ func (r *securityFindingsMuteRuleResource) Schema(_ context.Context, _ resource.
 						Optional:    true,
 					},
 					"expire_at": schema.Int64Attribute{
-						Description: "The Unix timestamp in milliseconds at which the mute expires. If omitted, the mute does not expire.",
+						Description: "The Unix timestamp in milliseconds (UTC) at which the mute expires. It must be in the future. If omitted, the mute does not expire.",
 						Optional:    true,
 					},
 				},
