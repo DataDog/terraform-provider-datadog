@@ -11,6 +11,7 @@ import (
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/objectvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -116,14 +117,16 @@ func (r *DowntimeScheduleResource) Schema(_ context.Context, _ resource.SchemaRe
 				ElementType: types.StringType,
 			},
 			"run_as": schema.ListNestedAttribute{
-				Optional: true,
-				Computed: true,
+				Optional:   true,
+				Computed:   true,
+				Validators: []validator.List{listvalidator.SizeAtLeast(1)},
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
 						"principals": schema.ListAttribute{
 							Optional:    true,
 							Computed:    true,
 							ElementType: types.StringType,
+							Validators:  []validator.List{listvalidator.SizeAtLeast(1)},
 							Description: "Principals the downtime runs as, formatted as `user:<user_uuid>`. Currently supports a single user principal.",
 						},
 					},

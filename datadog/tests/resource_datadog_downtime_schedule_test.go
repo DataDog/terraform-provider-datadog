@@ -471,6 +471,14 @@ func TestAccDowntimeScheduleRunAs(t *testing.T) {
 		CheckDestroy:             testAccCheckDatadogDowntimeScheduleDestroy(providers.frameworkProvider),
 		Steps: []resource.TestStep{
 			{
+				Config:      strings.Replace(testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg1", ""), "message = \"msg1\"\n  monitor_identifier", "message = \"msg1\"\n  run_as  = []\n  monitor_identifier", 1),
+				ExpectError: regexp.MustCompile("list must contain at least 1 elements"),
+			},
+			{
+				Config:      strings.Replace(testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg1", ""), "message = \"msg1\"\n  monitor_identifier", "message = \"msg1\"\n  run_as  = [{ principals = [] }]\n  monitor_identifier", 1),
+				ExpectError: regexp.MustCompile("list must contain at least 1 elements"),
+			},
+			{
 				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg1", "upper(datadog_user.a.id)"),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckDatadogDowntimeScheduleExists(providers.frameworkProvider),
