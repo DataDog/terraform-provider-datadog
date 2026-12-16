@@ -42,7 +42,7 @@ resource "datadog_security_findings_inbox_rule" "triage_production_misconfigurat
 
 ### Optional
 
-- `enabled` (Boolean) Whether the inbox rule is enabled. Defaults to `true`.
+- `enabled` (Boolean) Whether the inbox rule is enabled. Defaults to `true`. Defaults to `true`.
 
 ### Read-Only
 
@@ -61,7 +61,7 @@ Optional:
 
 Required:
 
-- `finding_types` (List of String) The list of security finding types that the automation rule applies to. Valid values are `api_security`, `attack_path`, `host_and_container_vulnerability`, `iac_misconfiguration`, `identity_risk`, `library_vulnerability`, `misconfiguration`, `runtime_code_vulnerability`, `secret`, `static_code_vulnerability`, `workload_activity`.
+- `finding_types` (List of String) The security finding types that the automation rule applies to. Each type may appear only once. Valid values are `api_security`, `attack_path`, `host_and_container_vulnerability`, `iac_misconfiguration`, `identity_risk`, `library_vulnerability`, `misconfiguration`, `runtime_code_vulnerability`, `secret`, `static_code_vulnerability`, `workload_activity`.
 
 Optional:
 

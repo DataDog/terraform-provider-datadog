@@ -57,13 +57,13 @@ resource "datadog_security_findings_severity_modifier_rule" "deprioritize_dev_mi
 
 ### Required
 
-- `action` (Attributes) The action to take when a severity modifier rule matches a finding. This is a discriminated union on `type`: `set` assigns a fixed severity, while `shift` moves the severity up or down by one severity rank. In this resource the union is expressed as the `set` and `shift` blocks; exactly one must be provided. A severity modifier rule's `rule.query` must not filter on `@severity` or on the `@severity_details.user_adjusted.*` namespace. Use `@severity_details.adjusted.value` instead, which reflects the severity before user-defined adjustments. (see [below for nested schema](#nestedatt--action))
+- `action` (Attributes) The action to take when a severity modifier rule matches a finding. This is a discriminated union on `type`: `set` assigns a fixed severity, while `shift` moves the severity up or down by one severity rank. In this resource the union is expressed as the `set` and `shift` blocks; exactly one must be provided. A `shift` rule doesn't match findings with an unknown severity. A severity modifier rule's `rule.query` must not filter on `@severity` or on the `@severity_details.user_adjusted.*` namespace. Use `@severity_details.adjusted.value` instead, which reflects the severity before user-defined adjustments. (see [below for nested schema](#nestedatt--action))
 - `name` (String) The name of the severity modifier rule.
 - `rule` (Attributes) Defines the scope of findings to which the automation rule applies. (see [below for nested schema](#nestedatt--rule))
 
 ### Optional
 
-- `enabled` (Boolean) Whether the severity modifier rule is enabled. Defaults to `true`.
+- `enabled` (Boolean) Whether the severity modifier rule is enabled. Defaults to `true`. Defaults to `true`.
 
 ### Read-Only
 
@@ -75,7 +75,7 @@ resource "datadog_security_findings_severity_modifier_rule" "deprioritize_dev_mi
 Optional:
 
 - `set` (Attributes) Sets matched findings to a fixed severity. (see [below for nested schema](#nestedatt--action--set))
-- `shift` (Attributes) Shifts matched findings up or down by one severity rank. (see [below for nested schema](#nestedatt--action--shift))
+- `shift` (Attributes) Shifts matched findings up or down by one severity rank. Shifting down stops at the lowest severity available for the finding type, for example `low` for `iac_misconfiguration`, `runtime_code_vulnerability`, `secret`, and `static_code_vulnerability` findings. A rule that wouldn't change the severity of the matched finding doesn't match it, so Datadog checks the next rule. (see [below for nested schema](#nestedatt--action--shift))
 
 <a id="nestedatt--action--set"></a>
 ### Nested Schema for `action.set`
@@ -94,7 +94,7 @@ Optional:
 
 Required:
 
-- `severity_delta` (String) The direction in which to shift the severity of matched findings by one rank. Valid values are `up_one`, `down_one`.
+- `severity_delta` (String) The direction in which to shift the severity of matched findings by one rank. Shifting down stops at the lowest severity available for the finding type. Valid values are `up_one`, `down_one`.
 
 Optional:
 
@@ -107,7 +107,7 @@ Optional:
 
 Required:
 
-- `finding_types` (List of String) The list of security finding types that the automation rule applies to. Valid values are `api_security`, `attack_path`, `host_and_container_vulnerability`, `iac_misconfiguration`, `identity_risk`, `library_vulnerability`, `misconfiguration`, `runtime_code_vulnerability`, `secret`, `static_code_vulnerability`, `workload_activity`.
+- `finding_types` (List of String) The security finding types that the automation rule applies to. Each type may appear only once. Valid values are `api_security`, `attack_path`, `host_and_container_vulnerability`, `iac_misconfiguration`, `identity_risk`, `library_vulnerability`, `misconfiguration`, `runtime_code_vulnerability`, `secret`, `static_code_vulnerability`, `workload_activity`.
 
 Optional:
 

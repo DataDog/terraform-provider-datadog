@@ -3,12 +3,12 @@
 page_title: "datadog_security_findings_due_date_rules_order Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Provides a resource that manages the evaluation order of due date rules for the security findings in an organization. The rule_ids list must contain every due date rule ID; due date rules created outside Terraform appear as drift. Note: the due date rule order is a single, organization-wide setting, so only one resource of this type should be declared per organization.
+  Provides a resource that manages the evaluation order of due date rules for the security findings in an organization. Datadog checks each finding against the due date rules in this order and applies only the first rule that matches. A rule only matches findings whose severity is listed in its due_days_per_severity block. The rule_ids list must contain every due date rule ID exactly once: a missing, unknown, or duplicated ID fails the request with a 422 error and the order doesn't change. Datadog adds rules created later to the end of the order, so due date rules created outside Terraform appear as drift. Note: the due date rule order is a single, organization-wide setting, so only one resource of this type should be declared per organization.
 ---
 
 # datadog_security_findings_due_date_rules_order (Resource)
 
-Provides a resource that manages the evaluation order of due date rules for the security findings in an organization. The `rule_ids` list must contain every due date rule ID; due date rules created outside Terraform appear as drift. **Note:** the due date rule order is a single, organization-wide setting, so only one resource of this type should be declared per organization.
+Provides a resource that manages the evaluation order of due date rules for the security findings in an organization. Datadog checks each finding against the due date rules in this order and applies only the first rule that matches. A rule only matches findings whose severity is listed in its `due_days_per_severity` block. The `rule_ids` list must contain every due date rule ID exactly once: a missing, unknown, or duplicated ID fails the request with a `422` error and the order doesn't change. Datadog adds rules created later to the end of the order, so due date rules created outside Terraform appear as drift. **Note:** the due date rule order is a single, organization-wide setting, so only one resource of this type should be declared per organization.
 
 ## Example Usage
 
@@ -31,7 +31,7 @@ resource "datadog_security_findings_due_date_rules_order" "order" {
 ### Required
 
 - `name` (String) A unique identifier for the order resource. This field has no server-side equivalent; Datadog recommends matching the resource name.
-- `rule_ids` (List of String) The ordered list of all due date rule IDs. The order of IDs in this attribute defines the evaluation order of the due date rules.
+- `rule_ids` (List of String) The ordered list of all due date rule IDs. The first ID is evaluated first. Every due date rule must be listed exactly once; the request fails with a `422` error if a rule is missing, unknown, or duplicated, and the order doesn't change.
 
 ### Read-Only
 

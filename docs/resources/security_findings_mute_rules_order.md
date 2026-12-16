@@ -3,12 +3,12 @@
 page_title: "datadog_security_findings_mute_rules_order Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Provides a resource that manages the evaluation order of mute rules for the security findings in an organization. The rule_ids list must contain every mute rule ID; mute rules created outside Terraform appear as drift. Note: the mute rule order is a single, organization-wide setting, so only one resource of this type should be declared per organization.
+  Provides a resource that manages the evaluation order of mute rules for the security findings in an organization. Datadog checks each finding against the mute rules in this order and applies only the first rule that matches. The rule_ids list must contain every mute rule ID exactly once: a missing, unknown, or duplicated ID fails the request with a 422 error and the order doesn't change. Datadog adds rules created later to the end of the order, so mute rules created outside Terraform appear as drift. Note: the mute rule order is a single, organization-wide setting, so only one resource of this type should be declared per organization.
 ---
 
 # datadog_security_findings_mute_rules_order (Resource)
 
-Provides a resource that manages the evaluation order of mute rules for the security findings in an organization. The `rule_ids` list must contain every mute rule ID; mute rules created outside Terraform appear as drift. **Note:** the mute rule order is a single, organization-wide setting, so only one resource of this type should be declared per organization.
+Provides a resource that manages the evaluation order of mute rules for the security findings in an organization. Datadog checks each finding against the mute rules in this order and applies only the first rule that matches. The `rule_ids` list must contain every mute rule ID exactly once: a missing, unknown, or duplicated ID fails the request with a `422` error and the order doesn't change. Datadog adds rules created later to the end of the order, so mute rules created outside Terraform appear as drift. **Note:** the mute rule order is a single, organization-wide setting, so only one resource of this type should be declared per organization.
 
 ## Example Usage
 
@@ -31,7 +31,7 @@ resource "datadog_security_findings_mute_rules_order" "order" {
 ### Required
 
 - `name` (String) A unique identifier for the order resource. This field has no server-side equivalent; Datadog recommends matching the resource name.
-- `rule_ids` (List of String) The ordered list of all mute rule IDs. The order of IDs in this attribute defines the evaluation order of the mute rules.
+- `rule_ids` (List of String) The ordered list of all mute rule IDs. The first ID is evaluated first. Every mute rule must be listed exactly once; the request fails with a `422` error if a rule is missing, unknown, or duplicated, and the order doesn't change.
 
 ### Read-Only
 

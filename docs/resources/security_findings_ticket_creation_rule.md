@@ -70,7 +70,7 @@ resource "datadog_security_findings_ticket_creation_rule" "exposed_secrets" {
 
 ### Optional
 
-- `enabled` (Boolean) Whether the ticket creation rule is enabled. Defaults to `true`.
+- `enabled` (Boolean) Whether the ticket creation rule is enabled. Defaults to `true`. Defaults to `true`.
 
 ### Read-Only
 
@@ -82,8 +82,8 @@ resource "datadog_security_findings_ticket_creation_rule" "exposed_secrets" {
 Required:
 
 - `max_tickets_per_day` (Number) The maximum number of tickets the rule may create per day. If exceeded, one final ticket will be created, explaining the limit was hit and link back to the responsible rule. Value must be between 1 and 500.
-- `project_id` (String) The UUID of the case management project. Must be a valid UUID.
-- `target` (String) The ticketing system to create tickets in. Valid values are `jira`, `case_management`, `linear`.
+- `project_id` (String) The UUID of the Datadog Work Management (formerly Case Management) project. Must be a valid UUID.
+- `target` (String) The ticketing system to create tickets in. `case_management` is Datadog Work Management, formerly called Case Management. Valid values are `jira`, `case_management`, `linear`.
 
 Optional:
 
@@ -100,7 +100,7 @@ Read-Only:
 
 Required:
 
-- `finding_types` (List of String) The list of security finding types that the automation rule applies to. Valid values are `api_security`, `attack_path`, `host_and_container_vulnerability`, `iac_misconfiguration`, `identity_risk`, `library_vulnerability`, `misconfiguration`, `runtime_code_vulnerability`, `secret`, `static_code_vulnerability`, `workload_activity`.
+- `finding_types` (List of String) The security finding types that the automation rule applies to. Each type may appear only once. Valid values are `api_security`, `attack_path`, `host_and_container_vulnerability`, `iac_misconfiguration`, `identity_risk`, `library_vulnerability`, `misconfiguration`, `runtime_code_vulnerability`, `secret`, `static_code_vulnerability`, `workload_activity`.
 
 Optional:
 

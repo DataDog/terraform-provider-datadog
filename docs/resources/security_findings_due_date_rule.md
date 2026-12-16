@@ -56,7 +56,7 @@ resource "datadog_security_findings_due_date_rule" "prod_sla" {
 
 ### Optional
 
-- `enabled` (Boolean) Whether the due date rule is enabled. Defaults to `true`.
+- `enabled` (Boolean) Whether the due date rule is enabled. Defaults to `true`. Defaults to `true`.
 
 ### Read-Only
 
@@ -67,7 +67,7 @@ resource "datadog_security_findings_due_date_rule" "prod_sla" {
 
 Required:
 
-- `due_days_per_severity` (Attributes List) A list of severity-to-due-date mappings. Each severity may appear at most once. (see [below for nested schema](#nestedatt--action--due_days_per_severity))
+- `due_days_per_severity` (Attributes List) A list of severity-to-due-date mappings. Each severity may appear at most once. The rule only matches findings whose severity is listed here. (see [below for nested schema](#nestedatt--action--due_days_per_severity))
 - `due_from` (String) The reference point from which the due date is calculated. When `fix_available` is selected but not applicable to the finding type, `first_seen` is used instead. Valid values are `first_seen`, `fix_available`.
 
 Optional:
@@ -79,7 +79,7 @@ Optional:
 
 Required:
 
-- `due_in_days` (Number) The number of days from the reference point until the finding is due.
+- `due_in_days` (Number) The number of days from the reference point until the finding is due. Value must be between 1 and 365.
 - `severity` (String) A severity level used to configure due date thresholds. Valid values are `critical`, `high`, `medium`, `low`, `info`, `none`, `unknown`.
 
 
@@ -89,7 +89,7 @@ Required:
 
 Required:
 
-- `finding_types` (List of String) The list of security finding types that the automation rule applies to. Valid values are `api_security`, `attack_path`, `host_and_container_vulnerability`, `iac_misconfiguration`, `identity_risk`, `library_vulnerability`, `misconfiguration`, `runtime_code_vulnerability`, `secret`, `static_code_vulnerability`, `workload_activity`.
+- `finding_types` (List of String) The security finding types that the automation rule applies to. Each type may appear only once. Valid values are `api_security`, `attack_path`, `host_and_container_vulnerability`, `iac_misconfiguration`, `identity_risk`, `library_vulnerability`, `misconfiguration`, `runtime_code_vulnerability`, `secret`, `static_code_vulnerability`, `workload_activity`.
 
 Optional:
 
