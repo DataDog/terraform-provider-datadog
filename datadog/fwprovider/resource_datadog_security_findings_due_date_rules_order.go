@@ -36,7 +36,7 @@ func (r *securityFindingsDueDateRulesOrderResource) Metadata(_ context.Context, 
 }
 
 func (r *securityFindingsDueDateRulesOrderResource) Schema(_ context.Context, _ resource.SchemaRequest, response *resource.SchemaResponse) {
-	response.Schema = securityFindingsRulesOrderSchema("due date")
+	response.Schema = securityFindingsRulesOrderSchema("due date", "Datadog checks each finding against the due date rules in this order and applies only the first rule that matches. A rule only matches findings whose severity is listed in its `due_days_per_severity` block.")
 }
 
 func (r *securityFindingsDueDateRulesOrderResource) ImportState(ctx context.Context, request resource.ImportStateRequest, response *resource.ImportStateResponse) {

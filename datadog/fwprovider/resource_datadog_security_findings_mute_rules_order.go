@@ -36,7 +36,7 @@ func (r *securityFindingsMuteRulesOrderResource) Metadata(_ context.Context, _ r
 }
 
 func (r *securityFindingsMuteRulesOrderResource) Schema(_ context.Context, _ resource.SchemaRequest, response *resource.SchemaResponse) {
-	response.Schema = securityFindingsRulesOrderSchema("mute")
+	response.Schema = securityFindingsRulesOrderSchema("mute", "Datadog checks each finding against the mute rules in this order and applies only the first rule that matches.")
 }
 
 func (r *securityFindingsMuteRulesOrderResource) ImportState(ctx context.Context, request resource.ImportStateRequest, response *resource.ImportStateResponse) {

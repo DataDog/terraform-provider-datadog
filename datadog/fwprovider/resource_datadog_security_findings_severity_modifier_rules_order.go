@@ -36,7 +36,7 @@ func (r *securityFindingsSeverityModifierRulesOrderResource) Metadata(_ context.
 }
 
 func (r *securityFindingsSeverityModifierRulesOrderResource) Schema(_ context.Context, _ resource.SchemaRequest, response *resource.SchemaResponse) {
-	response.Schema = securityFindingsRulesOrderSchema("severity modifier")
+	response.Schema = securityFindingsRulesOrderSchema("severity modifier", "Datadog checks each finding against the severity modifier rules in this order and applies only the first rule that would change the severity of the finding.")
 }
 
 func (r *securityFindingsSeverityModifierRulesOrderResource) ImportState(ctx context.Context, request resource.ImportStateRequest, response *resource.ImportStateResponse) {

@@ -36,7 +36,7 @@ func (r *securityFindingsInboxRulesOrderResource) Metadata(_ context.Context, _ 
 }
 
 func (r *securityFindingsInboxRulesOrderResource) Schema(_ context.Context, _ resource.SchemaRequest, response *resource.SchemaResponse) {
-	response.Schema = securityFindingsRulesOrderSchema("inbox")
+	response.Schema = securityFindingsRulesOrderSchema("inbox", "Datadog checks each finding against the inbox rules in this order and applies only the first rule that matches. Datadog checks the default inbox rules before these rules.")
 }
 
 func (r *securityFindingsInboxRulesOrderResource) ImportState(ctx context.Context, request resource.ImportStateRequest, response *resource.ImportStateResponse) {
