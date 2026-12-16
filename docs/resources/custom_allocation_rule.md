@@ -77,7 +77,7 @@ resource "datadog_custom_allocation_rule" "my_timeseries_allocation_rule" {
 ### Required
 
 - `enabled` (Boolean) Whether the custom allocation rule is enabled.
-- `providernames` (List of String) List of cloud providers the rule applies to. Valid values include `aws`, `azure`, `gcp`, and `Oracle`. Values are case-sensitive.
+- `providernames` (List of String) List of providers the rule applies to. Valid values are `aws`, `azure`, `gcp`, `Oracle`, and all SaaS providers, using the provider name such as `Snowflake`. Values are case-sensitive.
 - `rule_name` (String) The name of the custom allocation rule. This field is immutable - changing it will force replacement of the resource.
 
 ### Optional
