@@ -26,46 +26,53 @@ import (
 
 // These tests require recordings or explicit sandbox credentials. They never
 // infer that a replay skip is proof of service rollout or live preservation.
-func TestAccMetricTagConfigurationV2Live(t *testing.T) {
-	for _, metricType := range []string{"gauge", "distribution"} {
-		t.Run(metricType, func(t *testing.T) {
-			skipIfNoCassette(t)
-			ctx, providers, factories := testAccFrameworkMuxProviders(context.Background(), t)
-			name := strings.ReplaceAll(uniqueEntityName(ctx, t), "-", "_")
-			address := "datadog_metric_tag_configuration_v2.test"
-			config := func(tags string) string {
-				return fmt.Sprintf(`resource "datadog_metric_tag_configuration_v2" "test" {
+// Top-level test functions (rather than t.Run subtests) are used so
+// testFiles2EndpointTags resolves the test file cleanly.
+func TestAccDatadogMetricTagConfigurationV2_Gauge(t *testing.T) {
+	runMetricTagConfigurationV2LiveTest(t, "gauge")
+}
+
+func TestAccDatadogMetricTagConfigurationV2_Distribution(t *testing.T) {
+	runMetricTagConfigurationV2LiveTest(t, "distribution")
+}
+
+func runMetricTagConfigurationV2LiveTest(t *testing.T, metricType string) {
+	t.Helper()
+	skipIfNoCassette(t)
+	ctx, providers, factories := testAccFrameworkMuxProviders(context.Background(), t)
+	name := strings.ReplaceAll(uniqueEntityName(ctx, t), "-", "_")
+	address := "datadog_metric_tag_configuration_v2.test"
+	config := func(tags string) string {
+		return fmt.Sprintf(`resource "datadog_metric_tag_configuration_v2" "test" {
   metric_name = %q
   metric_type = %q
   tags = %s
 }`, name, metricType, tags)
-			}
-			resource.Test(t, resource.TestCase{
-				PreCheck:                 func() { testAccPreCheck(t) },
-				ProtoV6ProviderFactories: factories,
-				CheckDestroy: func(state *terraform.State) error {
-					_, response, err := providers.frameworkProvider.DatadogApiInstances.GetMetricsApiV2().ListTagConfigurationByName(providers.frameworkProvider.Auth, name)
-					if response != nil && response.StatusCode == http.StatusNotFound {
-						return nil
-					}
-					if err != nil {
-						return utils.TranslateClientError(err, response, "verifying tag configuration deletion")
-					}
-					return fmt.Errorf("tag configuration %q still exists", name)
-				},
-				Steps: []resource.TestStep{
-					{PreConfig: submitTestMetricPreConfig(t, name, metricType), Config: config(`["sport", "datacenter"]`), Check: resource.ComposeTestCheckFunc(
-						resource.TestCheckResourceAttr(address, "id", name),
-						resource.TestCheckResourceAttr(address, "metric_name", name),
-						resource.TestCheckResourceAttr(address, "metric_type", metricType),
-						resource.TestCheckResourceAttr(address, "tags.#", "2"),
-					)},
-					{ResourceName: address, ImportState: true, ImportStateVerify: true},
-					{Config: config(`["sport"]`), Check: resource.TestCheckResourceAttr(address, "tags.#", "1")},
-				},
-			})
-		})
 	}
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: factories,
+		CheckDestroy: func(state *terraform.State) error {
+			_, response, err := providers.frameworkProvider.DatadogApiInstances.GetMetricsApiV2().ListTagConfigurationByName(providers.frameworkProvider.Auth, name)
+			if response != nil && response.StatusCode == http.StatusNotFound {
+				return nil
+			}
+			if err != nil {
+				return utils.TranslateClientError(err, response, "verifying tag configuration deletion")
+			}
+			return fmt.Errorf("tag configuration %q still exists", name)
+		},
+		Steps: []resource.TestStep{
+			{PreConfig: submitTestMetricPreConfig(t, name, metricType), Config: config(`["sport", "datacenter"]`), Check: resource.ComposeTestCheckFunc(
+				resource.TestCheckResourceAttr(address, "id", name),
+				resource.TestCheckResourceAttr(address, "metric_name", name),
+				resource.TestCheckResourceAttr(address, "metric_type", metricType),
+				resource.TestCheckResourceAttr(address, "tags.#", "2"),
+			)},
+			{ResourceName: address, ImportState: true, ImportStateVerify: true},
+			{Config: config(`["sport"]`), Check: resource.TestCheckResourceAttr(address, "tags.#", "1")},
+		},
+	})
 }
 
 // Exercise real Terraform plans, the legacy SDKv2 resource, the new Framework
