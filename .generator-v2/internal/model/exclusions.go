@@ -9,14 +9,29 @@ import (
 
 var excludedFieldPath = regexp.MustCompile(`^data\.attributes\.[A-Za-z_][A-Za-z0-9_-]*(\.[A-Za-z_][A-Za-z0-9_-]*)*$`)
 
-// excludeResourceFields projects only this artifact's CRUD schemas. Operations
+// ExcludeResourceFields projects only this artifact's CRUD schemas. Operations
 // and schemas are shared across resource/data-source families, so filtering the
 // originals would silently change sibling artifacts and subsequent generations.
-// Run before both lifecycle binding and merging: an excluded property can have
-// incompatible or unsupported kinds in Create and Read.
-func excludeResourceFields(op *Operation) (*Operation, []Diagnostic, error) {
+// Run before SDK binding, lifecycle construction and merging: an excluded
+// property can have incompatible or unsupported kinds in Create and Read.
+// The returned operation consumes a private copy of the exclusion list so
+// BuildArtifact can accept the prepared operation without pruning it again.
+// Callers must retain the returned diagnostics. Unannotated operations are no-ops.
+func ExcludeResourceFields(op *Operation) (*Operation, []Diagnostic, error) {
+	if op == nil || op.Tracking == nil {
+		return nil, nil, fmt.Errorf("model: ExcludeResourceFields requires a tracked operation")
+	}
 	if len(op.Tracking.ExcludeFields) == 0 {
 		return op, nil, nil
+	}
+	if op.Tracking.ArtifactKind != ArtifactKindResource {
+		return nil, nil, fmt.Errorf("model: exclude_fields is only supported on resources")
+	}
+	if op.GenerationError != nil {
+		return nil, nil, op.GenerationError
+	}
+	if err := requireResolvedRoles(op, GroupRoleCreate, GroupRoleRead, GroupRoleDelete); err != nil {
+		return nil, nil, err
 	}
 	paths := slices.Clone(op.Tracking.ExcludeFields)
 	slices.Sort(paths)
@@ -81,6 +96,9 @@ func excludeResourceFields(op *Operation) (*Operation, []Diagnostic, error) {
 			"resource %q: exclude_fields omitted %q from %s; API and shared schemas are unchanged",
 			op.Tracking.ArtifactName, path, strings.Join(matches, ", "))})
 	}
+	tracking := *op.Tracking
+	tracking.ExcludeFields = nil
+	projected.Tracking = &tracking
 	return &projected, diagnostics, nil
 }
 

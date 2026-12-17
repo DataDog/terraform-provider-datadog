@@ -35,6 +35,10 @@ func TestSavedFilterFieldExclusionRuntime(t *testing.T) {
 	if op == nil {
 		t.Fatal("saved-filter resource missing from fixture")
 	}
+	op, _, err = model.ExcludeResourceFields(op)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, role := range op.ResolvedGroup.Operations(model.GroupRoleCreate, model.GroupRoleRead, model.GroupRoleUpdate, model.GroupRoleDelete) {
 		if err := sdkbind.BindOperation(role); err != nil {
 			t.Fatal(err)

@@ -105,7 +105,9 @@ func buildResourceArtifact(op *Operation) (*Artifact, error) {
 	if err := requireResolvedRoles(op, GroupRoleCreate, GroupRoleRead, GroupRoleDelete); err != nil {
 		return nil, err
 	}
-	op, exclusionDiags, err := excludeResourceFields(op)
+	// The CLI prepares before SDK binding. Retain preparation for callers
+	// building the model directly; a prepared copy has no pending exclusions.
+	op, exclusionDiags, err := ExcludeResourceFields(op)
 	if err != nil {
 		return nil, err
 	}

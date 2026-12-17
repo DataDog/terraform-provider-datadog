@@ -139,7 +139,7 @@ func TestResourceFieldExclusionNestedAndResponseOnly(t *testing.T) {
 
 func TestResourceFieldExclusionNoop(t *testing.T) {
 	op := incidentTypeResourceOp()
-	got, diags, err := excludeResourceFields(op)
+	got, diags, err := ExcludeResourceFields(op)
 	if err != nil || got != op || len(diags) != 0 {
 		t.Fatalf("unannotated operations should be untouched: %v", err)
 	}
@@ -147,5 +147,40 @@ func TestResourceFieldExclusionNoop(t *testing.T) {
 	op.Tracking.ExcludeFields = []string{migrationMetadataPath}
 	if _, err := BuildArtifact(op); err == nil || !strings.Contains(err.Error(), "only supported on resources") {
 		t.Fatalf("data-source exclusion accepted: %v", err)
+	}
+}
+
+func TestPreparedResourceExclusionsAreConsumedOnce(t *testing.T) {
+	op := exclusionResourceOp()
+	op.Tracking.ExcludeFields = []string{migrationMetadataPath}
+	prepared, diags, err := ExcludeResourceFields(op)
+	if err != nil || len(diags) != 1 {
+		t.Fatalf("prepare exclusions: %v; %+v", err, diags)
+	}
+	if prepared.Tracking == op.Tracking || len(prepared.Tracking.ExcludeFields) != 0 || len(op.Tracking.ExcludeFields) != 1 {
+		t.Fatal("preparation must consume only its private exclusion list")
+	}
+	again, againDiags, err := ExcludeResourceFields(prepared)
+	if err != nil || again != prepared || len(againDiags) != 0 {
+		t.Fatalf("second preparation must be a no-op: %v", err)
+	}
+	artifact, err := BuildArtifact(prepared)
+	if err != nil {
+		t.Fatalf("building prepared resource reapplied exclusions: %v", err)
+	}
+	if len(artifact.Diagnostics) != 0 {
+		t.Fatalf("prepared resource repeated exclusion diagnostic: %+v", artifact.Diagnostics)
+	}
+}
+
+func TestResourceExclusionsRejectUnpreparedInvalidOperations(t *testing.T) {
+	if _, _, err := ExcludeResourceFields(nil); err == nil {
+		t.Fatal("nil operation accepted")
+	}
+	op := exclusionResourceOp()
+	op.Tracking.ExcludeFields = []string{migrationMetadataPath}
+	op.ResolvedGroup = nil
+	if _, _, err := ExcludeResourceFields(op); err == nil {
+		t.Fatal("missing CRUD roles accepted")
 	}
 }

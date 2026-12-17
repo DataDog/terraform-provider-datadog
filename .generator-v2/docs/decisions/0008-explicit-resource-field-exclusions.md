@@ -38,12 +38,13 @@ overlapping and unmatched exclusions fail the artifact. Required/defaulted
 request fields and resource identity cannot be excluded. Collection/union
 traversal and excluding a `oneOf` node are deliberately unsupported initially.
 
-Project deep copies of the artifact's operation schemas before lifecycle
-construction and merging. This keeps shared API operations, sibling artifacts,
+Project deep copies of the artifact's operation schemas before SDK binding,
+lifecycle construction and merging. This keeps shared API operations, sibling artifacts,
 SDK models and public API documents intact. Excluded fields have neither
 Terraform attributes nor request setters/response state mappings. The report
-names each exclusion and its matched roles. No annotation preserves existing
-output and existing representability failures.
+names each exclusion and its matched roles. The prepared copy consumes its own
+exclusion list so later model construction cannot apply it twice. Omitting the
+annotation preserves existing output and representability failures.
 
 Spec authors must establish that omitting a field is safe for new and imported
 objects. This is not an instruction to send null or an empty object. SDK defaults
