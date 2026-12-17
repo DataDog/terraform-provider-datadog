@@ -178,6 +178,7 @@ func CloneSchema(s *Schema) *Schema {
 	out := *s
 	out.Default = cloneSchemaDefault(s.Default)
 	out.Enum = append([]string(nil), s.Enum...)
+	out.AdditionalPatterns = append([]string(nil), s.AdditionalPatterns...)
 	out.MinLength = cloneInt64Ptr(s.MinLength)
 	out.MaxLength = cloneInt64Ptr(s.MaxLength)
 	out.MinItems = cloneInt64Ptr(s.MinItems)

@@ -24,6 +24,9 @@ func BuildArtifact(op *Operation) (*Artifact, error) {
 	if err != nil {
 		return nil, err
 	}
+	identityValidators, diags := buildIdentityValidators(op, artifact)
+	artifact.IdentityValidators = identityValidators
+	artifact.Diagnostics = append(artifact.Diagnostics, diags...)
 	// A group reference naming an operationId the spec does not declare is an
 	// author error worth reporting even when the artifact still builds.
 	if diags := unresolvedGroupDiagnostics(op); len(diags) > 0 {
@@ -31,6 +34,40 @@ func BuildArtifact(op *Operation) (*Artifact, error) {
 	}
 	artifact.UnstableOperations = unstableOperationKeys(op)
 	return artifact, nil
+}
+
+// buildIdentityValidators preserves constraints for inputs rendered outside the
+// ordinary attribute tree. Use Create's own ID schema for caller-assigned names:
+// Update and Read describe the canonical API ID, which may be different.
+func buildIdentityValidators(op *Operation, artifact *Artifact) ([]ValidatorSpec, []Diagnostic) {
+	if artifact.Lifecycle == nil {
+		return nil, nil
+	}
+	var schema *Schema
+	path := "id"
+	if artifact.Kind == ArtifactKindResource {
+		create := artifact.Lifecycle.Create
+		if create == nil || !create.RequestDeclaresID || create.RequestIDReadOnly {
+			return nil, nil
+		}
+		if data := envelopeData(op.ResolvedGroup.Create.RequestSchema); data != nil {
+			schema = data.Properties["id"]
+		}
+		path = "name"
+	} else if artifact.Cardinality != CardinalityPlural && artifact.Lifecycle.Read != nil {
+		for _, arg := range artifact.Lifecycle.Read.Arguments {
+			if arg.TFName == "id" {
+				schema = arg.Schema
+				break
+			}
+		}
+	}
+	// Terraform identity inputs are strings even when their SDK argument is
+	// numeric. Numeric validators cannot be attached to a StringAttribute.
+	if schema == nil || schema.Kind != SchemaKindPrimitive || schema.Type != "string" {
+		return nil, nil
+	}
+	return BuildPrimitiveValidators(schema, path)
 }
 
 // UnstableOperationKey is the identifier the SDK gates a beta endpoint on:

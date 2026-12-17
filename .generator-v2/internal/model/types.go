@@ -457,6 +457,9 @@ type Schema struct {
 	MinLength *int64
 	MaxLength *int64
 	Pattern   string
+	// AdditionalPatterns retains independently applicable patterns contributed
+	// by composition. Pattern and every additional pattern must all match.
+	AdditionalPatterns []string
 	// MinItems, MaxItems, MinProperties, and MaxProperties record OpenAPI
 	// collection and map size constraints.
 	MinItems      *int64
@@ -644,6 +647,10 @@ type Artifact struct {
 	// resource from the union of the Create request, Update request and Read
 	// response bodies.
 	Schema *AttributeTree
+	// IdentityValidators holds string constraints for the synthetic configurable
+	// identity: a resource's caller-assigned name or a singular lookup's id.
+	// Computed-only identities never receive these validators.
+	IdentityValidators []ValidatorSpec
 	// Lifecycle holds the SDK call bindings. For data sources only Read is set
 	Lifecycle *LifecycleBindings
 	// SourceFile is the output path, e.g. datadog/fwprovider/<file>.go.

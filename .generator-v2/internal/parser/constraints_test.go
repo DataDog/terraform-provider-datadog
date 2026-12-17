@@ -143,6 +143,17 @@ components:
           minLength: 5
           maxLength: 20
           pattern: '^[a-z]+$'
+        composed_patterns:
+          allOf:
+            - type: string
+              pattern: '^a'
+          pattern: 'z$'
+        union_patterns:
+          pattern: 'z$'
+          oneOf:
+            - type: string
+              pattern: '^a'
+            - type: integer
         union_tags:
           minItems: 2
           oneOf:
@@ -212,6 +223,29 @@ components:
 	tight := props["tightened_name"]
 	if tight.MinLength == nil || *tight.MinLength != 5 || tight.MaxLength == nil || *tight.MaxLength != 20 || tight.Pattern != "^[a-z]+$" {
 		t.Errorf("allOf tightened_name = (min=%v max=%v pattern=%q), want (5, 20, ^[a-z]+$)", tight.MinLength, tight.MaxLength, tight.Pattern)
+	}
+
+	checkPatterns := func(s *model.Schema) {
+		t.Helper()
+		specs, diags := model.BuildPrimitiveValidators(s, "request.name")
+		if len(specs) != 2 || len(diags) != 0 || specs[0].Args[0] != `regexp.MustCompile("^a")` || specs[1].Args[0] != `regexp.MustCompile("z$")` {
+			t.Fatalf("composed pattern validators=%+v diagnostics=%+v", specs, diags)
+		}
+	}
+	checkPatterns(props["composed_patterns"])
+	unionPatterns := props["union_patterns"]
+	if unionPatterns.OneOf == nil {
+		t.Fatal("union_patterns was not normalized")
+	}
+	foundString := false
+	for _, variant := range unionPatterns.OneOf.Variants {
+		if variant.Schema.Type == "string" {
+			foundString = true
+			checkPatterns(variant.Schema)
+		}
+	}
+	if !foundString {
+		t.Fatal("union_patterns lost string alternative")
 	}
 
 	unionTags := props["union_tags"]

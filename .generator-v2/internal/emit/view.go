@@ -81,6 +81,9 @@ type DataSourceView struct {
 	// optional (id Optional+Computed, lookup when set else search).
 	ByID       bool
 	Searchable bool
+	// IDValidators are string checks on a configurable singular lookup ID.
+	// They remain separate from Schema because the template renders id itself.
+	IDValidators []string
 
 	// Read describes the by-id SDK call. Set when ByID.
 	Read SDKReadView

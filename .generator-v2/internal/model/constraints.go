@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -173,9 +174,7 @@ func IntersectValidationConstraints(dst, other *Schema) {
 	case SchemaKindPrimitive:
 		dst.MinLength = tightenInt64Lower(dst.MinLength, other.MinLength)
 		dst.MaxLength = tightenInt64Upper(dst.MaxLength, other.MaxLength)
-		if dst.Pattern == "" {
-			dst.Pattern = other.Pattern
-		}
+		setValidationPatterns(dst, append(validationPatterns(dst), validationPatterns(other)...))
 		setLowerBound(dst, tightenNumericLower(effectiveLowerBound(dst), effectiveLowerBound(other)))
 		setUpperBound(dst, tightenNumericUpper(effectiveUpperBound(dst), effectiveUpperBound(other)))
 	case SchemaKindArray:
@@ -184,6 +183,27 @@ func IntersectValidationConstraints(dst, other *Schema) {
 	case SchemaKindMap:
 		dst.MinProperties = tightenInt64Lower(dst.MinProperties, other.MinProperties)
 		dst.MaxProperties = tightenInt64Upper(dst.MaxProperties, other.MaxProperties)
+	}
+}
+
+// validationPatterns returns a detached, deterministic set of simultaneous
+// regex constraints. Keep each expression separate: their intersection need
+// not be expressible as a single RE2 pattern.
+func validationPatterns(s *Schema) []string {
+	patterns := append([]string(nil), s.AdditionalPatterns...)
+	if s.Pattern != "" {
+		patterns = append(patterns, s.Pattern)
+	}
+	return sortedUniqueStrings(patterns)
+}
+
+func setValidationPatterns(s *Schema, patterns []string) {
+	patterns = sortedUniqueStrings(patterns)
+	s.Pattern = ""
+	s.AdditionalPatterns = nil
+	if len(patterns) > 0 {
+		s.Pattern = patterns[0]
+		s.AdditionalPatterns = append([]string(nil), patterns[1:]...)
 	}
 }
 
@@ -198,6 +218,7 @@ func copyValidationConstraints(dst, src *Schema) {
 			dst.MinLength = cloneInt64Ptr(src.MinLength)
 			dst.MaxLength = cloneInt64Ptr(src.MaxLength)
 			dst.Pattern = src.Pattern
+			dst.AdditionalPatterns = append([]string(nil), src.AdditionalPatterns...)
 		case "integer", "number":
 			setLowerBound(dst, effectiveLowerBound(src))
 			setUpperBound(dst, effectiveUpperBound(src))
@@ -306,11 +327,11 @@ func (m *resourceMerger) reconcileValidationConstraints(out, create, update *Sch
 			out.MinLength, d1 = widenInt64Lower(create.MinLength, update.MinLength)
 			out.MaxLength, d2 = widenInt64Upper(create.MaxLength, update.MaxLength)
 			disagreed = d1 || d2
-			if create.Pattern == update.Pattern {
-				out.Pattern = create.Pattern
-			} else {
-				disagreed = true
-			}
+			createPatterns, updatePatterns := validationPatterns(create), validationPatterns(update)
+			// A shared schema must accept either writable role. Only checks
+			// common to both conjunctions are safe to retain when widening.
+			setValidationPatterns(out, intersectStrings(createPatterns, updatePatterns))
+			disagreed = disagreed || !slices.Equal(createPatterns, updatePatterns)
 		case "integer", "number":
 			lower, d1 := widenNumericLower(effectiveLowerBound(create), effectiveLowerBound(update))
 			upper, d2 := widenNumericUpper(effectiveUpperBound(create), effectiveUpperBound(update))
@@ -396,16 +417,16 @@ func buildStringValidators(s *Schema, path string) ([]ValidatorSpec, []Diagnosti
 		})
 	}
 
-	if s.Pattern != "" {
-		if _, err := regexp.Compile(s.Pattern); err != nil {
+	for _, pattern := range validationPatterns(s) {
+		if _, err := regexp.Compile(pattern); err != nil {
 			diags = append(diags, Diagnostic{
 				Severity: SeverityWarning,
-				Message:  fmt.Sprintf("attribute %q: skipping OpenAPI pattern %q because it is not valid RE2: %v", path, s.Pattern, err),
+				Message:  fmt.Sprintf("attribute %q: skipping OpenAPI pattern %q because it is not valid RE2: %v", path, pattern, err),
 			})
 		} else {
 			specs = append(specs, ValidatorSpec{
 				Name: "stringvalidator.RegexMatches",
-				Args: []string{"regexp.MustCompile(" + strconv.Quote(s.Pattern) + ")", `""`},
+				Args: []string{"regexp.MustCompile(" + strconv.Quote(pattern) + ")", `""`},
 			})
 		}
 	}

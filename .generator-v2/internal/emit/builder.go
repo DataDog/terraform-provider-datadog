@@ -283,6 +283,12 @@ func BuildDataSourceView(a *model.Artifact) (DataSourceView, error) {
 	}
 	hasRead, searchable := read != nil, search != nil
 	byID := hasRead && (!read.BindingResolved || callHasArgument(read, "id"))
+	var idValidators []string
+	if byID {
+		idValidators, _ = b.validatorViews(&model.Attribute{
+			GoType: "types.String", Required: true, Validators: a.IdentityValidators,
+		})
+	}
 
 	// The primary call provides the SDK package/struct the data source binds to:
 	// the by-id call when present, otherwise the list call.
@@ -406,6 +412,7 @@ func BuildDataSourceView(a *model.Artifact) (DataSourceView, error) {
 		ValidatorPackages:    sortedKeys(b.validatorPkgs),
 		ByID:                 byID,
 		Searchable:           searchable,
+		IDValidators:         idValidators,
 		Read:                 readView,
 		Search:               searchView,
 		Models:               models,
@@ -2198,13 +2205,17 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 			nameModifier = goName + "NameRequiresReplace"
 			nameDescription = "Caller-assigned name sent as the create ID. After import, the first apply adopts the configured name through an update using the canonical API ID, without replacing the resource. Once the name is stored in state, changing it replaces the resource."
 		}
+		nameSpecs := append([]model.ValidatorSpec{{Name: "stringvalidator.LengthAtLeast", Args: []string{"1"}}}, a.IdentityValidators...)
+		nameValidators, _ := b.validatorViews(&model.Attribute{
+			GoType: "types.String", Required: true, Validators: nameSpecs,
+		})
 		models[0].Fields = append(models[0].Fields, ModelFieldView{GoField: "Name", GoType: "types.String", TFName: "name"})
 		recordAttrs = append([]AttrView{{
 			TFName: "name", TFType: "schema.StringAttribute",
 			Description: nameDescription,
 			Required:    true, PlanModifierType: "String",
 			PlanModifiers: []string{nameModifier},
-			Validators:    []string{"stringvalidator.LengthAtLeast(1)"}, ValidatorType: "String",
+			Validators:    nameValidators, ValidatorType: "String",
 		}}, recordAttrs...)
 		if b.planModifierPkgs == nil {
 			b.planModifierPkgs = make(map[string]struct{})

@@ -11,21 +11,23 @@ func f64(v float64) *float64 { return &v }
 
 func TestCloneSchemaDeepCopiesValidationConstraints(t *testing.T) {
 	orig := &Schema{
-		Kind:             SchemaKindPrimitive,
-		Type:             "string",
-		MinLength:        i64(1),
-		MaxLength:        i64(10),
-		Pattern:          "^[a-z]+$",
-		MinItems:         i64(2),
-		MaxItems:         i64(8),
-		MinProperties:    i64(3),
-		MaxProperties:    i64(9),
-		Minimum:          f64(0),
-		Maximum:          f64(100),
-		ExclusiveMinimum: f64(1),
-		ExclusiveMaximum: f64(99),
+		Kind:               SchemaKindPrimitive,
+		Type:               "string",
+		MinLength:          i64(1),
+		MaxLength:          i64(10),
+		Pattern:            "^[a-z]+$",
+		AdditionalPatterns: []string{"z$"},
+		MinItems:           i64(2),
+		MaxItems:           i64(8),
+		MinProperties:      i64(3),
+		MaxProperties:      i64(9),
+		Minimum:            f64(0),
+		Maximum:            f64(100),
+		ExclusiveMinimum:   f64(1),
+		ExclusiveMaximum:   f64(99),
 	}
 	cloned := CloneSchema(orig)
+	cloned.AdditionalPatterns[0] = "changed"
 	*cloned.MinLength = 99
 	*cloned.MaxLength = 99
 	*cloned.MinItems = 99
@@ -37,6 +39,9 @@ func TestCloneSchemaDeepCopiesValidationConstraints(t *testing.T) {
 	*cloned.ExclusiveMinimum = 99
 	*cloned.ExclusiveMaximum = 99
 
+	if orig.AdditionalPatterns[0] != "z$" {
+		t.Fatal("mutating CloneSchema mutated original patterns")
+	}
 	if *orig.MinLength != 1 || *orig.MaxLength != 10 || *orig.MinItems != 2 || *orig.MaxItems != 8 ||
 		*orig.MinProperties != 3 || *orig.MaxProperties != 9 || *orig.Minimum != 0 || *orig.Maximum != 100 ||
 		*orig.ExclusiveMinimum != 1 || *orig.ExclusiveMaximum != 99 {
@@ -396,6 +401,78 @@ func TestBuildResourceTreeEmitsCollectionAndElementValidatorsAndSkipsComputedOnl
 	}
 	if !slices.EqualFunc(byPath["resource.scores"].Validators, scoresWant, validatorSpecEqual) {
 		t.Errorf("scores validators = %+v, want %+v", byPath["resource.scores"].Validators, scoresWant)
+	}
+}
+
+func TestIntersectValidationPatterns(t *testing.T) {
+	branch := &Schema{Kind: SchemaKindPrimitive, Type: "string", Pattern: "^a"}
+	outer := &Schema{Kind: SchemaKindPrimitive, Type: "string", Pattern: "z$"}
+	merged := MergeNormalizedSchemas(CloneSchema(branch), outer)
+	// Repeating a restriction must not add duplicate validators.
+	IntersectValidationConstraints(merged, branch)
+	want := []ValidatorSpec{
+		{Name: "stringvalidator.RegexMatches", Args: []string{`regexp.MustCompile("^a")`, `""`}},
+		{Name: "stringvalidator.RegexMatches", Args: []string{`regexp.MustCompile("z$")`, `""`}},
+	}
+	got, diags := BuildPrimitiveValidators(merged, "request.name")
+	if !slices.EqualFunc(got, want, validatorSpecEqual) || len(diags) != 0 {
+		t.Fatalf("validators=%+v diagnostics=%+v, want %+v", got, diags, want)
+	}
+	if branch.Pattern != "^a" || len(branch.AdditionalPatterns) != 0 || outer.Pattern != "z$" {
+		t.Fatal("intersection mutated an independent input")
+	}
+	clone := CloneSchema(merged)
+	clone.AdditionalPatterns[0] = "changed"
+	if merged.AdditionalPatterns[0] != "z$" {
+		t.Fatal("composed patterns share storage with their clone")
+	}
+}
+
+func TestReconcileComposedValidationPatterns(t *testing.T) {
+	for _, tc := range []struct {
+		name           string
+		create, update *Schema
+		want           []string
+		info           bool
+	}{
+		{"same constraints in different order",
+			&Schema{Pattern: "^a", AdditionalPatterns: []string{"z$"}},
+			&Schema{Pattern: "z$", AdditionalPatterns: []string{"^a"}}, []string{"^a", "z$"}, false},
+		{"retain common constraints when widening",
+			&Schema{Pattern: "^a", AdditionalPatterns: []string{"z$"}},
+			&Schema{Pattern: "^a", AdditionalPatterns: []string{"b$"}}, []string{"^a"}, true},
+		{"different constraints widen to unbounded",
+			&Schema{Pattern: "^a"}, &Schema{Pattern: "z$"}, nil, true},
+		{"one unconstrained writable role",
+			&Schema{Pattern: "^a", AdditionalPatterns: []string{"z$"}}, &Schema{}, nil, true},
+		{"create only preserves all constraints",
+			&Schema{Pattern: "^a", AdditionalPatterns: []string{"z$"}}, nil, []string{"^a", "z$"}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			out := &Schema{Kind: SchemaKindPrimitive, Type: "string"}
+			m := &resourceMerger{}
+			m.reconcileValidationConstraints(out, tc.create, tc.update, "name")
+			if got := validationPatterns(out); !slices.Equal(got, tc.want) {
+				t.Fatalf("patterns=%v, want %v", got, tc.want)
+			}
+			if (len(m.diagnostics) > 0) != tc.info {
+				t.Fatalf("diagnostics=%+v, want info=%v", m.diagnostics, tc.info)
+			}
+			if len(out.AdditionalPatterns) > 0 {
+				out.AdditionalPatterns[0] = "changed"
+				if tc.create.AdditionalPatterns[0] != "z$" {
+					t.Fatal("copied patterns alias create schema")
+				}
+			}
+		})
+	}
+}
+
+func TestComposedValidationPatternsSkipUnsupportedIndividually(t *testing.T) {
+	s := &Schema{Kind: SchemaKindPrimitive, Type: "string", Pattern: "^a", AdditionalPatterns: []string{"(?=z)", "z$"}}
+	specs, diags := BuildPrimitiveValidators(s, "request.name")
+	if len(specs) != 2 || len(diags) != 1 || diags[0].Severity != SeverityWarning || !strings.Contains(diags[0].Message, "request.name") {
+		t.Fatalf("validators=%+v diagnostics=%+v", specs, diags)
 	}
 }
 
