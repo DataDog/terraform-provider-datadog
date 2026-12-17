@@ -33,7 +33,7 @@ resource "datadog_metric_tag_configuration_v2" "example" {
 
 ### Optional
 
-- `exclude_tags_mode` (Boolean) When true, tags lists the keys to exclude rather than include. Requires at least one tag. Defaults to false. Defaults to `false`.
+- `exclude_tags_mode` (Boolean) When true, tags lists the keys to exclude rather than include. Requires at least one tag. Defaults to `false`.
 
 ### Read-Only
 

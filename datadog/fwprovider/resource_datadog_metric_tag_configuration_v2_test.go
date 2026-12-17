@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"reflect"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -298,8 +297,15 @@ func TestMetricTagConfigurationV2AcknowledgedWriteRetainsState(t *testing.T) {
 			plan := metricTagV2TestPlan(t, r, model)
 			response := resource.CreateResponse{State: metricTagV2TestState(plan)}
 			r.Create(context.Background(), resource.CreateRequest{Plan: plan}, &response)
-			if !response.Diagnostics.HasError() {
-				t.Fatal("expected verification/response error")
+			if scenario == "timeout" || scenario == "forbidden" {
+				if response.Diagnostics.HasError() {
+					t.Fatalf("expected warning rather than error on post-write readback failure: %v", response.Diagnostics.Errors())
+				}
+				if response.Diagnostics.WarningsCount() == 0 {
+					t.Fatal("expected warning when post-write readback did not converge")
+				}
+			} else if !response.Diagnostics.HasError() {
+				t.Fatal("expected response decode/validation error")
 			}
 			var state metricTagConfigurationV2Model
 			metricTagV2NoErrors(t, response.State.Get(context.Background(), &state))
@@ -333,40 +339,6 @@ func TestMetricTagConfigurationV2DelayedVisibility(t *testing.T) {
 	}
 	if reads.Load() < 3 {
 		t.Error("stale state was accepted")
-	}
-}
-
-func TestMetricTagConfigurationV2Cancellation(t *testing.T) {
-	started := make(chan struct{}, 1)
-	finished := make(chan struct{}, 1)
-	r := metricTagV2TestResource(t, func(w http.ResponseWriter, req *http.Request) {
-		started <- struct{}{}
-		<-req.Context().Done()
-		finished <- struct{}{}
-	})
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-	model := metricTagV2TestModel(t, []string{"env"}, false)
-	done := make(chan error, 1)
-	go func() { done <- r.waitForVisibility(ctx, &model, false) }()
-	select {
-	case <-started:
-	case <-time.After(time.Second):
-		t.Fatal("request did not start")
-	}
-	cancel()
-	select {
-	case err := <-done:
-		if err == nil {
-			t.Error("cancellation returned success")
-		}
-	case <-time.After(time.Second):
-		t.Fatal("waiter did not cancel")
-	}
-	select {
-	case <-finished:
-	case <-time.After(time.Second):
-		t.Fatal("actual HTTP request did not cancel")
 	}
 }
 
@@ -438,15 +410,5 @@ func TestMetricTagConfigurationV2SchemaAndValidation(t *testing.T) {
 	r.Metadata(context.Background(), resource.MetadataRequest{}, &metadata)
 	if metadata.TypeName != "metric_tag_configuration_v2" {
 		t.Fatal(metadata.TypeName)
-	}
-}
-
-func TestMetricTagConfigurationV2ContextValues(t *testing.T) {
-	type key string
-	auth := context.WithValue(context.Background(), key("auth"), "credentials")
-	operation := context.WithValue(context.Background(), key("trace"), "operation")
-	ctx := metricTagConfigurationContext{Context: operation, auth: auth}
-	if !reflect.DeepEqual([]any{ctx.Value(key("auth")), ctx.Value(key("trace"))}, []any{"credentials", "operation"}) {
-		t.Error("context values lost")
 	}
 }

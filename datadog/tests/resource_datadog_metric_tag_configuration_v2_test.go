@@ -1,14 +1,18 @@
 package test
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	common "github.com/DataDog/datadog-api-client-go/v2/api/datadog"
 	frameworkDiag "github.com/hashicorp/terraform-plugin-framework/diag"
@@ -49,12 +53,29 @@ func runMetricTagConfigurationV2LiveTest(t *testing.T, metricType string) {
   tags = %s
 }`, name, metricType, tags)
 	}
+	preConfig := func() {
+		submitTestMetricPreConfig(t, name, metricType)()
+		if metricType == "distribution" && !isReplaying() {
+			enablePercentilesOutOfBand(t, name)
+		}
+	}
+	checkPercentilesPreserved := func(stage string) resource.TestCheckFunc {
+		return func(*terraform.State) error {
+			if metricType != "distribution" || isReplaying() {
+				return nil
+			}
+			return verifyPercentilesEnabledOutOfBand(name, stage)
+		}
+	}
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: factories,
 		CheckDestroy: func(state *terraform.State) error {
 			_, response, err := providers.frameworkProvider.DatadogApiInstances.GetMetricsApiV2().ListTagConfigurationByName(providers.frameworkProvider.Auth, name)
 			if response != nil && response.StatusCode == http.StatusNotFound {
+				if metricType == "distribution" && !isReplaying() {
+					return verifyPercentilesEnabledOutOfBand(name, "after destroy")
+				}
 				return nil
 			}
 			if err != nil {
@@ -63,16 +84,94 @@ func runMetricTagConfigurationV2LiveTest(t *testing.T, metricType string) {
 			return fmt.Errorf("tag configuration %q still exists", name)
 		},
 		Steps: []resource.TestStep{
-			{PreConfig: submitTestMetricPreConfig(t, name, metricType), Config: config(`["sport", "datacenter"]`), Check: resource.ComposeTestCheckFunc(
+			{PreConfig: preConfig, Config: config(`["sport", "datacenter"]`), Check: resource.ComposeTestCheckFunc(
 				resource.TestCheckResourceAttr(address, "id", name),
 				resource.TestCheckResourceAttr(address, "metric_name", name),
 				resource.TestCheckResourceAttr(address, "metric_type", metricType),
 				resource.TestCheckResourceAttr(address, "tags.#", "2"),
+				checkPercentilesPreserved("after create"),
 			)},
 			{ResourceName: address, ImportState: true, ImportStateVerify: true},
-			{Config: config(`["sport"]`), Check: resource.TestCheckResourceAttr(address, "tags.#", "1")},
+			{Config: config(`["sport"]`), Check: resource.ComposeTestCheckFunc(
+				resource.TestCheckResourceAttr(address, "tags.#", "1"),
+				checkPercentilesPreserved("after update"),
+			)},
 		},
 	})
+}
+
+func testPercentileAPIURL(metricName string) string {
+	base := os.Getenv(testAPIUrlEnvName)
+	if base == "" {
+		base = "https://api.datadoghq.com"
+	}
+	return fmt.Sprintf("%s/api/v2/metrics/%s/percentile-aggregations", strings.TrimRight(base, "/"), metricName)
+}
+
+func enablePercentilesOutOfBand(t *testing.T, metricName string) {
+	t.Helper()
+	client := &http.Client{Timeout: 30 * time.Second}
+	payload := []byte(`{"data":{"type":"percentile_aggregations","attributes":{"enabled":true}}}`)
+	req, err := http.NewRequest(http.MethodPut, testPercentileAPIURL(metricName), bytes.NewReader(payload))
+	if err != nil {
+		t.Fatalf("build enable percentiles request: %v", err)
+	}
+	req.Header.Set("DD-API-KEY", os.Getenv(testAPIKeyEnvName))
+	req.Header.Set("DD-APPLICATION-KEY", os.Getenv(testAPPKeyEnvName))
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := client.Do(req)
+	if err != nil {
+		t.Fatalf("enable percentiles for %s: %v", metricName, err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("enable percentiles for %s returned %d: %s", metricName, resp.StatusCode, string(body))
+	}
+	// Wait for eventual consistency on GET so subsequent preservation checks observe enabled=true.
+	deadline := time.Now().Add(time.Minute)
+	for {
+		if err := verifyPercentilesEnabledOutOfBand(metricName, "after out-of-band enable"); err == nil {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("percentiles for %s did not converge to enabled=true within 1m", metricName)
+		}
+		time.Sleep(2 * time.Second)
+	}
+}
+
+func verifyPercentilesEnabledOutOfBand(metricName, stage string) error {
+	client := &http.Client{Timeout: 30 * time.Second}
+	req, err := http.NewRequest(http.MethodGet, testPercentileAPIURL(metricName), nil)
+	if err != nil {
+		return fmt.Errorf("build get percentiles request (%s): %w", stage, err)
+	}
+	req.Header.Set("DD-API-KEY", os.Getenv(testAPIKeyEnvName))
+	req.Header.Set("DD-APPLICATION-KEY", os.Getenv(testAPPKeyEnvName))
+	resp, err := client.Do(req)
+	if err != nil {
+		return fmt.Errorf("get percentiles for %s (%s): %w", metricName, stage, err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("get percentiles for %s (%s) returned %d: %s", metricName, stage, resp.StatusCode, string(body))
+	}
+	var parsed struct {
+		Data struct {
+			Attributes struct {
+				Enabled bool `json:"enabled"`
+			} `json:"attributes"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal(body, &parsed); err != nil {
+		return fmt.Errorf("decode percentiles for %s (%s): %w", metricName, stage, err)
+	}
+	if !parsed.Data.Attributes.Enabled {
+		return fmt.Errorf("expected percentiles for %s to remain enabled %s, got enabled=false", metricName, stage)
+	}
+	return nil
 }
 
 // Exercise real Terraform plans, the legacy SDKv2 resource, the new Framework
