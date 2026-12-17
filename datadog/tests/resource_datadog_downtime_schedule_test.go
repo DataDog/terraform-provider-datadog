@@ -4,9 +4,13 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"regexp"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
+	"github.com/hashicorp/go-cleanhttp"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
@@ -451,4 +455,181 @@ func downtimeScheduleExistsHelper(auth context.Context, s *terraform.State, apiI
 		}
 	}
 	return nil
+}
+
+func TestAccDowntimeScheduleRunAs(t *testing.T) {
+	t.Parallel()
+	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+	uniq := uniqueEntityName(ctx, t)
+	uuidRe := regexp.MustCompile("^user:[0-9a-f-]{36}$")
+	if !isReplaying() {
+		providers.frameworkProvider.Auth = testAccDowntimeServiceAccountAuth(ctx, t, uniq)
+	}
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy:             testAccCheckDatadogDowntimeScheduleDestroy(providers.frameworkProvider),
+		Steps: []resource.TestStep{
+			{
+				Config:      strings.Replace(testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg1", ""), "message = \"msg1\"\n  monitor_identifier", "message = \"msg1\"\n  run_as  = []\n  monitor_identifier", 1),
+				ExpectError: regexp.MustCompile("list must contain at least 1 elements"),
+			},
+			{
+				Config:      strings.Replace(testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg1", ""), "message = \"msg1\"\n  monitor_identifier", "message = \"msg1\"\n  run_as  = [{ principals = [] }]\n  monitor_identifier", 1),
+				ExpectError: regexp.MustCompile("list must contain at least 1 elements"),
+			},
+			{
+				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg1", "upper(datadog_user.a.id)"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogDowntimeScheduleExists(providers.frameworkProvider),
+					testAccCheckRunAsEqualFold("datadog_downtime_schedule.t", "data.datadog_current_user.me"),
+					testAccCheckRunAsEqualFold("datadog_downtime_schedule.u", "datadog_user.a"),
+				),
+			},
+			{
+				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg2", "upper(datadog_user.a.id)"),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestMatchResourceAttr("datadog_downtime_schedule.t", "run_as.0.principals.0", uuidRe),
+					testAccCheckRunAsEqualFold("datadog_downtime_schedule.u", "datadog_user.a"),
+				),
+			},
+			{
+				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg2", "datadog_user.b.id"),
+				Check:  testAccCheckRunAsEqualFold("datadog_downtime_schedule.u", "datadog_user.b"),
+			},
+			{
+				ResourceName:      "datadog_downtime_schedule.u",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config:   testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg2", "datadog_user.b.id"),
+				PlanOnly: true,
+			},
+			{
+				Config: testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg3", ""),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckRunAsEqualFold("datadog_downtime_schedule.u", "data.datadog_current_user.me"),
+					testAccCheckRunAsNotEqualFold("datadog_downtime_schedule.u", "datadog_user.b"),
+				),
+			},
+			{
+				Config:   testAccCheckDatadogDowntimeScheduleRunAs(uniq, "msg3", ""),
+				PlanOnly: true,
+			},
+		},
+	})
+}
+
+func testAccDowntimeServiceAccountAuth(ctx context.Context, t *testing.T, uniq string) context.Context {
+	client := buildDatadogClient(ctx, cleanhttp.DefaultClient())
+	roles, _, err := datadogV2.NewRolesApi(client).ListRoles(ctx, *datadogV2.NewListRolesOptionalParameters().WithFilter("Datadog Admin Role"))
+	if err != nil {
+		t.Fatalf("listing roles: %v", err)
+	}
+	var roleID string
+	for _, role := range roles.GetData() {
+		if role.Attributes.GetName() == "Datadog Admin Role" {
+			roleID = role.GetId()
+		}
+	}
+	if roleID == "" {
+		t.Fatal("Datadog Admin Role not found")
+	}
+
+	data := datadogV2.NewServiceAccountCreateData(*datadogV2.NewServiceAccountCreateAttributes(strings.ToLower(uniq)+"-sa@example.com", true), datadogV2.USERSTYPE_USERS)
+	data.SetRelationships(datadogV2.UserRelationships{Roles: &datadogV2.RelationshipToRoles{Data: []datadogV2.RelationshipToRoleData{{Id: &roleID, Type: datadogV2.ROLESTYPE_ROLES.Ptr()}}}})
+	accounts := datadogV2.NewServiceAccountsApi(client)
+	sa, _, err := accounts.CreateServiceAccount(ctx, *datadogV2.NewServiceAccountCreateRequest(*data))
+	if err != nil {
+		t.Fatalf("creating service account: %v", err)
+	}
+	saID := sa.Data.GetId()
+	t.Cleanup(func() {
+		if _, err := datadogV2.NewUsersApi(client).DisableUser(ctx, saID); err != nil {
+			t.Errorf("disabling service account %s: %v", saID, err)
+		}
+	})
+
+	key, _, err := accounts.CreateServiceAccountApplicationKey(ctx, saID, *datadogV2.NewApplicationKeyCreateRequest(*datadogV2.NewApplicationKeyCreateData(*datadogV2.NewApplicationKeyCreateAttributes(uniq), datadogV2.APPLICATIONKEYSTYPE_APPLICATION_KEYS)))
+	if err != nil {
+		t.Fatalf("creating service account application key: %v", err)
+	}
+	keyID := key.Data.GetId()
+	t.Cleanup(func() {
+		if _, err := accounts.DeleteServiceAccountApplicationKey(ctx, saID, keyID); err != nil {
+			t.Errorf("deleting service account application key %s: %v", keyID, err)
+		}
+	})
+
+	apiKey, _ := utils.GetMultiEnvVar(utils.APIKeyEnvVars...)
+	apiURL, _ := utils.GetMultiEnvVar(utils.APIUrlEnvVars...)
+	auth, err := buildContext(ctx, apiKey, key.Data.Attributes.GetKey(), apiURL)
+	if err != nil {
+		t.Fatalf("building service account auth: %v", err)
+	}
+	return auth
+}
+
+func testAccCheckRunAsEqualFold(downtime, user string) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		got := s.RootModule().Resources[downtime].Primary.Attributes["run_as.0.principals.0"]
+		want := "user:" + s.RootModule().Resources[user].Primary.ID
+		if !strings.EqualFold(got, want) {
+			return fmt.Errorf("%s run_as = %q, want %q (case-insensitive)", downtime, got, want)
+		}
+		return nil
+	}
+}
+
+func testAccCheckRunAsNotEqualFold(downtime, user string) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		got := s.RootModule().Resources[downtime].Primary.Attributes["run_as.0.principals.0"]
+		if strings.EqualFold(got, "user:"+s.RootModule().Resources[user].Primary.ID) {
+			return fmt.Errorf("%s run_as still %q after removing it from config", downtime, got)
+		}
+		return nil
+	}
+}
+
+func testAccCheckDatadogDowntimeScheduleRunAs(uniq, message, runAs string) string {
+	if runAs != "" {
+		runAs = "run_as = [{ principals = [format(\"user:%s\", " + runAs + ")] }]"
+	}
+	return fmt.Sprintf(`
+data "datadog_current_user" "me" {}
+
+resource "datadog_user" "a" {
+  email = "${lower("%[1]s")}-a@example.com"
+}
+
+resource "datadog_user" "b" {
+  email = "${lower("%[1]s")}-b@example.com"
+}
+
+resource "datadog_downtime_schedule" "t" {
+  scope   = "env:(staging OR %[1]s)"
+  message = "%[2]s"
+  monitor_identifier {
+    monitor_tags = ["cat:hat"]
+  }
+  one_time_schedule {
+    start = "2050-01-02T03:04:05Z"
+    end   = "2050-01-02T03:30:00Z"
+  }
+}
+
+resource "datadog_downtime_schedule" "u" {
+  scope   = "env:(staging OR %[1]s-u)"
+  message = "%[2]s"
+  monitor_identifier {
+    monitor_tags = ["cat:hat"]
+  }
+  one_time_schedule {
+    start = "2050-01-02T03:04:05Z"
+    end   = "2050-01-02T03:30:00Z"
+  }
+  %[3]s
+}
+`, uniq, message, runAs)
 }
