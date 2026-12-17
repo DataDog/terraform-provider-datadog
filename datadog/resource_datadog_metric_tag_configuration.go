@@ -19,8 +19,9 @@ import (
 
 func resourceDatadogMetricTagConfiguration() *schema.Resource {
 	return &schema.Resource{
-		Description:   "Provides a Datadog metric tag configuration resource. This can be used to modify tag configurations for metrics. For distribution metrics this legacy resource also manages include_percentiles, including when that argument is omitted. For tags-only management, use datadog_metric_tag_configuration_v2. Do not manage the same tag configuration with both resources. See the [migration guide](https://registry.terraform.io/providers/DataDog/datadog/latest/docs/guides/metric_tag_configuration_v2_migration) before transferring ownership; existing runtime behavior is unchanged.",
-		CreateContext: resourceDatadogMetricTagConfigurationCreate,
+		DeprecationMessage: "Deprecated: use datadog_metric_tag_configuration_v2 to manage metric tags and datadog_metric_percentile_configuration to manage distribution percentiles independently. See the migration guide: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/guides/metric_tag_configuration_v2_migration",
+		Description:        "Deprecated: use `datadog_metric_tag_configuration_v2` to manage metric tag configurations and `datadog_metric_percentile_configuration` to manage distribution percentile aggregations independently. For distribution metrics, this legacy resource always sends `include_percentiles` (even when omitted from HCL), coupling tags and percentiles. Do not manage the same metric with this resource alongside `datadog_metric_tag_configuration_v2` or `datadog_metric_percentile_configuration`. Requires the `metric_tags_write` permission (which covers both tag configurations and percentile aggregations; `metrics_read` for reads). For least-privilege percentiles-only access without tag write access, use `datadog_metric_percentile_configuration` with `metric_percentiles_write`. See the [migration guide](https://registry.terraform.io/providers/DataDog/datadog/latest/docs/guides/metric_tag_configuration_v2_migration) before transferring ownership; existing runtime behavior is unchanged.",
+		CreateContext:      resourceDatadogMetricTagConfigurationCreate,
 		ReadContext:   resourceDatadogMetricTagConfigurationRead,
 		UpdateContext: resourceDatadogMetricTagConfigurationUpdate,
 		DeleteContext: resourceDatadogMetricTagConfigurationDelete,
@@ -93,6 +94,7 @@ func resourceDatadogMetricTagConfiguration() *schema.Resource {
 				},
 				"include_percentiles": {
 					Description: "Toggle to include/exclude percentiles for a distribution metric. Defaults to false. Can only be applied to metrics that have a `metric_type` of distribution.",
+					Deprecated:  "Use datadog_metric_tag_configuration_v2 for tags and datadog_metric_percentile_configuration to manage distribution percentiles independently.",
 					Type:        schema.TypeBool,
 					Optional:    true,
 				},

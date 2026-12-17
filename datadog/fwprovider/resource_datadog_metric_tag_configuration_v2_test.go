@@ -64,7 +64,7 @@ func metricTagV2TestPlan(t *testing.T, r *metricTagConfigurationV2Resource, mode
 }
 
 func metricTagV2TestState(plan tfsdk.Plan) tfsdk.State {
-	return tfsdk.State{Schema: plan.Schema, Raw: plan.Raw}
+	return tfsdk.State(plan)
 }
 
 func metricTagV2WriteResponse(w http.ResponseWriter, name string, tags []string, exclude, percentiles bool) {
@@ -422,7 +422,7 @@ func TestMetricTagConfigurationV2SchemaAndValidation(t *testing.T) {
 	for _, exclude := range []bool{true, false} {
 		plan := metricTagV2TestPlan(t, r, metricTagV2TestModel(t, []string{}, exclude))
 		resp := resource.ValidateConfigResponse{}
-		r.ValidateConfig(context.Background(), resource.ValidateConfigRequest{Config: tfsdk.Config{Schema: plan.Schema, Raw: plan.Raw}}, &resp)
+		r.ValidateConfig(context.Background(), resource.ValidateConfigRequest{Config: tfsdk.Config(plan)}, &resp)
 		if resp.Diagnostics.HasError() != exclude {
 			t.Errorf("exclude=%t, diagnostics=%v", exclude, resp.Diagnostics)
 		}
