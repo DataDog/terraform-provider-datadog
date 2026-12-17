@@ -66,7 +66,7 @@ Required:
 Optional:
 
 - `is_enabled` (Boolean) Whether the processor is enabled. Defaults to `false`.
-- `name` (String) Name of the processor.
+- `name` (String) Name of the processor. Omit it for no name; an empty string isn't accepted. String length must be at least 1.
 - `overwrite_existing` (Boolean) Whether to replace an aggregation key the event already has. If `false`, events that already have an aggregation key are left unchanged. Defaults to `false`.
 
 
@@ -82,7 +82,7 @@ Optional:
 
 - `is_enabled` (Boolean) Whether the processor is enabled. Defaults to `false`.
 - `is_replace_missing` (Boolean) If `true`, replaces all missing attributes in `expression` with `0`. If `false`, skips the operation when an attribute is missing. Defaults to `false`.
-- `name` (String) Name of the processor.
+- `name` (String) Name of the processor. Omit it for no name; an empty string isn't accepted. String length must be at least 1.
 
 
 <a id="nestedatt--processors--attribute_remapper"></a>
@@ -96,7 +96,7 @@ Required:
 Optional:
 
 - `is_enabled` (Boolean) Whether the processor is enabled. Defaults to `false`.
-- `name` (String) Name of the processor.
+- `name` (String) Name of the processor. Omit it for no name; an empty string isn't accepted. String length must be at least 1.
 - `override_on_conflict` (Boolean) Whether to override the target element if it is already set. Defaults to `false`.
 - `preserve_source` (Boolean) Whether to preserve the remapped source element instead of removing it. Defaults to `false`.
 - `source_type` (String) Defines whether the sources are event `attribute`s or `tag`s. Defaults to `"attribute"`.
@@ -115,22 +115,22 @@ Required:
 Optional:
 
 - `is_enabled` (Boolean) Whether the processor is enabled. Defaults to `false`.
-- `name` (String) Name of the processor.
+- `name` (String) Name of the processor. Omit it for no name; an empty string isn't accepted. String length must be at least 1.
 
 <a id="nestedatt--processors--category_processor--categories"></a>
 ### Nested Schema for `processors.category_processor.categories`
 
 Optional:
 
-- `filter` (Attributes) Filter that selects the events that belong to the category. (see [below for nested schema](#nestedatt--processors--category_processor--categories--filter))
-- `name` (String) Value to assign to the target attribute when the category filter matches.
+- `filter` (Attributes) Filter that selects the events that belong to the category. Omit it for no filter; the API stores an omitted filter as an empty query. (see [below for nested schema](#nestedatt--processors--category_processor--categories--filter))
+- `name` (String) Value to assign to the target attribute when the category filter matches. Omit it for no value; an empty string isn't accepted. String length must be at least 1.
 
 <a id="nestedatt--processors--category_processor--categories--filter"></a>
 ### Nested Schema for `processors.category_processor.categories.filter`
 
-Optional:
+Required:
 
-- `query` (String) The event search query that selects the events that belong to the category.
+- `query` (String) The event search query that selects the events that belong to the category. An empty query isn't accepted; omit `filter` instead.
 
 
 
@@ -145,7 +145,7 @@ Required:
 Optional:
 
 - `is_enabled` (Boolean) Whether the processor is enabled. Defaults to `false`.
-- `name` (String) Name of the processor.
+- `name` (String) Name of the processor. Omit it for no name; an empty string isn't accepted. String length must be at least 1.
 
 
 <a id="nestedatt--processors--grok_parser"></a>
@@ -158,8 +158,8 @@ Required:
 Optional:
 
 - `is_enabled` (Boolean) Whether the processor is enabled. Defaults to `false`.
-- `name` (String) Name of the processor.
-- `samples` (List of String) List of sample events used to test the grok parser. At most 5 samples.
+- `name` (String) Name of the processor. Omit it for no name; an empty string isn't accepted. String length must be at least 1.
+- `samples` (List of String) List of sample events used to test the grok parser. At most 5 samples. Omit it for no samples; an empty list isn't accepted.
 - `source` (String) Name of the event attribute to parse. Defaults to `"message"`.
 
 <a id="nestedatt--processors--grok_parser--grok"></a>
@@ -188,7 +188,7 @@ Optional:
 
 - `default_lookup` (String) Value to set the target attribute to if the source value is not found in the mapping table.
 - `is_enabled` (Boolean) Whether the processor is enabled. Defaults to `false`.
-- `name` (String) Name of the processor.
+- `name` (String) Name of the processor. Omit it for no name; an empty string isn't accepted. String length must be at least 1.
 
 
 <a id="nestedatt--processors--reference_table_lookup_processor"></a>
@@ -203,7 +203,7 @@ Required:
 Optional:
 
 - `is_enabled` (Boolean) Whether the processor is enabled. Defaults to `false`.
-- `name` (String) Name of the processor.
+- `name` (String) Name of the processor. Omit it for no name; an empty string isn't accepted. String length must be at least 1.
 
 
 <a id="nestedatt--processors--service_remapper"></a>
@@ -216,7 +216,7 @@ Required:
 Optional:
 
 - `is_enabled` (Boolean) Whether the processor is enabled. Defaults to `false`.
-- `name` (String) Name of the processor.
+- `name` (String) Name of the processor. Omit it for no name; an empty string isn't accepted. String length must be at least 1.
 
 
 <a id="nestedatt--processors--status_remapper"></a>
@@ -229,7 +229,7 @@ Required:
 Optional:
 
 - `is_enabled` (Boolean) Whether the processor is enabled. Defaults to `false`.
-- `name` (String) Name of the processor.
+- `name` (String) Name of the processor. Omit it for no name; an empty string isn't accepted. String length must be at least 1.
 
 
 <a id="nestedatt--processors--string_builder_processor"></a>
@@ -244,4 +244,4 @@ Optional:
 
 - `is_enabled` (Boolean) Whether the processor is enabled. Defaults to `false`.
 - `is_replace_missing` (Boolean) If `true`, replaces all missing attributes in `template` with an empty string. If `false`, skips the operation when an attribute is missing. Defaults to `false`.
-- `name` (String) Name of the processor.
+- `name` (String) Name of the processor. Omit it for no name; an empty string isn't accepted. String length must be at least 1.

@@ -181,10 +181,10 @@ func eventPipelineProcessorsAttribute() schema.ListNestedAttribute {
 							Default:     stringdefault.StaticString(eventPipelineDefaultGrokSource),
 						},
 						"samples": schema.ListAttribute{
-							Description: "List of sample events used to test the grok parser. At most 5 samples.",
+							Description: "List of sample events used to test the grok parser. At most 5 samples. Omit it for no samples; an empty list isn't accepted.",
 							ElementType: types.StringType,
 							Optional:    true,
-							Validators:  []validator.List{listvalidator.SizeAtMost(5)},
+							Validators:  []validator.List{listvalidator.SizeBetween(1, 5)},
 						},
 						"grok": schema.SingleNestedAttribute{
 							Description: "The grok rules of the parser.",
@@ -269,17 +269,18 @@ func eventPipelineProcessorsAttribute() schema.ListNestedAttribute {
 							NestedObject: schema.NestedAttributeObject{
 								Attributes: map[string]schema.Attribute{
 									"name": schema.StringAttribute{
-										Description: "Value to assign to the target attribute when the category filter matches.",
+										Description: "Value to assign to the target attribute when the category filter matches. Omit it for no value; an empty string isn't accepted.",
 										Optional:    true,
+										Validators:  []validator.String{stringvalidator.LengthAtLeast(1)},
 									},
 									"filter": schema.SingleNestedAttribute{
-										Description: "Filter that selects the events that belong to the category.",
+										Description: "Filter that selects the events that belong to the category. Omit it for no filter; the API stores an omitted filter as an empty query.",
 										Optional:    true,
 										Attributes: map[string]schema.Attribute{
 											"query": schema.StringAttribute{
-												Description: "The event search query that selects the events that belong to the category.",
-												Optional:    true,
-												Validators:  []validator.String{stringvalidator.LengthAtMost(5000)},
+												Description: "The event search query that selects the events that belong to the category. An empty query isn't accepted; omit `filter` instead.",
+												Required:    true,
+												Validators:  []validator.String{stringvalidator.LengthBetween(1, 5000)},
 											},
 										},
 									},
@@ -419,8 +420,9 @@ func eventPipelineProcessorsAttribute() schema.ListNestedAttribute {
 
 func eventPipelineProcessorNameAttribute() schema.StringAttribute {
 	return schema.StringAttribute{
-		Description: "Name of the processor.",
+		Description: "Name of the processor. Omit it for no name; an empty string isn't accepted.",
 		Optional:    true,
+		Validators:  []validator.String{stringvalidator.LengthAtLeast(1)},
 	}
 }
 
@@ -737,9 +739,14 @@ func flattenEventPipelineProcessor(ctx context.Context, p datadogV2.EventPipelin
 		src := p.EventPipelineCategoryProcessor
 		categories := make([]eventPipelineCategoryModel, 0, len(src.Categories))
 		for _, c := range src.Categories {
-			category := eventPipelineCategoryModel{Name: types.StringPointerValue(c.Name)}
-			if c.Filter != nil {
-				category.Filter = &eventPipelineCategoryFilterModel{Query: types.StringPointerValue(c.Filter.Query)}
+			// The API returns an omitted category name as "" and an omitted filter as
+			// {"query":""}. The schema rejects both empty values, so empty means omitted.
+			category := eventPipelineCategoryModel{Name: types.StringNull()}
+			if c.GetName() != "" {
+				category.Name = types.StringValue(c.GetName())
+			}
+			if query := c.Filter.GetQuery(); query != "" {
+				category.Filter = &eventPipelineCategoryFilterModel{Query: types.StringValue(query)}
 			}
 			categories = append(categories, category)
 		}

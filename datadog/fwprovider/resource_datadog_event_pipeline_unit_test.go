@@ -335,3 +335,76 @@ func TestEventPipelineStringBuilderTemplateLength(t *testing.T) {
 		}
 	}
 }
+
+// The API returns an omitted category name as "", an omitted category filter as
+// {"query":""}, and drops empty samples and processor names. Those must read back as null.
+func TestEventPipelineProcessorsAPIEmptyValuesReadAsNull(t *testing.T) {
+	body := `[` +
+		`{"type":"category-processor","is_enabled":false,"target":"t","categories":[{"name":"","filter":{"query":""}},{"name":"all","filter":{"query":"*"}}]},` +
+		`{"type":"grok-parser","is_enabled":false,"source":"message","grok":{"support_rules":"","match_rules":"rule %{word:user}"}}` +
+		`]`
+	var decoded []datadogV2.EventPipelineProcessor
+	if err := json.Unmarshal([]byte(body), &decoded); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	out, diags := flattenEventPipelineProcessors(context.Background(), decoded)
+	if diags.HasError() {
+		t.Fatalf("flatten: %v", diags)
+	}
+
+	categories := out[0].CategoryProcessor.Categories
+	if !categories[0].Name.IsNull() || categories[0].Filter != nil {
+		t.Errorf("expected null name and filter, got %+v", categories[0])
+	}
+	if categories[1].Name.ValueString() != "all" || categories[1].Filter == nil || categories[1].Filter.Query.ValueString() != "*" {
+		t.Errorf("expected name and filter to be kept, got %+v", categories[1])
+	}
+	if !out[0].CategoryProcessor.Name.IsNull() {
+		t.Errorf("expected null processor name, got %v", out[0].CategoryProcessor.Name)
+	}
+	if !out[1].GrokParser.Samples.IsNull() || !out[1].GrokParser.Name.IsNull() {
+		t.Errorf("expected null samples and name, got %+v", out[1].GrokParser)
+	}
+}
+
+// Empty values are rejected because the API can't tell them apart from omitted ones.
+func TestEventPipelineProcessorsRejectEmptyValues(t *testing.T) {
+	ctx := context.Background()
+	stringErrors := func(a schema.StringAttribute, v string) bool {
+		resp := &validator.StringResponse{}
+		for _, val := range a.Validators {
+			val.ValidateString(ctx, validator.StringRequest{Path: path.Root("x"), ConfigValue: types.StringValue(v)}, resp)
+		}
+		return resp.Diagnostics.HasError()
+	}
+
+	name := eventPipelineNestedAttribute(t, eventPipelineGrokParserAttr, "name").(schema.StringAttribute)
+	if !stringErrors(name, "") || stringErrors(name, "parse") {
+		t.Error("processor name: expected only the empty string to be rejected")
+	}
+
+	categories := eventPipelineNestedAttribute(t, eventPipelineCategoryProcessorAttr, "categories").(schema.ListNestedAttribute)
+	categoryName := categories.NestedObject.Attributes["name"].(schema.StringAttribute)
+	if !stringErrors(categoryName, "") || stringErrors(categoryName, "high") {
+		t.Error("category name: expected only the empty string to be rejected")
+	}
+	query := categories.NestedObject.Attributes["filter"].(schema.SingleNestedAttribute).Attributes["query"].(schema.StringAttribute)
+	if !query.Required || !stringErrors(query, "") || stringErrors(query, "*") {
+		t.Error("category filter query: expected a required, non-empty query")
+	}
+
+	samples := eventPipelineNestedAttribute(t, eventPipelineGrokParserAttr, "samples").(schema.ListAttribute)
+	for _, n := range []int{0, 1, 5, 6} {
+		values := make([]string, n)
+		for i := range values {
+			values[i] = fmt.Sprintf("user=u%d", i)
+		}
+		resp := &validator.ListResponse{}
+		for _, v := range samples.Validators {
+			v.ValidateList(ctx, validator.ListRequest{Path: path.Root("samples"), ConfigValue: testStringList(values...)}, resp)
+		}
+		if want := n == 0 || n > 5; resp.Diagnostics.HasError() != want {
+			t.Errorf("%d samples: wantError=%v, got %v", n, want, resp.Diagnostics)
+		}
+	}
+}
