@@ -43,7 +43,7 @@ Read-Only:
 
 - `description` (String) Description of the flag.
 - `id` (String) UUID of the existing flag. Can be used as the ID in an import block.
-- `key` (String) Exact, case-sensitive flag key. String length must be at least 1.
+- `key` (String) Exact, case-sensitive flag key.
 - `name` (String) Display name of the flag.
 - `tags` (Set of String) Tags currently attached to the flag.
 - `terraform_managed` (Boolean) Whether the flag is marked as managed by Terraform. Reading this data source does not change ownership.

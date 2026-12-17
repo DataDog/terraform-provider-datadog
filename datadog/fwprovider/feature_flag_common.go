@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"math/big"
 	"net/http"
 	"sort"
 	"strconv"
@@ -303,7 +304,7 @@ func flattenFeatureFlag(ctx context.Context, model *featureFlagModel, flag datad
 	next.TerraformManaged = types.BoolValue(a.GetTerraformManaged())
 	next.JSONSchema = jsontypes.NewNormalizedNull()
 	if a.JsonSchema.Get() != nil && *a.JsonSchema.Get() != "" {
-		next.JSONSchema = featureFlagKeepJSONText(model.JSONSchema, jsontypes.NewNormalizedValue(*a.JsonSchema.Get()))
+		next.JSONSchema = featureFlagKeepJSONSchemaText(model.JSONSchema, jsontypes.NewNormalizedValue(*a.JsonSchema.Get()))
 	}
 	var priorVariants map[string]featureFlagVariantModel
 	if !model.Variants.IsNull() && !model.Variants.IsUnknown() {
@@ -368,7 +369,7 @@ func featureFlagMutationError(response *http.Response, err error, allowed ...int
 			}
 		}
 		if response.StatusCode == http.StatusCreated || response.StatusCode == http.StatusAccepted {
-			return fmt.Errorf("the API returned an approval suggestion instead of applying the change; configure feature_flag_approvals_override for Terraform and resolve the API approval-bypass contract")
+			return fmt.Errorf("the API returned an approval request instead of applying the change; approve, reject or delete the request in Datadog before you apply again, and grant the feature_flag_approvals_override permission to the account Terraform uses so that its changes skip approval")
 		}
 		if err == nil {
 			return fmt.Errorf("unexpected API status %d", response.StatusCode)
@@ -384,14 +385,135 @@ func featureFlagMutationError(response *http.Response, err error, allowed ...int
 }
 
 // featureFlagKeepJSONText keeps the known text when the API returns the same JSON formatted
-// differently (the API stores schemas as JSONB, which reorders keys and adds spaces). The framework
-// applies this semantic equality itself only to successful operations, so without it a refresh after
-// a failed update would store the API's text and the next plan would show a whitespace-only diff.
+// differently (reordered keys or whitespace). The framework applies this semantic equality itself
+// only to successful operations, so without it a refresh after a failed update would store the
+// API's text and the next plan would show a whitespace-only diff.
 func featureFlagKeepJSONText(known, observed jsontypes.Normalized) jsontypes.Normalized {
 	if !known.IsNull() && !known.IsUnknown() && featureFlagJSONEqual(known, observed) {
 		return known
 	}
 	return observed
+}
+
+// featureFlagKeepJSONSchemaText keeps the known schema text when the API returns the same JSON
+// document with different formatting or number spelling. Datadog stores json_schema as Postgres
+// JSONB, which reorders keys, adds spaces, and normalizes numbers (for example, 1e3 to 1000 and
+// -0 to 0).
+func featureFlagKeepJSONSchemaText(known, observed jsontypes.Normalized) jsontypes.Normalized {
+	if !known.IsNull() && !known.IsUnknown() && featureFlagJSONSchemaEqual(known, observed) {
+		return known
+	}
+	return observed
+}
+
+func featureFlagJSONSchemaEqual(a, b jsontypes.Normalized) bool {
+	if a.IsNull() || b.IsNull() || a.IsUnknown() || b.IsUnknown() {
+		return a.Equal(b)
+	}
+	va, ok := featureFlagDecodeJSON(a.ValueString())
+	if !ok {
+		return false
+	}
+	vb, ok := featureFlagDecodeJSON(b.ValueString())
+	if !ok {
+		return false
+	}
+	return featureFlagJSONValuesEqual(va, vb)
+}
+
+func featureFlagDecodeJSON(raw string) (any, bool) {
+	if !json.Valid([]byte(raw)) {
+		return nil, false
+	}
+	dec := json.NewDecoder(strings.NewReader(raw))
+	dec.UseNumber()
+	var value any
+	if err := dec.Decode(&value); err != nil {
+		return nil, false
+	}
+	return value, true
+}
+
+func featureFlagJSONValuesEqual(a, b any) bool {
+	switch va := a.(type) {
+	case nil:
+		return b == nil
+	case bool:
+		vb, ok := b.(bool)
+		return ok && va == vb
+	case string:
+		vb, ok := b.(string)
+		return ok && va == vb
+	case json.Number:
+		vb, ok := b.(json.Number)
+		if !ok {
+			return false
+		}
+		ca, oka := featureFlagCanonicalJSONNumber(string(va))
+		cb, okb := featureFlagCanonicalJSONNumber(string(vb))
+		return oka && okb && ca == cb
+	case []any:
+		vb, ok := b.([]any)
+		if !ok || len(va) != len(vb) {
+			return false
+		}
+		for i := range va {
+			if !featureFlagJSONValuesEqual(va[i], vb[i]) {
+				return false
+			}
+		}
+		return true
+	case map[string]any:
+		vb, ok := b.(map[string]any)
+		if !ok || len(va) != len(vb) {
+			return false
+		}
+		for k, ea := range va {
+			eb, exists := vb[k]
+			if !exists || !featureFlagJSONValuesEqual(ea, eb) {
+				return false
+			}
+		}
+		return true
+	default:
+		return false
+	}
+}
+
+// featureFlagCanonicalJSONNumber returns a unique exact representation of a valid JSON number
+// (for example, "1e3", "1000", and "1000.0" all canonicalize to the same string; "-0" and "0"
+// both canonicalize to "0") without float64 rounding or expanding large exponents.
+func featureFlagCanonicalJSONNumber(s string) (string, bool) {
+	neg := false
+	if strings.HasPrefix(s, "-") {
+		neg = true
+		s = s[1:]
+	}
+	mantissa := s
+	exp := new(big.Int)
+	if idx := strings.IndexAny(s, "eE"); idx >= 0 {
+		mantissa = s[:idx]
+		if _, ok := exp.SetString(s[idx+1:], 10); !ok {
+			return "", false
+		}
+	}
+	intPart, fracPart, hasDot := strings.Cut(mantissa, ".")
+	if hasDot {
+		exp.Sub(exp, big.NewInt(int64(len(fracPart))))
+	}
+	digits := strings.TrimLeft(intPart+fracPart, "0")
+	if digits == "" {
+		return "0", true
+	}
+	trimmed := strings.TrimRight(digits, "0")
+	if trailing := len(digits) - len(trimmed); trailing > 0 {
+		exp.Add(exp, big.NewInt(int64(trailing)))
+	}
+	sign := ""
+	if neg {
+		sign = "-"
+	}
+	return sign + trimmed + "e" + exp.String(), true
 }
 
 // Use the custom type's semantic equality for JSON formatting changes while

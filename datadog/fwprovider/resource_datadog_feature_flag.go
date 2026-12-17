@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"time"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/google/uuid"
@@ -35,9 +36,17 @@ var (
 	_ resource.ResourceWithModifyPlan     = &featureFlagResource{}
 )
 
+// An archive that returns 409 while the flag is still active is retried for this long.
+const (
+	defaultFeatureFlagArchiveConflictTimeout  = 30 * time.Second
+	defaultFeatureFlagArchiveConflictInterval = 2 * time.Second
+)
+
 type featureFlagResource struct {
-	Api  featureFlagsAPI
-	Auth context.Context
+	Api                     featureFlagsAPI
+	Auth                    context.Context
+	archiveConflictTimeout  time.Duration
+	archiveConflictInterval time.Duration
 }
 
 func NewFeatureFlagResource() resource.Resource { return &featureFlagResource{} }
@@ -57,7 +66,7 @@ func (r *featureFlagResource) Configure(_ context.Context, req resource.Configur
 	r.Auth = p.Auth
 }
 func (r *featureFlagResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
-	resp.Schema = schema.Schema{Description: "Manages a Datadog feature flag definition and its variants. Environment targeting, including each environment's default variant, is managed separately; default_variant_key only sets the initial default at creation. Each update applies the complete definition in one request; a failed update leaves the flag unchanged. Destroy archives the flag and can cancel linked experiments. Terraform writes require approval override when in-app approval is enabled. SDK availability and the approval requirement for UI changes are configurable. To adopt an existing flag or recover lost state without manually finding its UUID, look it up by key with the datadog_feature_flag data source and use its id in a Terraform import block targeting this resource. Import does not generate configuration: declare the intended resource configuration and review the plan before applying, because differences can update the flag. Back up state and use a shared remote backend with locking for CI.", Attributes: map[string]schema.Attribute{
+	resp.Schema = schema.Schema{Description: "Manages a Datadog feature flag definition and its variants. Environment targeting, including each environment's default variant, is managed separately; default_variant_key only sets the initial default at creation. Each update sends the complete definition in one request, which Datadog applies atomically. Destroy archives the flag and can cancel linked experiments. To protect a flag from an accidental archive, use `lifecycle { prevent_destroy = true }`. To stop managing a flag without archiving it, use a `removed` block with `lifecycle { destroy = false }`. Terraform writes require approval override when in-app approval is enabled. SDK availability and the approval requirement for UI changes are configurable. To adopt an existing flag or recover lost state without manually finding its UUID, look it up by key with the datadog_feature_flag data source and use its id in a Terraform import block targeting this resource. Import does not generate configuration: declare the intended resource configuration and review the plan before applying, because differences can update the flag. Back up state and use a shared remote backend with locking for CI.", Attributes: map[string]schema.Attribute{
 		"id":          utils.ResourceIDAttribute(),
 		"key":         schema.StringAttribute{Required: true, Description: "Stable flag key used by applications. Cannot be changed after creation. Declare a separate resource to create a new flag while keeping this flag.", Validators: []validator.String{stringvalidator.LengthAtLeast(1)}},
 		"name":        schema.StringAttribute{Required: true, Description: "Display name of the flag.", Validators: []validator.String{stringvalidator.LengthAtLeast(1)}},
@@ -83,7 +92,7 @@ func (r *featureFlagResource) Schema(_ context.Context, _ resource.SchemaRequest
 			PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 		},
 		"json_schema": schema.StringAttribute{Optional: true, CustomType: jsontypes.NormalizedType{}, Description: "JSON schema for JSON-type variant values. Removing this attribute clears the schema."},
-		"tags":        schema.SetAttribute{Optional: true, Computed: true, ElementType: types.StringType, Default: setdefault.StaticValue(types.SetValueMust(types.StringType, nil)), Description: "Complete set of tags. Removing this attribute clears tags.", Validators: []validator.Set{setvalidator.SizeAtMost(100), setvalidator.ValueStringsAre(stringvalidator.LengthAtMost(200))}},
+		"tags":        schema.SetAttribute{Optional: true, Computed: true, ElementType: types.StringType, Default: setdefault.StaticValue(types.SetValueMust(types.StringType, nil)), Description: "Complete set of tags, including any `team:<team-handle>` tag that sets the owning team. Removing this attribute clears all tags, including the owning team.", Validators: []validator.Set{setvalidator.SizeAtMost(100), setvalidator.ValueStringsAre(stringvalidator.LengthAtMost(200))}},
 		"distribution_channel": schema.StringAttribute{
 			Optional:      true,
 			Computed:      true,
@@ -149,30 +158,6 @@ func (r *featureFlagResource) ModifyPlan(ctx context.Context, req resource.Modif
 	if plan.ValueType.IsUnknown() || prior.ValueType.Equal(plan.ValueType) {
 		resp.Diagnostics.Append(validateFeatureFlagValueType(ctx, &plan)...)
 	}
-	if resp.Diagnostics.HasError() || plan.Key.IsUnknown() || plan.ValueType.IsUnknown() {
-		return
-	}
-	if plan.Variants.IsUnknown() {
-		return
-	}
-	for _, v := range plan.Variants.Elements() {
-		if v.IsUnknown() || v.IsNull() {
-			return
-		}
-	}
-	desired, ds := featureFlagVariants(ctx, &plan)
-	resp.Diagnostics.Append(ds...)
-	for _, v := range desired {
-		if v.Name.IsUnknown() || v.Value.IsUnknown() {
-			return
-		}
-	}
-	old, ds := featureFlagVariants(ctx, &prior)
-	resp.Diagnostics.Append(ds...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	resp.Diagnostics.Append(validateFeatureFlagTransition(&prior, &plan, old, desired)...)
 }
 
 func featureFlagID(value string, diags *diag.Diagnostics) (uuid.UUID, bool) {
@@ -233,7 +218,7 @@ func (r *featureFlagResource) Create(ctx context.Context, req resource.CreateReq
 	// Resolve computed values before persisting; even malformed readback must not
 	// discard an ID already returned by a successful creation.
 	if result.Data.Id == uuid.Nil {
-		resp.Diagnostics.AddError("Missing feature flag ID", "Create returned no UUID; inspect the sandbox before retrying.")
+		resp.Diagnostics.AddError("Missing feature flag ID", "Datadog accepted the create request but returned no flag ID. Look up the flag by key with the datadog_feature_flag data source and import it instead of retrying.")
 		return
 	}
 	plan.ID = types.StringValue(result.Data.Id.String())
@@ -255,7 +240,20 @@ func (r *featureFlagResource) Create(ctx context.Context, req resource.CreateReq
 		return
 	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
-	r.refreshMutation(ctx, &plan, &resp.State, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	// The create response already holds the definition. An error here would make Terraform taint
+	// the new flag and archive it on the next apply, so a failed confirmation read only warns.
+	var refresh diag.Diagnostics
+	r.refreshMutation(ctx, &plan, &resp.State, &refresh)
+	for _, d := range refresh {
+		if d.Severity() == diag.SeverityError {
+			resp.Diagnostics.AddWarning(d.Summary(), d.Detail()+" The flag was created and its ID is saved in state; the next refresh reads it again.")
+		} else {
+			resp.Diagnostics.Append(d)
+		}
+	}
 }
 func (r *featureFlagResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
 	var state featureFlagModel
@@ -288,7 +286,7 @@ func (r *featureFlagResource) refreshMutation(ctx context.Context, state *featur
 	}
 	result, httpResp, err := r.Api.GetFeatureFlag(r.Auth, id)
 	if err != nil {
-		featureFlagDiagnostic(diags, "reading feature flag after mutation (identity retained)", httpResp, err)
+		featureFlagDiagnostic(diags, "reading feature flag after apply", httpResp, err)
 		return
 	}
 	ds := flattenFeatureFlag(ctx, state, result.Data)
@@ -313,14 +311,7 @@ func (r *featureFlagResource) Update(ctx context.Context, req resource.UpdateReq
 		return
 	}
 	// A saved plan is applied without ModifyPlan running again, so repeat its checks.
-	old, ds := featureFlagVariants(ctx, &prior)
-	resp.Diagnostics.Append(ds...)
-	desired, ds := featureFlagVariants(ctx, &plan)
-	resp.Diagnostics.Append(ds...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	resp.Diagnostics.Append(validateFeatureFlagTransition(&prior, &plan, old, desired)...)
+	resp.Diagnostics.Append(validateFeatureFlagIdentity(&prior, &plan)...)
 	// Terraform resolves unknown values before apply; if one still arrived, it must not reach state
 	// after the API call succeeds.
 	if plan.DefaultVariantKey.IsUnknown() {
@@ -334,6 +325,11 @@ func (r *featureFlagResource) Update(ctx context.Context, req resource.UpdateReq
 	resp.Diagnostics.Append(ds...)
 	if resp.Diagnostics.HasError() {
 		return
+	}
+	// Sending require_approval=false can require the approvals override permission even when it
+	// is already false (as the approvals endpoint documents), so send it only when it changes.
+	if body.Data.Attributes.HasRequireApproval() && config.RequireApproval.Equal(prior.RequireApproval) {
+		body.Data.Attributes.RequireApproval = nil
 	}
 	// Until the API confirms the update, state keeps the last known definition.
 	resp.Diagnostics.Append(resp.State.Set(ctx, &prior)...)
@@ -357,12 +353,16 @@ func (r *featureFlagResource) Update(ctx context.Context, req resource.UpdateReq
 	// An omitted setting is known in the plan but not sent in the update. If it
 	// changed externally, keep the observed state and explain the stale plan
 	// instead of returning a successful result that contradicts a known value.
-	const changed = "The update succeeded, but Datadog returned a different value for this setting than the plan showed. Terraform omitted it from the request because it was not configured. Run terraform plan again to review the current settings."
+	const notConfigured = "The update succeeded, but Datadog returned a different value for this setting than the plan showed. Terraform omitted it from the request because it was not configured. Run terraform plan again to review the current settings."
 	if config.DistributionChannel.IsNull() && !plan.DistributionChannel.IsUnknown() && !plan.DistributionChannel.Equal(next.DistributionChannel) {
-		resp.Diagnostics.AddAttributeError(path.Root("distribution_channel"), "Feature flag SDK availability changed since planning", changed)
+		resp.Diagnostics.AddAttributeError(path.Root("distribution_channel"), "Feature flag SDK availability changed since planning", notConfigured)
 	}
-	if config.RequireApproval.IsNull() && !plan.RequireApproval.IsUnknown() && !plan.RequireApproval.Equal(next.RequireApproval) {
-		resp.Diagnostics.AddAttributeError(path.Root("require_approval"), "Feature flag approval requirement changed since planning", changed)
+	if !body.Data.Attributes.HasRequireApproval() && !plan.RequireApproval.IsUnknown() && !plan.RequireApproval.Equal(next.RequireApproval) {
+		detail := notConfigured
+		if !config.RequireApproval.IsNull() {
+			detail = "The update succeeded, but Datadog returned a different value for this setting than the plan showed. Terraform omitted it from the request because it matched the last known value. Run terraform plan again to review and apply the configured setting."
+		}
+		resp.Diagnostics.AddAttributeError(path.Root("require_approval"), "Feature flag approval requirement changed since planning", detail)
 	}
 }
 func (r *featureFlagResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
@@ -386,11 +386,46 @@ func (r *featureFlagResource) Delete(ctx context.Context, req resource.DeleteReq
 	if current.Data.Attributes.ArchivedAt.Get() != nil {
 		return
 	}
-	_, httpResp, err = r.Api.ArchiveFeatureFlag(r.Auth, id, *datadogV2.NewArchiveFeatureFlagOptionalParameters().WithCreationSource(datadogV2.FeatureFlagCreationSource("TF")))
-	if httpResp != nil && httpResp.StatusCode == http.StatusNotFound {
-		return
+	// A 409 while the flag is still active means another change to it is in progress or a
+	// suggestion is pending; retry briefly, then report it.
+	timeout := r.archiveConflictTimeout
+	if timeout <= 0 {
+		timeout = defaultFeatureFlagArchiveConflictTimeout
 	}
-	err = featureFlagMutationError(httpResp, err, http.StatusOK)
+	interval := r.archiveConflictInterval
+	if interval <= 0 {
+		interval = defaultFeatureFlagArchiveConflictInterval
+	}
+	deadline := time.Now().Add(timeout)
+	for {
+		_, httpResp, err = r.Api.ArchiveFeatureFlag(r.Auth, id, *datadogV2.NewArchiveFeatureFlagOptionalParameters().WithCreationSource(datadogV2.FeatureFlagCreationSource("TF")))
+		if httpResp != nil && httpResp.StatusCode == http.StatusNotFound {
+			return
+		}
+		err = featureFlagMutationError(httpResp, err, http.StatusOK)
+		if err == nil || httpResp == nil || httpResp.StatusCode != http.StatusConflict || !time.Now().Before(deadline) {
+			break
+		}
+		current, readResp, readErr := r.Api.GetFeatureFlag(r.Auth, id)
+		if readResp != nil && readResp.StatusCode == http.StatusNotFound {
+			return
+		}
+		if readErr != nil {
+			featureFlagDiagnostic(&resp.Diagnostics, "verifying feature flag archive", readResp, readErr)
+			return
+		}
+		if current.Data.Attributes.ArchivedAt.Get() != nil {
+			return
+		}
+		timer := time.NewTimer(interval)
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+			resp.Diagnostics.AddError("Error archiving feature flag", ctx.Err().Error())
+			return
+		case <-timer.C:
+		}
+	}
 	if err != nil && (httpResp == nil || httpResp.StatusCode != http.StatusConflict) {
 		featureFlagDiagnostic(&resp.Diagnostics, "archiving feature flag", httpResp, err)
 		return
@@ -408,7 +443,7 @@ func (r *featureFlagResource) Delete(ctx context.Context, req resource.DeleteReq
 		if err != nil {
 			featureFlagDiagnostic(&resp.Diagnostics, "archiving feature flag", httpResp, err)
 		} else {
-			resp.Diagnostics.AddError("Archive was not confirmed", "The flag remains active. Terraform retained its identity; no hard deletion was attempted.")
+			resp.Diagnostics.AddError("Archive was not confirmed", "Datadog did not report the flag as archived. It remains active and in Terraform state; run terraform destroy again.")
 		}
 	}
 }

@@ -202,8 +202,8 @@ func TestFeatureFlagCreatePreservesIDAfterReadFailure(t *testing.T) {
 	plan := testFeatureFlagPlan(t, r, model)
 	response := resource.CreateResponse{State: tfsdk.State(plan)}
 	r.Create(ctx, resource.CreateRequest{Plan: plan}, &response)
-	if !response.Diagnostics.HasError() {
-		t.Fatal("read failure must be reported")
+	if response.Diagnostics.HasError() || len(response.Diagnostics.Warnings()) != 1 {
+		t.Fatal("a failed confirmation read must warn, not fail the create:", response.Diagnostics)
 	}
 	var got featureFlagModel
 	if d := response.State.Get(ctx, &got); d.HasError() {
@@ -341,6 +341,8 @@ func TestFeatureFlagArchiveSuggestionAndConflict(t *testing.T) {
 					}
 					testFeatureFlagWrite(t, w, 200, flag)
 				})
+				r.archiveConflictTimeout = 50 * time.Millisecond
+				r.archiveConflictInterval = 10 * time.Millisecond
 				response := resource.DeleteResponse{}
 				r.Delete(context.Background(), resource.DeleteRequest{State: testFeatureFlagState(t, r, testFeatureFlagModel(t))}, &response)
 				wantError := status == 201 || !archived
@@ -352,6 +354,124 @@ func TestFeatureFlagArchiveSuggestionAndConflict(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+// Archive returns 409 while another change to the flag finishes, then succeeds.
+func TestFeatureFlagArchiveRetriesTransientConflict(t *testing.T) {
+	flag := testFeatureFlagAPIResponse()
+	posts := 0
+	r := testFeatureFlagResource(t, func(w http.ResponseWriter, q *http.Request) {
+		if q.Method == http.MethodPost {
+			posts++
+			if posts < 3 {
+				testFeatureFlagWrite(t, w, http.StatusConflict, map[string]any{"errors": []string{"another mutation is in progress"}})
+				return
+			}
+			flag.Data.Attributes.SetArchivedAt(time.Now().UTC())
+		}
+		testFeatureFlagWrite(t, w, http.StatusOK, flag)
+	})
+	r.archiveConflictTimeout = 10 * time.Second
+	r.archiveConflictInterval = 10 * time.Millisecond
+	var resp resource.DeleteResponse
+	r.Delete(context.Background(), resource.DeleteRequest{State: testFeatureFlagState(t, r, testFeatureFlagModel(t))}, &resp)
+	if resp.Diagnostics.HasError() || posts != 3 {
+		t.Fatalf("posts=%d diags=%v", posts, resp.Diagnostics)
+	}
+}
+
+func TestFeatureFlagArchiveRetryStopsOnContextCancel(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	flag := testFeatureFlagAPIResponse()
+	r := testFeatureFlagResource(t, func(w http.ResponseWriter, q *http.Request) {
+		if q.Method == http.MethodPost {
+			cancel()
+			testFeatureFlagWrite(t, w, http.StatusConflict, map[string]any{"errors": []string{"pending"}})
+			return
+		}
+		testFeatureFlagWrite(t, w, http.StatusOK, flag)
+	})
+	r.archiveConflictTimeout = 10 * time.Second
+	r.archiveConflictInterval = 5 * time.Second
+	var resp resource.DeleteResponse
+	r.Delete(ctx, resource.DeleteRequest{State: testFeatureFlagState(t, r, testFeatureFlagModel(t))}, &resp)
+	if !resp.Diagnostics.HasError() || resp.Diagnostics[0].Summary() != "Error archiving feature flag" {
+		t.Fatalf("expected archive error on cancel, got %v", resp.Diagnostics)
+	}
+}
+
+func TestFeatureFlagDeleteGoneAndUnconfirmed(t *testing.T) {
+	for _, tt := range []struct {
+		name         string
+		get, archive int
+		want         string
+	}{
+		{"gone_before", http.StatusNotFound, 0, ""},
+		{"gone_during", http.StatusOK, http.StatusNotFound, ""},
+		{"200_not_applied", http.StatusOK, http.StatusOK, "Archive was not confirmed"},
+		{"read_forbidden", http.StatusForbidden, 0, "Error reading feature flag before archive"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			posts := 0
+			r := testFeatureFlagResource(t, func(w http.ResponseWriter, q *http.Request) {
+				status := tt.get
+				if q.Method == http.MethodPost {
+					posts++
+					status = tt.archive
+				}
+				if status != http.StatusOK {
+					testFeatureFlagWrite(t, w, status, map[string]any{"errors": []string{"x"}})
+					return
+				}
+				testFeatureFlagWrite(t, w, http.StatusOK, testFeatureFlagAPIResponse()) // never archived
+			})
+			var resp resource.DeleteResponse
+			r.Delete(context.Background(), resource.DeleteRequest{State: testFeatureFlagState(t, r, testFeatureFlagModel(t))}, &resp)
+			if tt.want == "" && resp.Diagnostics.HasError() || tt.want != "" && (!resp.Diagnostics.HasError() || resp.Diagnostics[0].Summary() != tt.want) {
+				t.Fatal(resp.Diagnostics)
+			}
+			if tt.get != http.StatusOK && posts != 0 {
+				t.Fatal("archived a missing/unreadable flag")
+			}
+		})
+	}
+}
+
+func TestFeatureFlagImportRejects(t *testing.T) {
+	ctx := context.Background()
+	for _, tt := range []struct {
+		name, id string
+		status   int
+		want     string
+	}{
+		{"archived", testFeatureFlagID, http.StatusOK, "Cannot import archived flag"},
+		{"missing", testFeatureFlagID, http.StatusNotFound, "Error importing feature flag"},
+		{"not_uuid", "poc-flag", 0, "Invalid feature flag ID"},
+		{"nil_uuid", uuid.Nil.String(), 0, "Invalid feature flag ID"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			r := testFeatureFlagResource(t, func(w http.ResponseWriter, q *http.Request) {
+				if tt.status == 0 {
+					t.Error("no API call expected")
+				}
+				if tt.status != http.StatusOK {
+					testFeatureFlagWrite(t, w, tt.status, map[string]any{"errors": []string{"x"}})
+					return
+				}
+				f := testFeatureFlagAPIResponse()
+				f.Data.Attributes.SetArchivedAt(time.Now().UTC())
+				testFeatureFlagWrite(t, w, http.StatusOK, f)
+			})
+			var s resource.SchemaResponse
+			r.Schema(ctx, resource.SchemaRequest{}, &s)
+			resp := resource.ImportStateResponse{State: tfsdk.State{Schema: s.Schema, Raw: tftypes.NewValue(s.Schema.Type().TerraformType(ctx), nil)}}
+			r.ImportState(ctx, resource.ImportStateRequest{ID: tt.id}, &resp)
+			if !resp.Diagnostics.HasError() || resp.Diagnostics[0].Summary() != tt.want || !resp.State.Raw.IsNull() {
+				t.Fatal(resp.Diagnostics)
+			}
+		})
 	}
 }
 func TestFeatureFlagReadNotFoundVersusForbidden(t *testing.T) {
@@ -369,8 +489,9 @@ func TestFeatureFlagReadNotFoundVersusForbidden(t *testing.T) {
 		})
 	}
 }
-func TestFeatureFlagVariantTransitions(t *testing.T) {
+func TestFeatureFlagVariantTransitionsDeferredToAPI(t *testing.T) {
 	ctx := context.Background()
+	r := &featureFlagResource{}
 	prior := testFeatureFlagModel(t)
 	old, _ := featureFlagVariants(ctx, &prior)
 	old["other"] = featureFlagVariantModel{ID: types.StringValue("550e8400-e29b-41d4-a716-446655440002"), Name: types.StringValue("Other"), Value: jsontypes.NewNormalizedValue(`"other"`)}
@@ -379,30 +500,24 @@ func TestFeatureFlagVariantTransitions(t *testing.T) {
 	variant := func(name, value string) featureFlagVariantModel {
 		return featureFlagVariantModel{ID: types.StringUnknown(), Name: types.StringValue(name), Value: jsontypes.NewNormalizedValue(value)}
 	}
-	for name, tc := range map[string]struct {
-		desired map[string]featureFlagVariantModel
-		wantErr bool
-	}{
-		// legacy is removed and control takes its name; new takes the name control gives up.
-		"reuse freed names": {map[string]featureFlagVariantModel{"control": variant("Legacy", `"original"`), "other": variant("Other", `"changed"`), "new": variant("Control", `"new"`)}, false},
-		"swap":              {map[string]featureFlagVariantModel{"control": variant("Other", `"original"`), "other": variant("Control", `"other"`), "legacy": variant("Legacy", `"legacy"`)}, true},
-		"chain":             {map[string]featureFlagVariantModel{"control": variant("Other", `"original"`), "other": variant("Renamed", `"other"`), "legacy": variant("Legacy", `"legacy"`)}, true},
+	for name, desired := range map[string]map[string]featureFlagVariantModel{
+		"reuse freed names": {"control": variant("Legacy", `"original"`), "other": variant("Other", `"changed"`), "new": variant("Control", `"new"`)},
+		"swap":              {"control": variant("Other", `"original"`), "other": variant("Control", `"other"`), "legacy": variant("Legacy", `"legacy"`)},
+		"chain":             {"control": variant("Other", `"original"`), "other": variant("Renamed", `"other"`), "legacy": variant("Legacy", `"legacy"`)},
 	} {
 		t.Run(name, func(t *testing.T) {
 			plan := prior
-			plan.Variants, _ = types.MapValueFrom(ctx, featureFlagVariantType, tc.desired)
-			d := validateFeatureFlagTransition(&prior, &plan, old, tc.desired)
-			if d.HasError() != tc.wantErr {
-				t.Fatalf("wantErr=%t, diagnostics=%v", tc.wantErr, d)
-			}
-			if tc.wantErr && !strings.Contains(d[0].Summary(), "cannot move between existing variants") {
-				t.Fatal(d)
+			plan.Variants, _ = types.MapValueFrom(ctx, featureFlagVariantType, desired)
+			resp := resource.ModifyPlanResponse{Plan: testFeatureFlagPlan(t, r, plan)}
+			r.ModifyPlan(ctx, resource.ModifyPlanRequest{State: testFeatureFlagState(t, r, prior), Plan: resp.Plan, Config: testFeatureFlagConfig(t, r, plan)}, &resp)
+			if resp.Diagnostics.HasError() {
+				t.Fatalf("API owns variant name transitions; ModifyPlan should not block %s: %v", name, resp.Diagnostics)
 			}
 		})
 	}
 	plan := prior
 	plan.ValueType = types.StringValue("JSON")
-	if d := validateFeatureFlagTransition(&prior, &plan, old, old); !d.HasError() {
+	if d := validateFeatureFlagIdentity(&prior, &plan); !d.HasError() {
 		t.Fatal("type edit must fail")
 	}
 }
@@ -646,30 +761,75 @@ func TestFeatureFlagFlattenKeepsEquivalentJSONText(t *testing.T) {
 	}
 }
 
-func TestFeatureFlagBooleanPlanGuardAndIdentity(t *testing.T) {
+func TestFeatureFlagFlattenJSONSchemaNumbers(t *testing.T) {
+	ctx := context.Background()
+	for _, tt := range []struct {
+		name     string
+		known    string
+		observed string
+		want     string
+	}{
+		{"exponent_to_integer", `{"maximum": 1e3}`, `{"maximum": 1000}`, `{"maximum": 1e3}`},
+		{"multiple_normalizations", `{"minimum": -0, "maximum": 1.5e2, "multipleOf": 1e-3}`, `{"maximum": 150, "minimum": 0, "multipleOf": 0.001}`, `{"minimum": -0, "maximum": 1.5e2, "multipleOf": 1e-3}`},
+		{"plus_exp_and_array", `{"maximum": 1e+03, "enum": [1000.00, -1e2]}`, `{"enum": [1000, -100], "maximum": 1000}`, `{"maximum": 1e+03, "enum": [1000.00, -1e2]}`},
+		{"huge_exponent_exact", `{"maximum": 1e100000000}`, `{"maximum": 10e99999999}`, `{"maximum": 1e100000000}`},
+		{"distinct_large_integers", `{"maximum": 9223372036854775807}`, `{"maximum": 9223372036854775806}`, `{"maximum": 9223372036854775806}`},
+		{"string_versus_number", `{"const": "1000"}`, `{"const": 1000}`, `{"const": 1000}`},
+		{"changed_number", `{"maximum": 1e3}`, `{"maximum": 2000}`, `{"maximum": 2000}`},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			model := testFeatureFlagWithVariants(t, "JSON", map[string]featureFlagVariantModel{
+				"control": {ID: types.StringValue(testFeatureVariantID), Name: types.StringValue("Control"), Value: jsontypes.NewNormalizedValue(`{"ok":true}`)},
+			})
+			model.JSONSchema = jsontypes.NewNormalizedValue(tt.known)
+			flag := testFeatureFlagAPIResponse()
+			flag.Data.Attributes.ValueType = datadogV2.ValueType("JSON")
+			flag.Data.Attributes.SetJsonSchema(tt.observed)
+			flag.Data.Attributes.Variants[0].Value = `{"ok":true}`
+			if d := flattenFeatureFlag(ctx, &model, flag.Data); d.HasError() {
+				t.Fatal(d)
+			}
+			if got := model.JSONSchema.ValueString(); got != tt.want {
+				t.Fatalf("got %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestFeatureFlagBooleanTransitionDeferredToAPIAndIdentity(t *testing.T) {
 	r := &featureFlagResource{}
 	ctx := context.Background()
-	prior := testFeatureFlagModel(t)
-	prior.ValueType = types.StringValue("BOOLEAN")
-	old := map[string]featureFlagVariantModel{
+	prior := testFeatureFlagWithVariants(t, "BOOLEAN", map[string]featureFlagVariantModel{
 		"off": {ID: types.StringValue(testFeatureVariantID), Name: types.StringValue("Off"), Value: jsontypes.NewNormalizedValue("false")},
 		"on":  {ID: types.StringValue("550e8400-e29b-41d4-a716-446655440002"), Name: types.StringValue("On"), Value: jsontypes.NewNormalizedValue("true")},
-	}
-	prior.Variants, _ = types.MapValueFrom(ctx, featureFlagVariantType, old)
-	plan := prior
-	v := old["off"]
-	delete(old, "off")
-	old["disabled"] = v
-	plan.Variants, _ = types.MapValueFrom(ctx, featureFlagVariantType, old)
+	})
 	state := testFeatureFlagState(t, r, prior)
-	result := resource.ModifyPlanResponse{Plan: testFeatureFlagPlan(t, r, plan)}
-	r.ModifyPlan(ctx, resource.ModifyPlanRequest{State: state, Plan: testFeatureFlagPlan(t, r, plan)}, &result)
-	if !result.Diagnostics.HasError() {
-		t.Fatal("in-place key changes must be rejected")
+
+	// In-place Boolean key and value edits are left to the API rather than rejected by ModifyPlan.
+	for name, variants := range map[string]map[string]featureFlagVariantModel{
+		"rename_key": {
+			"disabled": {ID: types.StringUnknown(), Name: types.StringValue("Off"), Value: jsontypes.NewNormalizedValue("false")},
+			"on":       {ID: types.StringValue("550e8400-e29b-41d4-a716-446655440002"), Name: types.StringValue("On"), Value: jsontypes.NewNormalizedValue("true")},
+		},
+		"flip_values": {
+			"off": {ID: types.StringValue(testFeatureVariantID), Name: types.StringValue("Off"), Value: jsontypes.NewNormalizedValue("true")},
+			"on":  {ID: types.StringValue("550e8400-e29b-41d4-a716-446655440002"), Name: types.StringValue("On"), Value: jsontypes.NewNormalizedValue("false")},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			plan := testFeatureFlagWithVariants(t, "BOOLEAN", variants)
+			result := resource.ModifyPlanResponse{Plan: testFeatureFlagPlan(t, r, plan)}
+			r.ModifyPlan(ctx, resource.ModifyPlanRequest{State: state, Plan: result.Plan, Config: testFeatureFlagConfig(t, r, plan)}, &result)
+			if result.Diagnostics.HasError() {
+				t.Fatalf("API owns Boolean in-place transitions; ModifyPlan should not block %s: %v", name, result.Diagnostics)
+			}
+		})
 	}
+
+	plan := prior
 	plan.Key = types.StringValue("replacement-flag")
-	result = resource.ModifyPlanResponse{Plan: testFeatureFlagPlan(t, r, plan)}
-	r.ModifyPlan(ctx, resource.ModifyPlanRequest{State: state, Plan: testFeatureFlagPlan(t, r, plan)}, &result)
+	result := resource.ModifyPlanResponse{Plan: testFeatureFlagPlan(t, r, plan)}
+	r.ModifyPlan(ctx, resource.ModifyPlanRequest{State: state, Plan: result.Plan, Config: testFeatureFlagConfig(t, r, plan)}, &result)
 	if !result.Diagnostics.HasError() || !strings.Contains(result.Diagnostics[0].Summary(), "key cannot be changed") {
 		t.Fatal(result.Diagnostics)
 	}
@@ -1048,6 +1208,78 @@ func TestFeatureFlagApprovalUpdateFailurePreservesSetting(t *testing.T) {
 			}
 		})
 	}
+}
+
+// An unchanged require_approval value is omitted on update; a change is sent.
+func TestFeatureFlagRequireApprovalSentOnlyWhenChanged(t *testing.T) {
+	for _, tt := range []struct {
+		name        string
+		prior, next bool
+		wantSent    bool
+	}{
+		{"unchanged_false", false, false, false},
+		{"unchanged_true", true, true, false},
+		{"disable", true, false, true},
+		{"enable", false, true, true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var sent interface{}
+			var present bool
+			r := testFeatureFlagResource(t, func(w http.ResponseWriter, q *http.Request) {
+				var body map[string]map[string]map[string]interface{}
+				if q.Method == http.MethodPut {
+					_ = json.NewDecoder(q.Body).Decode(&body)
+					sent, present = body["data"]["attributes"]["require_approval"]
+				}
+				flag := testFeatureFlagAPIResponse()
+				flag.Data.Attributes.Description = "metadata only"
+				flag.Data.Attributes.SetRequireApproval(tt.next)
+				testFeatureFlagWrite(t, w, http.StatusOK, flag)
+			})
+			prior := testFeatureFlagModel(t)
+			prior.RequireApproval = types.BoolValue(tt.prior)
+			plan := prior
+			plan.Description = types.StringValue("metadata only")
+			plan.RequireApproval = types.BoolValue(tt.next)
+			resp := testFeatureFlagUpdate(t, r, prior, plan, plan)
+			if resp.Diagnostics.HasError() || present != tt.wantSent || (present && sent != tt.next) {
+				t.Fatalf("present=%v sent=%v diags=%v", present, sent, resp.Diagnostics)
+			}
+		})
+	}
+
+	// If an unchanged configured require_approval drifted externally after planning, report the stale
+	// plan and save the observed value instead of producing an inconsistent apply result.
+	t.Run("unchanged_drifted_externally", func(t *testing.T) {
+		r := testFeatureFlagResource(t, func(w http.ResponseWriter, q *http.Request) {
+			var body datadogV2.UpdateFeatureFlagRequest
+			if err := json.NewDecoder(q.Body).Decode(&body); err != nil {
+				t.Error(err)
+			}
+			if body.Data.Attributes.HasRequireApproval() {
+				t.Error("unchanged require_approval must be omitted")
+			}
+			flag := testFeatureFlagAPIResponse()
+			flag.Data.Attributes.Description = "metadata only"
+			flag.Data.Attributes.SetRequireApproval(true)
+			testFeatureFlagWrite(t, w, http.StatusOK, flag)
+		})
+		prior := testFeatureFlagModel(t)
+		prior.RequireApproval = types.BoolValue(false)
+		plan := prior
+		plan.Description = types.StringValue("metadata only")
+		resp := testFeatureFlagUpdate(t, r, prior, plan, plan)
+		if resp.Diagnostics.ErrorsCount() != 1 || !strings.Contains(resp.Diagnostics[0].Detail(), "matched the last known value") {
+			t.Fatalf("expected stale require_approval diagnostic, got %v", resp.Diagnostics)
+		}
+		var got featureFlagModel
+		if d := resp.State.Get(context.Background(), &got); d.HasError() {
+			t.Fatal(d)
+		}
+		if !got.RequireApproval.ValueBool() || got.Description.ValueString() != "metadata only" {
+			t.Fatalf("expected state to record updated description and observed require_approval: %+v", got)
+		}
+	})
 }
 
 func testFeatureFlagDefaultVariantKeyAttribute(t *testing.T) rschema.StringAttribute {

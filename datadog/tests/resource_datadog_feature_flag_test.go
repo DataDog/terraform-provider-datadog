@@ -168,6 +168,57 @@ func TestAccDatadogFeatureFlag_JSONSchema(t *testing.T) {
 	})
 }
 
+func TestAccDatadogFeatureFlag_Settings(t *testing.T) {
+	ctx, providers, factories := testAccFrameworkMuxProviders(context.Background(), t)
+	key := strings.ToLower(uniqueEntityName(ctx, t))
+	const variants = `
+  variants = {
+    control = { name = "Control", value = jsonencode("classic") }
+  }`
+	settings := func(channel, approval string) resource.TestCheckFunc {
+		return resource.ComposeTestCheckFunc(
+			resource.TestCheckResourceAttr(featureFlagResource, "distribution_channel", channel),
+			resource.TestCheckResourceAttr(featureFlagResource, "require_approval", approval),
+		)
+	}
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: factories,
+		CheckDestroy:             testAccCheckFeatureFlagArchived(providers.frameworkProvider),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccFeatureFlagConfig(key, "STRING", `
+  distribution_channel = "SERVER"
+  require_approval     = true`+variants),
+				Check: settings("SERVER", "true"),
+			},
+			{
+				// Omitted settings are not sent and keep their current values.
+				Config: testAccFeatureFlagConfig(key, "STRING", `
+  description = "Omitted settings"`+variants),
+				Check: settings("SERVER", "true"),
+			},
+			{
+				Config: testAccFeatureFlagConfig(key, "STRING", `
+  distribution_channel = "CLIENT"
+  require_approval     = false`+variants),
+				Check: settings("CLIENT", "false"),
+			},
+			{
+				// Metadata edit with unchanged require_approval=false omits require_approval.
+				Config: testAccFeatureFlagConfig(key, "STRING", `
+  description          = "Metadata edit with unchanged approval"
+  distribution_channel = "CLIENT"
+  require_approval     = false`+variants),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(featureFlagResource, "description", "Metadata edit with unchanged approval"),
+					settings("CLIENT", "false"),
+				),
+			},
+		},
+	})
+}
+
 func testAccFeatureFlagConfig(key, valueType, attributes string) string {
 	return fmt.Sprintf(`
 resource "datadog_feature_flag" "test" {
