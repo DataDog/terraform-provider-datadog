@@ -659,6 +659,7 @@ func (n *schemaNormalizer) normalizeSchema(s *base.Schema, depth int, ctx schema
 		// reached inline leaves this empty.
 		RefName: ctx.refName,
 	}
+	extractValidationConstraints(s, out)
 	out.Default = normalizeSchemaDefault(s.Default, out)
 
 	// Kind decides which children to recurse into and where to store them.
@@ -1021,16 +1022,18 @@ func (n *schemaNormalizer) mergeOneOfSiblings(
 	if !ok {
 		return variant, nil
 	}
-	// An array oneOf sibling carrying uniqueItems without outer items is a
-	// constraint carrier, not a standalone array. Propagate uniqueItems onto
-	// array alternatives without normalizing a bodiless array into Unsupported.
-	if commonRaw.Items == nil && commonRaw.UniqueItems != nil && *commonRaw.UniqueItems &&
-		len(commonRaw.AllOf) == 0 && (commonRaw.Properties == nil || orderedmap.Len(commonRaw.Properties) == 0) &&
-		len(commonRaw.Required) == 0 && commonRaw.AdditionalProperties == nil &&
-		len(commonRaw.Enum) == 0 && commonRaw.Format == "" &&
-		(len(commonRaw.Type) == 0 || (len(commonRaw.Type) == 1 && commonRaw.Type[0] == "array")) {
-		if variant != nil && variant.Kind == model.SchemaKindArray {
-			variant.UniqueItems = true
+	// A constraint-only oneOf sibling (e.g. uniqueItems/minItems/maxItems without
+	// outer items, or minLength/pattern/minimum without outer type) is a
+	// constraint carrier, not a standalone schema. Propagate its constraints onto
+	// compatible alternatives without normalizing a bodiless schema into Unsupported.
+	if isConstraintOnlyOneOfSibling(commonRaw) {
+		if variant != nil {
+			if variant.Kind == model.SchemaKindArray && commonRaw.UniqueItems != nil && *commonRaw.UniqueItems {
+				variant.UniqueItems = true
+			}
+			carrier := &model.Schema{Kind: variant.Kind, Type: variant.Type}
+			extractValidationConstraints(commonRaw, carrier)
+			model.IntersectValidationConstraints(variant, carrier)
 		}
 		return variant, nil
 	}
@@ -1082,8 +1085,99 @@ func oneOfSiblingSchema(s *base.Schema) (*base.Schema, bool) {
 		common.AdditionalProperties != nil ||
 		len(common.Enum) > 0 ||
 		common.Format != "" ||
-		(common.UniqueItems != nil && *common.UniqueItems)
+		(common.UniqueItems != nil && *common.UniqueItems) ||
+		hasValidationConstraints(&common)
 	return &common, hasConstraints
+}
+
+func isConstraintOnlyOneOfSibling(s *base.Schema) bool {
+	if s == nil {
+		return false
+	}
+	if len(s.AllOf) > 0 || (s.Properties != nil && orderedmap.Len(s.Properties) > 0) ||
+		len(s.Required) > 0 || s.Items != nil || s.AdditionalProperties != nil ||
+		len(s.Enum) > 0 || s.Format != "" {
+		return false
+	}
+	hasConstraint := (s.UniqueItems != nil && *s.UniqueItems) || hasValidationConstraints(s)
+	if !hasConstraint {
+		return false
+	}
+	if len(s.Type) == 0 {
+		return true
+	}
+	// A bodiless array or map sibling carrying only size/uniqueItems constraints.
+	return len(s.Type) == 1 && (s.Type[0] == "array" || s.Type[0] == "object")
+}
+
+func hasValidationConstraints(s *base.Schema) bool {
+	if s == nil {
+		return false
+	}
+	return s.MinLength != nil || s.MaxLength != nil || s.Pattern != "" ||
+		s.MinItems != nil || s.MaxItems != nil ||
+		s.MinProperties != nil || s.MaxProperties != nil ||
+		s.Minimum != nil || s.Maximum != nil ||
+		s.ExclusiveMinimum != nil || s.ExclusiveMaximum != nil
+}
+
+func extractValidationConstraints(s *base.Schema, out *model.Schema) {
+	if s == nil || out == nil {
+		return
+	}
+	if s.MinLength != nil {
+		v := *s.MinLength
+		out.MinLength = &v
+	}
+	if s.MaxLength != nil {
+		v := *s.MaxLength
+		out.MaxLength = &v
+	}
+	if s.Pattern != "" {
+		out.Pattern = s.Pattern
+	}
+	if s.MinItems != nil {
+		v := *s.MinItems
+		out.MinItems = &v
+	}
+	if s.MaxItems != nil {
+		v := *s.MaxItems
+		out.MaxItems = &v
+	}
+	if s.MinProperties != nil {
+		v := *s.MinProperties
+		out.MinProperties = &v
+	}
+	if s.MaxProperties != nil {
+		v := *s.MaxProperties
+		out.MaxProperties = &v
+	}
+	if s.Minimum != nil {
+		v := *s.Minimum
+		out.Minimum = &v
+	}
+	if s.Maximum != nil {
+		v := *s.Maximum
+		out.Maximum = &v
+	}
+	if s.ExclusiveMinimum != nil {
+		if s.ExclusiveMinimum.IsB() {
+			v := s.ExclusiveMinimum.B
+			out.ExclusiveMinimum = &v
+		} else if s.ExclusiveMinimum.IsA() && s.ExclusiveMinimum.A && out.Minimum != nil {
+			out.ExclusiveMinimum = out.Minimum
+			out.Minimum = nil
+		}
+	}
+	if s.ExclusiveMaximum != nil {
+		if s.ExclusiveMaximum.IsB() {
+			v := s.ExclusiveMaximum.B
+			out.ExclusiveMaximum = &v
+		} else if s.ExclusiveMaximum.IsA() && s.ExclusiveMaximum.A && out.Maximum != nil {
+			out.ExclusiveMaximum = out.Maximum
+			out.Maximum = nil
+		}
+	}
 }
 
 // allOfAnnotations accumulates the metadata an allOf node carries outside its
@@ -1245,6 +1339,11 @@ func (n *schemaNormalizer) normalizeAllOf(s *base.Schema, depth int, ctx schemaC
 		}
 		if out.Kind == model.SchemaKindArray && s.UniqueItems != nil && *s.UniqueItems {
 			out.UniqueItems = true
+		}
+		if hasValidationConstraints(s) {
+			outerConstraints := &model.Schema{Kind: out.Kind, Type: out.Type}
+			extractValidationConstraints(s, outerConstraints)
+			model.IntersectValidationConstraints(out, outerConstraints)
 		}
 		if len(s.Required) > 0 {
 			if out.Kind != model.SchemaKindObject {

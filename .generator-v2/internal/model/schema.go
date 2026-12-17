@@ -151,6 +151,9 @@ type treeBuilder struct {
 	// parameters get it unconditionally elsewhere, so its presence on an
 	// attribute does not imply this flag.
 	updateUnsupported bool
+	// diagnostics collects non-fatal notes (such as skipped non-RE2 regex
+	// patterns or contradictory bounds) produced during schema conversion.
+	diagnostics []Diagnostic
 }
 
 // build converts s into a tree rooted at root. A root object explodes its
@@ -168,7 +171,7 @@ func (b *treeBuilder) build(s *Schema, root string) (*AttributeTree, []Diagnosti
 			return nil, nil, err
 		}
 		tree.Attributes = attrs
-		return tree, nil, nil
+		return tree, b.diagnostics, nil
 	}
 	// A body root is always present, so it is required whenever it is input —
 	// except a union, which states its own optionality, there being no
@@ -178,7 +181,7 @@ func (b *treeBuilder) build(s *Schema, root string) (*AttributeTree, []Diagnosti
 		return nil, nil, err
 	}
 	tree.Attributes = []*Attribute{attr}
-	return tree, nil, nil
+	return tree, b.diagnostics, nil
 }
 
 // attribute converts one schema node at path into an Attribute, recursing into
@@ -238,6 +241,13 @@ func (b *treeBuilder) attribute(s *Schema, path string, required bool) (*Attribu
 		attr.Validators = []ValidatorSpec{{Name: "stringvalidator.OneOf", Args: args}}
 	}
 
+	configurable := b.kind != responseTree && (attr.Required || attr.Optional) && !attr.WriteOnlySecret
+	if configurable && s.Kind == SchemaKindPrimitive {
+		specs, diags := BuildPrimitiveValidators(s, path)
+		attr.Validators = append(attr.Validators, specs...)
+		b.diagnostics = append(b.diagnostics, diags...)
+	}
+
 	// Recurse into object shapes, or record the element type for a collection
 	// chain terminating in a primitive.
 	switch s.Kind {
@@ -249,6 +259,11 @@ func (b *treeBuilder) attribute(s *Schema, path string, required bool) (*Attribu
 		attr.Children, attr.ModelRefName, attr.RequestModelRefName = children, s.RefName, s.RequestRefName
 
 	case SchemaKindArray:
+		if configurable {
+			specs, diags := BuildCollectionSizeValidators(s, attr.GoType, path)
+			attr.Validators = append(attr.Validators, specs...)
+			b.diagnostics = append(b.diagnostics, diags...)
+		}
 		switch s.Items.Kind {
 		case SchemaKindObject:
 			children, err := b.children(s.Items, path+"[].")
@@ -274,9 +289,15 @@ func (b *treeBuilder) attribute(s *Schema, path string, required bool) (*Attribu
 			}
 			b.applyElementEnum(attr, s.Items)
 			b.applyElementFormatValidators(attr, s.Items)
+			b.applyElementConstraintValidators(attr, s.Items, path+"[]")
 		}
 
 	case SchemaKindMap:
+		if configurable {
+			specs, diags := BuildCollectionSizeValidators(s, attr.GoType, path)
+			attr.Validators = append(attr.Validators, specs...)
+			b.diagnostics = append(b.diagnostics, diags...)
+		}
 		switch s.Items.Kind {
 		case SchemaKindObject:
 			// A map<object> is a NestedAttributeObject.
@@ -300,6 +321,7 @@ func (b *treeBuilder) attribute(s *Schema, path string, required bool) (*Attribu
 			}
 			b.applyElementEnum(attr, s.Items)
 			b.applyElementFormatValidators(attr, s.Items)
+			b.applyElementConstraintValidators(attr, s.Items, path+"{}")
 		}
 	}
 
@@ -381,6 +403,43 @@ func (b *treeBuilder) applyElementFormatValidators(attr *Attribute, items *Schem
 			Args: []string{"validators.Int32RangeValidator()"},
 		})
 	}
+}
+
+// applyElementConstraintValidators attaches per-element OpenAPI constraint
+// validators (string lengths/patterns, numeric bounds) to configurable
+// collections whose elements are primitive.
+func (b *treeBuilder) applyElementConstraintValidators(attr *Attribute, items *Schema, elemPath string) {
+	if b.kind == responseTree || !(attr.Required || attr.Optional) || attr.WriteOnlySecret || items == nil || items.Kind != SchemaKindPrimitive {
+		return
+	}
+	if attr.ElementIsEnum {
+		return
+	}
+	specs, diags := BuildPrimitiveValidators(items, elemPath)
+	b.diagnostics = append(b.diagnostics, diags...)
+	if len(specs) == 0 {
+		return
+	}
+	var valueFn string
+	switch items.Type {
+	case "string":
+		valueFn = "ValueStringsAre"
+	case "integer":
+		valueFn = "ValueInt64sAre"
+	case "number":
+		valueFn = "ValueFloat64sAre"
+	default:
+		return
+	}
+	pkg := strings.ToLower(FrameworkTypeName(attr.GoType)) + "validator"
+	args := make([]string, len(specs))
+	for i, spec := range specs {
+		args[i] = spec.Name + "(" + strings.Join(spec.Args, ", ") + ")"
+	}
+	attr.Validators = append(attr.Validators, ValidatorSpec{
+		Name: pkg + "." + valueFn,
+		Args: args,
+	})
 }
 
 // resourceDefaultEligible limits native defaults to configurable primitive
