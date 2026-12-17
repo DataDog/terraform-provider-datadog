@@ -142,10 +142,43 @@ Attributes: map[string]schema.Attribute{
 {{- end }}
 {{- end -}}
 
+{{/* A computed aggregate inside a set has a value type, not a configurable schema. */}}
+{{- define "objectValueTypes" -}}
+map[string]attr.Type{
+{{- range .Attributes }}
+	"{{ .TFName }}": {{ .ValueType }}{{ if .ElementType }}{ElemType: {{ .ElementType }}}{{ end }},
+{{- end }}
+{{- range .Blocks }}
+	"{{ .TFName }}": {{ template "nestedValueType" . }},
+{{- end }}
+}
+{{- end -}}
+
+{{- define "nestedValueType" -}}
+{{- if .ListBlock -}}
+types.ListType{ElemType: types.ObjectType{AttrTypes: {{ template "objectValueTypes" . }}}}
+{{- else if .SetBlock -}}
+types.SetType{ElemType: types.ObjectType{AttrTypes: {{ template "objectValueTypes" . }}}}
+{{- else -}}
+types.ObjectType{AttrTypes: {{ template "objectValueTypes" . }}}
+{{- end -}}
+{{- end -}}
+
 {{/* schemaNestedAttribute renders one nested attribute recursively. */}}
 {{- define "schemaNestedAttribute" -}}
-{{- if .ListBlock }}
-"{{ .TFName }}": schema.ListNestedAttribute{
+{{- if .ComputedValue }}
+{{- if or .ListBlock .SetBlock }}
+"{{ .TFName }}": schema.{{ if .SetBlock }}Set{{ else }}List{{ end }}Attribute{
+	ElementType: types.ObjectType{AttrTypes: {{ template "objectValueTypes" . }}},
+{{- else }}
+"{{ .TFName }}": schema.ObjectAttribute{
+	AttributeTypes: {{ template "objectValueTypes" . }},
+{{- end }}
+	Description: {{ printf "%q" .Description }},
+{{- template "presenceFlags" . }}
+},
+{{- else if or .ListBlock .SetBlock }}
+"{{ .TFName }}": schema.{{ if .SetBlock }}Set{{ else }}List{{ end }}NestedAttribute{
 	Description: {{ printf "%q" .Description }},
 	NestedObject: schema.NestedAttributeObject{
 {{ template "schemaBody" . }}
@@ -179,7 +212,10 @@ Attributes: map[string]schema.Attribute{
 {{- range .State.Assignments }}
 	if {{ .Var }}, ok := {{ .GetterOk }}; ok && {{ .Var }} != nil {
 		{{ .LHS }} = {{ .RHS }}
-{{- if .NullExpr }}
+{{- if .RequiredField }}
+	} else {
+		diags.AddError("Incomplete API response", "Expected a non-null {{ .RequiredField }} in the response.")
+{{- else if .NullExpr }}
 	} else if ok {
 		{{ .LHS }} = {{ .NullExpr }}
 {{- end }}
@@ -244,7 +280,13 @@ if {{ .Var }}, ok := {{ .GetterOk }}; ok && {{ .Var }} != nil {
 if {{ .Var }}, ok := {{ .GetterOk }}; ok && {{ .Var }} != nil{{ if .PreserveConfiguredPresence }} && {{ .LHS }} != nil{{ end }} {
 	{{- if .PreserveExisting }}
 	{{ .ExistingVar }} := {{ .LHS }}
+	{{- end }}
+	{{- if .PreserveEmpty }}
+	{{ .LHS }} = make([]*{{ .ElemStruct }}, 0, len(*{{ .Var }}))
+	{{- else if .PreserveExisting }}
 	{{ .LHS }} = nil
+	{{- end }}
+	{{- if .PreserveExisting }}
 	for {{ .LoopIndex }}, {{ .LoopVar }} := range *{{ .Var }} {
 		{{ .ElemVar }} := &{{ .ElemStruct }}{}
 		if len({{ .ExistingVar }}) > {{ .LoopIndex }} && {{ .ExistingVar }}[{{ .LoopIndex }}] != nil {
@@ -268,6 +310,10 @@ if {{ .Var }}, ok := {{ .GetterOk }}; ok && {{ .Var }} != nil{{ if .PreserveConf
 {{- end }}
 		{{ .LHS }} = append({{ .LHS }}, {{ .ElemVar }})
 	}
+{{- if and .PreserveEmpty (not .PreserveExisting) }}
+} else {
+	{{ .LHS }} = nil
+{{- end }}
 }
 {{- else if eq .Kind "object_single" -}}
 if {{ .Var }}, ok := {{ .GetterOk }}; ok && {{ .Var }} != nil{{ if .PreserveConfiguredPresence }} && {{ .LHS }} != nil{{ end }} {

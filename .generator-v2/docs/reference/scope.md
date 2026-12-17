@@ -144,6 +144,32 @@ still needs a compatibility plan. Confirm the source-spec transformer carries
 and validates the annotation before adoption; the generator change alone does
 not establish end-to-end pipeline support.
 
+## Shared PUT resources
+
+When Create and Update use the same PUT, a GET on the same path can look up
+the record by its parent inputs. Both operations must require only the same
+path parameters, with no `id_parameter` or required request `data.id`. Import
+takes those inputs in GET argument order, e.g. `<project_id>:<region_id>`.
+GET must return a non-null `data.id`; do not append it to the import string.
+Create omits an optional writable `data.id` (which must have no default).
+Update sends the ID from prior state.
+
+For required, non-null object lists on a shared PUT, an explicit empty list
+stays `[]` in requests and state. Within the list, optional computed fields
+without defaults do not inherit values by position, and omitting an optional
+nested object removes it. The API must reconcile child identity on reorder.
+On refresh, GET replaces the list, including nested fields. The response must
+return configurable values such as key aliases because old list positions
+cannot reliably identify an item after an external edit.
+
+## Mutation options and delete actions
+
+Create, Update and Delete send `creation_source=TF` only when the operation
+declares an optional query parameter with a named string enum containing `TF`.
+When a Delete POST declares both completion (200 or 204) and creation or
+acceptance (201 or 202), only 200 or 204 confirms completion; 404 means
+already absent. A pending response is an error and retains state.
+
 ## Schema shapes
 
 The nullable UUID association behavior proposed in
@@ -217,6 +243,26 @@ any computed value still `Unknown` after mapping to `null` before saving state.
 An unsupported shape fails its artifact with a diagnostic instead of emitting a
 partial schema. Independent artifacts in the same run are unaffected, unless the
 failure prevented the spec from loading at all.
+
+## Object collections
+
+An array of objects becomes a `schema.ListNestedAttribute` by default. With
+`uniqueItems: true`, tfgen emits a `schema.SetNestedAttribute` instead. For
+resources every body declaring the array must agree, just as for primitive
+sets. Arrays of `oneOf` envelopes still use lists.
+
+Use this mapping only when order is immaterial. OpenAPI checks uniqueness of
+whole objects, not their logical keys. Terraform may collapse identical entries
+before sending them, and set elements cannot be indexed. For example, targeting
+weights are a set, but rules and rollout steps remain ordered lists.
+
+The provider rebuilds set elements from the response, never from the previous
+element at the same index. A response-backed set with a request-only descendant
+fails generation: there is no safe position at which to restore that value.
+Inside a configurable set, read-only objects and collections are typed values
+so Terraform can match elements without comparing their nested server fields.
+For sets in a shared PUT's replacement list, updates also recompute omitted
+fields: two list entries may have identical configured sets but different IDs.
 
 ## Primitive collections
 
@@ -302,8 +348,6 @@ and the element's schema path:
   resource request, or `date-time`, `uuid`, or enum elements inside a nested
   collection on a data source or response-only resource attribute (`int32`,
   `float`, and identity formats are accepted there via framework reflection)
-- a set of objects or unions: `uniqueItems` on an object array still emits a
-  `ListNestedAttribute`
 
 Enum values the API returns that the pinned SDK does not declare are decoded by
 the SDK as it decides; the generator adds no handling for them.
@@ -395,7 +439,8 @@ type (including numeric and UUID enums) fail generation. Scalar conversions are
 shared with update-body handling.
 
 An absent or read-only create ID retains computed-only identity. Optional writable
-create IDs fail generation because assignment semantics cannot be inferred.
+create IDs fail generation outside the [shared PUT lookup](#shared-put-resources)
+because assignment semantics cannot be inferred.
 Preserve the authoritative API schema instead of bypassing these diagnostics.
 Lifecycle acceptance coverage is still required before adopting a generated
 resource. The HTTP fixture tests canonical-ID routing, not the live API's

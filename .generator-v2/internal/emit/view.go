@@ -294,8 +294,7 @@ type AttrView struct {
 	// TFName is the Terraform attribute key, snake_case, e.g. "link_count".
 	TFName string
 	// TFType is the framework attribute type token for a leaf, e.g.
-	// "schema.StringAttribute". Ignored for nested containers (ListBlock picks
-	// the type).
+	// "schema.StringAttribute". Ignored for nested containers.
 	TFType string
 	// ElementType is the framework attr.Type rendered on a schema.ListAttribute,
 	// e.g. "types.StringType". Non-empty only for a collection-of-primitive leaf.
@@ -312,11 +311,15 @@ type AttrView struct {
 	Computed  bool
 	Sensitive bool
 
-	// IsBlock marks a nested object/list; templates render it in an Attributes map.
-	IsBlock bool
-	// ListBlock renders schema.ListNestedAttribute when true and
-	// schema.SingleNestedAttribute when false. Ignored unless IsBlock.
+	// IsBlock marks a nested attribute. No collection flag means a single object.
+	IsBlock   bool
 	ListBlock bool
+	SetBlock  bool
+	// ComputedValue renders a read-only object in a set as one typed value,
+	// not a nested schema whose children participate in element matching.
+	ComputedValue bool
+	// ValueType is the Framework type of a leaf inside such an object.
+	ValueType string
 
 	// Validators renders the "Validators: []validator.<T>{...}" field, one
 	// rendered constructor call per entry (e.g. `stringvalidator.OneOf("a", "b")`).
@@ -435,6 +438,9 @@ type StateAssignment struct {
 	NullExpr string
 	Var      string
 	GetterOk string
+	// RequiredField names a response field whose absence must not silently
+	// preserve the planned value or a previous resource's identity.
+	RequiredField string
 }
 
 // ListAssignment is one non-scalar state assignment rendered by updateState's
@@ -470,6 +476,11 @@ type ListAssignment struct {
 	// PreserveExisting is enabled for resource response mapping so fields the
 	// request owns but the API never returns survive a nested-model rebuild.
 	PreserveExisting bool
+	// PreserveEmpty maps a returned [] to a non-null, empty collection.
+	PreserveEmpty bool
+	// RebuildOnRead discards the previous positions of a replacement list
+	// before mapping GET. Create and Update still map onto the plan.
+	RebuildOnRead bool
 	// PreserveConfiguredPresence guards response mapping with an existing model
 	// check so an optional configuration-owned container remains absent when the
 	// API returns server defaults for it.
@@ -595,10 +606,14 @@ type OneOfVariantAssignment struct {
 
 // ResourceView is the render-ready data context for the resource template.
 type ResourceView struct {
+	// ConfirmDelete checks that a POST action completed synchronously.
+	ConfirmDelete bool
 	// CallerAssignedID separates the create name from computed API identity.
 	CallerAssignedID bool
-	TypeName         string
-	GoName           string
+	// UpdateIDFromState binds the prior API identity independently of the plan.
+	UpdateIDFromState bool
+	TypeName          string
+	GoName            string
 	// RootModel is the Go struct the resource's state decodes into, named by
 	// modelNamer.root. Templates must not rebuild it from GoName.
 	RootModel   string
@@ -646,6 +661,7 @@ type ResourceView struct {
 	ValidatorPackages       []string
 	UsesPlanModifiers       bool
 	UsesCustomPlanModifiers bool
+	UsesAttrTypes           bool
 	PlanModifierPackages    []string
 	DefaultPackages         []string
 	// UsesUUID and UsesStrconv add the google/uuid and strconv imports for a
@@ -683,6 +699,8 @@ type CRUDCallView struct {
 	// Arguments are the positional SDK call arguments in call order (e.g. the
 	// terminal path id, aliased to "id").
 	Arguments []SDKArgumentView
+	// OptionsExpr is an optional SDK argument following the body, if any.
+	OptionsExpr string
 	// Envelope describes how this role builds its JSON:API request body. Nil
 	// for a call that sends none (Read, Delete).
 	Envelope *RequestEnvelopeView
@@ -708,12 +726,13 @@ type UnknownNormalizationView struct {
 
 // ImportView describes how a resource recovers its identity from a terraform
 // import id. A top-level resource passes the id straight through; a
-// sub-resource's identity is its parent path parameters plus its own id, so the
-// import id is composite and has to be split. The part count, the per-segment
+// sub-resource generally includes parent path parameters and its own id.
+// The part count, the per-segment
 // SetAttribute calls and the quoted format string all derive from one place.
 type ImportView struct {
-	// Parts are the attributes the import id carries, in order: each parent
-	// path parameter, then "id". A single element means passthrough.
+	// ParentsOnly means Read resolves data.id from just the path inputs.
+	ParentsOnly bool
+	// Parts are the attributes the import id carries, in order.
 	Parts []string
 	// Format is the id shape a failure message quotes, e.g. "<team_id>:<id>".
 	Format string
@@ -944,6 +963,8 @@ type RequestCollectionView struct {
 	// Kind is "primitive", "object", or "oneof", selecting which of the
 	// strategies above the requestField template renders.
 	Kind string
+	// PreserveEmpty sends a configured [] as an empty SDK slice, not null.
+	PreserveEmpty bool
 
 	// ConvertVar is the local variable that ends up holding the value passed
 	// to Set<GoField>: the ElementsAs target for a primitive collection, or

@@ -18,7 +18,7 @@ import (
 {{- if .UsesStrconv }}
 	"strconv"
 {{- end }}
-{{- if .Import.Composite }}
+{{- if or .Import.Composite .Import.ParentsOnly }}
 	"strings"
 {{- end }}
 {{- if .UsesTime }}
@@ -26,6 +26,9 @@ import (
 {{- end }}
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/{{ .SDKPackage }}"
+{{- if .UsesAttrTypes }}
+	"github.com/hashicorp/terraform-plugin-framework/attr"
+{{- end }}
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -124,9 +127,14 @@ func (r *{{ .GoName }}Resource) Schema(_ context.Context, _ resource.SchemaReque
 }
 
 func (r *{{ .GoName }}Resource) ImportState(ctx context.Context, request resource.ImportStateRequest, response *resource.ImportStateResponse) {
-{{- if .Import.Composite }}
+{{- if or .Import.Composite .Import.ParentsOnly }}
+{{- if .Import.ParentsOnly }}
+	parts := strings.Split(request.ID, ":")
+	if len(parts) != {{ len .Import.Parts }}{{ range $i, $_ := .Import.Parts }} || parts[{{ $i }}] == ""{{ end }} {
+{{- else }}
 	parts := strings.SplitN(request.ID, ":", {{ len .Import.Parts }})
 	if len(parts) != {{ len .Import.Parts }} {
+{{- end }}
 		response.Diagnostics.AddError(
 			"unexpected import identifier",
 			`expected "{{ .Import.Format }}", got: `+request.ID,
@@ -148,7 +156,7 @@ func (r *{{ .GoName }}Resource) Create(ctx context.Context, request resource.Cre
 {{ template "writeOnlySecretResults" .Create.WriteOnlySecrets }}
 {{ template "argPrep" .Create.Arguments }}
 {{ template "requestBody" .Create }}
-	resp, _, err := r.Api.{{ .Create.Method }}(r.Auth{{ range .Create.Arguments }}, {{ .Expression }}{{ end }}, *body)
+	resp, _, err := r.Api.{{ .Create.Method }}(r.Auth{{ range .Create.Arguments }}, {{ .Expression }}{{ end }}, *body{{ with .Create.OptionsExpr }}, {{ . }}{{ end }})
 	if err != nil {
 		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error creating {{ .TypeName }}"))
 		return
@@ -184,7 +192,7 @@ func (r *{{ .GoName }}Resource) Create(ctx context.Context, request resource.Cre
 {{ template "writeOnlySecretResults" .Initialize.Call.WriteOnlySecrets }}
 {{ template "argPrep" .Initialize.Call.Arguments }}
 {{ template "requestBody" .Initialize.Call }}
-		resp, _, err := r.Api.{{ .Initialize.Call.Method }}(r.Auth{{ range .Initialize.Call.Arguments }}, {{ .Expression }}{{ end }}, *body)
+		resp, _, err := r.Api.{{ .Initialize.Call.Method }}(r.Auth{{ range .Initialize.Call.Arguments }}, {{ .Expression }}{{ end }}, *body{{ with .Initialize.Call.OptionsExpr }}, {{ . }}{{ end }})
 		if err != nil {
 			response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error initializing {{ .TypeName }}"))
 			return
@@ -212,6 +220,12 @@ func (r *{{ .GoName }}Resource) Read(ctx context.Context, request resource.ReadR
 		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error reading {{ .TypeName }}"))
 		return
 	}
+{{- range .State.Lists }}
+{{- if .RebuildOnRead }}
+	// GET can remove or reorder items. Do not inherit omitted values by position.
+	{{ .LHS }} = nil
+{{- end }}
+{{- end }}
 {{ template "mapResponseState" . }}
 {{ template "commitState" .Read }}
 {{- if and .CallerAssignedID .UpdateUnsupported }}
@@ -227,17 +241,23 @@ func (r *{{ .GoName }}Resource) Update(ctx context.Context, request resource.Upd
 {{- else }}
 	var state {{ .RootModel }}
 {{ template "decodePlan" . }}
-{{- if .CallerAssignedID }}
+{{- if .UpdateIDFromState }}
 	response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("id"), &state.ID)...)
 	if response.Diagnostics.HasError() {
 		return
 	}
+{{- if not .CallerAssignedID }}
+	if state.ID.IsNull() || state.ID.IsUnknown() || state.ID.ValueString() == "" {
+		response.Diagnostics.AddError("Missing resource ID", "An update requires the API ID from prior state.")
+		return
+	}
+{{- end }}
 {{- end }}
 
 {{ template "writeOnlySecretResults" .Update.WriteOnlySecrets }}
 {{ template "argPrep" .Update.Arguments }}
 {{ template "requestBody" .Update }}
-	resp, _, err := r.Api.{{ .Update.Method }}(r.Auth{{ range .Update.Arguments }}, {{ .Expression }}{{ end }}, *body)
+	resp, _, err := r.Api.{{ .Update.Method }}(r.Auth{{ range .Update.Arguments }}, {{ .Expression }}{{ end }}, *body{{ with .Update.OptionsExpr }}, {{ . }}{{ end }})
 	if err != nil {
 		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error updating {{ .TypeName }}"))
 		return
@@ -255,13 +275,30 @@ func (r *{{ .GoName }}Resource) Delete(ctx context.Context, request resource.Del
 	}
 
 {{ template "argPrep" .Delete.Arguments }}
-	{{ if .Delete.HasResponseBody }}_, {{ end }}httpResp, err := r.Api.{{ .Delete.Method }}(r.Auth{{ range .Delete.Arguments }}, {{ .Expression }}{{ end }})
+	{{ if .Delete.HasResponseBody }}_, {{ end }}httpResp, err := r.Api.{{ .Delete.Method }}(r.Auth{{ range .Delete.Arguments }}, {{ .Expression }}{{ end }}{{ with .Delete.OptionsExpr }}, {{ . }}{{ end }})
+{{- if .ConfirmDelete }}
+	if httpResp != nil && httpResp.StatusCode == 404 {
+		return
+	}
+	if err != nil {
+		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error deleting {{ .TypeName }}"))
+		return
+	}
+	if httpResp == nil {
+		response.Diagnostics.AddError("Delete not confirmed", "Expected an HTTP response confirming deletion.")
+		return
+	}
+	if httpResp.StatusCode != 200 && httpResp.StatusCode != 204 {
+		response.Diagnostics.AddError("Delete not confirmed", fmt.Sprintf("Expected HTTP 200 or 204, got %d. Terraform will retain the resource in state.", httpResp.StatusCode))
+	}
+{{- else }}
 	if err != nil {
 		if httpResp != nil && httpResp.StatusCode == 404 {
 			return
 		}
 		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error deleting {{ .TypeName }}"))
 	}
+{{- end }}
 }
 
 // updateState maps {{ .State.ParamType }} into state, returning diagnostics
@@ -523,7 +560,11 @@ response omitted from reaching final Create or Update state. */}}
 		{{ .Collection.ConvertVar }} = append({{ .Collection.ConvertVar }}, {{ .Collection.OneOf.Var }})
 	}
 {{- else }}
+{{- if .Collection.PreserveEmpty }}
+	{{ .Collection.ConvertVar }} := make([]{{ .Collection.ElementGoType }}, 0, len({{ .Collection.RangeExpr }}))
+{{- else }}
 	var {{ .Collection.ConvertVar }} []{{ .Collection.ElementGoType }}
+{{- end }}
 	for _, {{ .Collection.LoopVar }} := range {{ .Collection.RangeExpr }} {
 		{{ .Collection.ElemVar }} := {{ .Collection.Constructor }}
 {{- range .Collection.Fields }}

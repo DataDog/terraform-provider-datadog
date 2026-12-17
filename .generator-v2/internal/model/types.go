@@ -215,6 +215,8 @@ type Operation struct {
 	RequestRefName string
 	// ResponseSchema is the resolved 2xx response schema, if any.
 	ResponseSchema *Schema
+	// SuccessCodes includes bodyless 2xx responses, in declaration order.
+	SuccessCodes []string
 	// ResponseRefName is the last path segment of the 2xx response body $ref,
 	// e.g. "IncidentTypeResponse" — the SDK Go response type; empty when the
 	// body is inline or absent.
@@ -435,8 +437,8 @@ type Schema struct {
 	Required []string
 	// Items is populated for arrays only.
 	Items *Schema
-	// UniqueItems records an array's `uniqueItems: true`. A primitive-element
-	// array declaring it becomes a Terraform set; any other array stays a list.
+	// UniqueItems records an array's `uniqueItems: true`. Primitive and object
+	// arrays declaring it become Terraform sets; union arrays remain lists.
 	UniqueItems bool
 	// OneOf is populated when Kind is SchemaKindOneOf, carrying the envelope
 	// identity, its non-null alternatives and their SDK binding metadata.
@@ -679,6 +681,8 @@ type Attribute struct {
 	Path string
 	// TfType is the framework type, e.g. schema.StringAttribute.
 	TfType string
+	// PreserveEmpty distinguishes an explicit [] from an omitted collection.
+	PreserveEmpty bool
 	// GoType is the corresponding model-struct type, e.g. types.String.
 	GoType string
 	// ElementType is the framework attr.Type for a list/map element value, e.g.
@@ -896,6 +900,10 @@ type LifecycleBindings struct {
 	// false.
 	UpdateUnsupported bool
 	IdStrategy        IdStrategy
+	// ReadByParents means GET resolves the record ID from the PUT path inputs.
+	ReadByParents bool
+	// ConfirmDelete distinguishes completion from creation or acceptance of a request.
+	ConfirmDelete bool
 }
 
 // SDKCall represents a single datadog-api-client-go invocation.

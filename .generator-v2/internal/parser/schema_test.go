@@ -617,6 +617,7 @@ var _ = Describe("NormalizeSchemas 2xx response selection", func() {
 	It("skips a bodiless 2xx code and picks the first code that has an application/json body", func() {
 		// 201 has no JSON body; 202 does — the 202 schema is selected
 		op := opByID(spec, "CreateSkipBodiless")
+		Expect(op.SuccessCodes).To(Equal([]string{"201", "202"}))
 		Expect(op.ResponseSchema).NotTo(BeNil())
 		Expect(op.ResponseSchema.Kind).To(Equal(model.SchemaKindPrimitive))
 		Expect(op.ResponseSchema.Type).To(Equal("string"))
@@ -633,6 +634,7 @@ var _ = Describe("NormalizeSchemas 2xx response selection", func() {
 	It("leaves ResponseSchema nil when no 2xx code carries a body", func() {
 		op := opByID(spec, "CreateOnly204")
 		Expect(op.ResponseSchema).To(BeNil())
+		Expect(opByID(spec, "DeleteErrorBodyOnly").SuccessCodes).To(Equal([]string{"204"}))
 	})
 })
 

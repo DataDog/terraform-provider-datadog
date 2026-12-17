@@ -921,6 +921,15 @@ func costBudgetOperation() *model.Operation {
 }
 
 var _ = Describe("BuildDataSourceView singular nested arrays", func() {
+	It("allows unique object sets inside ordered results", func() {
+		op := costBudgetOperation()
+		entries := operationAttributes(op.ResponseSchema).Properties["entries"]
+		entries.Items.Properties["tag_filters"].UniqueItems = true
+		out := string(mustRender(op))
+		Expect(out).To(ContainSubstring(`"entries": schema.ListNestedAttribute{`))
+		Expect(out).To(ContainSubstring(`"tag_filters": schema.SetNestedAttribute{`))
+	})
+
 	It("hoists an object array into a ListNestedAttribute and recurses into nested object arrays", func() {
 		view, err := BuildDataSourceView(mustArtifact(costBudgetOperation()))
 		Expect(err).NotTo(HaveOccurred())
@@ -1488,6 +1497,19 @@ func pluralNestedOperation() *model.Operation {
 }
 
 var _ = Describe("BuildDataSourceView plural nested arrays", func() {
+	It("supports sets for both the result container and nested object arrays", func() {
+		op := pluralNestedOperation()
+		results := op.ResponseSchema.Properties["data"]
+		results.UniqueItems = true
+		results.Items.Properties["attributes"].Properties["parts"].UniqueItems = true
+		view, err := BuildDataSourceView(mustArtifact(op))
+		Expect(err).NotTo(HaveOccurred())
+		Expect(buildTestView(view).CollectionKey).To(Equal("widgets"))
+		out := string(mustRender(op))
+		Expect(out).To(ContainSubstring(`"widgets": schema.SetNestedAttribute{`))
+		Expect(out).To(ContainSubstring(`"parts": schema.SetNestedAttribute{`))
+	})
+
 	It("renders an object array in an item as a ListNestedAttribute with a generated element struct", func() {
 		view, err := BuildDataSourceView(mustArtifact(pluralNestedOperation()))
 		Expect(err).NotTo(HaveOccurred())
