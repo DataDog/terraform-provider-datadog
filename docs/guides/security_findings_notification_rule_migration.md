@@ -65,21 +65,33 @@ With many rules, writing the blocks by hand is tedious. From the workspace holdi
 rules, generate them (requires `jq`):
 
 ```sh
-terraform show -json | jq -r '
-  [.. | objects | select(.type? == "datadog_security_notification_rule")]
+terraform show -json > state.json
+jq -r '
+  def base: sub("\\[[^]]*\\]$"; "");
+  [ [.. | objects | select(.type? == "datadog_security_notification_rule")]
+    | .[]
+    | select(.values.selectors.trigger_source == "security_findings")
+    | .address as $from
+    | ($from | sub("datadog_security_notification_rule"; "datadog_security_findings_notification_rule")) as $to
+    | {base: ($from | base), to: $to, id: .values.id} ]
+  | group_by(.base)
   | .[]
-  | select(.values.selectors.trigger_source == "security_findings")
-  | .address as $from
-  | ($from | sub("datadog_security_notification_rule"; "datadog_security_findings_notification_rule")) as $to
-  | "removed {\n  from = \($from)\n\n  lifecycle {\n    destroy = false\n  }\n}\n\nimport {\n  to = \($to)\n  id = \"\(.values.id)\"\n}\n"
-' > migration.tf
+  | "removed {\n  from = \(.[0].base)\n\n  lifecycle {\n    destroy = false\n  }\n}"
+    + (map("\n\nimport {\n  to = \(.to)\n  id = \"\(.id)\"\n}") | join(""))
+' state.json > migration.tf
 ```
 
 The command reads the state, keeps every `datadog_security_notification_rule` notifying on
-security findings, and writes one `removed` block and one `import` block per rule. Rules
-notifying on signals are left untouched. Resources inside modules keep their module prefix.
-Review `migration.tf`, remove the old resource blocks from the configuration, then continue
-with step 3.
+security findings, and writes one `removed` block per resource and one `import` block per
+rule. Terraform rejects instance keys on `removed` targets, so rules declared with `count`
+or `for_each` get a single keyless `removed` block covering all their instances, while each
+instance keeps its own keyed `import` block. Rules notifying on signals are left untouched.
+Resources inside modules keep their module prefix. Review `migration.tf`, remove the old
+resource blocks from the configuration, then continue with step 3.
+
+If any of the rules are declared with `count` or `for_each`, step 3 does not work for them:
+`terraform plan -generate-config-out` refuses import targets carrying instance keys.
+Migrate those rules with the generator in [rules declared with count or for_each](#rules-declared-with-count-or-for_each), and the rest with step 3.
 
 ### Step 3: Generate the new configuration
 
@@ -96,6 +108,69 @@ terraform plan
 ```
 
 Confirm the plan shows no changes to the rule (the `removed` and `import` bookkeeping only), then apply. From now on the rule is managed by the new resource. Once the apply succeeds, remove the `import` and `removed` blocks from your configuration: they are consumed and removing them changes nothing.
+
+### Rules declared with count or for_each
+
+`terraform plan -generate-config-out` cannot generate configuration for import targets
+carrying instance keys, so those rules migrate with a generated `locals` block instead.
+The `removed` and `import` blocks from the generator above work as-is; keep them in the
+root module.
+
+Fetch the migrated rules from the server, then join them with the instance keys from
+your state:
+
+```sh
+curl -s -H "DD-API-KEY: $DD_API_KEY" -H "DD-APPLICATION-KEY: $DD_APP_KEY" \
+  "https://api.datadoghq.com/api/v2/security/findings/notification_rules" > api-rules.json
+
+jq -rn --slurpfile api api-rules.json --slurpfile state state.json '
+  def hcl_str: @json;
+  ($api[0].data | map({(.id): .attributes}) | add) as $rules
+  | [$state[0] | .. | objects | select(.type? == "datadog_security_notification_rule")
+    | select(.values.selectors.trigger_source == "security_findings")
+    | .address as $from
+    | ($from | capture("(?<base>.+?)\\[(?<rawkey>[^]]+)\\]$")) as $m
+    | ($m.rawkey | ltrimstr("\\"") | rtrimstr("\\"")) as $key
+    | $rules[.values.id] as $r
+    | {key: $key, name: $r.name, enabled: $r.enabled, finding_types: $r.rule.finding_types,
+       query: $r.rule.query, window: $r.aggregation.window, mode: $r.routing.mode, targets: $r.routing.targets}]
+  | "locals {\n  migrated_notification_rules = {\n"
+    + (map("    \(.key | hcl_str) = {\n      name           = \(.name | hcl_str)\n      enabled        = \(.enabled)\n      finding_types  = \(.finding_types | map(hcl_str) | join(", ") | \"[\(.)]\")\n      query          = \(.query | hcl_str)\n      window         = \(.window)\n      mode           = \(.mode | hcl_str)\n      targets        = \(.targets | map(hcl_str) | join(", ") | \"[\(.)]\")\n    }") | join(",\n"))
+    + "\n  }\n}\n"
+' > migrated-rules.tf
+```
+
+The values come from the migrated server state: the query already carries the severity
+filters, and the rule types are already translated to finding types. Adapt the `https://api.datadoghq.com` host to your site.
+
+Write the destination resource next to the `locals` block, iterating over it:
+
+```hcl
+resource "datadog_security_findings_notification_rule" "my_rule" {
+  for_each = local.migrated_notification_rules
+
+  name    = each.value.name
+  enabled = each.value.enabled
+
+  routing = {
+    mode    = each.value.mode
+    targets = each.value.targets
+  }
+
+  rule = {
+    finding_types = each.value.finding_types
+    query         = each.value.query
+  }
+
+  aggregation = {
+    window = each.value.window
+  }
+}
+```
+
+Then plan and apply as in step 4: the plan must show one `import` per rule instance, no
+creation, and no destruction. For rules inside a module, keep the `removed` and `import`
+blocks in the root module and write the `locals` and destination resource inside the module.
 
 ## Migration path B: `removed` + `import` with hand-written configuration
 
