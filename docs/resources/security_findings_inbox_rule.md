@@ -3,12 +3,12 @@
 page_title: "datadog_security_findings_inbox_rule Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Provides a Datadog security findings automation inbox rule resource. This can be used to create and manage inbox rules that push matching security findings into the Security Inbox triage view. Use the datadog_security_findings_inbox_rules_order resource to manage the evaluation order of inbox rules.
+  Provides a Datadog security findings automation inbox rule resource. This can be used to create and manage inbox rules that push matching security findings into the Security Inbox triage view. Use the datadog_security_findings_inbox_rules_order resource to manage the evaluation order of inbox rules. The rule applies immediately to new findings; existing findings can take up to two hours to update. Deleting the resource removes the findings the rule added from the Security Inbox, unless another inbox rule matches them. To stop a rule without deleting it, set enabled to false. An organization can have at most 1,000 inbox rules; creating more fails with a 422 error.
 ---
 
 # datadog_security_findings_inbox_rule (Resource)
 
-Provides a Datadog security findings automation inbox rule resource. This can be used to create and manage inbox rules that push matching security findings into the Security Inbox triage view. Use the `datadog_security_findings_inbox_rules_order` resource to manage the evaluation order of inbox rules.
+Provides a Datadog security findings automation inbox rule resource. This can be used to create and manage inbox rules that push matching security findings into the Security Inbox triage view. Use the `datadog_security_findings_inbox_rules_order` resource to manage the evaluation order of inbox rules. The rule applies immediately to new findings; existing findings can take up to two hours to update. Deleting the resource removes the findings the rule added from the Security Inbox, unless another inbox rule matches them. To stop a rule without deleting it, set `enabled` to `false`. An organization can have at most 1,000 inbox rules; creating more fails with a `422` error.
 
 ## Example Usage
 
@@ -42,7 +42,7 @@ resource "datadog_security_findings_inbox_rule" "triage_production_misconfigurat
 
 ### Optional
 
-- `enabled` (Boolean) Whether the inbox rule is enabled. Defaults to `true`.
+- `enabled` (Boolean) Whether the inbox rule is enabled. Defaults to `true`. Defaults to `true`.
 
 ### Read-Only
 
@@ -61,7 +61,7 @@ Optional:
 
 Required:
 
-- `finding_types` (List of String) The list of security finding types that the automation rule applies to. Valid values are `api_security`, `attack_path`, `host_and_container_vulnerability`, `iac_misconfiguration`, `identity_risk`, `library_vulnerability`, `misconfiguration`, `runtime_code_vulnerability`, `secret`, `static_code_vulnerability`, `workload_activity`.
+- `finding_types` (List of String) The security finding types that the automation rule applies to. Each type may appear only once. Valid values are `api_security`, `attack_path`, `host_and_container_vulnerability`, `iac_misconfiguration`, `identity_risk`, `library_vulnerability`, `misconfiguration`, `runtime_code_vulnerability`, `secret`, `static_code_vulnerability`, `workload_activity`.
 
 Optional:
 

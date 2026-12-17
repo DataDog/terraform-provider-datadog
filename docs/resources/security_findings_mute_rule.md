@@ -3,12 +3,12 @@
 page_title: "datadog_security_findings_mute_rule Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Provides a Datadog security findings automation mute rule resource. This can be used to create and manage mute rules that automatically suppress matching security findings. Use the datadog_security_findings_mute_rules_order resource to manage the evaluation order of mute rules.
+  Provides a Datadog security findings automation mute rule resource. This can be used to create and manage mute rules that automatically suppress matching security findings. Use the datadog_security_findings_mute_rules_order resource to manage the evaluation order of mute rules. The rule applies immediately to new findings; existing findings can take up to two hours to update. Mute rules don't change manually muted findings. Deleting the resource unmutes the findings the rule muted, unless another mute rule matches them; manually muted findings stay muted. To stop a rule without deleting it, set enabled to false. An organization can have at most 1,000 mute rules; creating more fails with a 422 error.
 ---
 
 # datadog_security_findings_mute_rule (Resource)
 
-Provides a Datadog security findings automation mute rule resource. This can be used to create and manage mute rules that automatically suppress matching security findings. Use the `datadog_security_findings_mute_rules_order` resource to manage the evaluation order of mute rules.
+Provides a Datadog security findings automation mute rule resource. This can be used to create and manage mute rules that automatically suppress matching security findings. Use the `datadog_security_findings_mute_rules_order` resource to manage the evaluation order of mute rules. The rule applies immediately to new findings; existing findings can take up to two hours to update. Mute rules don't change manually muted findings. Deleting the resource unmutes the findings the rule muted, unless another mute rule matches them; manually muted findings stay muted. To stop a rule without deleting it, set `enabled` to `false`. An organization can have at most 1,000 mute rules; creating more fails with a `422` error.
 
 ## Example Usage
 
@@ -44,7 +44,7 @@ resource "datadog_security_findings_mute_rule" "accepted_risks_dev" {
 
 ### Optional
 
-- `enabled` (Boolean) Whether the mute rule is enabled. Defaults to `true`.
+- `enabled` (Boolean) Whether the mute rule is enabled. Defaults to `true`. Defaults to `true`.
 
 ### Read-Only
 
@@ -59,7 +59,7 @@ Required:
 
 Optional:
 
-- `expire_at` (Number) The Unix timestamp in milliseconds at which the mute expires. If omitted, the mute does not expire.
+- `expire_at` (Number) The Unix timestamp in milliseconds (UTC) at which the mute expires. It must be in the future. If omitted, the mute does not expire.
 - `reason_description` (String) An optional description providing more context for the mute reason.
 
 
@@ -68,7 +68,7 @@ Optional:
 
 Required:
 
-- `finding_types` (List of String) The list of security finding types that the automation rule applies to. Valid values are `api_security`, `attack_path`, `host_and_container_vulnerability`, `iac_misconfiguration`, `identity_risk`, `library_vulnerability`, `misconfiguration`, `runtime_code_vulnerability`, `secret`, `static_code_vulnerability`, `workload_activity`.
+- `finding_types` (List of String) The security finding types that the automation rule applies to. Each type may appear only once. Valid values are `api_security`, `attack_path`, `host_and_container_vulnerability`, `iac_misconfiguration`, `identity_risk`, `library_vulnerability`, `misconfiguration`, `runtime_code_vulnerability`, `secret`, `static_code_vulnerability`, `workload_activity`.
 
 Optional:
 

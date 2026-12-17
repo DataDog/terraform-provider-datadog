@@ -8,6 +8,7 @@ import (
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/google/uuid"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -34,19 +35,91 @@ func securityFindingsAutomationRuleScopeAttribute() schema.Attribute {
 		Required:    true,
 		Attributes: map[string]schema.Attribute{
 			"finding_types": schema.ListAttribute{
-				Description: "The list of security finding types that the automation rule applies to. Valid values are `api_security`, `attack_path`, `host_and_container_vulnerability`, `iac_misconfiguration`, `identity_risk`, `library_vulnerability`, `misconfiguration`, `runtime_code_vulnerability`, `secret`, `static_code_vulnerability`, `workload_activity`.",
+				Description: "The security finding types that the automation rule applies to. Each type may appear only once. Valid values are `api_security`, `attack_path`, `host_and_container_vulnerability`, `iac_misconfiguration`, `identity_risk`, `library_vulnerability`, `misconfiguration`, `runtime_code_vulnerability`, `secret`, `static_code_vulnerability`, `workload_activity`.",
 				ElementType: types.StringType,
 				Required:    true,
 				Validators: []validator.List{
 					listvalidator.SizeAtLeast(1),
 					listvalidator.ValueStringsAre(validators.NewEnumValidator[validator.String](datadogV2.NewSecurityFindingTypeFromValue)),
+					uniqueFindingTypesValidator{},
 				},
 			},
 			"query": schema.StringAttribute{
 				Description: "A search query to further filter the findings matched by this rule. The `@workflow.*` namespace and `@status` fields are not permitted. For a reference of available fields, see the [Security Findings schema documentation](https://docs.datadoghq.com/security/guide/findings-schema/).",
 				Optional:    true,
+				Validators: []validator.String{
+					stringvalidator.LengthAtMost(30000),
+				},
 			},
 		},
+	}
+}
+
+// uniqueFindingTypesValidator ensures each finding type appears at most once in
+// a finding_types list.
+type uniqueFindingTypesValidator struct{}
+
+func (v uniqueFindingTypesValidator) Description(_ context.Context) string {
+	return "each finding type may appear only once"
+}
+
+func (v uniqueFindingTypesValidator) MarkdownDescription(ctx context.Context) string {
+	return v.Description(ctx)
+}
+
+func (v uniqueFindingTypesValidator) ValidateList(_ context.Context, req validator.ListRequest, resp *validator.ListResponse) {
+	if req.ConfigValue.IsNull() || req.ConfigValue.IsUnknown() {
+		return
+	}
+	seen := make(map[string]bool)
+	for _, elem := range req.ConfigValue.Elements() {
+		str, ok := elem.(types.String)
+		if !ok || str.IsNull() || str.IsUnknown() {
+			continue
+		}
+		findingType := str.ValueString()
+		if seen[findingType] {
+			resp.Diagnostics.AddError(
+				"Duplicate finding type",
+				fmt.Sprintf("finding type %q is used more than once; each type may appear only once.", findingType),
+			)
+			return
+		}
+		seen[findingType] = true
+	}
+}
+
+// uniqueRuleIDsValidator ensures each rule ID appears at most once in a
+// rules order `rule_ids` list.
+type uniqueRuleIDsValidator struct{}
+
+func (v uniqueRuleIDsValidator) Description(_ context.Context) string {
+	return "each rule ID may appear only once"
+}
+
+func (v uniqueRuleIDsValidator) MarkdownDescription(ctx context.Context) string {
+	return v.Description(ctx)
+}
+
+func (v uniqueRuleIDsValidator) ValidateList(_ context.Context, req validator.ListRequest, resp *validator.ListResponse) {
+	if req.ConfigValue.IsNull() || req.ConfigValue.IsUnknown() {
+		return
+	}
+	seen := make(map[string]bool)
+	for _, elem := range req.ConfigValue.Elements() {
+		str, ok := elem.(types.String)
+		if !ok || str.IsNull() || str.IsUnknown() {
+			continue
+		}
+		ruleID := str.ValueString()
+		if seen[ruleID] {
+			resp.Diagnostics.AddError(
+				"Duplicate rule ID",
+				fmt.Sprintf("rule ID %q is used more than once; every rule must be listed exactly once.", ruleID),
+			)
+			return
+		}
+		seen[ruleID] = true
 	}
 }
 
@@ -117,13 +190,16 @@ type securityFindingsRulesOrderModel struct {
 }
 
 // securityFindingsRulesOrderSchema builds the schema shared by the `*_rules_order` resources.
-// ruleType is the automation rule type, for example "mute" or "due date".
-func securityFindingsRulesOrderSchema(ruleType string) schema.Schema {
+// ruleType is the automation rule type, for example "mute" or "due date". firstRule
+// describes which rule the evaluation stops at, copied from the reorder API operation.
+func securityFindingsRulesOrderSchema(ruleType, firstRule string) schema.Schema {
 	return schema.Schema{
 		Description: fmt.Sprintf(
 			"Provides a resource that manages the evaluation order of %[1]s rules for the security findings in an organization. "+
-				"The `rule_ids` list must contain every %[1]s rule ID; %[1]s rules created outside Terraform appear as drift. "+
-				"**Note:** the %[1]s rule order is a single, organization-wide setting, so only one resource of this type should be declared per organization.", ruleType),
+				"%[2]s "+
+				"The `rule_ids` list must contain every %[1]s rule ID exactly once: a missing, unknown, or duplicated ID fails the request with a `422` error and the order doesn't change. "+
+				"Datadog adds rules created later to the end of the order, so %[1]s rules created outside Terraform appear as drift. "+
+				"**Note:** the %[1]s rule order is a single, organization-wide setting, so only one resource of this type should be declared per organization.", ruleType, firstRule),
 		Attributes: map[string]schema.Attribute{
 			"id": utils.ResourceIDAttribute(),
 			"name": schema.StringAttribute{
@@ -131,9 +207,12 @@ func securityFindingsRulesOrderSchema(ruleType string) schema.Schema {
 				Required:    true,
 			},
 			"rule_ids": schema.ListAttribute{
-				Description: fmt.Sprintf("The ordered list of all %[1]s rule IDs. The order of IDs in this attribute defines the evaluation order of the %[1]s rules.", ruleType),
+				Description: fmt.Sprintf("The ordered list of all %[1]s rule IDs. The first ID is evaluated first. Every %[1]s rule must be listed exactly once; the request fails with a `422` error if a rule is missing, unknown, or duplicated, and the order doesn't change.", ruleType),
 				ElementType: types.StringType,
 				Required:    true,
+				Validators: []validator.List{
+					uniqueRuleIDsValidator{},
+				},
 			},
 		},
 	}

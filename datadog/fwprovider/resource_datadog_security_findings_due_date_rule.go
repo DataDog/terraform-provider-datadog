@@ -6,7 +6,9 @@ import (
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/google/uuid"
+	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	frameworkPath "github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -64,15 +66,18 @@ func (r *securityFindingsDueDateRuleResource) Metadata(_ context.Context, _ reso
 
 func (r *securityFindingsDueDateRuleResource) Schema(_ context.Context, _ resource.SchemaRequest, response *resource.SchemaResponse) {
 	response.Schema = schema.Schema{
-		Description: "Provides a Datadog security findings automation due date rule resource. This can be used to create and manage due date rules that automatically assign remediation deadlines to matching security findings. Use the `datadog_security_findings_due_date_rules_order` resource to manage the evaluation order of due date rules.",
+		Description: "Provides a Datadog security findings automation due date rule resource. This can be used to create and manage due date rules that automatically assign remediation deadlines to matching security findings. Use the `datadog_security_findings_due_date_rules_order` resource to manage the evaluation order of due date rules. The rule applies immediately to new findings; existing findings can take up to two hours to update. Deleting the resource removes the due dates the rule set, unless another due date rule matches them. To stop a rule without deleting it, set `enabled` to `false`. An organization can have at most 1,000 due date rules; creating more fails with a `422` error.",
 		Attributes: map[string]schema.Attribute{
 			"id": utils.ResourceIDAttribute(),
 			"name": schema.StringAttribute{
 				Description: "The name of the due date rule.",
 				Required:    true,
+				Validators: []validator.String{
+					stringvalidator.LengthAtMost(255),
+				},
 			},
 			"enabled": schema.BoolAttribute{
-				Description: "Whether the due date rule is enabled.",
+				Description: "Whether the due date rule is enabled. Defaults to `true`.",
 				Optional:    true,
 				Computed:    true,
 				Default:     booldefault.StaticBool(true),
@@ -90,9 +95,12 @@ func (r *securityFindingsDueDateRuleResource) Schema(_ context.Context, _ resour
 					"reason_description": schema.StringAttribute{
 						Description: "An optional description providing more context for the due date assignment.",
 						Optional:    true,
+						Validators: []validator.String{
+							stringvalidator.LengthAtMost(20000),
+						},
 					},
 					"due_days_per_severity": schema.ListNestedAttribute{
-						Description: "A list of severity-to-due-date mappings. Each severity may appear at most once.",
+						Description: "A list of severity-to-due-date mappings. Each severity may appear at most once. The rule only matches findings whose severity is listed here.",
 						Required:    true,
 						NestedObject: schema.NestedAttributeObject{
 							Attributes: map[string]schema.Attribute{
@@ -104,6 +112,9 @@ func (r *securityFindingsDueDateRuleResource) Schema(_ context.Context, _ resour
 								"due_in_days": schema.Int64Attribute{
 									Description: "The number of days from the reference point until the finding is due.",
 									Required:    true,
+									Validators: []validator.Int64{
+										int64validator.Between(1, 365),
+									},
 								},
 							},
 						},

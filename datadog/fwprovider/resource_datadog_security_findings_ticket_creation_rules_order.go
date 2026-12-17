@@ -36,7 +36,7 @@ func (r *securityFindingsTicketCreationRulesOrderResource) Metadata(_ context.Co
 }
 
 func (r *securityFindingsTicketCreationRulesOrderResource) Schema(_ context.Context, _ resource.SchemaRequest, response *resource.SchemaResponse) {
-	response.Schema = securityFindingsRulesOrderSchema("ticket creation")
+	response.Schema = securityFindingsRulesOrderSchema("ticket creation", "Datadog checks each finding against the ticket creation rules in this order and applies only the first rule that matches.")
 }
 
 func (r *securityFindingsTicketCreationRulesOrderResource) ImportState(ctx context.Context, request resource.ImportStateRequest, response *resource.ImportStateResponse) {

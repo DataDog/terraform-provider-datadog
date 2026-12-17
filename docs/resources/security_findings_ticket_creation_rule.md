@@ -3,12 +3,12 @@
 page_title: "datadog_security_findings_ticket_creation_rule Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Provides a Datadog security findings automation ticket creation rule resource. This can be used to create and manage rules that automatically open tickets for matching security findings. Use the datadog_security_findings_ticket_creation_rules_order resource to manage the evaluation order of ticket creation rules.
+  Provides a Datadog security findings automation ticket creation rule resource. This can be used to create and manage rules that automatically open tickets for matching security findings. Use the datadog_security_findings_ticket_creation_rules_order resource to manage the evaluation order of ticket creation rules. The rule creates tickets only for findings detected after its creation; it doesn't create tickets for findings that existed before it. Tickets the rule already created stay attached to their findings when the resource is deleted. To stop a rule without deleting it, set enabled to false. An organization can have at most 1,000 ticket creation rules; creating more fails with a 422 error.
 ---
 
 # datadog_security_findings_ticket_creation_rule (Resource)
 
-Provides a Datadog security findings automation ticket creation rule resource. This can be used to create and manage rules that automatically open tickets for matching security findings. Use the `datadog_security_findings_ticket_creation_rules_order` resource to manage the evaluation order of ticket creation rules.
+Provides a Datadog security findings automation ticket creation rule resource. This can be used to create and manage rules that automatically open tickets for matching security findings. Use the `datadog_security_findings_ticket_creation_rules_order` resource to manage the evaluation order of ticket creation rules. The rule creates tickets only for findings detected after its creation; it doesn't create tickets for findings that existed before it. Tickets the rule already created stay attached to their findings when the resource is deleted. To stop a rule without deleting it, set `enabled` to `false`. An organization can have at most 1,000 ticket creation rules; creating more fails with a `422` error.
 
 ## Example Usage
 
@@ -70,7 +70,7 @@ resource "datadog_security_findings_ticket_creation_rule" "exposed_secrets" {
 
 ### Optional
 
-- `enabled` (Boolean) Whether the ticket creation rule is enabled. Defaults to `true`.
+- `enabled` (Boolean) Whether the ticket creation rule is enabled. Defaults to `true`. Defaults to `true`.
 
 ### Read-Only
 
@@ -82,8 +82,8 @@ resource "datadog_security_findings_ticket_creation_rule" "exposed_secrets" {
 Required:
 
 - `max_tickets_per_day` (Number) The maximum number of tickets the rule may create per day. If exceeded, one final ticket will be created, explaining the limit was hit and link back to the responsible rule. Value must be between 1 and 500.
-- `project_id` (String) The UUID of the case management project. Must be a valid UUID.
-- `target` (String) The ticketing system to create tickets in. Valid values are `jira`, `case_management`, `linear`.
+- `project_id` (String) The UUID of the Datadog Work Management (formerly Case Management) project. Must be a valid UUID.
+- `target` (String) The ticketing system to create tickets in. `case_management` is Datadog Work Management, formerly called Case Management. Valid values are `jira`, `case_management`, `linear`.
 
 Optional:
 
@@ -100,7 +100,7 @@ Read-Only:
 
 Required:
 
-- `finding_types` (List of String) The list of security finding types that the automation rule applies to. Valid values are `api_security`, `attack_path`, `host_and_container_vulnerability`, `iac_misconfiguration`, `identity_risk`, `library_vulnerability`, `misconfiguration`, `runtime_code_vulnerability`, `secret`, `static_code_vulnerability`, `workload_activity`.
+- `finding_types` (List of String) The security finding types that the automation rule applies to. Each type may appear only once. Valid values are `api_security`, `attack_path`, `host_and_container_vulnerability`, `iac_misconfiguration`, `identity_risk`, `library_vulnerability`, `misconfiguration`, `runtime_code_vulnerability`, `secret`, `static_code_vulnerability`, `workload_activity`.
 
 Optional:
 

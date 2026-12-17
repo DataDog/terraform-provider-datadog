@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	frameworkPath "github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -63,15 +64,18 @@ func (r *securityFindingsTicketCreationRuleResource) Metadata(_ context.Context,
 
 func (r *securityFindingsTicketCreationRuleResource) Schema(_ context.Context, _ resource.SchemaRequest, response *resource.SchemaResponse) {
 	response.Schema = schema.Schema{
-		Description: "Provides a Datadog security findings automation ticket creation rule resource. This can be used to create and manage rules that automatically open tickets for matching security findings. Use the `datadog_security_findings_ticket_creation_rules_order` resource to manage the evaluation order of ticket creation rules.",
+		Description: "Provides a Datadog security findings automation ticket creation rule resource. This can be used to create and manage rules that automatically open tickets for matching security findings. Use the `datadog_security_findings_ticket_creation_rules_order` resource to manage the evaluation order of ticket creation rules. The rule creates tickets only for findings detected after its creation; it doesn't create tickets for findings that existed before it. Tickets the rule already created stay attached to their findings when the resource is deleted. To stop a rule without deleting it, set `enabled` to `false`. An organization can have at most 1,000 ticket creation rules; creating more fails with a `422` error.",
 		Attributes: map[string]schema.Attribute{
 			"id": utils.ResourceIDAttribute(),
 			"name": schema.StringAttribute{
 				Description: "The name of the ticket creation rule.",
 				Required:    true,
+				Validators: []validator.String{
+					stringvalidator.LengthAtMost(255),
+				},
 			},
 			"enabled": schema.BoolAttribute{
-				Description: "Whether the ticket creation rule is enabled.",
+				Description: "Whether the ticket creation rule is enabled. Defaults to `true`.",
 				Optional:    true,
 				Computed:    true,
 				Default:     booldefault.StaticBool(true),
@@ -82,12 +86,12 @@ func (r *securityFindingsTicketCreationRuleResource) Schema(_ context.Context, _
 				Required:    true,
 				Attributes: map[string]schema.Attribute{
 					"project_id": schema.StringAttribute{
-						Description: "The UUID of the case management project.",
+						Description: "The UUID of the Datadog Work Management (formerly Case Management) project.",
 						Required:    true,
 						Validators:  []validator.String{uuidValidator},
 					},
 					"target": schema.StringAttribute{
-						Description: "The ticketing system to create tickets in.",
+						Description: "The ticketing system to create tickets in. `case_management` is Datadog Work Management, formerly called Case Management.",
 						Required:    true,
 						Validators:  []validator.String{validators.NewEnumValidator[validator.String](datadogV2.NewTicketCreationTargetFromValue)},
 					},
