@@ -87,7 +87,7 @@ with step 3.
 terraform plan -generate-config-out=generated.tf
 ```
 
-Terraform generates the `datadog_security_findings_notification_rule.my_rule` configuration **from the migrated server state**: the finding types and the full query (severity filters included, already translated to the findings schema) come straight from the server, so you do not need to map rule types to finding types, fold the severities into the query, or translate legacy query terms yourself. Review `generated.tf`, move it into your configuration, and remove the `import` and `removed` blocks.
+Terraform generates the `datadog_security_findings_notification_rule.my_rule` configuration **from the migrated server state**: the finding types and the full query (severity filters included, already translated to the findings schema) come straight from the server, so you do not need to map rule types to finding types, fold the severities into the query, or translate legacy query terms yourself. Review `generated.tf` and move it into your configuration. Keep the `import` and `removed` blocks: the apply in the next step needs them to hand the rule over without destroying it.
 
 ### Step 4: Apply
 
@@ -95,7 +95,7 @@ Terraform generates the `datadog_security_findings_notification_rule.my_rule` co
 terraform plan
 ```
 
-Confirm the plan shows no changes to the rule (the `removed` and `import` bookkeeping only), then apply. From now on the rule is managed by the new resource.
+Confirm the plan shows no changes to the rule (the `removed` and `import` bookkeeping only), then apply. From now on the rule is managed by the new resource. Once the apply succeeds, remove the `import` and `removed` blocks from your configuration: they are consumed and removing them changes nothing.
 
 ## Migration path B: `removed` + `import` with hand-written configuration
 
