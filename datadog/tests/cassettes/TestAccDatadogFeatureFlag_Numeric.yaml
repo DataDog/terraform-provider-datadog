@@ -1,0 +1,339 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 329
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"description":"","key":"tf-testaccdatadogfeatureflag_numeric-local-1797369495","name":"tf-testaccdatadogfeatureflag_numeric-local-1797369495","tags":[],"value_type":"NUMERIC","variants":[{"key":"first","name":"First","value":"-0"},{"key":"second","name":"Second","value":"0.25"}]},"type":"feature-flags"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/feature-flags?creation_source=TF
+        method: POST
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"14b496aa-213a-5988-ab57-09cc54fddc77","type":"feature-flags","attributes":{"archived_at":null,"bucketing_mode":"DATADOG","created_at":"2026-12-15T21:18:16.774606Z","created_by":"ecf1a063-d16c-5da8-8a50-307a7096f444","description":"","distribution_channel":"ALL","feature_flag_environments":[{"environment_id":"cc9d3465-58ec-5192-9dfe-35ce88261192","environment_name":"Production","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-production","override_allocation_key":"allocation-override-c4314a0b0ffa","allocations":null,"is_production":true,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null},{"environment_id":"42401e2b-00e7-50ba-b534-53a2e94f2afb","environment_name":"Staging","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-staging","override_allocation_key":"allocation-override-6eb3c1641e14","allocations":null,"is_production":false,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null},{"environment_id":"2676c766-65da-5575-8cc1-a8d7c8afadfc","environment_name":"Development","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-development","override_allocation_key":"allocation-override-68dcca446045","allocations":null,"is_production":false,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null}],"is_favorite":false,"key":"tf-testaccdatadogfeatureflag_numeric-local-1797369495","last_updated_by":"ecf1a063-d16c-5da8-8a50-307a7096f444","name":"tf-testaccdatadogfeatureflag_numeric-local-1797369495","require_approval":false,"staleness_details":{"id":"14b496aa-213a-5988-ab57-09cc54fddc77","staleness_status":"ACTIVE","stale_reason":null,"recommended_actions":null,"code_references":null,"skip_state_check_until":null,"dismissed_by":null},"staleness_status":"ACTIVE","tags":[],"terraform_managed":true,"updated_at":"2026-12-15T21:18:16.774606Z","value_type":"NUMERIC","variants":[{"id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","key":"first","name":"First","value":"-0","created_at":"2026-12-15T21:18:16.781531Z","updated_at":"2026-12-15T21:18:16.781531Z"},{"id":"f81aa24c-3d80-5629-bdcf-b0bdc2b7da86","key":"second","name":"Second","value":"0.25","created_at":"2026-12-15T21:18:16.78452Z","updated_at":"2026-12-15T21:18:16.78452Z"}]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 201 Created
+        code: 201
+        duration: 187.989033ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/feature-flags/14b496aa-213a-5988-ab57-09cc54fddc77
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"14b496aa-213a-5988-ab57-09cc54fddc77","type":"feature-flags","attributes":{"archived_at":null,"bucketing_mode":"DATADOG","created_at":"2026-12-15T21:18:16.774606Z","created_by":"ecf1a063-d16c-5da8-8a50-307a7096f444","description":"","distribution_channel":"ALL","feature_flag_environments":[{"environment_id":"cc9d3465-58ec-5192-9dfe-35ce88261192","environment_name":"Production","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-production","override_allocation_key":"allocation-override-c4314a0b0ffa","allocations":null,"is_production":true,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null},{"environment_id":"42401e2b-00e7-50ba-b534-53a2e94f2afb","environment_name":"Staging","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-staging","override_allocation_key":"allocation-override-6eb3c1641e14","allocations":null,"is_production":false,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null},{"environment_id":"2676c766-65da-5575-8cc1-a8d7c8afadfc","environment_name":"Development","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-development","override_allocation_key":"allocation-override-68dcca446045","allocations":null,"is_production":false,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null}],"is_favorite":false,"key":"tf-testaccdatadogfeatureflag_numeric-local-1797369495","last_updated_by":"ecf1a063-d16c-5da8-8a50-307a7096f444","name":"tf-testaccdatadogfeatureflag_numeric-local-1797369495","require_approval":false,"staleness_details":{"id":"14b496aa-213a-5988-ab57-09cc54fddc77","staleness_status":"ACTIVE","stale_reason":null,"recommended_actions":null,"code_references":[],"skip_state_check_until":null,"dismissed_by":null},"staleness_status":"ACTIVE","tags":[],"terraform_managed":true,"updated_at":"2026-12-15T21:18:16.774606Z","value_type":"NUMERIC","variants":[{"id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","key":"first","name":"First","value":"-0","created_at":"2026-12-15T21:18:16.781531Z","updated_at":"2026-12-15T21:18:16.781531Z"},{"id":"f81aa24c-3d80-5629-bdcf-b0bdc2b7da86","key":"second","name":"Second","value":"0.25","created_at":"2026-12-15T21:18:16.78452Z","updated_at":"2026-12-15T21:18:16.78452Z"}]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 78.582806ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/feature-flags/14b496aa-213a-5988-ab57-09cc54fddc77
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"14b496aa-213a-5988-ab57-09cc54fddc77","type":"feature-flags","attributes":{"archived_at":null,"bucketing_mode":"DATADOG","created_at":"2026-12-15T21:18:16.774606Z","created_by":"ecf1a063-d16c-5da8-8a50-307a7096f444","description":"","distribution_channel":"ALL","feature_flag_environments":[{"environment_id":"cc9d3465-58ec-5192-9dfe-35ce88261192","environment_name":"Production","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-production","override_allocation_key":"allocation-override-c4314a0b0ffa","allocations":null,"is_production":true,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null},{"environment_id":"42401e2b-00e7-50ba-b534-53a2e94f2afb","environment_name":"Staging","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-staging","override_allocation_key":"allocation-override-6eb3c1641e14","allocations":null,"is_production":false,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null},{"environment_id":"2676c766-65da-5575-8cc1-a8d7c8afadfc","environment_name":"Development","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-development","override_allocation_key":"allocation-override-68dcca446045","allocations":null,"is_production":false,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null}],"is_favorite":false,"key":"tf-testaccdatadogfeatureflag_numeric-local-1797369495","last_updated_by":"ecf1a063-d16c-5da8-8a50-307a7096f444","name":"tf-testaccdatadogfeatureflag_numeric-local-1797369495","require_approval":false,"staleness_details":{"id":"14b496aa-213a-5988-ab57-09cc54fddc77","staleness_status":"ACTIVE","stale_reason":null,"recommended_actions":null,"code_references":[],"skip_state_check_until":null,"dismissed_by":null},"staleness_status":"ACTIVE","tags":[],"terraform_managed":true,"updated_at":"2026-12-15T21:18:16.774606Z","value_type":"NUMERIC","variants":[{"id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","key":"first","name":"First","value":"-0","created_at":"2026-12-15T21:18:16.781531Z","updated_at":"2026-12-15T21:18:16.781531Z"},{"id":"f81aa24c-3d80-5629-bdcf-b0bdc2b7da86","key":"second","name":"Second","value":"0.25","created_at":"2026-12-15T21:18:16.78452Z","updated_at":"2026-12-15T21:18:16.78452Z"}]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 74.377041ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/feature-flags/14b496aa-213a-5988-ab57-09cc54fddc77
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"14b496aa-213a-5988-ab57-09cc54fddc77","type":"feature-flags","attributes":{"archived_at":null,"bucketing_mode":"DATADOG","created_at":"2026-12-15T21:18:16.774606Z","created_by":"ecf1a063-d16c-5da8-8a50-307a7096f444","description":"","distribution_channel":"ALL","feature_flag_environments":[{"environment_id":"cc9d3465-58ec-5192-9dfe-35ce88261192","environment_name":"Production","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-production","override_allocation_key":"allocation-override-c4314a0b0ffa","allocations":null,"is_production":true,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null},{"environment_id":"42401e2b-00e7-50ba-b534-53a2e94f2afb","environment_name":"Staging","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-staging","override_allocation_key":"allocation-override-6eb3c1641e14","allocations":null,"is_production":false,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null},{"environment_id":"2676c766-65da-5575-8cc1-a8d7c8afadfc","environment_name":"Development","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-development","override_allocation_key":"allocation-override-68dcca446045","allocations":null,"is_production":false,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null}],"is_favorite":false,"key":"tf-testaccdatadogfeatureflag_numeric-local-1797369495","last_updated_by":"ecf1a063-d16c-5da8-8a50-307a7096f444","name":"tf-testaccdatadogfeatureflag_numeric-local-1797369495","require_approval":false,"staleness_details":{"id":"14b496aa-213a-5988-ab57-09cc54fddc77","staleness_status":"ACTIVE","stale_reason":null,"recommended_actions":null,"code_references":[],"skip_state_check_until":null,"dismissed_by":null},"staleness_status":"ACTIVE","tags":[],"terraform_managed":true,"updated_at":"2026-12-15T21:18:16.774606Z","value_type":"NUMERIC","variants":[{"id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","key":"first","name":"First","value":"-0","created_at":"2026-12-15T21:18:16.781531Z","updated_at":"2026-12-15T21:18:16.781531Z"},{"id":"f81aa24c-3d80-5629-bdcf-b0bdc2b7da86","key":"second","name":"Second","value":"0.25","created_at":"2026-12-15T21:18:16.78452Z","updated_at":"2026-12-15T21:18:16.78452Z"}]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 70.487755ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 261
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"description":"","json_schema":"","name":"tf-testaccdatadogfeatureflag_numeric-local-1797369495","tags":[],"variants":[{"key":"first","name":"First","value":"0.25"},{"key":"second","name":"Second","value":"-0"}]},"type":"feature-flags"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/feature-flags/14b496aa-213a-5988-ab57-09cc54fddc77?creation_source=TF
+        method: PUT
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"14b496aa-213a-5988-ab57-09cc54fddc77","type":"feature-flags","attributes":{"archived_at":null,"bucketing_mode":"DATADOG","created_at":"2026-12-15T21:18:16.774606Z","created_by":"ecf1a063-d16c-5da8-8a50-307a7096f444","description":"","distribution_channel":"ALL","feature_flag_environments":[{"environment_id":"cc9d3465-58ec-5192-9dfe-35ce88261192","environment_name":"Production","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-production","override_allocation_key":"allocation-override-c4314a0b0ffa","allocations":null,"is_production":true,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null},{"environment_id":"42401e2b-00e7-50ba-b534-53a2e94f2afb","environment_name":"Staging","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-staging","override_allocation_key":"allocation-override-6eb3c1641e14","allocations":null,"is_production":false,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null},{"environment_id":"2676c766-65da-5575-8cc1-a8d7c8afadfc","environment_name":"Development","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-development","override_allocation_key":"allocation-override-68dcca446045","allocations":null,"is_production":false,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null}],"is_favorite":false,"key":"tf-testaccdatadogfeatureflag_numeric-local-1797369495","last_updated_by":"ecf1a063-d16c-5da8-8a50-307a7096f444","name":"tf-testaccdatadogfeatureflag_numeric-local-1797369495","require_approval":false,"staleness_details":{"id":"14b496aa-213a-5988-ab57-09cc54fddc77","staleness_status":"ACTIVE","stale_reason":null,"recommended_actions":null,"code_references":[],"skip_state_check_until":null,"dismissed_by":null},"staleness_status":"ACTIVE","tags":[],"terraform_managed":true,"updated_at":"2026-12-15T21:18:21.225455Z","value_type":"NUMERIC","variants":[{"id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","key":"first","name":"First","value":"0.25","created_at":"2026-12-15T21:18:16.781531Z","updated_at":"2026-12-15T21:18:21.149931Z"},{"id":"f81aa24c-3d80-5629-bdcf-b0bdc2b7da86","key":"second","name":"Second","value":"-0","created_at":"2026-12-15T21:18:16.78452Z","updated_at":"2026-12-15T21:18:21.149931Z"}]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 182.582262ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/feature-flags/14b496aa-213a-5988-ab57-09cc54fddc77
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"14b496aa-213a-5988-ab57-09cc54fddc77","type":"feature-flags","attributes":{"archived_at":null,"bucketing_mode":"DATADOG","created_at":"2026-12-15T21:18:16.774606Z","created_by":"ecf1a063-d16c-5da8-8a50-307a7096f444","description":"","distribution_channel":"ALL","feature_flag_environments":[{"environment_id":"cc9d3465-58ec-5192-9dfe-35ce88261192","environment_name":"Production","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-production","override_allocation_key":"allocation-override-c4314a0b0ffa","allocations":null,"is_production":true,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null},{"environment_id":"42401e2b-00e7-50ba-b534-53a2e94f2afb","environment_name":"Staging","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-staging","override_allocation_key":"allocation-override-6eb3c1641e14","allocations":null,"is_production":false,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null},{"environment_id":"2676c766-65da-5575-8cc1-a8d7c8afadfc","environment_name":"Development","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-development","override_allocation_key":"allocation-override-68dcca446045","allocations":null,"is_production":false,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null}],"is_favorite":false,"key":"tf-testaccdatadogfeatureflag_numeric-local-1797369495","last_updated_by":"ecf1a063-d16c-5da8-8a50-307a7096f444","name":"tf-testaccdatadogfeatureflag_numeric-local-1797369495","require_approval":false,"staleness_details":{"id":"14b496aa-213a-5988-ab57-09cc54fddc77","staleness_status":"ACTIVE","stale_reason":null,"recommended_actions":null,"code_references":[],"skip_state_check_until":null,"dismissed_by":null},"staleness_status":"ACTIVE","tags":[],"terraform_managed":true,"updated_at":"2026-12-15T21:18:21.225455Z","value_type":"NUMERIC","variants":[{"id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","key":"first","name":"First","value":"0.25","created_at":"2026-12-15T21:18:16.781531Z","updated_at":"2026-12-15T21:18:21.149931Z"},{"id":"f81aa24c-3d80-5629-bdcf-b0bdc2b7da86","key":"second","name":"Second","value":"-0","created_at":"2026-12-15T21:18:16.78452Z","updated_at":"2026-12-15T21:18:21.149931Z"}]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 66.888259ms
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/feature-flags/14b496aa-213a-5988-ab57-09cc54fddc77
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"14b496aa-213a-5988-ab57-09cc54fddc77","type":"feature-flags","attributes":{"archived_at":null,"bucketing_mode":"DATADOG","created_at":"2026-12-15T21:18:16.774606Z","created_by":"ecf1a063-d16c-5da8-8a50-307a7096f444","description":"","distribution_channel":"ALL","feature_flag_environments":[{"environment_id":"cc9d3465-58ec-5192-9dfe-35ce88261192","environment_name":"Production","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-production","override_allocation_key":"allocation-override-c4314a0b0ffa","allocations":null,"is_production":true,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null},{"environment_id":"42401e2b-00e7-50ba-b534-53a2e94f2afb","environment_name":"Staging","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-staging","override_allocation_key":"allocation-override-6eb3c1641e14","allocations":null,"is_production":false,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null},{"environment_id":"2676c766-65da-5575-8cc1-a8d7c8afadfc","environment_name":"Development","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-development","override_allocation_key":"allocation-override-68dcca446045","allocations":null,"is_production":false,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null}],"is_favorite":false,"key":"tf-testaccdatadogfeatureflag_numeric-local-1797369495","last_updated_by":"ecf1a063-d16c-5da8-8a50-307a7096f444","name":"tf-testaccdatadogfeatureflag_numeric-local-1797369495","require_approval":false,"staleness_details":{"id":"14b496aa-213a-5988-ab57-09cc54fddc77","staleness_status":"ACTIVE","stale_reason":null,"recommended_actions":null,"code_references":[],"skip_state_check_until":null,"dismissed_by":null},"staleness_status":"ACTIVE","tags":[],"terraform_managed":true,"updated_at":"2026-12-15T21:18:21.225455Z","value_type":"NUMERIC","variants":[{"id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","key":"first","name":"First","value":"0.25","created_at":"2026-12-15T21:18:16.781531Z","updated_at":"2026-12-15T21:18:21.149931Z"},{"id":"f81aa24c-3d80-5629-bdcf-b0bdc2b7da86","key":"second","name":"Second","value":"-0","created_at":"2026-12-15T21:18:16.78452Z","updated_at":"2026-12-15T21:18:21.149931Z"}]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 61.824019ms
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/feature-flags/14b496aa-213a-5988-ab57-09cc54fddc77/archive?creation_source=TF
+        method: POST
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"14b496aa-213a-5988-ab57-09cc54fddc77","type":"feature-flags","attributes":{"archived_at":"2026-12-15T21:18:24.982703Z","bucketing_mode":"DATADOG","created_at":"2026-12-15T21:18:16.774606Z","created_by":"ecf1a063-d16c-5da8-8a50-307a7096f444","description":"","distribution_channel":"ALL","feature_flag_environments":[{"environment_id":"cc9d3465-58ec-5192-9dfe-35ce88261192","environment_name":"Production","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-production","override_allocation_key":"allocation-override-c4314a0b0ffa","allocations":null,"is_production":true,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null},{"environment_id":"42401e2b-00e7-50ba-b534-53a2e94f2afb","environment_name":"Staging","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-staging","override_allocation_key":"allocation-override-6eb3c1641e14","allocations":null,"is_production":false,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null},{"environment_id":"2676c766-65da-5575-8cc1-a8d7c8afadfc","environment_name":"Development","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-development","override_allocation_key":"allocation-override-68dcca446045","allocations":null,"is_production":false,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null}],"is_favorite":false,"key":"tf-testaccdatadogfeatureflag_numeric-local-1797369495","last_updated_by":"ecf1a063-d16c-5da8-8a50-307a7096f444","name":"tf-testaccdatadogfeatureflag_numeric-local-1797369495","require_approval":false,"staleness_details":{"id":"14b496aa-213a-5988-ab57-09cc54fddc77","staleness_status":"ACTIVE","stale_reason":null,"recommended_actions":null,"code_references":[],"skip_state_check_until":null,"dismissed_by":null},"staleness_status":"ACTIVE","tags":[],"terraform_managed":true,"updated_at":"2026-12-15T21:18:25.033862Z","value_type":"NUMERIC","variants":[{"id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","key":"first","name":"First","value":"0.25","created_at":"2026-12-15T21:18:16.781531Z","updated_at":"2026-12-15T21:18:21.149931Z"},{"id":"f81aa24c-3d80-5629-bdcf-b0bdc2b7da86","key":"second","name":"Second","value":"-0","created_at":"2026-12-15T21:18:16.78452Z","updated_at":"2026-12-15T21:18:21.149931Z"}]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 220.220703ms
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/feature-flags/14b496aa-213a-5988-ab57-09cc54fddc77
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"14b496aa-213a-5988-ab57-09cc54fddc77","type":"feature-flags","attributes":{"archived_at":"2026-12-15T21:18:24.982703Z","bucketing_mode":"DATADOG","created_at":"2026-12-15T21:18:16.774606Z","created_by":"ecf1a063-d16c-5da8-8a50-307a7096f444","description":"","distribution_channel":"ALL","feature_flag_environments":[{"environment_id":"cc9d3465-58ec-5192-9dfe-35ce88261192","environment_name":"Production","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-production","override_allocation_key":"allocation-override-c4314a0b0ffa","allocations":null,"is_production":true,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null},{"environment_id":"42401e2b-00e7-50ba-b534-53a2e94f2afb","environment_name":"Staging","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-staging","override_allocation_key":"allocation-override-6eb3c1641e14","allocations":null,"is_production":false,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null},{"environment_id":"2676c766-65da-5575-8cc1-a8d7c8afadfc","environment_name":"Development","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-development","override_allocation_key":"allocation-override-68dcca446045","allocations":null,"is_production":false,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null}],"is_favorite":false,"key":"tf-testaccdatadogfeatureflag_numeric-local-1797369495","last_updated_by":"ecf1a063-d16c-5da8-8a50-307a7096f444","name":"tf-testaccdatadogfeatureflag_numeric-local-1797369495","require_approval":false,"staleness_details":{"id":"14b496aa-213a-5988-ab57-09cc54fddc77","staleness_status":"ACTIVE","stale_reason":null,"recommended_actions":null,"code_references":[],"skip_state_check_until":null,"dismissed_by":null},"staleness_status":"ACTIVE","tags":[],"terraform_managed":true,"updated_at":"2026-12-15T21:18:25.033862Z","value_type":"NUMERIC","variants":[{"id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","key":"first","name":"First","value":"0.25","created_at":"2026-12-15T21:18:16.781531Z","updated_at":"2026-12-15T21:18:21.149931Z"},{"id":"f81aa24c-3d80-5629-bdcf-b0bdc2b7da86","key":"second","name":"Second","value":"-0","created_at":"2026-12-15T21:18:16.78452Z","updated_at":"2026-12-15T21:18:21.149931Z"}]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 60.841688ms
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/feature-flags/14b496aa-213a-5988-ab57-09cc54fddc77
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"14b496aa-213a-5988-ab57-09cc54fddc77","type":"feature-flags","attributes":{"archived_at":"2026-12-15T21:18:24.982703Z","bucketing_mode":"DATADOG","created_at":"2026-12-15T21:18:16.774606Z","created_by":"ecf1a063-d16c-5da8-8a50-307a7096f444","description":"","distribution_channel":"ALL","feature_flag_environments":[{"environment_id":"cc9d3465-58ec-5192-9dfe-35ce88261192","environment_name":"Production","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-production","override_allocation_key":"allocation-override-c4314a0b0ffa","allocations":null,"is_production":true,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null},{"environment_id":"42401e2b-00e7-50ba-b534-53a2e94f2afb","environment_name":"Staging","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-staging","override_allocation_key":"allocation-override-6eb3c1641e14","allocations":null,"is_production":false,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null},{"environment_id":"2676c766-65da-5575-8cc1-a8d7c8afadfc","environment_name":"Development","environment_queries":[],"status":"DISABLED","default_variant_id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","override_variant_id":null,"default_allocation_key":"allocation-default-development","override_allocation_key":"allocation-override-68dcca446045","allocations":null,"is_production":false,"require_feature_flag_approval":false,"observe_full_evaluation_data":false,"subject_authorization_state":"disabled","subject_authorization_oidc_provider_id":null,"pending_suggestion_id":null}],"is_favorite":false,"key":"tf-testaccdatadogfeatureflag_numeric-local-1797369495","last_updated_by":"ecf1a063-d16c-5da8-8a50-307a7096f444","name":"tf-testaccdatadogfeatureflag_numeric-local-1797369495","require_approval":false,"staleness_details":{"id":"14b496aa-213a-5988-ab57-09cc54fddc77","staleness_status":"ACTIVE","stale_reason":null,"recommended_actions":null,"code_references":[],"skip_state_check_until":null,"dismissed_by":null},"staleness_status":"ACTIVE","tags":[],"terraform_managed":true,"updated_at":"2026-12-15T21:18:25.033862Z","value_type":"NUMERIC","variants":[{"id":"f7f66092-e7cb-59cd-8c70-3a05c2770f59","key":"first","name":"First","value":"0.25","created_at":"2026-12-15T21:18:16.781531Z","updated_at":"2026-12-15T21:18:21.149931Z"},{"id":"f81aa24c-3d80-5629-bdcf-b0bdc2b7da86","key":"second","name":"Second","value":"-0","created_at":"2026-12-15T21:18:16.78452Z","updated_at":"2026-12-15T21:18:21.149931Z"}]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 66.85027ms

@@ -72,6 +72,7 @@ type ApiInstances struct {
 	executionPolicyApiV2           *datadogV2.ExecutionPolicyApi
 	fastlyIntegrationApiV2         *datadogV2.FastlyIntegrationApi
 	fleetAutomationApiV2           *datadogV2.FleetAutomationApi
+	featureFlagsApiV2              *datadogV2.FeatureFlagsApi
 	gcpStsIntegrationApiV2         *datadogV2.GCPIntegrationApi
 	governanceConsoleApiV2         *datadogV2.GovernanceConsoleApi
 	incidentsApiV2                 *datadogV2.IncidentsApi
@@ -745,6 +746,14 @@ func (i *ApiInstances) GetFastlyIntegrationApiV2() *datadogV2.FastlyIntegrationA
 		i.fastlyIntegrationApiV2 = datadogV2.NewFastlyIntegrationApi(i.HttpClient)
 	}
 	return i.fastlyIntegrationApiV2
+}
+
+// GetFeatureFlagsApiV2 gets an instance of FeatureFlagsApi.
+func (i *ApiInstances) GetFeatureFlagsApiV2() *datadogV2.FeatureFlagsApi {
+	if i.featureFlagsApiV2 == nil {
+		i.featureFlagsApiV2 = datadogV2.NewFeatureFlagsApi(i.HttpClient)
+	}
+	return i.featureFlagsApiV2
 }
 
 // GetFleetAutomationApiV2 gets an instance of FleetAutomationApi.

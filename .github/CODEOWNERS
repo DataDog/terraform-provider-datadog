@@ -155,6 +155,9 @@ datadog/**/*datadog_domain_allowlist*             @DataDog/team-aaa
 examples/**/datadog_domain_allowlist*             @DataDog/team-aaa
 datadog/**/*datadog_downtime*                     @DataDog/monitor-app
 examples/**/datadog_downtime*                     @DataDog/monitor-app
+datadog/**/*datadog_feature_flag*                 @DataDog/feature-flagging-and-experimentation
+datadog/fwprovider/feature_flag_*                 @DataDog/feature-flagging-and-experimentation
+examples/**/datadog_feature_flag*                 @DataDog/feature-flagging-and-experimentation
 datadog/**/*datadog_gcp_uc_config*                @DataDog/cloud-cost-management
 examples/**/datadog_gcp_uc_config*                @DataDog/cloud-cost-management
 datadog/**/*datadog_governance_control*           @DataDog/aaa-governance-console
@@ -322,6 +325,8 @@ docs/guides/powerpack_v2_migration.md                     @DataDog/dashboards-ba
 docs/guides/v4-upgrade-guide.md                           @DataDog/api-reliability
 docs/resources/compliance_custom_framework.md             @DataDog/k9-cloud-misconfigs
 docs/resources/event_pipeline*.md                         @DataDog/event-management
+docs/resources/feature_flag.md                            @DataDog/feature-flagging-and-experimentation
+docs/data-sources/feature_flag*.md                        @DataDog/feature-flagging-and-experimentation
 docs/resources/integration_aws_account.md                 @DataDog/aws-integrations
 docs/resources/observability_pipeline.md                  @DataDog/observability-pipelines
 docs/resources/on_call_schedule.md                        @DataDog/on-call

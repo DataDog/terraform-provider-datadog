@@ -65,6 +65,7 @@ var Resources = []func() resource.Resource{
 	NewDomainAllowlistResource,
 	NewDowntimeScheduleResource,
 	NewFleetScheduleResource,
+	NewFeatureFlagResource,
 	NewIntegrationAzureResource,
 	NewIntegrationAwsEventBridgeResource,
 	NewIntegrationAwsExternalIDResource,
@@ -197,6 +198,8 @@ var Resources = []func() resource.Resource{
 }
 
 var Datasources = []func() datasource.DataSource{
+	NewFeatureFlagDataSource,
+	NewFeatureFlagsDataSource,
 	NewAPIKeyDataSource,
 	NewAwsAvailableNamespacesDataSource,
 	NewAwsIntegrationAccountDataSource,
