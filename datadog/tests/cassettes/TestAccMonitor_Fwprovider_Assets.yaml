@@ -6,14 +6,14 @@ interactions:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
-        content_length: 657
+        content_length: 685
         transfer_encoding: []
         trailer: {}
         host: api.datadoghq.com
         remote_addr: ""
         request_uri: ""
         body: |
-            {"assets":[{"category":"runbook","name":"Datadog Runbook","resource_key":"1234","resource_type":"notebook","url":"/notebook/1234"},{"category":"runbook","name":"Confluence Runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook"}],"draft_status":"published","message":"some message Notify: @hipchat-channel","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1765462737","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":2,"warning":1}},"priority":null,"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} \u003e 2","type":"query alert"}
+            {"assets":[{"category":"runbook","name":"Datadog Runbook","resource_key":"1234","resource_type":"notebook","url":"/notebook/1234"},{"category":"runbook","name":"Confluence Runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook"}],"draft_status":"published","message":"some message Notify: @hipchat-channel","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1796241564","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"require_full_window":false,"thresholds":{"critical":2,"warning":1}},"priority":null,"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} \u003e 2","type":"query alert"}
         form: {}
         headers:
             Accept:
@@ -37,20 +37,20 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 92.615958ms
+        duration: 43.342292ms
     - id: 1
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
-        content_length: 657
+        content_length: 685
         transfer_encoding: []
         trailer: {}
         host: api.datadoghq.com
         remote_addr: ""
         request_uri: ""
         body: |
-            {"assets":[{"category":"runbook","name":"Datadog Runbook","resource_key":"1234","resource_type":"notebook","url":"/notebook/1234"},{"category":"runbook","name":"Confluence Runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook"}],"draft_status":"published","message":"some message Notify: @hipchat-channel","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1765462737","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":2,"warning":1}},"priority":null,"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} \u003e 2","type":"query alert"}
+            {"assets":[{"category":"runbook","name":"Datadog Runbook","resource_key":"1234","resource_type":"notebook","url":"/notebook/1234"},{"category":"runbook","name":"Confluence Runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook"}],"draft_status":"published","message":"some message Notify: @hipchat-channel","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1796241564","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"require_full_window":false,"thresholds":{"critical":2,"warning":1}},"priority":null,"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} \u003e 2","type":"query alert"}
         form: {}
         headers:
             Accept:
@@ -74,20 +74,20 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 78.978291ms
+        duration: 53.816917ms
     - id: 2
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
-        content_length: 667
+        content_length: 695
         transfer_encoding: []
         trailer: {}
         host: api.datadoghq.com
         remote_addr: ""
         request_uri: ""
         body: |
-            {"assets":[{"category":"runbook","name":"Datadog Runbook","resource_key":"1234","resource_type":"notebook","url":"/notebook/1234"},{"category":"runbook","name":"Confluence Runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook"}],"draft_status":"published","message":"some message Notify: @hipchat-channel","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1765462737","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":2,"warning":1}},"priority":null,"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} \u003e 2","tags":[],"type":"query alert"}
+            {"assets":[{"category":"runbook","name":"Datadog Runbook","resource_key":"1234","resource_type":"notebook","url":"/notebook/1234"},{"category":"runbook","name":"Confluence Runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook"}],"draft_status":"published","message":"some message Notify: @hipchat-channel","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1796241564","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"require_full_window":false,"thresholds":{"critical":2,"warning":1}},"priority":null,"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} \u003e 2","tags":[],"type":"query alert"}
         form: {}
         headers:
             Accept:
@@ -106,33 +106,33 @@ interactions:
         content_length: -1
         uncompressed: true
         body: |
-            {"id":243441643,"org_id":321813,"type":"query alert","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1765462737","message":"some message Notify: @hipchat-channel","tags":[],"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} > 2","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":2.0,"warning":1.0},"silenced":{}},"multi":true,"created_at":1765462738000,"created":"2025-12-11T14:18:58.139419+00:00","modified":"2025-12-11T14:18:58.139419+00:00","deleted":null,"priority":null,"restricted_roles":null,"restriction_policy":null,"draft_status":"published","assets":[{"monitor_id":243441643,"name":"Datadog Runbook","category":"runbook","url":"/notebook/1234","template_variables":{},"options":{},"resource_key":"1234","resource_type":"notebook"},{"monitor_id":243441643,"name":"Confluence Runbook","category":"runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook","template_variables":{},"options":{},"resource_key":null,"resource_type":null}],"overall_state_modified":null,"overall_state":"No Data","creator":{"name":"Kevin Pombo","handle":"kevin.pombo@datadoghq.com","email":"kevin.pombo@datadoghq.com","id":64038290}}
+            {"id":350815550,"org_id":321813,"type":"query alert","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1796241564","message":"some message Notify: @hipchat-channel","tags":[],"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} > 2","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"require_full_window":false,"thresholds":{"critical":2.0,"warning":1.0},"silenced":{}},"multi":true,"created_at":1796241565000,"created":"2026-12-02T19:59:25.266681+00:00","modified":"2026-12-02T19:59:25.266681+00:00","deleted":null,"priority":null,"restricted_roles":null,"restriction_policy":null,"draft_status":"published","assets":[{"monitor_id":350815550,"name":"Datadog Runbook","category":"runbook","url":"/notebook/1234","template_variables":{},"options":{},"resource_key":"1234","resource_type":"notebook"},{"monitor_id":350815550,"name":"Confluence Runbook","category":"runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook","template_variables":{},"options":{},"resource_key":null,"resource_type":null}],"overall_state_modified":null,"overall_state":"No Data","creator":{"name":"Esteban Aleman","handle":"esteban.aleman@datadoghq.com","email":"esteban.aleman@datadoghq.com","id":70916387}}
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 5.383063792s
+        duration: 263.333916ms
     - id: 3
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
-        content_length: 691
+        content_length: 719
         transfer_encoding: []
         trailer: {}
         host: api.datadoghq.com
         remote_addr: ""
         request_uri: ""
         body: |
-            {"assets":[{"category":"runbook","name":"Datadog Runbook","resource_key":"1234","resource_type":"notebook","url":"/notebook/1234"},{"category":"runbook","name":"Confluence Runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook"}],"draft_status":"published","message":"some message Notify: @hipchat-channel","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1765462737","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":2,"warning":1}},"priority":null,"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} \u003e 2","restricted_roles":null,"tags":[],"type":"query alert"}
+            {"assets":[{"category":"runbook","name":"Datadog Runbook","resource_key":"1234","resource_type":"notebook","url":"/notebook/1234"},{"category":"runbook","name":"Confluence Runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook"}],"draft_status":"published","message":"some message Notify: @hipchat-channel","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1796241564","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"require_full_window":false,"thresholds":{"critical":2,"warning":1}},"priority":null,"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} \u003e 2","restricted_roles":null,"tags":[],"type":"query alert"}
         form: {}
         headers:
             Accept:
                 - application/json
             Content-Type:
                 - application/json
-        url: https://api.datadoghq.com/api/v1/monitor/243441643/validate
+        url: https://api.datadoghq.com/api/v1/monitor/350815550/validate
         method: POST
       response:
         proto: HTTP/1.1
@@ -149,7 +149,7 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 98.457375ms
+        duration: 119.162959ms
     - id: 4
       request:
         proto: HTTP/1.1
@@ -166,7 +166,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v1/monitor/243441643?with_assets=true
+        url: https://api.datadoghq.com/api/v1/monitor/350815550?with_assets=true
         method: GET
       response:
         proto: HTTP/1.1
@@ -178,33 +178,33 @@ interactions:
         content_length: -1
         uncompressed: true
         body: |
-            {"id":243441643,"org_id":321813,"type":"query alert","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1765462737","message":"some message Notify: @hipchat-channel","tags":[],"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} > 2","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":2.0,"warning":1.0},"silenced":{}},"multi":true,"created_at":1765462738000,"created":"2025-12-11T14:18:58.139419+00:00","modified":"2025-12-11T14:18:58.139419+00:00","deleted":null,"priority":null,"restricted_roles":null,"draft_status":"published","assets":[{"name":"Datadog Runbook","category":"runbook","url":"/notebook/1234","template_variables":{},"options":{},"resource_key":"1234","resource_type":"notebook"},{"name":"Confluence Runbook","category":"runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook","template_variables":{},"options":{},"resource_key":null,"resource_type":null}],"overall_state_modified":"2025-12-11T14:19:00+00:00","overall_state":"No Data","creator":{"name":"Kevin Pombo","email":"kevin.pombo@datadoghq.com","handle":"kevin.pombo@datadoghq.com","id":64038290}}
+            {"id":350815550,"org_id":321813,"type":"query alert","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1796241564","message":"some message Notify: @hipchat-channel","tags":[],"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} > 2","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"require_full_window":false,"thresholds":{"critical":2.0,"warning":1.0},"silenced":{}},"multi":true,"created_at":1796241565000,"created":"2026-12-02T19:59:25.266681+00:00","modified":"2026-12-02T19:59:25.266681+00:00","deleted":null,"priority":null,"restricted_roles":null,"draft_status":"published","assets":[{"name":"Datadog Runbook","category":"runbook","url":"/notebook/1234","template_variables":{},"options":{},"resource_key":"1234","resource_type":"notebook"},{"name":"Confluence Runbook","category":"runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook","template_variables":{},"options":{},"resource_key":null,"resource_type":null}],"overall_state_modified":null,"overall_state":"No Data","creator":{"name":"Esteban Aleman","email":"esteban.aleman@datadoghq.com","handle":"esteban.aleman@datadoghq.com","id":70916387}}
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 148.579ms
+        duration: 102.489375ms
     - id: 5
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
-        content_length: 691
+        content_length: 719
         transfer_encoding: []
         trailer: {}
         host: api.datadoghq.com
         remote_addr: ""
         request_uri: ""
         body: |
-            {"assets":[{"category":"runbook","name":"Datadog Runbook","resource_key":"1234","resource_type":"notebook","url":"/notebook/1234"},{"category":"runbook","name":"Confluence Runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook"}],"draft_status":"published","message":"some message Notify: @hipchat-channel","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1765462737","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":2,"warning":1}},"priority":null,"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} \u003e 2","restricted_roles":null,"tags":[],"type":"query alert"}
+            {"assets":[{"category":"runbook","name":"Datadog Runbook","resource_key":"1234","resource_type":"notebook","url":"/notebook/1234"},{"category":"runbook","name":"Confluence Runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook"}],"draft_status":"published","message":"some message Notify: @hipchat-channel","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1796241564","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"require_full_window":false,"thresholds":{"critical":2,"warning":1}},"priority":null,"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} \u003e 2","restricted_roles":null,"tags":[],"type":"query alert"}
         form: {}
         headers:
             Accept:
                 - application/json
             Content-Type:
                 - application/json
-        url: https://api.datadoghq.com/api/v1/monitor/243441643/validate
+        url: https://api.datadoghq.com/api/v1/monitor/350815550/validate
         method: POST
       response:
         proto: HTTP/1.1
@@ -221,7 +221,7 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 101.766041ms
+        duration: 51.667416ms
     - id: 6
       request:
         proto: HTTP/1.1
@@ -238,7 +238,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v1/monitor/243441643?with_assets=true
+        url: https://api.datadoghq.com/api/v1/monitor/350815550?with_assets=true
         method: GET
       response:
         proto: HTTP/1.1
@@ -250,33 +250,33 @@ interactions:
         content_length: -1
         uncompressed: true
         body: |
-            {"id":243441643,"org_id":321813,"type":"query alert","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1765462737","message":"some message Notify: @hipchat-channel","tags":[],"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} > 2","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":2.0,"warning":1.0},"silenced":{}},"multi":true,"created_at":1765462738000,"created":"2025-12-11T14:18:58.139419+00:00","modified":"2025-12-11T14:18:58.139419+00:00","deleted":null,"priority":null,"restricted_roles":null,"draft_status":"published","assets":[{"name":"Datadog Runbook","category":"runbook","url":"/notebook/1234","template_variables":{},"options":{},"resource_key":"1234","resource_type":"notebook"},{"name":"Confluence Runbook","category":"runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook","template_variables":{},"options":{},"resource_key":null,"resource_type":null}],"overall_state_modified":"2025-12-11T14:19:00+00:00","overall_state":"No Data","creator":{"name":"Kevin Pombo","email":"kevin.pombo@datadoghq.com","handle":"kevin.pombo@datadoghq.com","id":64038290}}
+            {"id":350815550,"org_id":321813,"type":"query alert","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1796241564","message":"some message Notify: @hipchat-channel","tags":[],"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} > 2","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"require_full_window":false,"thresholds":{"critical":2.0,"warning":1.0},"silenced":{}},"multi":true,"created_at":1796241565000,"created":"2026-12-02T19:59:25.266681+00:00","modified":"2026-12-02T19:59:25.266681+00:00","deleted":null,"priority":null,"restricted_roles":null,"draft_status":"published","assets":[{"name":"Datadog Runbook","category":"runbook","url":"/notebook/1234","template_variables":{},"options":{},"resource_key":"1234","resource_type":"notebook"},{"name":"Confluence Runbook","category":"runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook","template_variables":{},"options":{},"resource_key":null,"resource_type":null}],"overall_state_modified":null,"overall_state":"No Data","creator":{"name":"Esteban Aleman","email":"esteban.aleman@datadoghq.com","handle":"esteban.aleman@datadoghq.com","id":70916387}}
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 161.339459ms
+        duration: 108.374959ms
     - id: 7
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
-        content_length: 774
+        content_length: 802
         transfer_encoding: []
         trailer: {}
         host: api.datadoghq.com
         remote_addr: ""
         request_uri: ""
         body: |
-            {"assets":[{"category":"runbook","name":"Datadog Runbook 2","resource_key":"5678","resource_type":"notebook","url":"/notebook/5678"},{"category":"runbook","name":"Confluence Runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook"},{"category":"runbook","name":"Google Doc Runbook","url":"https://docs.google.com/runbook"}],"draft_status":"published","message":"some message Notify: @hipchat-channel","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1765462737","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":2,"warning":1}},"priority":null,"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} \u003e 2","restricted_roles":null,"type":"query alert"}
+            {"assets":[{"category":"runbook","name":"Datadog Runbook 2","resource_key":"5678","resource_type":"notebook","url":"/notebook/5678"},{"category":"runbook","name":"Confluence Runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook"},{"category":"runbook","name":"Google Doc Runbook","url":"https://docs.google.com/runbook"}],"draft_status":"published","message":"some message Notify: @hipchat-channel","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1796241564","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"require_full_window":false,"thresholds":{"critical":2,"warning":1}},"priority":null,"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} \u003e 2","restricted_roles":null,"type":"query alert"}
         form: {}
         headers:
             Accept:
                 - application/json
             Content-Type:
                 - application/json
-        url: https://api.datadoghq.com/api/v1/monitor/243441643/validate
+        url: https://api.datadoghq.com/api/v1/monitor/350815550/validate
         method: POST
       response:
         proto: HTTP/1.1
@@ -293,27 +293,27 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 95.745042ms
+        duration: 49.223083ms
     - id: 8
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
-        content_length: 774
+        content_length: 802
         transfer_encoding: []
         trailer: {}
         host: api.datadoghq.com
         remote_addr: ""
         request_uri: ""
         body: |
-            {"assets":[{"category":"runbook","name":"Datadog Runbook 2","resource_key":"5678","resource_type":"notebook","url":"/notebook/5678"},{"category":"runbook","name":"Confluence Runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook"},{"category":"runbook","name":"Google Doc Runbook","url":"https://docs.google.com/runbook"}],"draft_status":"published","message":"some message Notify: @hipchat-channel","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1765462737","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":2,"warning":1}},"priority":null,"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} \u003e 2","restricted_roles":null,"type":"query alert"}
+            {"assets":[{"category":"runbook","name":"Datadog Runbook 2","resource_key":"5678","resource_type":"notebook","url":"/notebook/5678"},{"category":"runbook","name":"Confluence Runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook"},{"category":"runbook","name":"Google Doc Runbook","url":"https://docs.google.com/runbook"}],"draft_status":"published","message":"some message Notify: @hipchat-channel","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1796241564","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"require_full_window":false,"thresholds":{"critical":2,"warning":1}},"priority":null,"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} \u003e 2","restricted_roles":null,"type":"query alert"}
         form: {}
         headers:
             Accept:
                 - application/json
             Content-Type:
                 - application/json
-        url: https://api.datadoghq.com/api/v1/monitor/243441643/validate
+        url: https://api.datadoghq.com/api/v1/monitor/350815550/validate
         method: POST
       response:
         proto: HTTP/1.1
@@ -330,27 +330,27 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 100.569ms
+        duration: 83.53725ms
     - id: 9
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
-        content_length: 784
+        content_length: 812
         transfer_encoding: []
         trailer: {}
         host: api.datadoghq.com
         remote_addr: ""
         request_uri: ""
         body: |
-            {"assets":[{"category":"runbook","name":"Datadog Runbook 2","resource_key":"5678","resource_type":"notebook","url":"/notebook/5678"},{"category":"runbook","name":"Confluence Runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook"},{"category":"runbook","name":"Google Doc Runbook","url":"https://docs.google.com/runbook"}],"draft_status":"published","message":"some message Notify: @hipchat-channel","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1765462737","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":2,"warning":1}},"priority":null,"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} \u003e 2","restricted_roles":null,"tags":[],"type":"query alert"}
+            {"assets":[{"category":"runbook","name":"Datadog Runbook 2","resource_key":"5678","resource_type":"notebook","url":"/notebook/5678"},{"category":"runbook","name":"Confluence Runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook"},{"category":"runbook","name":"Google Doc Runbook","url":"https://docs.google.com/runbook"}],"draft_status":"published","message":"some message Notify: @hipchat-channel","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1796241564","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"require_full_window":false,"thresholds":{"critical":2,"warning":1}},"priority":null,"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} \u003e 2","restricted_roles":null,"tags":[],"type":"query alert"}
         form: {}
         headers:
             Accept:
                 - application/json
             Content-Type:
                 - application/json
-        url: https://api.datadoghq.com/api/v1/monitor/243441643
+        url: https://api.datadoghq.com/api/v1/monitor/350815550
         method: PUT
       response:
         proto: HTTP/1.1
@@ -362,33 +362,33 @@ interactions:
         content_length: -1
         uncompressed: true
         body: |
-            {"id":243441643,"org_id":321813,"type":"query alert","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1765462737","message":"some message Notify: @hipchat-channel","tags":[],"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} > 2","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":2.0,"warning":1.0},"silenced":{}},"multi":true,"created_at":1765462738000,"created":"2025-12-11T14:18:58.139419+00:00","modified":"2025-12-11T14:19:05.159358+00:00","deleted":null,"priority":null,"restricted_roles":null,"restriction_policy":null,"draft_status":"published","assets":[{"monitor_id":243441643,"name":"Datadog Runbook 2","category":"runbook","url":"/notebook/5678","template_variables":{},"options":{},"resource_key":"5678","resource_type":"notebook"},{"monitor_id":243441643,"name":"Confluence Runbook","category":"runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook","template_variables":{},"options":{},"resource_key":null,"resource_type":null},{"monitor_id":243441643,"name":"Google Doc Runbook","category":"runbook","url":"https://docs.google.com/runbook","template_variables":{},"options":{},"resource_key":null,"resource_type":null}],"overall_state_modified":null,"overall_state":"No Data"}
+            {"id":350815550,"org_id":321813,"type":"query alert","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1796241564","message":"some message Notify: @hipchat-channel","tags":[],"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} > 2","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"require_full_window":false,"thresholds":{"critical":2.0,"warning":1.0},"silenced":{}},"multi":true,"created_at":1796241565000,"created":"2026-12-02T19:59:25.266681+00:00","modified":"2026-12-02T19:59:27.691119+00:00","deleted":null,"priority":null,"restricted_roles":null,"restriction_policy":null,"draft_status":"published","assets":[{"monitor_id":350815550,"name":"Datadog Runbook 2","category":"runbook","url":"/notebook/5678","template_variables":{},"options":{},"resource_key":"5678","resource_type":"notebook"},{"monitor_id":350815550,"name":"Confluence Runbook","category":"runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook","template_variables":{},"options":{},"resource_key":null,"resource_type":null},{"monitor_id":350815550,"name":"Google Doc Runbook","category":"runbook","url":"https://docs.google.com/runbook","template_variables":{},"options":{},"resource_key":null,"resource_type":null}],"overall_state_modified":null,"overall_state":"No Data"}
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 194.717042ms
+        duration: 207.776875ms
     - id: 10
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
-        content_length: 784
+        content_length: 812
         transfer_encoding: []
         trailer: {}
         host: api.datadoghq.com
         remote_addr: ""
         request_uri: ""
         body: |
-            {"assets":[{"category":"runbook","name":"Datadog Runbook 2","resource_key":"5678","resource_type":"notebook","url":"/notebook/5678"},{"category":"runbook","name":"Confluence Runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook"},{"category":"runbook","name":"Google Doc Runbook","url":"https://docs.google.com/runbook"}],"draft_status":"published","message":"some message Notify: @hipchat-channel","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1765462737","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":2,"warning":1}},"priority":null,"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} \u003e 2","restricted_roles":null,"tags":[],"type":"query alert"}
+            {"assets":[{"category":"runbook","name":"Datadog Runbook 2","resource_key":"5678","resource_type":"notebook","url":"/notebook/5678"},{"category":"runbook","name":"Confluence Runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook"},{"category":"runbook","name":"Google Doc Runbook","url":"https://docs.google.com/runbook"}],"draft_status":"published","message":"some message Notify: @hipchat-channel","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1796241564","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"require_full_window":false,"thresholds":{"critical":2,"warning":1}},"priority":null,"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} \u003e 2","restricted_roles":null,"tags":[],"type":"query alert"}
         form: {}
         headers:
             Accept:
                 - application/json
             Content-Type:
                 - application/json
-        url: https://api.datadoghq.com/api/v1/monitor/243441643/validate
+        url: https://api.datadoghq.com/api/v1/monitor/350815550/validate
         method: POST
       response:
         proto: HTTP/1.1
@@ -405,7 +405,7 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 96.057958ms
+        duration: 47.95175ms
     - id: 11
       request:
         proto: HTTP/1.1
@@ -422,7 +422,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v1/monitor/243441643?with_assets=true
+        url: https://api.datadoghq.com/api/v1/monitor/350815550?with_assets=true
         method: GET
       response:
         proto: HTTP/1.1
@@ -434,33 +434,33 @@ interactions:
         content_length: -1
         uncompressed: true
         body: |
-            {"id":243441643,"org_id":321813,"type":"query alert","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1765462737","message":"some message Notify: @hipchat-channel","tags":[],"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} > 2","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":2.0,"warning":1.0},"silenced":{}},"multi":true,"created_at":1765462738000,"created":"2025-12-11T14:18:58.139419+00:00","modified":"2025-12-11T14:19:05.159358+00:00","deleted":null,"priority":null,"restricted_roles":null,"draft_status":"published","assets":[{"name":"Datadog Runbook 2","category":"runbook","url":"/notebook/5678","template_variables":{},"options":{},"resource_key":"5678","resource_type":"notebook"},{"name":"Confluence Runbook","category":"runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook","template_variables":{},"options":{},"resource_key":null,"resource_type":null},{"name":"Google Doc Runbook","category":"runbook","url":"https://docs.google.com/runbook","template_variables":{},"options":{},"resource_key":null,"resource_type":null}],"overall_state_modified":"2025-12-11T14:19:00+00:00","overall_state":"No Data","creator":{"name":"Kevin Pombo","email":"kevin.pombo@datadoghq.com","handle":"kevin.pombo@datadoghq.com","id":64038290}}
+            {"id":350815550,"org_id":321813,"type":"query alert","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1796241564","message":"some message Notify: @hipchat-channel","tags":[],"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} > 2","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"require_full_window":false,"thresholds":{"critical":2.0,"warning":1.0},"silenced":{}},"multi":true,"created_at":1796241565000,"created":"2026-12-02T19:59:25.266681+00:00","modified":"2026-12-02T19:59:27.691119+00:00","deleted":null,"priority":null,"restricted_roles":null,"draft_status":"published","assets":[{"name":"Datadog Runbook 2","category":"runbook","url":"/notebook/5678","template_variables":{},"options":{},"resource_key":"5678","resource_type":"notebook"},{"name":"Confluence Runbook","category":"runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook","template_variables":{},"options":{},"resource_key":null,"resource_type":null},{"name":"Google Doc Runbook","category":"runbook","url":"https://docs.google.com/runbook","template_variables":{},"options":{},"resource_key":null,"resource_type":null}],"overall_state_modified":null,"overall_state":"No Data","creator":{"name":"Esteban Aleman","email":"esteban.aleman@datadoghq.com","handle":"esteban.aleman@datadoghq.com","id":70916387}}
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 168.953833ms
+        duration: 60.541667ms
     - id: 12
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
-        content_length: 784
+        content_length: 812
         transfer_encoding: []
         trailer: {}
         host: api.datadoghq.com
         remote_addr: ""
         request_uri: ""
         body: |
-            {"assets":[{"category":"runbook","name":"Datadog Runbook 2","resource_key":"5678","resource_type":"notebook","url":"/notebook/5678"},{"category":"runbook","name":"Confluence Runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook"},{"category":"runbook","name":"Google Doc Runbook","url":"https://docs.google.com/runbook"}],"draft_status":"published","message":"some message Notify: @hipchat-channel","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1765462737","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":2,"warning":1}},"priority":null,"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} \u003e 2","restricted_roles":null,"tags":[],"type":"query alert"}
+            {"assets":[{"category":"runbook","name":"Datadog Runbook 2","resource_key":"5678","resource_type":"notebook","url":"/notebook/5678"},{"category":"runbook","name":"Confluence Runbook","url":"https://datadoghq.atlassian.net/wiki/spaces/ENG/pages/12345/Runbook"},{"category":"runbook","name":"Google Doc Runbook","url":"https://docs.google.com/runbook"}],"draft_status":"published","message":"some message Notify: @hipchat-channel","name":"tf-TestAccMonitor_Fwprovider_Assets-local-1796241564","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"require_full_window":false,"thresholds":{"critical":2,"warning":1}},"priority":null,"query":"avg(last_1h):avg:aws.ec2.cpu{environment:foo,host:foo} by {host} \u003e 2","restricted_roles":null,"tags":[],"type":"query alert"}
         form: {}
         headers:
             Accept:
                 - application/json
             Content-Type:
                 - application/json
-        url: https://api.datadoghq.com/api/v1/monitor/243441643/validate
+        url: https://api.datadoghq.com/api/v1/monitor/350815550/validate
         method: POST
       response:
         proto: HTTP/1.1
@@ -477,7 +477,7 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 117.2955ms
+        duration: 54.762ms
     - id: 13
       request:
         proto: HTTP/1.1
@@ -494,7 +494,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v1/monitor/243441643
+        url: https://api.datadoghq.com/api/v1/monitor/350815550
         method: DELETE
       response:
         proto: HTTP/1.1
@@ -506,10 +506,10 @@ interactions:
         content_length: -1
         uncompressed: true
         body: |
-            {"deleted_monitor_id":243441643}
+            {"deleted_monitor_id":350815550}
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 242.618542ms
+        duration: 262.076208ms
