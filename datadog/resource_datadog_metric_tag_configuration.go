@@ -22,9 +22,9 @@ func resourceDatadogMetricTagConfiguration() *schema.Resource {
 		DeprecationMessage: "Deprecated: use datadog_metric_tag_configuration_v2 to manage metric tags and datadog_metric_percentile_configuration to manage distribution percentiles independently. See the migration guide: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/guides/metric_tag_configuration_v2_migration",
 		Description:        "Deprecated: use `datadog_metric_tag_configuration_v2` to manage metric tag configurations and `datadog_metric_percentile_configuration` to manage distribution percentile aggregations independently. For distribution metrics, this legacy resource always sends `include_percentiles` (even when omitted from HCL), coupling tags and percentiles. Do not manage the same metric with this resource alongside `datadog_metric_tag_configuration_v2` or `datadog_metric_percentile_configuration`. Requires the `metric_tags_write` permission (which covers both tag configurations and percentile aggregations; `metrics_read` for reads). For least-privilege percentiles-only access without tag write access, use `datadog_metric_percentile_configuration` with `metric_percentiles_write`. See the [migration guide](https://registry.terraform.io/providers/DataDog/datadog/latest/docs/guides/metric_tag_configuration_v2_migration) before transferring ownership; existing runtime behavior is unchanged.",
 		CreateContext:      resourceDatadogMetricTagConfigurationCreate,
-		ReadContext:   resourceDatadogMetricTagConfigurationRead,
-		UpdateContext: resourceDatadogMetricTagConfigurationUpdate,
-		DeleteContext: resourceDatadogMetricTagConfigurationDelete,
+		ReadContext:        resourceDatadogMetricTagConfigurationRead,
+		UpdateContext:      resourceDatadogMetricTagConfigurationUpdate,
+		DeleteContext:      resourceDatadogMetricTagConfigurationDelete,
 		CustomizeDiff: func(ctx context.Context, diff *schema.ResourceDiff, meta interface{}) error {
 			_, includePercentilesOk := diff.GetOkExists("include_percentiles")
 			oldAggrs, newAggrs := diff.GetChange("aggregations")
