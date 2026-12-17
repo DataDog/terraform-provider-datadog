@@ -104,6 +104,7 @@ var Resources = []func() resource.Resource{
 	NewSecurityFindingsMuteRuleResource,
 	NewSecurityFindingsMuteRulesOrderResource,
 	NewEventPipelineResource,
+	NewEventPipelineOrderResource,
 	NewSecurityFindingsDueDateRuleResource,
 	NewSecurityFindingsDueDateRulesOrderResource,
 	NewSecurityFindingsTicketCreationRuleResource,
