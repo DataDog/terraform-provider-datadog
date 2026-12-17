@@ -16,6 +16,9 @@ import (
 const tfAgentRulesSource = "data.datadog_cloud_workload_security_agent_rules.acceptance_test"
 
 func TestAccDatadogCloudWorkloadSecurityAgentRulesDatasource(t *testing.T) {
+	if !isReplaying() {
+		t.Skip("The legacy agent rule read API is removed. Use datadog_csm_threats_agent_rules. This test only replays its cassette.")
+	}
 	t.Parallel()
 	_, accProviders := testAccProviders(context.Background(), t)
 	accProvider := testAccProvider(t, accProviders)
