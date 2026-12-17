@@ -21,22 +21,23 @@ Provides a Datadog event pipeline resource, which processes events that match it
 
 ### Optional
 
-- `description` (String) A description of the event pipeline.
+- `description` (String) A description of the event pipeline. Omit it for no description; an empty string isn't accepted.
 - `filter` (Attributes) The filter that selects which events the pipeline processes. (see [below for nested schema](#nestedatt--filter))
 - `is_enabled` (Boolean) Whether the event pipeline is enabled. Defaults to `false`.
-- `processors` (Attributes List) The ordered list of processors applied to events that match the pipeline filter. Each entry must set exactly one processor type. (see [below for nested schema](#nestedatt--processors))
-- `tags` (Set of String) A list of tags associated with the event pipeline.
+- `processors` (Attributes List) The ordered list of processors applied to events that match the pipeline filter. Each entry must set exactly one processor type. Omit it for a pipeline without processors; an empty list isn't accepted. (see [below for nested schema](#nestedatt--processors))
+- `tags` (Set of String) A list of tags associated with the event pipeline. Omit it for no tags; an empty list isn't accepted.
 
 ### Read-Only
 
 - `id` (String) The ID of the event pipeline.
+- `is_read_only` (Boolean) Whether the event pipeline is read-only. This is true for Datadog-managed integration pipelines, which can't be modified.
 
 <a id="nestedatt--filter"></a>
 ### Nested Schema for `filter`
 
 Required:
 
-- `query` (String) The event search query that selects which events the pipeline processes.
+- `query` (String) The event search query that selects which events the pipeline processes. Omit `filter` instead of setting an empty query.
 
 
 <a id="nestedatt--processors"></a>
