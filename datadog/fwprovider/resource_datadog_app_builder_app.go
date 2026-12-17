@@ -666,7 +666,7 @@ func appBuilderAppJSONTags(appJson string) (tags []string, ok bool, err error) {
 		Tags *[]string `json:"tags"`
 	}
 	if err := json.Unmarshal([]byte(appJson), &parsed); err != nil {
-		return nil, false, fmt.Errorf("error unmarshalling app JSON: %s", err)
+		return nil, false, fmt.Errorf("error unmarshalling app JSON: %w", err)
 	}
 	if parsed.Tags == nil {
 		return nil, false, nil
