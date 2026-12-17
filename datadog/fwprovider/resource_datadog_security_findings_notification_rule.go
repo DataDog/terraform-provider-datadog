@@ -602,10 +602,10 @@ func (findingsNotificationRuleRoutingValidator) ValidateObject(_ context.Context
 	fallback := attributes["fallback"]
 
 	if modeValue == findingsNotificationRuleRoutingModeManual {
-		if targets == nil || targets.IsNull() || len(targets.(basetypes.SetValue).Elements()) == 0 {
+		if targets == nil || targets.IsNull() || (!targets.IsUnknown() && len(targets.(basetypes.SetValue).Elements()) == 0) {
 			resp.Diagnostics.AddError("Invalid routing", "targets is required and must not be empty when the routing mode is manual.")
 		}
-		if fallback != nil && !fallback.IsNull() {
+		if fallback != nil && !fallback.IsNull() && !fallback.IsUnknown() {
 			resp.Diagnostics.AddError("Invalid routing", "fallback is not allowed when the routing mode is manual.")
 		}
 		return
@@ -614,7 +614,7 @@ func (findingsNotificationRuleRoutingValidator) ValidateObject(_ context.Context
 		if fallback == nil || fallback.IsNull() {
 			resp.Diagnostics.AddError("Invalid routing", "fallback is required when the routing mode is dynamic.")
 		}
-		if targets != nil && !targets.IsNull() {
+		if targets != nil && !targets.IsNull() && !targets.IsUnknown() {
 			resp.Diagnostics.AddError("Invalid routing", "targets is not allowed when the routing mode is dynamic.")
 		}
 	}
