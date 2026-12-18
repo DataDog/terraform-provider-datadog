@@ -53,7 +53,7 @@ func NewDatadogTfgenFeatureFlagFixtureResource() resource.Resource {
 
 func (r *datadogTfgenFeatureFlagFixtureResource) Configure(_ context.Context, request resource.ConfigureRequest, response *resource.ConfigureResponse) {
 	providerData, _ := request.ProviderData.(*FrameworkProvider)
-	r.Api = datadogV2.NewFeatureFlagsApi(providerData.DatadogApiInstances.HttpClient)
+	r.Api = providerData.DatadogApiInstances.GetFeatureFlagsApiV2()
 	r.Auth = providerData.Auth
 }
 
