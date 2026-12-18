@@ -30,7 +30,7 @@ Both resources can coexist in the same configuration, so you can migrate increme
 
 ## Migration path A (recommended): the migration script
 
-Requires Terraform 1.7 or later, `jq`, `curl`, and the `DD_API_KEY` and `DD_APP_KEY` environment variables. The script reads your state and the rules API, and creates two files:
+Requires Terraform 1.7 or later, `jq`, `curl`, and the `DD_API_KEY` and `DD_APP_KEY` environment variables. On sites other than the default, set `DD_SITE` as well, for example `datadoghq.eu` for the EU site. The script reads your state and the rules API. Without `--module` it creates two files in the current directory:
 
 - `findings-migration.tf`: `removed` and `import` blocks. Delete it after the apply.
 - `findings-notification-rules.tf`: the new rules. Keep it.
