@@ -3,12 +3,12 @@
 page_title: "datadog_security_findings_notification_rule Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Provides a Datadog security findings notification rule: rules that send notifications when findings match their finding types and query. Signal notification rules stay on datadog_security_notification_rule. This endpoint is in Preview.
+  Provides a Datadog security findings notification rule: rules that send notifications when findings match their finding types and query. Signal notification rules stay on datadog_security_notification_rule. This resource is in Preview.
 ---
 
 # datadog_security_findings_notification_rule (Resource)
 
-Provides a Datadog security findings notification rule: rules that send notifications when findings match their finding types and query. Signal notification rules stay on datadog_security_notification_rule. This endpoint is in Preview.
+Provides a Datadog security findings notification rule: rules that send notifications when findings match their finding types and query. Signal notification rules stay on datadog_security_notification_rule. This resource is in Preview.
 
 ## Example Usage
 
