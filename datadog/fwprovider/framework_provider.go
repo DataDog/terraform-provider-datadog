@@ -65,6 +65,7 @@ var Resources = []func() resource.Resource{
 	NewDomainAllowlistResource,
 	NewDowntimeScheduleResource,
 	NewFleetScheduleResource,
+	NewFleetAccessScopeResource,
 	NewFeatureFlagResource,
 	NewIntegrationAzureResource,
 	NewIntegrationAwsEventBridgeResource,
@@ -213,6 +214,8 @@ var Datasources = []func() datasource.DataSource{
 	NewDatadogDashboardListDataSource,
 	NewFleetScheduleDataSource,
 	NewFleetSchedulesDataSource,
+	NewFleetAccessScopeDataSource,
+	NewFleetAccessScopesDataSource,
 	NewDatadogIntegrationAWSNamespaceRulesDatasource,
 	NewDatadogMetricActiveTagsAndAggregationsDataSource,
 	NewDatadogMetricMetadataDataSource,
@@ -896,6 +899,10 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 	ddClientConfig.SetUnstableOperationEnabled("v2.CreateFleetSchedule", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateFleetSchedule", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteFleetSchedule", true)
+	// Fleet Automation access scope endpoints are in Preview.
+	for _, op := range fleetAccessScopesUnstableOperations {
+		ddClientConfig.SetUnstableOperationEnabled(op, true)
+	}
 
 	ddClientConfig.SetUnstableOperationEnabled("v2.ListIncidentUserDefinedFields", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.CreateIncidentUserDefinedField", true)
