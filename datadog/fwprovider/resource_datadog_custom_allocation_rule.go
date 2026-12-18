@@ -380,7 +380,7 @@ func (r *datadogCustomAllocationRuleResource) Schema(_ context.Context, _ resour
 			},
 			"providernames": schema.ListAttribute{
 				Required:    true,
-				Description: "List of cloud providers the rule applies to. Valid values include `aws`, `azure`, and `gcp`.",
+				Description: "List of providers the rule applies to. Valid values are `aws`, `azure`, `gcp`, `Oracle`, and all SaaS providers, using the provider name such as `Snowflake`. Values are case-sensitive.",
 				ElementType: types.StringType,
 			},
 			"id": utils.ResourceIDAttribute(),
