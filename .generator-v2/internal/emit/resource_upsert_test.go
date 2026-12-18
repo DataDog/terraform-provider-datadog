@@ -111,6 +111,70 @@ var _ = Describe("shared PUT resources", func() {
 		Expect(strings.Index(out, "state.Rules = nil")).To(BeNumerically("<", strings.Index(out, "Resource) Update(")))
 	})
 
+	It("rebuilds unordered object sets inside an ordered replacement without correlating by index", func() {
+		op := settingsResource()
+		for _, body := range []*model.Schema{op.RequestSchema, op.ResolvedGroup.Read.ResponseSchema} {
+			rule := operationAttributes(body).Properties["rules"].Items
+			rule.Properties["weights"] = &model.Schema{
+				Kind: model.SchemaKindArray, UniqueItems: true,
+				Items: &model.Schema{
+					Kind: model.SchemaKindObject, RefName: "Weight", Required: []string{"value"},
+					Properties: map[string]*model.Schema{
+						"key":   prim("string", "Key."),
+						"value": prim("number", "Weight."),
+					},
+				},
+			}
+		}
+		readWeights := operationAttributes(op.ResolvedGroup.Read.ResponseSchema).Properties["rules"].Items.Properties["weights"]
+		readWeights.Items.Properties["id"] = formatted("string", "uuid")
+		label := prim("string", "Label.")
+		label.Sensitive = true
+		readWeights.Items.Properties["details"] = &model.Schema{
+			Kind: model.SchemaKindObject, RefName: "Details",
+			Properties: map[string]*model.Schema{
+				"name": prim("string", "Name."),
+				"tags": arrSchema(prim("string", "Tag.")),
+				"history": arrSchema(&model.Schema{
+					Kind: model.SchemaKindObject, RefName: "Entry",
+					Properties: map[string]*model.Schema{"label": label},
+				}),
+			},
+		}
+		view, out := settingsOutput(op)
+		Expect(attrByPath(schemaTree(view), "rules").ListBlock).To(BeTrue())
+		Expect(attrByPath(schemaTree(view), "weights").SetBlock).To(BeTrue())
+		Expect(attrByPath(schemaTree(view), "key").PlanModifiers).To(BeEmpty())
+		Expect(attrByPath(schemaTree(view), "details").Sensitive).To(BeTrue())
+		expectSource(out,
+			`"rules": schema.ListNestedAttribute{`,
+			`"weights": schema.SetNestedAttribute{`,
+			`planmodifiers.ReplacementSet()`,
+			`"details": schema.ObjectAttribute{`,
+			`AttributeTypes: map[string]attr.Type{`,
+			`types.ListType{ElemType: types.StringType}`,
+			`types.ListType{ElemType: types.ObjectType{AttrTypes: map[string]attr.Type{`,
+			`"label": types.StringType,`,
+			`weightsElements := make([]datadogV2.Weight, 0, len(rulesItem.Weights))`,
+			`weightsElement.SetValue(weightsItem.Value.ValueFloat64())`,
+			`rulesModel.Weights = make([]*`, `0, len(*weights))`,
+			`for _, weightsItem := range *weights`,
+			`weightsModel.Id = types.StringValue(id.String())`,
+		)
+		Expect(out).NotTo(ContainSubstring("weightsExisting"))
+		Expect(out).NotTo(ContainSubstring("weightsIndex"))
+	})
+
+	It("refuses to lose a request-only field when refreshing an unordered set", func() {
+		op := settingsResource()
+		for _, body := range []*model.Schema{op.RequestSchema, op.ResolvedGroup.Read.ResponseSchema} {
+			operationAttributes(body).Properties["rules"].UniqueItems = true
+		}
+		delete(operationAttributes(op.ResolvedGroup.Read.ResponseSchema).Properties["rules"].Items.Properties, "token")
+		_, err := model.BuildArtifact(op)
+		Expect(err).To(MatchError(And(ContainSubstring("rules[].token"), ContainSubstring("request-only"))))
+	})
+
 	It("does not change optional list semantics", func() {
 		op := settingsResource()
 		operationAttributes(op.RequestSchema).Required = []string{"name"}

@@ -17,7 +17,7 @@ func formattedSchema(typ, format string) *Schema {
 }
 
 var _ = Describe("formatted, enum and set collections", func() {
-	DescribeTable("a uniqueItems array maps to a set unless its element is an object or a union",
+	DescribeTable("a uniqueItems array maps to a set unless its element is a union",
 		func(s *Schema, wantTf, wantGo string) {
 			tf, goType, err := FrameworkType(s)
 			Expect(err).NotTo(HaveOccurred())
@@ -28,8 +28,12 @@ var _ = Describe("formatted, enum and set collections", func() {
 			uniqueArrSchema(primSchema("string")), "schema.SetAttribute", "types.Set"),
 		Entry("unique array elements become SetAttribute / types.Set",
 			uniqueArrSchema(arrSchema(primSchema("string"))), "schema.SetAttribute", "types.Set"),
-		Entry("unique object elements stay ListNestedAttribute",
-			uniqueArrSchema(&Schema{Kind: SchemaKindObject}), "schema.ListNestedAttribute", "types.List"),
+		Entry("unique object elements become SetNestedAttribute",
+			uniqueArrSchema(&Schema{Kind: SchemaKindObject}), "schema.SetNestedAttribute", "types.Set"),
+		Entry("union elements stay ListNestedAttribute",
+			uniqueArrSchema(&Schema{Kind: SchemaKindOneOf}), "schema.ListNestedAttribute", "types.List"),
+		Entry("ordinary objects retain their order",
+			arrSchema(&Schema{Kind: SchemaKindObject}), "schema.ListNestedAttribute", "types.List"),
 		Entry("a plain array stays ListAttribute",
 			arrSchema(primSchema("integer")), "schema.ListAttribute", "types.List"),
 	)
@@ -38,6 +42,18 @@ var _ = Describe("formatted, enum and set collections", func() {
 		elem, err := ElementType(uniqueArrSchema(primSchema("integer")))
 		Expect(err).NotTo(HaveOccurred())
 		Expect(elem).To(Equal("types.SetType{ElemType: types.Int64Type}"))
+	})
+
+	It("keeps validation warnings from fields inside object collections", func() {
+		item := objSchema(map[string]*Schema{
+			"key": {Kind: SchemaKindPrimitive, Type: "string", Pattern: `(?=a)`},
+		})
+		for _, collection := range []*Schema{arrSchema(item), uniqueArrSchema(item)} {
+			_, diagnostics, err := BuildRequestTree(objSchema(map[string]*Schema{"rules": collection}))
+			Expect(err).NotTo(HaveOccurred())
+			Expect(diagnostics).To(HaveLen(1))
+			Expect(diagnostics[0].Message).To(ContainSubstring("rules[].key"))
+		}
 	})
 
 	DescribeTable("accepts every element format the SDK maps to a convertible Go type",
@@ -309,7 +325,7 @@ var _ = Describe("formatted, enum and set collections", func() {
 			)))
 		})
 
-		It("does not emit a uniqueItems diagnostic when object or union arrays disagree", func() {
+		It("requires agreement on uniqueItems for object arrays too", func() {
 			objGroup := func() *ResolvedGroup {
 				arr := func(unique bool) *Schema {
 					return &Schema{
@@ -327,12 +343,22 @@ var _ = Describe("formatted, enum and set collections", func() {
 					Read:   &Operation{OperationId: "GetThing", ResponseSchema: jsonAPIBody("ThingResponse", map[string]*Schema{"items": arr(false)}, nil)},
 				}
 			}
-			merged, diags, err := MergeResourceSchema(objGroup())
+			g := objGroup()
+			merged, diags, err := MergeResourceSchema(g)
 			Expect(err).NotTo(HaveOccurred())
 			Expect(attributesOf(merged)["items"].UniqueItems).To(BeFalse())
-			for _, d := range diags {
-				Expect(d.Message).NotTo(ContainSubstring("uniqueItems"))
-			}
+			Expect(diags).To(ContainElement(HaveField("Message", ContainSubstring("disagree on uniqueItems"))))
+
+			attributesOf(g.Read.ResponseSchema)["items"].UniqueItems = true
+			merged, _, err = MergeResourceSchema(g)
+			Expect(err).NotTo(HaveOccurred())
+			Expect(attributesOf(merged)["items"].UniqueItems).To(BeTrue())
+			tree, _, err := BuildResourceTree(merged, true)
+			Expect(err).NotTo(HaveOccurred())
+			items := attrByPath(tree, "resource.data.attributes.items")
+			Expect(items.TfType).To(Equal("schema.SetNestedAttribute"))
+			Expect(items.PlanModifiers).To(ContainElement(RequiresReplaceSpec("types.Set")))
+			Expect(items.Children[0].PlanModifiers).NotTo(ContainElement(PlanModifierSpec{Name: "stringplanmodifier.UseStateForUnknown"}))
 		})
 	})
 })

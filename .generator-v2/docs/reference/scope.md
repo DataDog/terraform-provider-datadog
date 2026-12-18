@@ -236,6 +236,26 @@ An unsupported shape fails its artifact with a diagnostic instead of emitting a
 partial schema. Independent artifacts in the same run are unaffected, unless the
 failure prevented the spec from loading at all.
 
+## Object collections
+
+An array of objects becomes a `schema.ListNestedAttribute` by default. With
+`uniqueItems: true`, tfgen emits a `schema.SetNestedAttribute` instead. For
+resources every body declaring the array must agree, just as for primitive
+sets. Arrays of `oneOf` envelopes still use lists.
+
+Use this mapping only when order is immaterial. OpenAPI checks uniqueness of
+whole objects, not their logical keys. Terraform may collapse identical entries
+before sending them, and set elements cannot be indexed. For example, targeting
+weights are a set, but rules and rollout steps remain ordered lists.
+
+The provider rebuilds set elements from the response, never from the previous
+element at the same index. A response-backed set with a request-only descendant
+fails generation: there is no safe position at which to restore that value.
+Inside a configurable set, read-only objects and collections are typed values
+so Terraform can match elements without comparing their nested server fields.
+For sets in a shared PUT's replacement list, updates also recompute omitted
+fields: two list entries may have identical configured sets but different IDs.
+
 ## Primitive collections
 
 An array whose element is a primitive becomes a `schema.ListAttribute`, or a
@@ -320,8 +340,6 @@ and the element's schema path:
   resource request, or `date-time`, `uuid`, or enum elements inside a nested
   collection on a data source or response-only resource attribute (`int32`,
   `float`, and identity formats are accepted there via framework reflection)
-- a set of objects or unions: `uniqueItems` on an object array still emits a
-  `ListNestedAttribute`
 
 Enum values the API returns that the pinned SDK does not declare are decoded by
 the SDK as it decides; the generator adds no handling for them.

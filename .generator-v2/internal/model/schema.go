@@ -154,6 +154,9 @@ type treeBuilder struct {
 	// diagnostics collects non-fatal notes (such as skipped non-RE2 regex
 	// patterns or contradictory bounds) produced during schema conversion.
 	diagnostics []Diagnostic
+	// A response-backed set must be rebuilt from the returned objects. There
+	// is no position at which to recover a field the API does not return.
+	inResponseSet bool
 }
 
 // build converts s into a tree rooted at root. A root object explodes its
@@ -229,6 +232,9 @@ func (b *treeBuilder) attribute(s *Schema, path string, required bool) (*Attribu
 	if err := b.applyPresence(attr, s, required); err != nil {
 		return nil, err
 	}
+	if b.inResponseSet && !attr.InResponse {
+		return nil, &AttributeError{Path: path, Err: errors.New("request-only fields cannot be correlated with returned set elements")}
+	}
 
 	// A string enum gets a stringvalidator.OneOf; other enums get no validator.
 	if s.Kind == SchemaKindPrimitive && isStringEnum(s) {
@@ -266,7 +272,14 @@ func (b *treeBuilder) attribute(s *Schema, path string, required bool) (*Attribu
 		}
 		switch s.Items.Kind {
 		case SchemaKindObject:
+			// Scope the set flag to this item, but keep collecting diagnostics on b.
+			parentSet := b.inResponseSet
+			if attr.TfType == "schema.SetNestedAttribute" {
+				attr.PreserveEmpty = true
+				b.inResponseSet = attr.InResponse
+			}
 			children, err := b.children(s.Items, path+"[].")
+			b.inResponseSet = parentSet
 			if err != nil {
 				return nil, err
 			}
@@ -928,7 +941,7 @@ func (b *treeBuilder) applyPresence(a *Attribute, s *Schema, required bool) erro
 // neither, since the server may change such a value during apply.
 // Role provenance distinguishes a create-only input from a mutable field.
 func (b *treeBuilder) resourcePlanModifiers(a *Attribute, s *Schema, provenance *SchemaProvenance) []PlanModifierSpec {
-	useStateForUnknown := a.Optional && a.Computed
+	useStateForUnknown := a.Optional && a.Computed && !b.inResponseSet
 	requiresReplace := provenance.InRequest && (b.updateUnsupported || provenance.CreateOnly)
 	if !useStateForUnknown && !requiresReplace {
 		return nil
@@ -945,7 +958,7 @@ func (b *treeBuilder) resourcePlanModifiers(a *Attribute, s *Schema, provenance 
 		switch {
 		case s.Kind == SchemaKindObject || s.Kind == SchemaKindOneOf:
 			modifier.Name = "planmodifiers.RequiresReplaceObjectStructure"
-		case s.Kind == SchemaKindArray && s.Items != nil && (s.Items.Kind == SchemaKindObject || s.Items.Kind == SchemaKindOneOf):
+		case a.TfType == "schema.ListNestedAttribute":
 			modifier.Name = "planmodifiers.RequiresReplaceListStructure"
 		}
 		modifiers = append(modifiers, modifier)

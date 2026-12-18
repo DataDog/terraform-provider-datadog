@@ -78,7 +78,7 @@ func buildTestView(v DataSourceView) testView {
 
 	if tv.Plural {
 		for _, b := range v.Schema.Blocks {
-			if b.IsBlock && b.ListBlock {
+			if b.IsBlock && (b.ListBlock || b.SetBlock) {
 				tv.CollectionKey = b.TFName
 				break
 			}

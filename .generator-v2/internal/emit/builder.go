@@ -161,6 +161,7 @@ func (b *dataSourceBuilder) oneOfValueVariant(
 	attrs = []AttrView{{
 		TFName:        tfName,
 		TFType:        value.TfType,
+		ValueType:     value.GoType + "Type",
 		Description:   value.Description,
 		Required:      value.Required,
 		Optional:      value.Optional,
@@ -803,6 +804,7 @@ type dataSourceBuilder struct {
 	planModifierPkgs map[string]struct{}
 	// usesCustomPlanModifiers selects the provider's shared modifiers.
 	usesCustomPlanModifiers bool
+	usesAttrTypes           bool
 	// defaultPkgs collects resource/schema default subpackages referenced by
 	// leaf defaults. Data-source walks leave it empty.
 	defaultPkgs map[string]struct{}
@@ -1053,6 +1055,7 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 			attrViews = append(attrViews, AttrView{
 				TFName:           tfName,
 				TFType:           a.TfType,
+				ValueType:        a.GoType + "Type",
 				Description:      a.Description,
 				Default:          b.defaultView(a),
 				Required:         a.Required,
@@ -1082,6 +1085,7 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 			attrViews = append(attrViews, AttrView{
 				TFName:           tfName,
 				TFType:           a.TfType,
+				ValueType:        a.GoType + "Type",
 				ElementType:      a.ElementType,
 				Description:      a.Description,
 				Required:         a.Required,
@@ -1103,13 +1107,19 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 				lists = append(lists, la)
 			}
 
-		case "schema.ListNestedAttribute":
+		case "schema.ListNestedAttribute", "schema.SetNestedAttribute":
+			// The Framework maps both containers to Go slices. A set cannot
+			// reuse the previous element at the same slice index on refresh.
+			isSet := a.TfType == "schema.SetNestedAttribute"
 			elemStruct, childStem := b.namer.nested(stem, a)
 			base := lowerFirst(field)
 			loopVar, elemVar := base+"Item", base+"Model"
 			fields = append(fields, ModelFieldView{GoField: field, GoType: "[]*" + elemStruct, TFName: tfName})
 			childAttrs, childBlocks, childScalars, childLists := b.walk(elemStruct, childStem, loopVar, elemVar, a.Children)
 			listValidators, listValidatorType := b.validatorViews(a)
+			if isSet && b.filterByResponse && (a.Required || a.Optional) {
+				b.markComputedSetValues(childBlocks)
+			}
 			blockViews = append(blockViews, AttrView{
 				TFName:              tfName,
 				Description:         a.Description,
@@ -1118,7 +1128,8 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 				Computed:            a.Computed,
 				Sensitive:           a.Sensitive,
 				IsBlock:             true,
-				ListBlock:           true,
+				ListBlock:           !isSet,
+				SetBlock:            isSet,
 				Attributes:          childAttrs,
 				Blocks:              childBlocks,
 				HasWriteOnlySecrets: hasWriteOnlySecrets(childAttrs),
@@ -1140,9 +1151,9 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 					ElemStruct:                 elemStruct,
 					Scalars:                    childScalars,
 					Lists:                      childLists,
-					PreserveExisting:           b.filterByResponse,
+					PreserveExisting:           b.filterByResponse && !isSet,
 					PreserveEmpty:              a.PreserveEmpty,
-					RebuildOnRead:              b.filterByResponse && a.Required && a.PreserveEmpty,
+					RebuildOnRead:              b.filterByResponse && !isSet && a.Required && a.PreserveEmpty,
 					PreserveConfiguredPresence: a.PreserveConfiguredPresence,
 				})
 			}
@@ -1190,6 +1201,26 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 
 	b.models[idx].Fields = fields
 	return attrViews, blockViews, scalars, lists
+}
+
+// Terraform compares nested schemas recursively when correlating set elements.
+// A populated, computed-only object would never match its null configuration.
+// Expose it as one computed value, retaining its type and all returned fields.
+func (b *dataSourceBuilder) markComputedSetValues(blocks []AttrView) {
+	for i := range blocks {
+		block := &blocks[i]
+		if block.Computed && !block.Optional {
+			block.ComputedValue = true
+			block.Sensitive = hasSensitiveValue(*block)
+			b.usesAttrTypes = true
+			continue
+		}
+		b.markComputedSetValues(block.Blocks)
+	}
+}
+
+func hasSensitiveValue(a AttrView) bool {
+	return a.Sensitive || slices.ContainsFunc(a.Attributes, hasSensitiveValue) || slices.ContainsFunc(a.Blocks, hasSensitiveValue)
 }
 
 func writeOnlyContainment(inherited, tfType string) string {
@@ -1428,12 +1459,10 @@ func isLeafType(tfType string) bool {
 	}
 }
 
-// isArrayType reports whether tfType is a collection-of-primitive
-// (ListAttribute, or SetAttribute for a uniqueItems array) or an
-// array-of-object (ListNestedAttribute).
+// isArrayType reports whether tfType represents an array of primitives or objects.
 func isArrayType(tfType string) bool {
 	switch tfType {
-	case "schema.ListAttribute", "schema.SetAttribute", "schema.ListNestedAttribute":
+	case "schema.ListAttribute", "schema.SetAttribute", "schema.ListNestedAttribute", "schema.SetNestedAttribute":
 		return true
 	default:
 		return false
@@ -1564,14 +1593,14 @@ func buildPluralView(a *model.Artifact) (DataSourceView, error) {
 	}
 
 	// Partition the top-level schema: required/optional leaves are SDK inputs, the lone
-	// ListNestedAttribute is the items container (the model already dropped response
+	// nested collection is the items container (the model already dropped response
 	// metadata siblings, keeping only the results array).
 	var inputLeaves, filterLeaves []*model.Attribute
 	var itemsBlock *model.Attribute
 	if a.Schema != nil {
 		for _, attr := range a.Schema.Attributes {
 			switch {
-			case attr.TfType == "schema.ListNestedAttribute":
+			case attr.TfType == "schema.ListNestedAttribute" || attr.TfType == "schema.SetNestedAttribute":
 				itemsBlock = attr
 			case (attr.Required || attr.Optional) && isLeafType(attr.TfType):
 				inputLeaves = append(inputLeaves, attr)
@@ -1688,7 +1717,7 @@ func buildPluralView(a *model.Artifact) (DataSourceView, error) {
 			})
 			itemFields = append(itemFields, ModelFieldView{GoField: field, GoType: n.GoType, TFName: tfName})
 			itemLists = append(itemLists, la)
-		case "schema.ListNestedAttribute":
+		case "schema.ListNestedAttribute", "schema.SetNestedAttribute":
 			// itemStem, not "": these hang off the item element, so an inline child
 			// accumulates from the item struct the same way it would under walk.
 			elemStruct, childStem := b.namer.nested(itemStem, n)
@@ -1697,13 +1726,14 @@ func buildPluralView(a *model.Artifact) (DataSourceView, error) {
 			childAttrs, childBlocks, childScalars, childLists := b.walk(elemStruct, childStem, loopVar, elemVar, n.Children)
 			itemBlocks = append(itemBlocks, AttrView{
 				TFName: tfName, Description: n.Description, Computed: true, Sensitive: n.Sensitive,
-				IsBlock: true, ListBlock: true, Attributes: childAttrs, Blocks: childBlocks,
+				IsBlock: true, ListBlock: n.TfType == "schema.ListNestedAttribute", SetBlock: n.TfType == "schema.SetNestedAttribute",
+				Attributes: childAttrs, Blocks: childBlocks,
 			})
 			itemFields = append(itemFields, ModelFieldView{GoField: field, GoType: "[]*" + elemStruct, TFName: tfName})
 			itemLists = append(itemLists, ListAssignment{
 				Kind: "object", LHS: "r." + field, GetterOk: getter, Var: leafVar(tfName),
 				LoopVar: loopVar, ElemVar: elemVar, ElemStruct: elemStruct,
-				Scalars: childScalars, Lists: childLists,
+				Scalars: childScalars, Lists: childLists, PreserveEmpty: n.PreserveEmpty,
 			})
 		case "schema.SingleNestedAttribute":
 			elemStruct, childStem := b.namer.nested(itemStem, n)
@@ -1789,7 +1819,8 @@ func buildPluralView(a *model.Artifact) (DataSourceView, error) {
 				Computed:    true,
 				Sensitive:   itemsBlock.Sensitive,
 				IsBlock:     true,
-				ListBlock:   true,
+				ListBlock:   itemsBlock.TfType == "schema.ListNestedAttribute",
+				SetBlock:    itemsBlock.TfType == "schema.SetNestedAttribute",
 				Attributes:  itemAttrs,
 				Blocks:      itemBlocks,
 			}},
@@ -2267,6 +2298,7 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 		UsesObjectValidators:    b.usesObjectValidators,
 		UsesPlanModifiers:       len(planModifierPkgs) > 0 || b.usesCustomPlanModifiers,
 		UsesCustomPlanModifiers: b.usesCustomPlanModifiers,
+		UsesAttrTypes:           b.usesAttrTypes,
 		PlanModifierPackages:    planModifierPkgs,
 		DefaultPackages:         defaultPkgs,
 		Import:                  buildImportView(pathAttrs, lc),
@@ -2523,7 +2555,7 @@ func buildRequestFields(attrs []*model.Attribute, role *model.Schema, stateExpr,
 			imports = imports.or(collectionImports)
 			continue
 
-		case "schema.ListNestedBlock", "schema.ListNestedAttribute":
+		case "schema.ListNestedBlock", "schema.ListNestedAttribute", "schema.SetNestedAttribute":
 			rf, element, ok := buildObjectCollectionField(a, roleChildSchema, tfName, field, childState, target, lifecycle, sdkPackage, unsupported)
 			if !ok {
 				continue
@@ -2613,7 +2645,7 @@ func buildUnknownNormalizations(attributes []*model.Attribute, stateExpr string)
 				result = append(result, UnknownNormalizationView{Kind: "object", Expr: expr, Children: children})
 			}
 			continue
-		case "schema.ListNestedBlock", "schema.ListNestedAttribute":
+		case "schema.ListNestedBlock", "schema.ListNestedAttribute", "schema.SetNestedAttribute":
 			itemVar := leafVar(field + "Item")
 			children := buildUnknownNormalizations(attribute.Children, itemVar)
 			if len(children) != 0 {
@@ -2828,8 +2860,8 @@ func notNullOrUnknown(expr string) string {
 	return "!" + expr + ".IsNull() && !" + expr + ".IsUnknown()"
 }
 
-// buildObjectCollectionField derives a list-of-objects field's
-// RequestFieldView. Get(ctx, &state) has already decoded a ListNestedAttribute
+// buildObjectCollectionField derives an object collection's
+// RequestFieldView. The Framework has already decoded the list or set
 // into a native []*<ElemModel>, so no ElementsAs applies here: each element is
 // instead built via New<Element>WithDefaults() and appended to a Go slice
 // before the parent's setter runs. role is the *element's* own node in the
