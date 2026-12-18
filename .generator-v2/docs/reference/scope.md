@@ -144,6 +144,16 @@ still needs a compatibility plan. Confirm the source-spec transformer carries
 and validates the annotation before adoption; the generator change alone does
 not establish end-to-end pipeline support.
 
+## Shared PUT resources
+
+When Create and Update use the same PUT, a GET on the same path can look up
+the record by its parent inputs. Both operations must require only the same
+path parameters, with no `id_parameter` or required request `data.id`. Import
+takes those inputs in GET argument order, e.g. `<project_id>:<region_id>`.
+GET must return a non-null `data.id`; do not append it to the import string.
+Create omits an optional writable `data.id` (which must have no default).
+Update sends the ID from prior state.
+
 ## Schema shapes
 
 The nullable UUID association behavior proposed in
@@ -395,7 +405,8 @@ type (including numeric and UUID enums) fail generation. Scalar conversions are
 shared with update-body handling.
 
 An absent or read-only create ID retains computed-only identity. Optional writable
-create IDs fail generation because assignment semantics cannot be inferred.
+create IDs fail generation outside the [shared PUT lookup](#shared-put-resources)
+because assignment semantics cannot be inferred.
 Preserve the authoritative API schema instead of bypassing these diagnostics.
 Lifecycle acceptance coverage is still required before adopting a generated
 resource. The HTTP fixture tests canonical-ID routing, not the live API's
