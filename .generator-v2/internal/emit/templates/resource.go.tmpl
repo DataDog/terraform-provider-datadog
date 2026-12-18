@@ -156,7 +156,7 @@ func (r *{{ .GoName }}Resource) Create(ctx context.Context, request resource.Cre
 {{ template "writeOnlySecretResults" .Create.WriteOnlySecrets }}
 {{ template "argPrep" .Create.Arguments }}
 {{ template "requestBody" .Create }}
-	resp, _, err := r.Api.{{ .Create.Method }}(r.Auth{{ range .Create.Arguments }}, {{ .Expression }}{{ end }}, *body{{ with .Create.OptionsExpr }}, {{ . }}{{ end }})
+	resp, _, err := r.Api.{{ .Create.Method }}(r.Auth{{ range .Create.Arguments }}, {{ .Expression }}{{ end }}, *body)
 	if err != nil {
 		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error creating {{ .TypeName }}"))
 		return
@@ -192,7 +192,7 @@ func (r *{{ .GoName }}Resource) Create(ctx context.Context, request resource.Cre
 {{ template "writeOnlySecretResults" .Initialize.Call.WriteOnlySecrets }}
 {{ template "argPrep" .Initialize.Call.Arguments }}
 {{ template "requestBody" .Initialize.Call }}
-		resp, _, err := r.Api.{{ .Initialize.Call.Method }}(r.Auth{{ range .Initialize.Call.Arguments }}, {{ .Expression }}{{ end }}, *body{{ with .Initialize.Call.OptionsExpr }}, {{ . }}{{ end }})
+		resp, _, err := r.Api.{{ .Initialize.Call.Method }}(r.Auth{{ range .Initialize.Call.Arguments }}, {{ .Expression }}{{ end }}, *body)
 		if err != nil {
 			response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error initializing {{ .TypeName }}"))
 			return
@@ -257,7 +257,7 @@ func (r *{{ .GoName }}Resource) Update(ctx context.Context, request resource.Upd
 {{ template "writeOnlySecretResults" .Update.WriteOnlySecrets }}
 {{ template "argPrep" .Update.Arguments }}
 {{ template "requestBody" .Update }}
-	resp, _, err := r.Api.{{ .Update.Method }}(r.Auth{{ range .Update.Arguments }}, {{ .Expression }}{{ end }}, *body{{ with .Update.OptionsExpr }}, {{ . }}{{ end }})
+	resp, _, err := r.Api.{{ .Update.Method }}(r.Auth{{ range .Update.Arguments }}, {{ .Expression }}{{ end }}, *body)
 	if err != nil {
 		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error updating {{ .TypeName }}"))
 		return
@@ -275,30 +275,13 @@ func (r *{{ .GoName }}Resource) Delete(ctx context.Context, request resource.Del
 	}
 
 {{ template "argPrep" .Delete.Arguments }}
-	{{ if .Delete.HasResponseBody }}_, {{ end }}httpResp, err := r.Api.{{ .Delete.Method }}(r.Auth{{ range .Delete.Arguments }}, {{ .Expression }}{{ end }}{{ with .Delete.OptionsExpr }}, {{ . }}{{ end }})
-{{- if .ConfirmDelete }}
-	if httpResp != nil && httpResp.StatusCode == 404 {
-		return
-	}
-	if err != nil {
-		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error deleting {{ .TypeName }}"))
-		return
-	}
-	if httpResp == nil {
-		response.Diagnostics.AddError("Delete not confirmed", "Expected an HTTP response confirming deletion.")
-		return
-	}
-	if httpResp.StatusCode != 200 && httpResp.StatusCode != 204 {
-		response.Diagnostics.AddError("Delete not confirmed", fmt.Sprintf("Expected HTTP 200 or 204, got %d. Terraform will retain the resource in state.", httpResp.StatusCode))
-	}
-{{- else }}
+	{{ if .Delete.HasResponseBody }}_, {{ end }}httpResp, err := r.Api.{{ .Delete.Method }}(r.Auth{{ range .Delete.Arguments }}, {{ .Expression }}{{ end }})
 	if err != nil {
 		if httpResp != nil && httpResp.StatusCode == 404 {
 			return
 		}
 		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error deleting {{ .TypeName }}"))
 	}
-{{- end }}
 }
 
 // updateState maps {{ .State.ParamType }} into state, returning diagnostics

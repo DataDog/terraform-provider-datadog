@@ -124,12 +124,6 @@ func buildResourceLifecycle(op *Operation) (*LifecycleBindings, []Diagnostic, er
 	if bindings.Delete, err = sdkCall(g.Delete, target); err != nil {
 		return nil, nil, resourceIDError(op, GroupRoleDelete, target, err)
 	}
-	// A POST may create or accept a request instead of completing the action.
-	// The SDK reports both outcomes as success, even without a response body.
-	codes := g.Delete.SuccessCodes
-	bindings.ConfirmDelete = g.Delete.Method == "POST" &&
-		(slices.Contains(codes, "200") || slices.Contains(codes, "204")) &&
-		(slices.Contains(codes, "201") || slices.Contains(codes, "202"))
 
 	return bindings, diags, nil
 }

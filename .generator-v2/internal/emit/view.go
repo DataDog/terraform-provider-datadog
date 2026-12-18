@@ -606,8 +606,6 @@ type OneOfVariantAssignment struct {
 
 // ResourceView is the render-ready data context for the resource template.
 type ResourceView struct {
-	// ConfirmDelete checks that a POST action completed synchronously.
-	ConfirmDelete bool
 	// CallerAssignedID separates the create name from computed API identity.
 	CallerAssignedID bool
 	// UpdateIDFromState binds the prior API identity independently of the plan.
@@ -699,8 +697,6 @@ type CRUDCallView struct {
 	// Arguments are the positional SDK call arguments in call order (e.g. the
 	// terminal path id, aliased to "id").
 	Arguments []SDKArgumentView
-	// OptionsExpr is an optional SDK argument following the body, if any.
-	OptionsExpr string
 	// Envelope describes how this role builds its JSON:API request body. Nil
 	// for a call that sends none (Read, Delete).
 	Envelope *RequestEnvelopeView

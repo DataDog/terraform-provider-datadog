@@ -186,13 +186,6 @@ func (n *schemaNormalizer) fillOperation(op *model.Operation, raw *v3.Operation)
 	}
 	op.Pagination = decodePagination(raw)
 
-	if raw.Responses != nil && raw.Responses.Codes != nil {
-		for code := range raw.Responses.Codes.FromOldest() {
-			if strings.HasPrefix(code, "2") {
-				op.SuccessCodes = append(op.SuccessCodes, code)
-			}
-		}
-	}
 	respProxy := responseBodySchemaProxy(raw)
 	if respProxy == nil {
 		return nil

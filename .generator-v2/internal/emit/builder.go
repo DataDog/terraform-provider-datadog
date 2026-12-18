@@ -2149,8 +2149,7 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 		updateView = CRUDCallView{
 			Method: lc.Update.GoMethod, GoRequestType: lc.Update.GoRequestType,
 			GoResponseType: lc.Update.GoResponseType, Arguments: updateArgs,
-			OptionsExpr: creationSourceOptions(lc.Update),
-			Envelope:    buildRequestEnvelope(a.Name, "Update", primary.GoPackage, lc.Update, updateFields, &b.unsupported),
+			Envelope: buildRequestEnvelope(a.Name, "Update", primary.GoPackage, lc.Update, updateFields, &b.unsupported),
 			WriteOnlySecrets: writeOnlySecretsForFields(
 				b.writeOnlySecrets, updateFields, "GetSecretForUpdate(ctx, &request.Config, &request)"),
 			NormalizeUnknowns: buildUnknownNormalizations(env.leaves, "state"),
@@ -2248,7 +2247,6 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 	}
 
 	return ResourceView{
-		ConfirmDelete:     lc.ConfirmDelete,
 		CallerAssignedID:  callerAssignedID,
 		UpdateIDFromState: callerAssignedID || (lc.ReadByParents && updateView.Envelope != nil && updateView.Envelope.IDExpr != ""),
 		TypeName:          a.Name,
@@ -2262,8 +2260,7 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 		Create: CRUDCallView{
 			Method: lc.Create.GoMethod, GoRequestType: lc.Create.GoRequestType,
 			GoResponseType: lc.Create.GoResponseType, Arguments: createArgs,
-			OptionsExpr: creationSourceOptions(lc.Create),
-			Envelope:    createEnvelope, WriteOnlySecrets: createWriteOnlySecrets,
+			Envelope: createEnvelope, WriteOnlySecrets: createWriteOnlySecrets,
 			NormalizeUnknowns: buildUnknownNormalizations(env.leaves, "state"),
 		},
 		Read: CRUDCallView{
@@ -2274,7 +2271,6 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 		UpdateUnsupported: lc.UpdateUnsupported,
 		Delete: CRUDCallView{
 			Method: lc.Delete.GoMethod, HasResponseBody: lc.Delete.HasResponseBody, Arguments: deleteArgs,
-			OptionsExpr: creationSourceOptions(lc.Delete),
 		},
 		Models: models,
 		Schema: SchemaView{
@@ -2293,8 +2289,8 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 		// fmt comes from a oneOf's ambiguous-match diagnostic on the response
 		// side and its exactly-one selection check on the request side. A
 		// request-only union never reaches oneOfRenders, since the state walk
-		// filters by response. Delete confirmation also formats pending statuses.
-		UsesFmt:                 len(b.oneOfRenders) > 0 || requestImps.fmt || lc.ConfirmDelete,
+		// filters by response.
+		UsesFmt:                 len(b.oneOfRenders) > 0 || requestImps.fmt,
 		UsesRegexp:              b.usesRegexp,
 		UsesValidators:          b.usesStringValidators || b.usesObjectValidators || b.usesCustomValidators || len(b.validatorPkgs) > 0,
 		UsesStringValidators:    b.usesStringValidators,
@@ -2356,17 +2352,6 @@ func setRequestBodyID(envelope *RequestEnvelopeView, call *model.SDKCall, args [
 			tfName = "name"
 		}
 		envelope.IDPrep = &SDKArgumentView{ParsedVar: parsedVar, ParseCall: parseCall, TFName: tfName}
-	}
-	return ""
-}
-
-// Only tag mutations whose optional source enum explicitly supports Terraform.
-func creationSourceOptions(call *model.SDKCall) string {
-	for _, arg := range call.OptionalArguments {
-		if arg.Location == "query" && arg.Name == "creation_source" &&
-			model.IsSDKStringEnum(arg.GoType, arg.Schema) && slices.Contains(arg.Schema.Enum, "TF") {
-			return fmt.Sprintf(`*%s.New%s().%s(%s.%s("TF"))`, call.GoPackage, call.OptionalParamsType, arg.Setter, call.GoPackage, arg.GoType)
-		}
 	}
 	return ""
 }

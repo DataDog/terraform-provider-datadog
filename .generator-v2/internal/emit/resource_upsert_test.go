@@ -19,15 +19,11 @@ func settingsResource() *model.Operation {
 	g.Update = g.Create
 	g.Read.OperationId = "GetSettings"
 	g.Delete.Method, g.Delete.OperationId = "POST", "ReleaseSettings"
-	g.Delete.SuccessCodes = []string{"200", "201"}
 	for _, role := range g.Operations() {
 		role.Path = "/api/v2/projects/{project_id}/regions/{region_id}/settings"
 		role.PathParams = []model.QueryParam{
 			{Name: "project_id", Schema: formatted("string", "uuid")},
 			{Name: "region_id", Schema: formatted("string", "uuid")},
-		}
-		role.QueryParams = []model.QueryParam{
-			{Name: "creation_source", Schema: stringEnum("SettingsSource", "UI", "TF")},
 		}
 		_, err := sdkbinding.Bind(role, nil)
 		Expect(err).NotTo(HaveOccurred())
@@ -83,30 +79,19 @@ var _ = Describe("shared PUT resources", func() {
 		Expect(strings.Count(out, "r.Api.")).To(Equal(4))
 	})
 
-	It("sends the prior UUID on Update only, tags mutations only and rejects a pending POST action", func() {
+	It("sends the prior UUID on Update only and releases by parent IDs", func() {
 		view, out := settingsOutput(settingsResource())
 		Expect(view.Create.Envelope.IDExpr).To(BeEmpty())
 		Expect(view.Update.Envelope.IDExpr).To(Equal("parsedBodyId"))
 		Expect(strings.Count(out, "bodyData.SetId(")).To(Equal(1))
-		Expect(strings.Count(out, "WithCreationSource(")).To(Equal(3))
-		Expect(out).NotTo(ContainSubstring(`tfsdk:"creation_source"`))
 		expectSource(out,
 			`request.State.GetAttribute(ctx, path.Root("id"), &state.ID)`,
 			`response.Diagnostics.AddError("Missing resource ID"`,
 			`parsedBodyId, err := uuid.Parse(state.ID.ValueString())`, `bodyData.SetId(parsedBodyId)`,
-			`*body, *datadogV2.NewPutSettingsOptionalParameters().WithCreationSource(datadogV2.SettingsSource("TF"))`,
-			`r.Api.ReleaseSettings(r.Auth, parsedProjectId, parsedRegionId, *datadogV2.NewReleaseSettingsOptionalParameters().WithCreationSource(datadogV2.SettingsSource("TF")))`,
-			`if httpResp == nil`, `httpResp.StatusCode != 200 && httpResp.StatusCode != 204`,
-			`response.Diagnostics.AddError("Delete not confirmed"`,
+			`r.Api.PutSettings(r.Auth, parsedProjectId, parsedRegionId, *body)`,
+			`r.Api.ReleaseSettings(r.Auth, parsedProjectId, parsedRegionId)`,
 		)
 		Expect(strings.Count(out, "httpResp.StatusCode == 404")).To(Equal(2))
-	})
-
-	It("does not change a POST action with only a completed response", func() {
-		op := settingsResource()
-		op.ResolvedGroup.Delete.SuccessCodes = []string{"200"}
-		_, out := settingsOutput(op)
-		Expect(out).NotTo(ContainSubstring("Delete not confirmed"))
 	})
 
 	It("avoids positional carryover and preserves empty object lists on both sides", func() {
@@ -190,18 +175,14 @@ var _ = Describe("shared PUT resources", func() {
 		Expect(err).To(MatchError(And(ContainSubstring("rules[].token"), ContainSubstring("request-only"))))
 	})
 
-	It("does not change optional list semantics, unrelated source enums or regular DELETE", func() {
+	It("does not change optional list semantics", func() {
 		op := settingsResource()
 		operationAttributes(op.RequestSchema).Required = []string{"name"}
-		op.ResolvedGroup.Delete.Method = "DELETE"
-		for _, role := range op.ResolvedGroup.Operations() {
-			role.SDKBinding.Optional[0].Schema.Enum = []string{"UI"}
-		}
 		view, out := settingsOutput(op)
 		Expect(view.Import.ParentsOnly).To(BeTrue())
 		Expect(attrByPath(schemaTree(view), "token").PlanModifiers).To(ContainElement("stringplanmodifier.UseStateForUnknown"))
 		Expect(attrByPath(schemaTree(view), "schedule").Computed).To(BeTrue())
-		for _, fragment := range []string{"WithCreationSource(", "Delete not confirmed", "rulesElements := make(", "state.Rules = make("} {
+		for _, fragment := range []string{"rulesElements := make(", "state.Rules = make("} {
 			Expect(out).NotTo(ContainSubstring(fragment))
 		}
 	})
@@ -212,14 +193,12 @@ var _ = Describe("shared PUT resources", func() {
 		for _, role := range op.ResolvedGroup.Operations() {
 			role.Path = "/api/v2/settings/{project_id}"
 			role.PathParams = role.PathParams[:1]
-			role.QueryParams[0].Schema = prim("string", "Origin")
 			_, err := sdkbinding.Bind(role, nil)
 			Expect(err).NotTo(HaveOccurred())
 		}
 		view, out := settingsOutput(op)
 		Expect(view.Import.Parts).To(Equal([]string{"project_id"}))
 		expectSource(out, `path.Root("project_id"), parts[0]`)
-		Expect(out).NotTo(ContainSubstring("WithCreationSource("))
 		Expect(out).NotTo(ContainSubstring("bodyData.SetId("))
 	})
 

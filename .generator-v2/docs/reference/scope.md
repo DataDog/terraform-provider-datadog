@@ -162,14 +162,6 @@ On refresh, GET replaces the list, including nested fields. The response must
 return configurable values such as key aliases because old list positions
 cannot reliably identify an item after an external edit.
 
-## Mutation options and delete actions
-
-Create, Update and Delete send `creation_source=TF` only when the operation
-declares an optional query parameter with a named string enum containing `TF`.
-When a Delete POST declares both completion (200 or 204) and creation or
-acceptance (201 or 202), only 200 or 204 confirms completion; 404 means
-already absent. A pending response is an error and retains state.
-
 ## Schema shapes
 
 The nullable UUID association behavior proposed in

@@ -215,8 +215,6 @@ type Operation struct {
 	RequestRefName string
 	// ResponseSchema is the resolved 2xx response schema, if any.
 	ResponseSchema *Schema
-	// SuccessCodes includes bodyless 2xx responses, in declaration order.
-	SuccessCodes []string
 	// ResponseRefName is the last path segment of the 2xx response body $ref,
 	// e.g. "IncidentTypeResponse" — the SDK Go response type; empty when the
 	// body is inline or absent.
@@ -902,8 +900,6 @@ type LifecycleBindings struct {
 	IdStrategy        IdStrategy
 	// ReadByParents means GET resolves the record ID from the PUT path inputs.
 	ReadByParents bool
-	// ConfirmDelete distinguishes completion from creation or acceptance of a request.
-	ConfirmDelete bool
 }
 
 // SDKCall represents a single datadog-api-client-go invocation.
