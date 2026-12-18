@@ -149,7 +149,9 @@ tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/findings-migration.XXXXXX") \
 cleanup() { rm -rf "$tmpdir"; }
 trap cleanup EXIT
 trap 'cleanup; trap - EXIT; exit 129' HUP
+trap 'cleanup; trap - EXIT; exit 128' QUIT
 trap 'cleanup; trap - EXIT; exit 130' INT
+trap 'cleanup; trap - EXIT; exit 131' PIPE
 trap 'cleanup; trap - EXIT; exit 143' TERM
 
 # -------------------------------------------------------------------- state
@@ -193,6 +195,7 @@ while :; do
   [ -z "$next" ] && break
   case "$next" in
     "$url_prefix"/*) ;;
+    /api/v2/security/findings/notification_rules*) next="$url_prefix$next" ;;
     *) die "API returned a link outside $url_prefix, refusing to follow it" ;;
   esac
   [ "$page" -ge 100 ] && die "too many pages from the API"
@@ -208,7 +211,8 @@ jq -s 'reduce .[] as $p ({"data": []}; .data += $p.data)' "$tmpdir"/api.*.json \
 # -------------------------------------------------------------------- render
 
 cat >"$tmpdir/render.jq" <<'JQEOF'
-def hcl_str: @json | gsub("\\$\\{"; "$${") | gsub("%\\{"; "%%{");
+def hcl_str: @json | gsub("\\$\\{"; "$${") | gsub("%\\{"; "%%{")
+  | gsub("(?<!\\\\)\\\\b"; "\\\\u0008") | gsub("(?<!\\\\)\\\\f"; "\\\\u000C");
 def strip_keys: gsub("\\[[^]]*\\]"; "");
 def arr_str: if . == null then "null" else "[" + (map(hcl_str) | join(", ")) + "]" end;
 def opt_str: if . == null then "null" else hcl_str end;
@@ -238,6 +242,8 @@ def label_prefix: sub("^module\\."; "") | gsub("[^a-zA-Z0-9_-]+"; "_") | ltrimst
 [ $raw[] | . + { body: ($rules[.id] // null) } ] as $ins |
 
 ([ $ins[] | .id ] | group_by(.) | map(select(length > 1) | .[0])) as $dup_ids |
+
+([ $ins[] | select(.label | test("^[\\p{L}_][\\p{L}\\p{N}_-]*$") | not) | .addr ] | unique) as $bad_labels |
 
 ([ $legacy[] | select(.trig != "security_findings") | (.addr | strip_keys) ] | unique) as $sig_bases |
 
@@ -300,6 +306,10 @@ def label_prefix: sub("^module\\."; "") | gsub("[^a-zA-Z0-9_-]+"; "_") | ltrimst
 
 # ---------------------------------------------------------------- errors
 
+( $bad_labels
+  | map("resource name in state is not a valid Terraform identifier: " + .)
+) as $e_bad_labels |
+
 ( $missing
   | map("rule in state missing from the API: " + .)
 ) as $e_missing |
@@ -328,7 +338,7 @@ def label_prefix: sub("^module\\."; "") | gsub("[^a-zA-Z0-9_-]+"; "_") | ltrimst
   | map("a datadog_security_findings_notification_rule already exists in this workspace: " + .)
 ) as $e_existing |
 
-($e_missing + $e_unmapped + $e_mixed + $e_dup_ids + $e_keyed_mapped + $e_dup_labels + $e_existing) as $errors |
+($e_bad_labels + $e_missing + $e_unmapped + $e_mixed + $e_dup_ids + $e_keyed_mapped + $e_dup_labels + $e_existing) as $errors |
 
 ( [$legacy[] | select(.trig != "" and .trig != "security_findings")] | length > 0 ) as $has_signals |
 
@@ -350,10 +360,10 @@ else
   def entry($i):
     "    \($i.key | capture("^\\[(?<k>[^]]*)\\]$").k | fromjson | tostring | hcl_str) = {\n"
     + "      name          = \($i.body.name | hcl_str)\n"
-    + "      enabled       = \($i.body.enabled)\n"
+    + "      enabled       = \($i.body.enabled | hcl_str)\n"
     + "      finding_types = \($i.body.rule.finding_types | arr_str)\n"
     + "      query         = \($i.body.rule.query | hcl_str)\n"
-    + "      window        = \($i.body.aggregation.window)\n"
+    + "      window        = \($i.body.aggregation.window | hcl_str)\n"
     + "      mode          = \($i.body.routing.mode | hcl_str)\n"
     + "      targets       = \($i.body.routing.targets | arr_str)\n"
     + "      fallback      = \($i.body.routing.fallback | opt_str)\n"
@@ -386,7 +396,7 @@ else
   def unkeyed_resource($i; $g):
     "resource \"datadog_security_findings_notification_rule\" \"\($g.dest_label)\" {\n"
     + "  name    = \($i.body.name | hcl_str)\n"
-    + "  enabled = \($i.body.enabled)\n\n"
+    + "  enabled = \($i.body.enabled | hcl_str)\n\n"
     + "  routing = {\n"
     + "    mode     = \($i.body.routing.mode | hcl_str)\n"
     + "    targets  = \($i.body.routing.targets | arr_str)\n"
@@ -397,7 +407,7 @@ else
     + "    query         = \($i.body.rule.query | hcl_str)\n"
     + "  }\n\n"
     + "  aggregation = {\n"
-    + "    window = \($i.body.aggregation.window)\n"
+    + "    window = \($i.body.aggregation.window | hcl_str)\n"
     + "  }\n"
     + "}";
 
