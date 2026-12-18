@@ -1,0 +1,337 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 1802
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"description":"Terraform acceptance test pipeline","filter":{"query":"source:tf-acc-test-no-match"},"is_enabled":false,"name":"tf-TestAccDatadogEventPipeline_Basic-local-1797454110","processors":[{"grok":{"match_rules":"rule %{user} logged in","support_rules":"user %{word:user.name}"},"is_enabled":true,"name":"grok","samples":["john logged in"],"source":"message","type":"grok-parser"},{"is_enabled":true,"name":"attribute remapper","override_on_conflict":false,"preserve_source":true,"source_type":"tag","sources":["env_tag"],"target":"env","target_format":"string","target_type":"attribute","type":"attribute-remapper"},{"categories":[{"filter":{"query":"@priority:P1"},"name":"high"},{"filter":{"query":"@priority:P5"},"name":"low"}],"is_enabled":true,"name":"category","target":"severity","type":"category-processor"},{"is_enabled":true,"name":"aggregation key","overwrite_existing":true,"sources":["@check.name","host"],"type":"aggregation-key-processor"},{"expression":"@duration * 1000","is_enabled":true,"is_replace_missing":true,"name":"arithmetic","target":"duration_ms","type":"arithmetic-processor"},{"is_enabled":true,"name":"date remapper","sources":["event_time"],"type":"date-remapper"},{"default_lookup":"unknown","is_enabled":true,"lookup_table":["us1,us-east-1","eu1,eu-west-1"],"name":"lookup","source":"dc","target":"region","type":"lookup-processor"},{"is_enabled":true,"name":"service remapper","sources":["app"],"type":"service-remapper"},{"is_enabled":true,"name":"status remapper","sources":["level"],"type":"status-remapper"},{"is_enabled":true,"is_replace_missing":true,"name":"string builder","target":"summary","template":"%{host} is %{status}","type":"string-builder-processor"}],"tags":["env:test","team:tf-acc-test"]},"type":"event_pipeline"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"Ksvx3cTxTgq8hVY3QEk4Zg","type":"event_pipeline","attributes":{"description":"Terraform acceptance test pipeline","filter":{"query":"source:tf-acc-test-no-match"},"is_enabled":false,"is_read_only":false,"name":"tf-TestAccDatadogEventPipeline_Basic-local-1797454110","processors":[{"type":"grok-parser","name":"grok","is_enabled":true,"source":"message","samples":["john logged in"],"grok":{"support_rules":"user %{word:user.name}","match_rules":"rule %{user} logged in"}},{"type":"attribute-remapper","name":"attribute remapper","is_enabled":true,"sources":["env_tag"],"source_type":"tag","target":"env","target_type":"attribute","target_format":"string","preserve_source":true,"override_on_conflict":false},{"type":"category-processor","name":"category","is_enabled":true,"categories":[{"filter":{"query":"@priority:P1"},"name":"high"},{"filter":{"query":"@priority:P5"},"name":"low"}],"target":"severity"},{"type":"aggregation-key-processor","name":"aggregation key","is_enabled":true,"sources":["@check.name","host"],"overwrite_existing":true},{"type":"arithmetic-processor","name":"arithmetic","is_enabled":true,"expression":"@duration * 1000","target":"duration_ms","is_replace_missing":true},{"type":"date-remapper","name":"date remapper","is_enabled":true,"sources":["event_time"]},{"type":"lookup-processor","name":"lookup","is_enabled":true,"source":"dc","target":"region","lookup_table":["us1,us-east-1","eu1,eu-west-1"],"default_lookup":"unknown"},{"type":"service-remapper","name":"service remapper","is_enabled":true,"sources":["app"]},{"type":"status-remapper","name":"status remapper","is_enabled":true,"sources":["level"]},{"type":"string-builder-processor","name":"string builder","is_enabled":true,"template":"%{host} is %{status}","target":"summary","is_replace_missing":true}],"tags":["env:test","team:tf-acc-test"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 201 Created
+        code: 201
+        duration: 67.135833ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines/Ksvx3cTxTgq8hVY3QEk4Zg
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"Ksvx3cTxTgq8hVY3QEk4Zg","type":"event_pipeline","attributes":{"description":"Terraform acceptance test pipeline","filter":{"query":"source:tf-acc-test-no-match"},"is_enabled":false,"is_read_only":false,"name":"tf-TestAccDatadogEventPipeline_Basic-local-1797454110","processors":[{"type":"grok-parser","name":"grok","is_enabled":true,"source":"message","samples":["john logged in"],"grok":{"support_rules":"user %{word:user.name}","match_rules":"rule %{user} logged in"}},{"type":"attribute-remapper","name":"attribute remapper","is_enabled":true,"sources":["env_tag"],"source_type":"tag","target":"env","target_type":"attribute","target_format":"string","preserve_source":true,"override_on_conflict":false},{"type":"category-processor","name":"category","is_enabled":true,"categories":[{"filter":{"query":"@priority:P1"},"name":"high"},{"filter":{"query":"@priority:P5"},"name":"low"}],"target":"severity"},{"type":"aggregation-key-processor","name":"aggregation key","is_enabled":true,"sources":["@check.name","host"],"overwrite_existing":true},{"type":"arithmetic-processor","name":"arithmetic","is_enabled":true,"expression":"@duration * 1000","target":"duration_ms","is_replace_missing":true},{"type":"date-remapper","name":"date remapper","is_enabled":true,"sources":["event_time"]},{"type":"lookup-processor","name":"lookup","is_enabled":true,"source":"dc","target":"region","lookup_table":["us1,us-east-1","eu1,eu-west-1"],"default_lookup":"unknown"},{"type":"service-remapper","name":"service remapper","is_enabled":true,"sources":["app"]},{"type":"status-remapper","name":"status remapper","is_enabled":true,"sources":["level"]},{"type":"string-builder-processor","name":"string builder","is_enabled":true,"template":"%{host} is %{status}","target":"summary","is_replace_missing":true}],"tags":["env:test","team:tf-acc-test"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 34.447583ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines/Ksvx3cTxTgq8hVY3QEk4Zg
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"Ksvx3cTxTgq8hVY3QEk4Zg","type":"event_pipeline","attributes":{"description":"Terraform acceptance test pipeline","filter":{"query":"source:tf-acc-test-no-match"},"is_enabled":false,"is_read_only":false,"name":"tf-TestAccDatadogEventPipeline_Basic-local-1797454110","processors":[{"type":"grok-parser","name":"grok","is_enabled":true,"source":"message","samples":["john logged in"],"grok":{"support_rules":"user %{word:user.name}","match_rules":"rule %{user} logged in"}},{"type":"attribute-remapper","name":"attribute remapper","is_enabled":true,"sources":["env_tag"],"source_type":"tag","target":"env","target_type":"attribute","target_format":"string","preserve_source":true,"override_on_conflict":false},{"type":"category-processor","name":"category","is_enabled":true,"categories":[{"filter":{"query":"@priority:P1"},"name":"high"},{"filter":{"query":"@priority:P5"},"name":"low"}],"target":"severity"},{"type":"aggregation-key-processor","name":"aggregation key","is_enabled":true,"sources":["@check.name","host"],"overwrite_existing":true},{"type":"arithmetic-processor","name":"arithmetic","is_enabled":true,"expression":"@duration * 1000","target":"duration_ms","is_replace_missing":true},{"type":"date-remapper","name":"date remapper","is_enabled":true,"sources":["event_time"]},{"type":"lookup-processor","name":"lookup","is_enabled":true,"source":"dc","target":"region","lookup_table":["us1,us-east-1","eu1,eu-west-1"],"default_lookup":"unknown"},{"type":"service-remapper","name":"service remapper","is_enabled":true,"sources":["app"]},{"type":"status-remapper","name":"status remapper","is_enabled":true,"sources":["level"]},{"type":"string-builder-processor","name":"string builder","is_enabled":true,"template":"%{host} is %{status}","target":"summary","is_replace_missing":true}],"tags":["env:test","team:tf-acc-test"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 32.387709ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines/Ksvx3cTxTgq8hVY3QEk4Zg
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"Ksvx3cTxTgq8hVY3QEk4Zg","type":"event_pipeline","attributes":{"description":"Terraform acceptance test pipeline","filter":{"query":"source:tf-acc-test-no-match"},"is_enabled":false,"is_read_only":false,"name":"tf-TestAccDatadogEventPipeline_Basic-local-1797454110","processors":[{"type":"grok-parser","name":"grok","is_enabled":true,"source":"message","samples":["john logged in"],"grok":{"support_rules":"user %{word:user.name}","match_rules":"rule %{user} logged in"}},{"type":"attribute-remapper","name":"attribute remapper","is_enabled":true,"sources":["env_tag"],"source_type":"tag","target":"env","target_type":"attribute","target_format":"string","preserve_source":true,"override_on_conflict":false},{"type":"category-processor","name":"category","is_enabled":true,"categories":[{"filter":{"query":"@priority:P1"},"name":"high"},{"filter":{"query":"@priority:P5"},"name":"low"}],"target":"severity"},{"type":"aggregation-key-processor","name":"aggregation key","is_enabled":true,"sources":["@check.name","host"],"overwrite_existing":true},{"type":"arithmetic-processor","name":"arithmetic","is_enabled":true,"expression":"@duration * 1000","target":"duration_ms","is_replace_missing":true},{"type":"date-remapper","name":"date remapper","is_enabled":true,"sources":["event_time"]},{"type":"lookup-processor","name":"lookup","is_enabled":true,"source":"dc","target":"region","lookup_table":["us1,us-east-1","eu1,eu-west-1"],"default_lookup":"unknown"},{"type":"service-remapper","name":"service remapper","is_enabled":true,"sources":["app"]},{"type":"status-remapper","name":"status remapper","is_enabled":true,"sources":["level"]},{"type":"string-builder-processor","name":"string builder","is_enabled":true,"template":"%{host} is %{status}","target":"summary","is_replace_missing":true}],"tags":["env:test","team:tf-acc-test"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 32.488ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 1886
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"description":"Terraform acceptance test pipeline","filter":{"query":"source:tf-acc-test-no-match"},"is_enabled":false,"name":"tf-TestAccDatadogEventPipeline_Basic-local-1797454110-updated","processors":[{"is_enabled":true,"name":"status remapper","sources":["level"],"type":"status-remapper"},{"grok":{"match_rules":"rule %{user} logged in","support_rules":"user %{word:user.name}"},"is_enabled":true,"name":"grok","samples":["john logged in"],"source":"message","type":"grok-parser"},{"is_enabled":true,"name":"attribute remapper","override_on_conflict":false,"preserve_source":true,"source_type":"tag","sources":["env_tag"],"target":"env","target_format":"string","target_type":"attribute","type":"attribute-remapper"},{"categories":[{"filter":{"query":"@priority:P1"},"name":"high"},{"filter":{"query":"@priority:P5"},"name":"low"}],"is_enabled":true,"name":"category","target":"severity","type":"category-processor"},{"is_enabled":true,"name":"aggregation key","overwrite_existing":true,"sources":["@check.name","host"],"type":"aggregation-key-processor"},{"expression":"@duration * 1000","is_enabled":true,"is_replace_missing":true,"name":"arithmetic","target":"duration_ms","type":"arithmetic-processor"},{"is_enabled":true,"name":"date remapper","sources":["event_time"],"type":"date-remapper"},{"is_enabled":true,"name":"service remapper","sources":["app"],"type":"service-remapper"},{"is_enabled":true,"is_replace_missing":true,"name":"string builder","target":"summary","template":"%{host} is %{status}","type":"string-builder-processor"},{"is_enabled":false,"name":"host remapper","override_on_conflict":false,"preserve_source":false,"source_type":"attribute","sources":["hostname"],"target":"host","target_type":"attribute","type":"attribute-remapper"}],"tags":["env:test","team:tf-acc-test"]},"id":"Ksvx3cTxTgq8hVY3QEk4Zg","type":"event_pipeline"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines/Ksvx3cTxTgq8hVY3QEk4Zg
+        method: PUT
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"Ksvx3cTxTgq8hVY3QEk4Zg","type":"event_pipeline","attributes":{"description":"Terraform acceptance test pipeline","filter":{"query":"source:tf-acc-test-no-match"},"is_enabled":false,"is_read_only":false,"name":"tf-TestAccDatadogEventPipeline_Basic-local-1797454110-updated","processors":[{"type":"status-remapper","name":"status remapper","is_enabled":true,"sources":["level"]},{"type":"grok-parser","name":"grok","is_enabled":true,"source":"message","samples":["john logged in"],"grok":{"support_rules":"user %{word:user.name}","match_rules":"rule %{user} logged in"}},{"type":"attribute-remapper","name":"attribute remapper","is_enabled":true,"sources":["env_tag"],"source_type":"tag","target":"env","target_type":"attribute","target_format":"string","preserve_source":true,"override_on_conflict":false},{"type":"category-processor","name":"category","is_enabled":true,"categories":[{"filter":{"query":"@priority:P1"},"name":"high"},{"filter":{"query":"@priority:P5"},"name":"low"}],"target":"severity"},{"type":"aggregation-key-processor","name":"aggregation key","is_enabled":true,"sources":["@check.name","host"],"overwrite_existing":true},{"type":"arithmetic-processor","name":"arithmetic","is_enabled":true,"expression":"@duration * 1000","target":"duration_ms","is_replace_missing":true},{"type":"date-remapper","name":"date remapper","is_enabled":true,"sources":["event_time"]},{"type":"service-remapper","name":"service remapper","is_enabled":true,"sources":["app"]},{"type":"string-builder-processor","name":"string builder","is_enabled":true,"template":"%{host} is %{status}","target":"summary","is_replace_missing":true},{"type":"attribute-remapper","name":"host remapper","is_enabled":false,"sources":["hostname"],"source_type":"attribute","target":"host","target_type":"attribute","preserve_source":false,"override_on_conflict":false}],"tags":["env:test","team:tf-acc-test"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 122.4015ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines/Ksvx3cTxTgq8hVY3QEk4Zg
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"Ksvx3cTxTgq8hVY3QEk4Zg","type":"event_pipeline","attributes":{"description":"Terraform acceptance test pipeline","filter":{"query":"source:tf-acc-test-no-match"},"is_enabled":false,"is_read_only":false,"name":"tf-TestAccDatadogEventPipeline_Basic-local-1797454110-updated","processors":[{"type":"status-remapper","name":"status remapper","is_enabled":true,"sources":["level"]},{"type":"grok-parser","name":"grok","is_enabled":true,"source":"message","samples":["john logged in"],"grok":{"support_rules":"user %{word:user.name}","match_rules":"rule %{user} logged in"}},{"type":"attribute-remapper","name":"attribute remapper","is_enabled":true,"sources":["env_tag"],"source_type":"tag","target":"env","target_type":"attribute","target_format":"string","preserve_source":true,"override_on_conflict":false},{"type":"category-processor","name":"category","is_enabled":true,"categories":[{"filter":{"query":"@priority:P1"},"name":"high"},{"filter":{"query":"@priority:P5"},"name":"low"}],"target":"severity"},{"type":"aggregation-key-processor","name":"aggregation key","is_enabled":true,"sources":["@check.name","host"],"overwrite_existing":true},{"type":"arithmetic-processor","name":"arithmetic","is_enabled":true,"expression":"@duration * 1000","target":"duration_ms","is_replace_missing":true},{"type":"date-remapper","name":"date remapper","is_enabled":true,"sources":["event_time"]},{"type":"service-remapper","name":"service remapper","is_enabled":true,"sources":["app"]},{"type":"string-builder-processor","name":"string builder","is_enabled":true,"template":"%{host} is %{status}","target":"summary","is_replace_missing":true},{"type":"attribute-remapper","name":"host remapper","is_enabled":false,"sources":["hostname"],"source_type":"attribute","target":"host","target_type":"attribute","preserve_source":false,"override_on_conflict":false}],"tags":["env:test","team:tf-acc-test"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 27.418416ms
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines/Ksvx3cTxTgq8hVY3QEk4Zg
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"Ksvx3cTxTgq8hVY3QEk4Zg","type":"event_pipeline","attributes":{"description":"Terraform acceptance test pipeline","filter":{"query":"source:tf-acc-test-no-match"},"is_enabled":false,"is_read_only":false,"name":"tf-TestAccDatadogEventPipeline_Basic-local-1797454110-updated","processors":[{"type":"status-remapper","name":"status remapper","is_enabled":true,"sources":["level"]},{"type":"grok-parser","name":"grok","is_enabled":true,"source":"message","samples":["john logged in"],"grok":{"support_rules":"user %{word:user.name}","match_rules":"rule %{user} logged in"}},{"type":"attribute-remapper","name":"attribute remapper","is_enabled":true,"sources":["env_tag"],"source_type":"tag","target":"env","target_type":"attribute","target_format":"string","preserve_source":true,"override_on_conflict":false},{"type":"category-processor","name":"category","is_enabled":true,"categories":[{"filter":{"query":"@priority:P1"},"name":"high"},{"filter":{"query":"@priority:P5"},"name":"low"}],"target":"severity"},{"type":"aggregation-key-processor","name":"aggregation key","is_enabled":true,"sources":["@check.name","host"],"overwrite_existing":true},{"type":"arithmetic-processor","name":"arithmetic","is_enabled":true,"expression":"@duration * 1000","target":"duration_ms","is_replace_missing":true},{"type":"date-remapper","name":"date remapper","is_enabled":true,"sources":["event_time"]},{"type":"service-remapper","name":"service remapper","is_enabled":true,"sources":["app"]},{"type":"string-builder-processor","name":"string builder","is_enabled":true,"template":"%{host} is %{status}","target":"summary","is_replace_missing":true},{"type":"attribute-remapper","name":"host remapper","is_enabled":false,"sources":["hostname"],"source_type":"attribute","target":"host","target_type":"attribute","preserve_source":false,"override_on_conflict":false}],"tags":["env:test","team:tf-acc-test"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 30.899041ms
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines/Ksvx3cTxTgq8hVY3QEk4Zg
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"Ksvx3cTxTgq8hVY3QEk4Zg","type":"event_pipeline","attributes":{"description":"Terraform acceptance test pipeline","filter":{"query":"source:tf-acc-test-no-match"},"is_enabled":false,"is_read_only":false,"name":"tf-TestAccDatadogEventPipeline_Basic-local-1797454110-updated","processors":[{"type":"status-remapper","name":"status remapper","is_enabled":true,"sources":["level"]},{"type":"grok-parser","name":"grok","is_enabled":true,"source":"message","samples":["john logged in"],"grok":{"support_rules":"user %{word:user.name}","match_rules":"rule %{user} logged in"}},{"type":"attribute-remapper","name":"attribute remapper","is_enabled":true,"sources":["env_tag"],"source_type":"tag","target":"env","target_type":"attribute","target_format":"string","preserve_source":true,"override_on_conflict":false},{"type":"category-processor","name":"category","is_enabled":true,"categories":[{"filter":{"query":"@priority:P1"},"name":"high"},{"filter":{"query":"@priority:P5"},"name":"low"}],"target":"severity"},{"type":"aggregation-key-processor","name":"aggregation key","is_enabled":true,"sources":["@check.name","host"],"overwrite_existing":true},{"type":"arithmetic-processor","name":"arithmetic","is_enabled":true,"expression":"@duration * 1000","target":"duration_ms","is_replace_missing":true},{"type":"date-remapper","name":"date remapper","is_enabled":true,"sources":["event_time"]},{"type":"service-remapper","name":"service remapper","is_enabled":true,"sources":["app"]},{"type":"string-builder-processor","name":"string builder","is_enabled":true,"template":"%{host} is %{status}","target":"summary","is_replace_missing":true},{"type":"attribute-remapper","name":"host remapper","is_enabled":false,"sources":["hostname"],"source_type":"attribute","target":"host","target_type":"attribute","preserve_source":false,"override_on_conflict":false}],"tags":["env:test","team:tf-acc-test"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 42.299792ms
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines/Ksvx3cTxTgq8hVY3QEk4Zg
+        method: DELETE
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 70.077666ms
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines/Ksvx3cTxTgq8hVY3QEk4Zg
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 49
+        uncompressed: false
+        body: '{"errors":[{"status":"404","title":"Not Found"}]}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 404 Not Found
+        code: 404
+        duration: 31.983125ms

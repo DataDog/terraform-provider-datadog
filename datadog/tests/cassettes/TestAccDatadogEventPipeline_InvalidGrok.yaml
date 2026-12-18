@@ -1,0 +1,39 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 319
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"filter":{"query":"source:tf-acc-test-no-match"},"is_enabled":false,"name":"tf-TestAccDatadogEventPipeline_InvalidGrok-local-1797454110","processors":[{"grok":{"match_rules":"bad rule %{","support_rules":""},"is_enabled":false,"source":"message","type":"grok-parser"}]},"type":"event_pipeline"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 187
+        uncompressed: false
+        body: '{"errors":[{"status":"400","title":"Bad Request","detail":"Invalid parser: mismatched input ''\u003cEOF\u003e'' expecting Identifier","source":{"pointer":"/data/attributes/processors/0"}}]}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 400 Bad Request
+        code: 400
+        duration: 87.271209ms

@@ -1,0 +1,370 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 1173
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"description":"Normalize Nagios alerts and group them by host and service","filter":{"query":"source:tf-acc-test-no-match"},"is_enabled":false,"name":"tf-TestAccDatadogEventPipeline_RFCA2Example-local-1797454110","processors":[{"grok":{"match_rules":"nagios_check %{word:check.state} - %{data:check.output}","support_rules":""},"is_enabled":false,"name":"Parse check output","samples":["CRITICAL - load average: 12.31, 10.02, 8.55"],"source":"message","type":"grok-parser"},{"is_enabled":false,"name":"check.state -\u003e state","override_on_conflict":false,"preserve_source":false,"source_type":"attribute","sources":["check.state"],"target":"state","target_type":"attribute","type":"attribute-remapper"},{"categories":[{"filter":{"query":"@state:CRITICAL"},"name":"high"},{"filter":{"query":"@state:(WARNING OR UNKNOWN)"},"name":"low"}],"is_enabled":false,"name":"Severity","target":"severity","type":"category-processor"},{"is_enabled":false,"name":"Group by host and service","overwrite_existing":false,"sources":["host","service","@check.name"],"type":"aggregation-key-processor"}],"tags":["source:nagios","team:sre"]},"type":"event_pipeline"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"TR1AEvxFQ7aqyfPDyfZ9Dw","type":"event_pipeline","attributes":{"description":"Normalize Nagios alerts and group them by host and service","filter":{"query":"source:tf-acc-test-no-match"},"is_enabled":false,"is_read_only":false,"name":"tf-TestAccDatadogEventPipeline_RFCA2Example-local-1797454110","processors":[{"type":"grok-parser","name":"Parse check output","is_enabled":false,"source":"message","samples":["CRITICAL - load average: 12.31, 10.02, 8.55"],"grok":{"support_rules":"","match_rules":"nagios_check %{word:check.state} - %{data:check.output}"}},{"type":"attribute-remapper","name":"check.state -\u003e state","is_enabled":false,"sources":["check.state"],"source_type":"attribute","target":"state","target_type":"attribute","preserve_source":false,"override_on_conflict":false},{"type":"category-processor","name":"Severity","is_enabled":false,"categories":[{"filter":{"query":"@state:CRITICAL"},"name":"high"},{"filter":{"query":"@state:(WARNING OR UNKNOWN)"},"name":"low"}],"target":"severity"},{"type":"aggregation-key-processor","name":"Group by host and service","is_enabled":false,"sources":["host","service","@check.name"],"overwrite_existing":false}],"tags":["team:sre","source:nagios"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 201 Created
+        code: 201
+        duration: 371.032625ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines/TR1AEvxFQ7aqyfPDyfZ9Dw
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"TR1AEvxFQ7aqyfPDyfZ9Dw","type":"event_pipeline","attributes":{"description":"Normalize Nagios alerts and group them by host and service","filter":{"query":"source:tf-acc-test-no-match"},"is_enabled":false,"is_read_only":false,"name":"tf-TestAccDatadogEventPipeline_RFCA2Example-local-1797454110","processors":[{"type":"grok-parser","name":"Parse check output","is_enabled":false,"source":"message","samples":["CRITICAL - load average: 12.31, 10.02, 8.55"],"grok":{"support_rules":"","match_rules":"nagios_check %{word:check.state} - %{data:check.output}"}},{"type":"attribute-remapper","name":"check.state -\u003e state","is_enabled":false,"sources":["check.state"],"source_type":"attribute","target":"state","target_type":"attribute","preserve_source":false,"override_on_conflict":false},{"type":"category-processor","name":"Severity","is_enabled":false,"categories":[{"filter":{"query":"@state:CRITICAL"},"name":"high"},{"filter":{"query":"@state:(WARNING OR UNKNOWN)"},"name":"low"}],"target":"severity"},{"type":"aggregation-key-processor","name":"Group by host and service","is_enabled":false,"sources":["host","service","@check.name"],"overwrite_existing":false}],"tags":["team:sre","source:nagios"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 30.870209ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines/TR1AEvxFQ7aqyfPDyfZ9Dw
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"TR1AEvxFQ7aqyfPDyfZ9Dw","type":"event_pipeline","attributes":{"description":"Normalize Nagios alerts and group them by host and service","filter":{"query":"source:tf-acc-test-no-match"},"is_enabled":false,"is_read_only":false,"name":"tf-TestAccDatadogEventPipeline_RFCA2Example-local-1797454110","processors":[{"type":"grok-parser","name":"Parse check output","is_enabled":false,"source":"message","samples":["CRITICAL - load average: 12.31, 10.02, 8.55"],"grok":{"support_rules":"","match_rules":"nagios_check %{word:check.state} - %{data:check.output}"}},{"type":"attribute-remapper","name":"check.state -\u003e state","is_enabled":false,"sources":["check.state"],"source_type":"attribute","target":"state","target_type":"attribute","preserve_source":false,"override_on_conflict":false},{"type":"category-processor","name":"Severity","is_enabled":false,"categories":[{"filter":{"query":"@state:CRITICAL"},"name":"high"},{"filter":{"query":"@state:(WARNING OR UNKNOWN)"},"name":"low"}],"target":"severity"},{"type":"aggregation-key-processor","name":"Group by host and service","is_enabled":false,"sources":["host","service","@check.name"],"overwrite_existing":false}],"tags":["team:sre","source:nagios"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 76.764416ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines/TR1AEvxFQ7aqyfPDyfZ9Dw
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"TR1AEvxFQ7aqyfPDyfZ9Dw","type":"event_pipeline","attributes":{"description":"Normalize Nagios alerts and group them by host and service","filter":{"query":"source:tf-acc-test-no-match"},"is_enabled":false,"is_read_only":false,"name":"tf-TestAccDatadogEventPipeline_RFCA2Example-local-1797454110","processors":[{"type":"grok-parser","name":"Parse check output","is_enabled":false,"source":"message","samples":["CRITICAL - load average: 12.31, 10.02, 8.55"],"grok":{"support_rules":"","match_rules":"nagios_check %{word:check.state} - %{data:check.output}"}},{"type":"attribute-remapper","name":"check.state -\u003e state","is_enabled":false,"sources":["check.state"],"source_type":"attribute","target":"state","target_type":"attribute","preserve_source":false,"override_on_conflict":false},{"type":"category-processor","name":"Severity","is_enabled":false,"categories":[{"filter":{"query":"@state:CRITICAL"},"name":"high"},{"filter":{"query":"@state:(WARNING OR UNKNOWN)"},"name":"low"}],"target":"severity"},{"type":"aggregation-key-processor","name":"Group by host and service","is_enabled":false,"sources":["host","service","@check.name"],"overwrite_existing":false}],"tags":["team:sre","source:nagios"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 38.482375ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines/TR1AEvxFQ7aqyfPDyfZ9Dw
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"TR1AEvxFQ7aqyfPDyfZ9Dw","type":"event_pipeline","attributes":{"description":"Normalize Nagios alerts and group them by host and service","filter":{"query":"source:tf-acc-test-no-match"},"is_enabled":false,"is_read_only":false,"name":"tf-TestAccDatadogEventPipeline_RFCA2Example-local-1797454110","processors":[{"type":"grok-parser","name":"Parse check output","is_enabled":false,"source":"message","samples":["CRITICAL - load average: 12.31, 10.02, 8.55"],"grok":{"support_rules":"","match_rules":"nagios_check %{word:check.state} - %{data:check.output}"}},{"type":"attribute-remapper","name":"check.state -\u003e state","is_enabled":false,"sources":["check.state"],"source_type":"attribute","target":"state","target_type":"attribute","preserve_source":false,"override_on_conflict":false},{"type":"category-processor","name":"Severity","is_enabled":false,"categories":[{"filter":{"query":"@state:CRITICAL"},"name":"high"},{"filter":{"query":"@state:(WARNING OR UNKNOWN)"},"name":"low"}],"target":"severity"},{"type":"aggregation-key-processor","name":"Group by host and service","is_enabled":false,"sources":["host","service","@check.name"],"overwrite_existing":false}],"tags":["team:sre","source:nagios"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 33.113083ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 218
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"filter":{"query":"source:tf-acc-test-no-match"},"is_enabled":false,"name":"tf-TestAccDatadogEventPipeline_RFCA2Example-local-1797454110"},"id":"TR1AEvxFQ7aqyfPDyfZ9Dw","type":"event_pipeline"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines/TR1AEvxFQ7aqyfPDyfZ9Dw
+        method: PUT
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 281
+        uncompressed: false
+        body: '{"data":{"id":"TR1AEvxFQ7aqyfPDyfZ9Dw","type":"event_pipeline","attributes":{"description":"","filter":{"query":"source:tf-acc-test-no-match"},"is_enabled":false,"is_read_only":false,"name":"tf-TestAccDatadogEventPipeline_RFCA2Example-local-1797454110","processors":[],"tags":[]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 81.041958ms
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines/TR1AEvxFQ7aqyfPDyfZ9Dw
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 281
+        uncompressed: false
+        body: '{"data":{"id":"TR1AEvxFQ7aqyfPDyfZ9Dw","type":"event_pipeline","attributes":{"description":"","filter":{"query":"source:tf-acc-test-no-match"},"is_enabled":false,"is_read_only":false,"name":"tf-TestAccDatadogEventPipeline_RFCA2Example-local-1797454110","processors":[],"tags":[]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 75.81925ms
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines/TR1AEvxFQ7aqyfPDyfZ9Dw
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 281
+        uncompressed: false
+        body: '{"data":{"id":"TR1AEvxFQ7aqyfPDyfZ9Dw","type":"event_pipeline","attributes":{"description":"","filter":{"query":"source:tf-acc-test-no-match"},"is_enabled":false,"is_read_only":false,"name":"tf-TestAccDatadogEventPipeline_RFCA2Example-local-1797454110","processors":[],"tags":[]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 31.687375ms
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines/TR1AEvxFQ7aqyfPDyfZ9Dw
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 281
+        uncompressed: false
+        body: '{"data":{"id":"TR1AEvxFQ7aqyfPDyfZ9Dw","type":"event_pipeline","attributes":{"description":"","filter":{"query":"source:tf-acc-test-no-match"},"is_enabled":false,"is_read_only":false,"name":"tf-TestAccDatadogEventPipeline_RFCA2Example-local-1797454110","processors":[],"tags":[]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 30.131084ms
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines/TR1AEvxFQ7aqyfPDyfZ9Dw
+        method: DELETE
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 92.492166ms
+    - id: 10
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/events/config/pipelines/TR1AEvxFQ7aqyfPDyfZ9Dw
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 49
+        uncompressed: false
+        body: '{"errors":[{"status":"404","title":"Not Found"}]}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 404 Not Found
+        code: 404
+        duration: 30.067708ms
