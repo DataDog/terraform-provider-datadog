@@ -896,6 +896,8 @@ type LifecycleBindings struct {
 	// false.
 	UpdateUnsupported bool
 	IdStrategy        IdStrategy
+	// ReadByParents means GET resolves the record ID from the PUT path inputs.
+	ReadByParents bool
 }
 
 // SDKCall represents a single datadog-api-client-go invocation.

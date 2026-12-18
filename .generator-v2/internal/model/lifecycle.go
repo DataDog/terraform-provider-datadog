@@ -75,6 +75,24 @@ func buildResourceLifecycle(op *Operation) (*LifecycleBindings, []Diagnostic, er
 	if bindings.Create, err = bodyCall(g.Create, create); err != nil {
 		return nil, nil, resourceIDError(op, GroupRoleCreate, create, err)
 	}
+	// A parameter needed before the first PUT cannot come from its response,
+	// even if it is the last segment of the GET path.
+	if target.mode == selectTerminalID && g.sharedPUT() && g.Read.Method == "GET" &&
+		g.Read.Path == g.Create.Path && !bindings.Create.RequestIDRequired &&
+		g.Read.SDKBinding != nil && samePathInputs(bindings.Create.Arguments, g.Read.SDKBinding.Required) {
+		data := envelopeData(g.Read.ResponseSchema)
+		if data == nil || data.Properties["id"] == nil || data.Properties["id"].Nullable || !slices.Contains(data.Required, "id") {
+			return nil, nil, fmt.Errorf("model: resource %q: import by parent inputs requires a non-null Read response data.id", op.Tracking.ArtifactName)
+		}
+		// WithDefaults would silently send an ID even without a SetId.
+		if c := bindings.Create; c.RequestDeclaresID && !c.RequestIDReadOnly && envelopeData(g.Create.RequestSchema).Properties["id"].HasDefault {
+			return nil, nil, fmt.Errorf("model: resource %q: the first PUT must omit optional data.id; remove its default", op.Tracking.ArtifactName)
+		}
+		bindings.ReadByParents = true
+		for _, arg := range bindings.Create.Arguments {
+			target.parents = append(target.parents, arg.Name)
+		}
+	}
 	if bindings.Read, err = sdkCall(g.Read, target); err != nil {
 		return nil, nil, resourceIDError(op, GroupRoleRead, target, err)
 	}
@@ -108,6 +126,25 @@ func buildResourceLifecycle(op *Operation) (*LifecycleBindings, []Diagnostic, er
 	}
 
 	return bindings, diags, nil
+}
+
+func (g *ResolvedGroup) sharedPUT() bool {
+	return g.Create.Method == "PUT" && g.Create.OperationId != "" && g.Update != nil && g.Update.OperationId == g.Create.OperationId
+}
+
+// Compare names, not argument order: import follows the GET signature.
+func samePathInputs(create, read []SDKArgument) bool {
+	if len(create) == 0 || len(create) != len(read) {
+		return false
+	}
+	for _, arg := range create {
+		if arg.Location != "path" || arg.TFName == "id" || !slices.ContainsFunc(read, func(r SDKArgument) bool {
+			return r.Location == "path" && r.Name == arg.Name && r.GoType == arg.GoType
+		}) {
+			return false
+		}
+	}
+	return true
 }
 
 // IDParameterError reports a resource lifecycle call whose id argument cannot

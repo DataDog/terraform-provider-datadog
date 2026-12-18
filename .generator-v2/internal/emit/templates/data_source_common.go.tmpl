@@ -179,7 +179,10 @@ Attributes: map[string]schema.Attribute{
 {{- range .State.Assignments }}
 	if {{ .Var }}, ok := {{ .GetterOk }}; ok && {{ .Var }} != nil {
 		{{ .LHS }} = {{ .RHS }}
-{{- if .NullExpr }}
+{{- if .RequiredField }}
+	} else {
+		diags.AddError("Incomplete API response", "Expected a non-null {{ .RequiredField }} in the response.")
+{{- else if .NullExpr }}
 	} else if ok {
 		{{ .LHS }} = {{ .NullExpr }}
 {{- end }}
