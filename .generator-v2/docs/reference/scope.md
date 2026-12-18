@@ -154,6 +154,14 @@ GET must return a non-null `data.id`; do not append it to the import string.
 Create omits an optional writable `data.id` (which must have no default).
 Update sends the ID from prior state.
 
+For required, non-null object lists on a shared PUT, an explicit empty list
+stays `[]` in requests and state. Within the list, optional computed fields
+without defaults do not inherit values by position, and omitting an optional
+nested object removes it. The API must reconcile child identity on reorder.
+On refresh, GET replaces the list, including nested fields. The response must
+return configurable values such as key aliases because old list positions
+cannot reliably identify an item after an external edit.
+
 ## Schema shapes
 
 The nullable UUID association behavior proposed in
