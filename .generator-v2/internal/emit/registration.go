@@ -194,6 +194,9 @@ func writeGeneratedSet(path, header string, render func(string) string, set map[
 
 // sortedKeys returns a set's keys as a sorted slice.
 func sortedKeys(set map[string]struct{}) []string {
+	if len(set) == 0 {
+		return nil
+	}
 	names := make([]string, 0, len(set))
 	for c := range set {
 		names = append(names, c)
