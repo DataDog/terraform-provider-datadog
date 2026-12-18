@@ -94,7 +94,7 @@ Replacing one resource does not coordinate deletion of other environment-specifi
 Required:
 
 - `name` (String) The rule name. Must be unique within the deployment gate.
-- `type` (String) The rule type: 'faulty_deployment_detection', 'monitor', or 'bits_deployment_analysis'.
+- `type` (String) The rule type: 'faulty_deployment_detection', 'monitor', or 'bits_deployment_analysis'. The 'bits_deployment_analysis' type must be enabled for your organization; request access at https://www.datadoghq.com/product-preview/bits-deployment-analysis/.
 
 Optional:
 
