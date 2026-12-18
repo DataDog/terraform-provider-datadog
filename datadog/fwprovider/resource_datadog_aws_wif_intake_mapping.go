@@ -59,7 +59,7 @@ func (r *awsWifIntakeMappingResource) Schema(_ context.Context, _ resource.Schem
 				Computed:    true,
 			},
 			"arn_pattern": schema.StringAttribute{
-				Description: "The AWS caller ARN pattern allowed to authenticate. Changing this value replaces the mapping. Currently, only the `aws` partition is supported. For role-based authentication, use the STS assumed-role ARN returned by `aws sts get-caller-identity`, not the IAM role ARN shown in the AWS console. A pattern may contain one wildcard only, as a trailing `/*` after a specific resource; for example, `arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*`.",
+				Description: "The AWS caller ARN pattern allowed to authenticate. Changing this value replaces the mapping. The API accepts the `aws` (commercial) and `aws-cn` (AWS China) partitions, though the Datadog Agent currently only supports global `amazonaws.com` STS endpoints (`aws` partition). For role-based authentication, use the STS assumed-role ARN returned by `aws sts get-caller-identity`, not the IAM role ARN shown in the AWS console. A pattern may contain one wildcard only, as a trailing `/*` after a specific resource; for example, `arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*`.",
 				Required:    true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
