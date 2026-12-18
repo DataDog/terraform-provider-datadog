@@ -44,7 +44,7 @@ Email notifications can be sent to specific users by using the same `@username` 
 - `query` (String) The monitor query to notify on. Note this is not the same query you see in the UI and the syntax is different depending on the monitor type, please see the [API Reference](https://docs.datadoghq.com/api/v1/monitors/#create-a-monitor) for details. `terraform plan` will validate query contents unless `validate` is set to `false`.
 
 **Note:** APM latency data is now available as Distribution Metrics. Existing monitors have been migrated automatically but all terraformed monitors can still use the existing metrics. We strongly recommend updating monitor definitions to query the new metrics. To learn more, or to see examples of how to update your terraform definitions to utilize the new distribution metrics, see the [detailed doc](https://docs.datadoghq.com/tracing/guide/ddsketch_trace_metrics/).
-- `type` (String) The type of the monitor. The mapping from these types to the types found in the Datadog Web UI can be found in the Datadog API [documentation page](https://docs.datadoghq.com/api/v1/monitors/#create-a-monitor). Note: The monitor type cannot be changed after a monitor is created. Valid values are `composite`, `event alert`, `log alert`, `metric alert`, `process alert`, `query alert`, `rum alert`, `service check`, `synthetics alert`, `trace-analytics alert`, `slo alert`, `event-v2 alert`, `audit alert`, `ci-pipelines alert`, `ci-tests alert`, `error-tracking alert`, `database-monitoring alert`, `network-performance alert`, `cost alert`, `data-quality alert`, `network-path alert`, `data-jobs alert`, `llm-observability alert`.
+- `type` (String) The type of the monitor. The mapping from these types to the types found in the Datadog Web UI can be found in the Datadog API [documentation page](https://docs.datadoghq.com/api/v1/monitors/#create-a-monitor). Note: The monitor type cannot be changed after a monitor is created. Valid values are `composite`, `event alert`, `log alert`, `metric alert`, `process alert`, `query alert`, `rum alert`, `service check`, `synthetics alert`, `trace-analytics alert`, `slo alert`, `event-v2 alert`, `audit alert`, `ci-pipelines alert`, `ci-tests alert`, `error-tracking alert`, `database-monitoring alert`, `network-performance alert`, `cost alert`, `data-quality alert`, `network-path alert`, `data-jobs alert`, `llm-observability alert`, `apm-metric alert`.
 
 ### Optional
 
@@ -178,6 +178,7 @@ Optional:
 
 - `aggregate_augmented_query` (Block List) Aggregate-augmented composite query variables (reference table augment joined to a metrics or events base query). (see [below for nested schema](#nestedblock--variables--aggregate_augmented_query))
 - `aggregate_filtered_query` (Block List) Aggregate-filtered composite query variables (filter base query results using a reference table or events filter query). (see [below for nested schema](#nestedblock--variables--aggregate_filtered_query))
+- `apm_metrics_query` (Block List, Max: 5) The APM metrics query using formulas and functions. (see [below for nested schema](#nestedblock--variables--apm_metrics_query))
 - `cloud_cost_query` (Block List, Max: 5) The Cloud Cost query using formulas and functions. (see [below for nested schema](#nestedblock--variables--cloud_cost_query))
 - `data_jobs_query` (Block List, Max: 5) The Data Jobs query using formulas and functions. (see [below for nested schema](#nestedblock--variables--data_jobs_query))
 - `data_quality_query` (Block List, Max: 5) The Data Quality query using formulas and functions. (see [below for nested schema](#nestedblock--variables--data_quality_query))
@@ -667,6 +668,27 @@ Optional:
 - `order` (String) Direction of sort. Valid values are `asc`, `desc`.
 
 
+
+
+<a id="nestedblock--variables--apm_metrics_query"></a>
+### Nested Schema for `variables.apm_metrics_query`
+
+Required:
+
+- `data_source` (String) The data source for APM metrics queries. Valid values are `apm_metrics`.
+- `name` (String) Name of the query for use in formulas.
+- `stat` (String) Statistic to compute for an APM metric query. Valid values are `error_rate`, `errors_per_second`, `hits_per_second`, `apdex`, `latency_avg`, `latency_p50`, `latency_p75`, `latency_p90`, `latency_p95`, `latency_p99`.
+
+Optional:
+
+- `group_by` (List of String) List of tags to group by.
+- `operation_mode` (String) Operation mode used for aggregate operation values. Valid values are `union`, `primary`.
+- `operation_name` (String) Name of operation on service.
+- `query_filter` (String) Query filter to apply to the APM metric query.
+- `resource_hash` (String) Hash of the resource name that can be used to identify the resource instead of the resource name.
+- `resource_name` (String) APM resource name.
+- `service` (String) APM service.
+- `span_kind` (String) Span kind.
 
 
 <a id="nestedblock--variables--cloud_cost_query"></a>
