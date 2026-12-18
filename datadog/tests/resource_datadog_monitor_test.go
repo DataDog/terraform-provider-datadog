@@ -972,6 +972,7 @@ func TestAccDatadogMonitor_FormulaFunction_ApmMetrics(t *testing.T) {
 			{
 				Config: testAccCheckDatadogApmMetricsMonitorFormulaFunction(monitorName),
 				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogMonitorExists(accProvider),
 					resource.TestCheckResourceAttr(
 						"datadog_monitor.foo", "name", monitorName),
 					resource.TestCheckResourceAttr(
@@ -997,6 +998,7 @@ func TestAccDatadogMonitor_FormulaFunction_ApmMetrics(t *testing.T) {
 			{
 				Config: testAccCheckDatadogApmMetricsMonitorFormulaFunctionUpdated(monitorName),
 				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogMonitorExists(accProvider),
 					resource.TestCheckResourceAttr(
 						"datadog_monitor.foo", "name", monitorName),
 					resource.TestCheckResourceAttr(
@@ -1025,6 +1027,10 @@ func TestAccDatadogMonitor_FormulaFunction_ApmMetrics(t *testing.T) {
 						"datadog_monitor.foo", "variables.0.apm_metrics_query.0.group_by.0", "operation_name"),
 					resource.TestCheckResourceAttr(
 						"datadog_monitor.foo", "variables.0.apm_metrics_query.0.group_by.1", "env"),
+					resource.TestCheckNoResourceAttr(
+						"datadog_monitor.foo", "variables.0.apm_metrics_query.0.operation_name"),
+					resource.TestCheckNoResourceAttr(
+						"datadog_monitor.foo", "variables.0.apm_metrics_query.0.query_filter"),
 				),
 			},
 		},

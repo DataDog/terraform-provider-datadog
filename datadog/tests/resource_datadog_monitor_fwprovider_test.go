@@ -1000,6 +1000,10 @@ func TestAccMonitor_Fwprovider_FormulaFunction_ApmMetrics(t *testing.T) {
 						"datadog_monitor.foo", "variables.0.apm_metrics_query.0.group_by.0", "operation_name"),
 					resource.TestCheckResourceAttr(
 						"datadog_monitor.foo", "variables.0.apm_metrics_query.0.group_by.1", "env"),
+					resource.TestCheckNoResourceAttr(
+						"datadog_monitor.foo", "variables.0.apm_metrics_query.0.operation_name"),
+					resource.TestCheckNoResourceAttr(
+						"datadog_monitor.foo", "variables.0.apm_metrics_query.0.query_filter"),
 				),
 			},
 		},
