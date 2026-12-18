@@ -473,6 +473,11 @@ type ListAssignment struct {
 	// PreserveExisting is enabled for resource response mapping so fields the
 	// request owns but the API never returns survive a nested-model rebuild.
 	PreserveExisting bool
+	// PreserveEmpty maps a returned [] to a non-null, empty collection.
+	PreserveEmpty bool
+	// RebuildOnRead discards the previous positions of a replacement list
+	// before mapping GET. Create and Update still map onto the plan.
+	RebuildOnRead bool
 	// PreserveConfiguredPresence guards response mapping with an existing model
 	// check so an optional configuration-owned container remains absent when the
 	// API returns server defaults for it.
@@ -950,6 +955,8 @@ type RequestCollectionView struct {
 	// Kind is "primitive", "object", or "oneof", selecting which of the
 	// strategies above the requestField template renders.
 	Kind string
+	// PreserveEmpty sends a configured [] as an empty SDK slice, not null.
+	PreserveEmpty bool
 
 	// ConvertVar is the local variable that ends up holding the value passed
 	// to Set<GoField>: the ElementsAs target for a primitive collection, or

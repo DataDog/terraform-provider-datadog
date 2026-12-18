@@ -164,6 +164,10 @@ func buildResourceArtifact(op *Operation) (*Artifact, error) {
 	diags = append(diags, mergeDiags...)
 	diags = append(diags, treeDiags...)
 
+	if op.ResolvedGroup.sharedPUT() {
+		replacementListFields(schema.Attributes, op.ResolvedGroup.Create.RequestSchema, false)
+	}
+
 	// A sub-resource's parent id lives only in the path, so the body merge never
 	// sees it, yet all four lifecycle calls take it. Surface it as a top-level
 	// attribute. mergeRequiredInputLeaves is the agreement check: all four roles
@@ -192,6 +196,31 @@ func buildResourceArtifact(op *Operation) (*Artifact, error) {
 		Lifecycle:   lifecycle,
 		Diagnostics: diags,
 	}, nil
+}
+
+// A shared PUT must send a required, non-null object list even when empty.
+// Within that list, copying a computed value by position can send another
+// object's ID or optional fields on reorder.
+func replacementListFields(attrs []*Attribute, request *Schema, inList bool) {
+	for _, attr := range attrs {
+		var field *Schema
+		if request != nil {
+			field = request.Properties[attr.OpenAPIName]
+		}
+		if attr.TfType == "schema.ListNestedAttribute" {
+			attr.PreserveEmpty = inList || (attr.Required && field != nil && !field.Nullable)
+		}
+		if inList && attr.Optional && attr.Computed && attr.Default == nil {
+			attr.PlanModifiers = slices.DeleteFunc(attr.PlanModifiers, func(m PlanModifierSpec) bool {
+				return strings.HasSuffix(m.Name, ".UseStateForUnknown")
+			})
+			// Omitting an optional object in a replacement removes that object.
+			if attr.TfType == "schema.SingleNestedAttribute" {
+				attr.Computed = false
+			}
+		}
+		replacementListFields(attr.Children, field, inList || attr.PreserveEmpty)
+	}
 }
 
 // buildSingularByIdArtifact resolves the one record by direct id lookup: its
