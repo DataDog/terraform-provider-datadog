@@ -20,7 +20,7 @@ interactions:
                 - application/json
             Content-Type:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/rum/applications/fdb76419-eff5-4344-867a-4b72bad613cb/relationships/retention_filters
+        url: https://api.datadoghq.com/api/v2/rum/applications/79c5b5e0-f0cd-4e27-ad31-70fb5de3e3db/relationships/retention_filters
         method: PATCH
       response:
         proto: HTTP/1.1
@@ -28,12 +28,12 @@ interactions:
         proto_minor: 1
         transfer_encoding: []
         trailer: {}
-        content_length: 51
+        content_length: 141
         uncompressed: false
-        body: '{"errors":[{"status":"400","title":"Bad Request"}]}'
+        body: '{"errors":[{"status":"400","title":"Bad Request","detail":"Retention Filter ordering requires exact matching of IDs from one filter array"}]}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 400 Bad Request
         code: 400
-        duration: 65.757542ms
+        duration: 116.5105ms
