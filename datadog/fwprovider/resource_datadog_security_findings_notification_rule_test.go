@@ -77,6 +77,30 @@ func TestFindingsNotificationRuleRoutingValidator(t *testing.T) {
 			"fallback": types.StringValue("@slack-fallback"),
 		},
 	)
+	manualWithFallback := types.ObjectValueMust(
+		map[string]attr.Type{
+			"mode":     types.StringType,
+			"targets":  types.SetType{ElemType: types.StringType},
+			"fallback": types.StringType,
+		},
+		map[string]attr.Value{
+			"mode":     types.StringValue("manual"),
+			"targets":  types.SetValueMust(types.StringType, []attr.Value{types.StringValue("@slack-test")}),
+			"fallback": types.StringValue("@slack-fallback"),
+		},
+	)
+	dynamicWithoutFallback := types.ObjectValueMust(
+		map[string]attr.Type{
+			"mode":     types.StringType,
+			"targets":  types.SetType{ElemType: types.StringType},
+			"fallback": types.StringType,
+		},
+		map[string]attr.Value{
+			"mode":     types.StringValue("dynamic"),
+			"targets":  types.SetNull(types.StringType),
+			"fallback": types.StringNull(),
+		},
+	)
 	dynamicWithTargets := types.ObjectValueMust(
 		map[string]attr.Type{
 			"mode":     types.StringType,
@@ -130,14 +154,16 @@ func TestFindingsNotificationRuleRoutingValidator(t *testing.T) {
 		value   types.Object
 		invalid bool
 	}{
-		"manual":                  {value: manual},
-		"manual without targets":  {value: manualWithoutTargets, invalid: true},
-		"manual unknown targets":  {value: manualUnknownTargets},
-		"manual unknown fallback": {value: manualUnknownFallback},
-		"dynamic":                 {value: dynamic},
-		"dynamic with targets":    {value: dynamicWithTargets, invalid: true},
-		"dynamic unknown targets": {value: dynamicUnknownTargets},
-		"null":                    {value: types.ObjectNull(map[string]attr.Type{"mode": types.StringType})},
+		"manual":                   {value: manual},
+		"manual without targets":   {value: manualWithoutTargets, invalid: true},
+		"manual with fallback":     {value: manualWithFallback, invalid: true},
+		"manual unknown targets":   {value: manualUnknownTargets},
+		"manual unknown fallback":  {value: manualUnknownFallback},
+		"dynamic":                  {value: dynamic},
+		"dynamic with targets":     {value: dynamicWithTargets, invalid: true},
+		"dynamic without fallback": {value: dynamicWithoutFallback, invalid: true},
+		"dynamic unknown targets":  {value: dynamicUnknownTargets},
+		"null":                     {value: types.ObjectNull(map[string]attr.Type{"mode": types.StringType})},
 	} {
 		t.Run(name, func(t *testing.T) {
 			resp := &validator.ObjectResponse{}

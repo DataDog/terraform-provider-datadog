@@ -1,0 +1,70 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 339
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"aggregation":{"window":86400000},"enabled":true,"name":"test-ds-both-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_BothSet-local-1797605333","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}},"type":"notification_rules"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 577
+        uncompressed: false
+        body: '{"data":{"id":"3r2-l8t-2ao","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797605336902,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605336902,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"test-ds-both-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_BothSet-local-1797605333","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 201 Created
+        code: 201
+        duration: 334.448125ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/3r2-l8t-2ao
+        method: DELETE
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 139.019625ms

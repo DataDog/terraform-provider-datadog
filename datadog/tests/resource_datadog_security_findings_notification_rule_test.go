@@ -44,6 +44,14 @@ func TestAccDatadogSecurityFindingsNotificationRule(t *testing.T) {
 				),
 			},
 			{
+				// disabled rules round trip through update and refresh
+				Config: findingsNotificationRuleDisabledConfig(uniq),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogSecurityFindingsNotificationRuleExists(providers.frameworkProvider, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "enabled", "false"),
+				),
+			},
+			{
 				// dynamic routing requires a zero window, checked at plan time
 				Config:      findingsNotificationRuleConfig(uniq, "dynamic", `fallback = "@slack-fallback"`, `finding_types = ["misconfiguration"]`, `query = "@severity:critical"`, 86400000),
 				ExpectError: regexp.MustCompile("aggregation window must be `0`"),
@@ -78,6 +86,29 @@ func TestAccDatadogSecurityFindingsNotificationRule(t *testing.T) {
 			},
 		},
 	})
+}
+
+func findingsNotificationRuleDisabledConfig(name string) string {
+	return fmt.Sprintf(`
+resource "datadog_security_findings_notification_rule" "test" {
+  name    = "%s"
+  enabled = false
+
+  routing = {
+    mode    = "manual"
+    targets = ["@slack-test"]
+  }
+
+  rule = {
+    finding_types = ["misconfiguration"]
+    query         = "@severity:critical"
+  }
+
+  aggregation = {
+    window = 0
+  }
+}
+`, name)
 }
 
 func findingsNotificationRuleConfigWithoutEnabled(name string) string {

@@ -13,7 +13,7 @@ interactions:
         remote_addr: ""
         request_uri: ""
         body: |
-            {"data":{"attributes":{"aggregation":{"window":0},"enabled":true,"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797414511","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":""}},"type":"notification_rules"}}
+            {"data":{"attributes":{"aggregation":{"window":0},"enabled":true,"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":""}},"type":"notification_rules"}}
         form: {}
         headers:
             Accept:
@@ -30,13 +30,13 @@ interactions:
         trailer: {}
         content_length: 521
         uncompressed: false
-        body: '{"data":{"id":"ast-pym-u93","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797414514259,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797414514259,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797414511","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":""}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605441889,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":""}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 201 Created
         code: 201
-        duration: 303.412875ms
+        duration: 306.85125ms
     - id: 1
       request:
         proto: HTTP/1.1
@@ -53,7 +53,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/ast-pym-u93
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/wta-kgs-2y6
         method: GET
       response:
         proto: HTTP/1.1
@@ -63,13 +63,13 @@ interactions:
         trailer: {}
         content_length: 521
         uncompressed: false
-        body: '{"data":{"id":"ast-pym-u93","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797414514259,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797414514259,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797414511","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":""}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605441889,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":""}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 103.772875ms
+        duration: 121.47675ms
     - id: 2
       request:
         proto: HTTP/1.1
@@ -86,7 +86,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/ast-pym-u93
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/wta-kgs-2y6
         method: GET
       response:
         proto: HTTP/1.1
@@ -96,13 +96,13 @@ interactions:
         trailer: {}
         content_length: 521
         uncompressed: false
-        body: '{"data":{"id":"ast-pym-u93","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797414514259,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797414514259,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797414511","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":""}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605441889,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":""}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 101.731583ms
+        duration: 102.989542ms
     - id: 3
       request:
         proto: HTTP/1.1
@@ -119,7 +119,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/ast-pym-u93
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/wta-kgs-2y6
         method: GET
       response:
         proto: HTTP/1.1
@@ -129,13 +129,13 @@ interactions:
         trailer: {}
         content_length: 521
         uncompressed: false
-        body: '{"data":{"id":"ast-pym-u93","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797414514259,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797414514259,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797414511","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":""}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605441889,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":""}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 107.610834ms
+        duration: 114.866042ms
     - id: 4
       request:
         proto: HTTP/1.1
@@ -148,14 +148,14 @@ interactions:
         remote_addr: ""
         request_uri: ""
         body: |
-            {"data":{"attributes":{"aggregation":{"window":86400000},"enabled":true,"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797414511","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical env:prod"}},"id":"ast-pym-u93","type":"notification_rules"}}
+            {"data":{"attributes":{"aggregation":{"window":86400000},"enabled":true,"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical env:prod"}},"id":"wta-kgs-2y6","type":"notification_rules"}}
         form: {}
         headers:
             Accept:
                 - application/json
             Content-Type:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/ast-pym-u93
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/wta-kgs-2y6
         method: PUT
       response:
         proto: HTTP/1.1
@@ -165,13 +165,13 @@ interactions:
         trailer: {}
         content_length: 555
         uncompressed: false
-        body: '{"data":{"id":"ast-pym-u93","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797414514259,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797414516859,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797414511","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical env:prod"}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605444118,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical env:prod"}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 113.46825ms
+        duration: 120.582375ms
     - id: 5
       request:
         proto: HTTP/1.1
@@ -188,7 +188,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/ast-pym-u93
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/wta-kgs-2y6
         method: GET
       response:
         proto: HTTP/1.1
@@ -198,13 +198,13 @@ interactions:
         trailer: {}
         content_length: 555
         uncompressed: false
-        body: '{"data":{"id":"ast-pym-u93","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797414514259,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797414516859,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797414511","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical env:prod"}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605444118,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical env:prod"}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 100.078209ms
+        duration: 130.430833ms
     - id: 6
       request:
         proto: HTTP/1.1
@@ -221,7 +221,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/ast-pym-u93
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/wta-kgs-2y6
         method: GET
       response:
         proto: HTTP/1.1
@@ -231,13 +231,13 @@ interactions:
         trailer: {}
         content_length: 555
         uncompressed: false
-        body: '{"data":{"id":"ast-pym-u93","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797414514259,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797414516859,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797414511","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical env:prod"}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605444118,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical env:prod"}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 109.375208ms
+        duration: 133.40625ms
     - id: 7
       request:
         proto: HTTP/1.1
@@ -254,7 +254,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/ast-pym-u93
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/wta-kgs-2y6
         method: GET
       response:
         proto: HTTP/1.1
@@ -264,33 +264,33 @@ interactions:
         trailer: {}
         content_length: 555
         uncompressed: false
-        body: '{"data":{"id":"ast-pym-u93","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797414514259,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797414516859,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797414511","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical env:prod"}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605444118,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical env:prod"}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 105.847166ms
+        duration: 106.687792ms
     - id: 8
       request:
         proto: HTTP/1.1
         proto_major: 1
         proto_minor: 1
-        content_length: 381
+        content_length: 321
         transfer_encoding: []
         trailer: {}
         host: api.datadoghq.com
         remote_addr: ""
         request_uri: ""
         body: |
-            {"data":{"attributes":{"aggregation":{"window":0},"enabled":true,"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797414511","routing":{"fallback":"@slack-fallback","mode":"dynamic"},"rule":{"finding_types":["misconfiguration","static_code_vulnerability"],"query":"@risk.has_exploit_available:true @severity:high"}},"id":"ast-pym-u93","type":"notification_rules"}}
+            {"data":{"attributes":{"aggregation":{"window":0},"enabled":false,"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}},"id":"wta-kgs-2y6","type":"notification_rules"}}
         form: {}
         headers:
             Accept:
                 - application/json
             Content-Type:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/ast-pym-u93
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/wta-kgs-2y6
         method: PUT
       response:
         proto: HTTP/1.1
@@ -298,15 +298,15 @@ interactions:
         proto_minor: 1
         transfer_encoding: []
         trailer: {}
-        content_length: 600
+        content_length: 540
         uncompressed: false
-        body: '{"data":{"id":"ast-pym-u93","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797414514259,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797414519448,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797414511","routing":{"mode":"dynamic","fallback":"@slack-fallback"},"rule":{"finding_types":["misconfiguration","static_code_vulnerability"],"query":"@risk.has_exploit_available:true @severity:high"}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":false,"modified_at":1797605446322,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 110.666792ms
+        duration: 168.7825ms
     - id: 9
       request:
         proto: HTTP/1.1
@@ -323,7 +323,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/ast-pym-u93
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/wta-kgs-2y6
         method: GET
       response:
         proto: HTTP/1.1
@@ -331,15 +331,15 @@ interactions:
         proto_minor: 1
         transfer_encoding: []
         trailer: {}
-        content_length: 600
+        content_length: 540
         uncompressed: false
-        body: '{"data":{"id":"ast-pym-u93","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797414514259,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797414519448,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797414511","routing":{"mode":"dynamic","fallback":"@slack-fallback"},"rule":{"finding_types":["misconfiguration","static_code_vulnerability"],"query":"@risk.has_exploit_available:true @severity:high"}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":false,"modified_at":1797605446322,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 129.533458ms
+        duration: 104.299375ms
     - id: 10
       request:
         proto: HTTP/1.1
@@ -356,7 +356,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/ast-pym-u93
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/wta-kgs-2y6
         method: GET
       response:
         proto: HTTP/1.1
@@ -364,15 +364,15 @@ interactions:
         proto_minor: 1
         transfer_encoding: []
         trailer: {}
-        content_length: 600
+        content_length: 540
         uncompressed: false
-        body: '{"data":{"id":"ast-pym-u93","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797414514259,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797414519448,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797414511","routing":{"mode":"dynamic","fallback":"@slack-fallback"},"rule":{"finding_types":["misconfiguration","static_code_vulnerability"],"query":"@risk.has_exploit_available:true @severity:high"}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":false,"modified_at":1797605446322,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 104.980375ms
+        duration: 109.187542ms
     - id: 11
       request:
         proto: HTTP/1.1
@@ -389,8 +389,44 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/ast-pym-u93
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/wta-kgs-2y6
         method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 540
+        uncompressed: false
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":false,"modified_at":1797605446322,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 105.06175ms
+    - id: 12
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 381
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"aggregation":{"window":0},"enabled":true,"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"fallback":"@slack-fallback","mode":"dynamic"},"rule":{"finding_types":["misconfiguration","static_code_vulnerability"],"query":"@risk.has_exploit_available:true @severity:high"}},"id":"wta-kgs-2y6","type":"notification_rules"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/wta-kgs-2y6
+        method: PUT
       response:
         proto: HTTP/1.1
         proto_major: 1
@@ -399,44 +435,13 @@ interactions:
         trailer: {}
         content_length: 600
         uncompressed: false
-        body: '{"data":{"id":"ast-pym-u93","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797414514259,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797414519448,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797414511","routing":{"mode":"dynamic","fallback":"@slack-fallback"},"rule":{"finding_types":["misconfiguration","static_code_vulnerability"],"query":"@risk.has_exploit_available:true @severity:high"}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605449083,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"dynamic","fallback":"@slack-fallback"},"rule":{"finding_types":["misconfiguration","static_code_vulnerability"],"query":"@risk.has_exploit_available:true @severity:high"}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 103.364916ms
-    - id: 12
-      request:
-        proto: HTTP/1.1
-        proto_major: 1
-        proto_minor: 1
-        content_length: 0
-        transfer_encoding: []
-        trailer: {}
-        host: api.datadoghq.com
-        remote_addr: ""
-        request_uri: ""
-        body: ""
-        form: {}
-        headers:
-            Accept:
-                - '*/*'
-        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/ast-pym-u93
-        method: DELETE
-      response:
-        proto: HTTP/1.1
-        proto_major: 1
-        proto_minor: 1
-        transfer_encoding: []
-        trailer: {}
-        content_length: 0
-        uncompressed: false
-        body: ""
-        headers: {}
-        status: 204 No Content
-        code: 204
-        duration: 111.103667ms
+        duration: 168.212083ms
     - id: 13
       request:
         proto: HTTP/1.1
@@ -453,7 +458,137 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/ast-pym-u93
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/wta-kgs-2y6
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 600
+        uncompressed: false
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605449083,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"dynamic","fallback":"@slack-fallback"},"rule":{"finding_types":["misconfiguration","static_code_vulnerability"],"query":"@risk.has_exploit_available:true @severity:high"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 121.885ms
+    - id: 14
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/wta-kgs-2y6
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 600
+        uncompressed: false
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605449083,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"dynamic","fallback":"@slack-fallback"},"rule":{"finding_types":["misconfiguration","static_code_vulnerability"],"query":"@risk.has_exploit_available:true @severity:high"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 117.198208ms
+    - id: 15
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/wta-kgs-2y6
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 600
+        uncompressed: false
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605449083,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"dynamic","fallback":"@slack-fallback"},"rule":{"finding_types":["misconfiguration","static_code_vulnerability"],"query":"@risk.has_exploit_available:true @severity:high"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 122.949625ms
+    - id: 16
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/wta-kgs-2y6
+        method: DELETE
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 110.128417ms
+    - id: 17
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/wta-kgs-2y6
         method: GET
       response:
         proto: HTTP/1.1
@@ -463,10 +598,10 @@ interactions:
         trailer: {}
         content_length: 129
         uncompressed: false
-        body: '{"errors":[{"status":"404","code":"not_found","title":"Not Found","detail":"Notification rule with id ''ast-pym-u93'' not found"}]}'
+        body: '{"errors":[{"status":"404","code":"not_found","title":"Not Found","detail":"Notification rule with id ''wta-kgs-2y6'' not found"}]}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 404 Not Found
         code: 404
-        duration: 101.864458ms
+        duration: 107.896541ms
