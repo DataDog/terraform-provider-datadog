@@ -13,6 +13,7 @@ import (
 )
 
 func TestAccSecurityAnalystSituationalKnowledge(t *testing.T) {
+	skipUnlessReplaying(t, "the situational knowledge API is not served in production yet; cassettes were recorded on a staging environment")
 	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
 	uniq := uniqueEntityName(ctx, t)
 	resourceName := "datadog_security_analyst_situational_knowledge.foo"
