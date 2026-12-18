@@ -1,0 +1,1 @@
+terraform import datadog_security_findings_notification_rule.manual_rule yq9-t9l-bso

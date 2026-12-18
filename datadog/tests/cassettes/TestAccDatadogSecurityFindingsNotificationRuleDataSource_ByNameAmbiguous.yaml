@@ -1,0 +1,103 @@
+version: 2
+interactions:
+- id: 0
+  request:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    content_length: 348
+    transfer_encoding: []
+    trailer: {}
+    host: api.datadoghq.com
+    remote_addr: ''
+    request_uri: ''
+    body: '{"data":{"attributes":{"aggregation":{"window":86400000},"enabled":true,"name":"test-ds-ambiguous-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_ByNameAmbiguous-local-1797606000","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}},"type":"notification_rules"}}
+
+      '
+    form: {}
+    headers:
+      Accept:
+      - application/json
+      Content-Type:
+      - application/json
+    url: https://api.datadoghq.com/api/v2/security/findings/notification_rules
+    method: POST
+  response:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    transfer_encoding: []
+    trailer: {}
+    content_length: 586
+    uncompressed: false
+    body: '{"data":{"id":"amb-rule-001","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797605336994,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797605336994,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"test-ds-ambiguous-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_ByNameAmbiguous-local-1797606000","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
+    headers:
+      Content-Type:
+      - application/vnd.api+json
+    status: 201 Created
+    code: 201
+    duration: 320.602041ms
+- id: 1
+  request:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    content_length: 0
+    transfer_encoding: []
+    trailer: {}
+    host: api.datadoghq.com
+    remote_addr: ''
+    request_uri: ''
+    body: ''
+    form: {}
+    headers:
+      Accept:
+      - application/json
+    url: https://api.datadoghq.com/api/v2/security/findings/notification_rules?page%5Bnumber%5D=0&page%5Bsize%5D=1000
+    method: GET
+  response:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    transfer_encoding: []
+    trailer: {}
+    content_length: -1
+    uncompressed: true
+    body: '{"data":[{"id":"amb-rule-001","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797605336994,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797605336994,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"test-ds-ambiguous-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_ByNameAmbiguous-local-1797606000","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}},{"id":"amb-rule-002","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797605336994,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797605336994,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"test-ds-ambiguous-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_ByNameAmbiguous-local-1797606000","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}],"meta":{"page":{"total_filtered_count":2}},"links":{"first":"/api/v2/security/findings/notification_rules?page[size]=1000&page[number]=0","last":"/api/v2/security/findings/notification_rules?page[size]=1000&page[number]=0"}}'
+    headers:
+      Content-Type:
+      - application/vnd.api+json
+    status: 200 OK
+    code: 200
+    duration: 110.982167ms
+- id: 2
+  request:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    content_length: 0
+    transfer_encoding: []
+    trailer: {}
+    host: api.datadoghq.com
+    remote_addr: ''
+    request_uri: ''
+    body: ''
+    form: {}
+    headers:
+      Accept:
+      - '*/*'
+    url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/amb-rule-001
+    method: DELETE
+  response:
+    proto: HTTP/1.1
+    proto_major: 1
+    proto_minor: 1
+    transfer_encoding: []
+    trailer: {}
+    content_length: 0
+    uncompressed: false
+    body: ''
+    headers: {}
+    status: 204 No Content
+    code: 204
+    duration: 117.303834ms

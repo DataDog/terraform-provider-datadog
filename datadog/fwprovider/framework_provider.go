@@ -87,6 +87,7 @@ var Resources = []func() resource.Resource{
 	NewIpAllowListResource,
 	NewMonitorNotificationRuleResource,
 	NewSecurityNotificationRuleResource,
+	NewSecurityFindingsNotificationRuleResource,
 	NewRestrictionPolicyResource,
 	NewRumApplicationResource,
 	NewRumExclusionFilterResource,
@@ -258,6 +259,7 @@ var Datasources = []func() datasource.DataSource{
 	NewIncidentTypeDataSource,
 	NewIncidentNotificationTemplateDataSource,
 	NewIncidentNotificationRuleDataSource,
+	NewSecurityFindingsNotificationRuleDataSource,
 	NewDatadogAwsCurConfigDataSource,
 	NewDatadogGcpUcConfigDataSource,
 	NewDatadogCustomAllocationRuleDataSource,
@@ -836,6 +838,11 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 	ddClientConfig.SetUnstableOperationEnabled("v2.CreateRUMOperationStrongLink", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateRUMOperationStrongLink", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteRUMOperationStrongLink", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.CreateSecurityFindingsNotificationRule", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.GetSecurityFindingsNotificationRule", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.ListSecurityFindingsNotificationRules", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateSecurityFindingsNotificationRule", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteSecurityFindingsNotificationRule", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.CreateOpenAPI", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateOpenAPI", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.GetOpenAPI", true)

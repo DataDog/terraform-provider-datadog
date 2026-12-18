@@ -322,6 +322,8 @@ datadog/tests/synthetics_sweep_test.go            @DataDog/synthetics-orchestrat
 docs/dashboard_widget_field_rules.md                      @DataDog/dashboards-backend
 docs/guides/dashboard_resource_names.md                   @DataDog/dashboards-backend
 docs/guides/powerpack_v2_migration.md                     @DataDog/dashboards-backend
+docs/guides/security_findings_notification_rule_migration.md @DataDog/k9-shared-capabilities
+docs/data-sources/security_findings_notification_rule.md @DataDog/k9-shared-capabilities
 docs/guides/v4-upgrade-guide.md                           @DataDog/api-reliability
 docs/resources/compliance_custom_framework.md             @DataDog/k9-cloud-misconfigs
 docs/resources/event_pipeline*.md                         @DataDog/event-management
