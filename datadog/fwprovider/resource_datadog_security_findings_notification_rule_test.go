@@ -6,8 +6,11 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
 func TestFindingsNotificationRuleWindowValidator(t *testing.T) {
@@ -148,3 +151,88 @@ func TestFindingsNotificationRuleRoutingValidator(t *testing.T) {
 		})
 	}
 }
+
+func TestFindingsNotificationRuleValidateConfig(t *testing.T) {
+	ctx := context.Background()
+	r := &securityFindingsNotificationRuleResource{}
+	schemaResp := &resource.SchemaResponse{}
+	r.Schema(ctx, resource.SchemaRequest{}, schemaResp)
+	objType := schemaResp.Schema.Type().TerraformType(ctx).(tftypes.Object)
+	routingType := objType.AttributeTypes["routing"].(tftypes.Object)
+	aggregationType := objType.AttributeTypes["aggregation"].(tftypes.Object)
+	ruleType := objType.AttributeTypes["rule"].(tftypes.Object)
+
+	root := func(routing, aggregation, rule tftypes.Value) tftypes.Value {
+		m := map[string]tftypes.Value{}
+		for k, ty := range objType.AttributeTypes {
+			m[k] = tftypes.NewValue(ty, nil)
+		}
+		m["name"] = tftypes.NewValue(tftypes.String, "test rule")
+		m["routing"] = routing
+		m["aggregation"] = aggregation
+		m["rule"] = rule
+		return tftypes.NewValue(objType, m)
+	}
+
+	routing := func(mode string) tftypes.Value {
+		m := map[string]tftypes.Value{}
+		for k, ty := range routingType.AttributeTypes {
+			m[k] = tftypes.NewValue(ty, nil)
+		}
+		m["mode"] = tftypes.NewValue(tftypes.String, mode)
+		return tftypes.NewValue(routingType, m)
+	}
+
+	aggregation := func(window int64) tftypes.Value {
+		m := map[string]tftypes.Value{}
+		for k, ty := range aggregationType.AttributeTypes {
+			m[k] = tftypes.NewValue(ty, nil)
+		}
+		m["window"] = tftypes.NewValue(tftypes.Number, window)
+		return tftypes.NewValue(aggregationType, m)
+	}
+
+	rule := func() tftypes.Value {
+		m := map[string]tftypes.Value{}
+		for k, ty := range ruleType.AttributeTypes {
+			m[k] = tftypes.NewValue(ty, nil)
+		}
+		m["finding_types"] = tftypes.NewValue(tftypes.Set{ElementType: tftypes.String}, []tftypes.Value{
+			tftypes.NewValue(tftypes.String, "misconfiguration"),
+		})
+		m["query"] = tftypes.NewValue(tftypes.String, "env:prod")
+		return tftypes.NewValue(ruleType, m)
+	}
+
+	tests := []struct {
+		name    string
+		routing tftypes.Value
+		window  *int64
+		invalid bool
+	}{
+		{name: "unknown routing", routing: tftypes.NewValue(routingType, tftypes.UnknownValue), window: nil},
+		{name: "unknown aggregation", routing: routing("dynamic"), window: nil, invalid: false},
+		{name: "dynamic with window", routing: routing("dynamic"), window: int64Ptr(3600000), invalid: true},
+		{name: "dynamic with zero window", routing: routing("dynamic"), window: int64Ptr(0)},
+		{name: "manual with window", routing: routing("manual"), window: int64Ptr(3600000)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var agg tftypes.Value
+			if tt.window == nil {
+				agg = tftypes.NewValue(aggregationType, tftypes.UnknownValue)
+			} else {
+				agg = aggregation(*tt.window)
+			}
+			resp := &resource.ValidateConfigResponse{}
+			r.ValidateConfig(ctx, resource.ValidateConfigRequest{
+				Config: tfsdk.Config{Schema: schemaResp.Schema, Raw: root(tt.routing, agg, rule())},
+			}, resp)
+			if resp.Diagnostics.HasError() != tt.invalid {
+				t.Errorf("error = %v, want invalid = %t", resp.Diagnostics, tt.invalid)
+			}
+		})
+	}
+}
+
+func int64Ptr(i int64) *int64 { return &i }

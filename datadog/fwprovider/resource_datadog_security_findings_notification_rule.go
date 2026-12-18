@@ -220,22 +220,25 @@ func (r *securityFindingsNotificationRuleResource) ImportState(ctx context.Conte
 // ValidateConfig enforces the cross-attribute rules the attribute validators cannot see:
 // dynamic routing requires a zero aggregation window.
 func (r *securityFindingsNotificationRuleResource) ValidateConfig(ctx context.Context, request resource.ValidateConfigRequest, response *resource.ValidateConfigResponse) {
-	var config securityFindingsNotificationRuleModel
-	diags := request.Config.Get(ctx, &config)
+	// Read the attributes individually: decoding the full model into pointer structs
+	// fails when a whole nested object is unknown (routing = var.routing during
+	// terraform validate).
+	var mode types.String
+	diags := request.Config.GetAttribute(ctx, frameworkPath.Root("routing").AtName("mode"), &mode)
 	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
 		return
 	}
-	if config.Routing == nil || config.Aggregation == nil {
+	var window types.Int64
+	diags = request.Config.GetAttribute(ctx, frameworkPath.Root("aggregation").AtName("window"), &window)
+	response.Diagnostics.Append(diags...)
+	if response.Diagnostics.HasError() {
 		return
 	}
-	if config.Routing.Mode.IsNull() || config.Routing.Mode.IsUnknown() {
+	if mode.IsNull() || mode.IsUnknown() || window.IsNull() || window.IsUnknown() {
 		return
 	}
-	if config.Aggregation.Window.IsNull() || config.Aggregation.Window.IsUnknown() {
-		return
-	}
-	if config.Routing.Mode.ValueString() == findingsNotificationRuleRoutingModeDynamic && config.Aggregation.Window.ValueInt64() != 0 {
+	if mode.ValueString() == findingsNotificationRuleRoutingModeDynamic && window.ValueInt64() != 0 {
 		response.Diagnostics.AddAttributeError(
 			frameworkPath.Root("aggregation"),
 			"Invalid aggregation window",
