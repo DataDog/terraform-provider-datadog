@@ -13,3 +13,14 @@ resource "datadog_ai_gateway_rate_limit" "ml_platform_openai" {
     provider = "openai"
   }
 }
+
+# Give each user their own allowance of 500 requests per minute for requests tagged ml_app = claude-code.
+resource "datadog_ai_gateway_rate_limit" "claude_code_per_user" {
+  name                = "claude-code-per-user"
+  mode                = "ALERT"
+  requests_per_minute = 500
+  selector = [
+    { dim = "user_id", per_value = true },
+    { dim = "tag:ml_app", values = ["claude-code"] },
+  ]
+}
