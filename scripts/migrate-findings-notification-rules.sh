@@ -17,6 +17,8 @@ set -euo pipefail
 umask 077
 
 PROG="${0##*/}"
+nl='
+'
 
 die() {
   printf '%s: error: %s\n' "$PROG" "$*" >&2
@@ -469,12 +471,20 @@ while [ $i -lt "$module_count" ]; do
   i=$((i + 1))
 done
 
+conflicts=""
 i=0
 while [ $i -lt ${#paths[@]} ]; do
-  [ -e "${paths[$i]}" ] && die "refusing to overwrite: ${paths[$i]}"
-  [ -L "${paths[$i]}" ] && die "refusing to follow symlink: ${paths[$i]}"
+  if [ -e "${paths[$i]}" ] || [ -L "${paths[$i]}" ]; then
+    conflicts="${conflicts}  ${paths[$i]}$nl"
+  fi
   i=$((i + 1))
 done
+
+if [ -n "$conflicts" ]; then
+  printf '%s: error: refusing to overwrite:\n%s' "$PROG" "$conflicts" >&2
+  printf 'Delete the files above and run this script again: it recreates them.\n' >&2
+  exit 1
+fi
 
 i=0
 while [ $i -lt ${#paths[@]} ]; do
