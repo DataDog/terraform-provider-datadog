@@ -17,6 +17,9 @@ func BuildArtifact(op *Operation) (*Artifact, error) {
 	if op == nil || op.Tracking == nil {
 		return nil, fmt.Errorf("model: BuildArtifact requires a tracked operation")
 	}
+	if len(op.Tracking.ExcludeFields) > 0 && op.Tracking.ArtifactKind != ArtifactKindResource {
+		return nil, fmt.Errorf("model: exclude_fields is only supported on resources")
+	}
 	if op.GenerationError != nil {
 		return nil, op.GenerationError
 	}
@@ -102,6 +105,12 @@ func buildResourceArtifact(op *Operation) (*Artifact, error) {
 	if err := requireResolvedRoles(op, GroupRoleCreate, GroupRoleRead, GroupRoleDelete); err != nil {
 		return nil, err
 	}
+	// The CLI prepares before SDK binding. Retain preparation for callers
+	// building the model directly; a prepared copy has no pending exclusions.
+	op, exclusionDiags, err := ExcludeResourceFields(op)
+	if err != nil {
+		return nil, err
+	}
 	lifecycle, diags, err := buildResourceLifecycle(op)
 	if err != nil {
 		return nil, err
@@ -114,6 +123,7 @@ func buildResourceArtifact(op *Operation) (*Artifact, error) {
 	if err != nil {
 		return nil, err
 	}
+	diags = append(exclusionDiags, diags...)
 	diags = append(diags, mergeDiags...)
 	diags = append(diags, treeDiags...)
 

@@ -127,6 +127,35 @@ instead. If the endpoint is newly added, the SDK bump has to land first.
 a hand-written artifact already occupies that path. Intentional takeover needs
 `overwrites`; see [generating/resources.md](../generating/resources.md).
 
+## Resource field exclusions
+
+`exclude_fields` is an explicit resource-only setting, distinct from the
+unsupported `ignore` spelling. See [scope and constraints](scope.md#explicit-resource-field-exclusions).
+
+**Whole-run annotation errors:** an empty/non-array list, a non-string or
+malformed path, duplicate entries, or placement on a data source fails registry
+validation before a report is written. Correct the declaration using the
+[annotation reference](annotation.md); paths must start with `data.attributes.`
+and contain only exact named object properties.
+
+**`resource "<artifact>": exclude_fields "<path>": <reason>`:** an otherwise
+well-formed exclusion cannot be applied. The artifact fails and unrelated
+artifacts can still generate. The reason distinguishes overlapping paths, no
+matching CRUD request/response property, excluding identity, a required/defaulted
+request property, a direct `oneOf` node, or unsupported collection/union
+traversal. When a request/response caused the rejection, the diagnostic includes
+its lifecycle role and operation ID. Check the actual body schemas and preserve
+fields required by the API; do not remove them from the public spec as a workaround.
+
+**`resource "<artifact>": exclude_fields omitted "<path>" from <roles>; API and shared schemas are unchanged`:**
+an informational diagnostic confirming a successful exclusion. Review the matched
+request/response roles; a path can legitimately be absent from some roles.
+Exclusions run on private schema copies before SDK binding and merging. The
+field has no Terraform attribute, request setter or response-to-state mapping,
+while the API/SDK and unexcluded sibling artifacts keep their original schemas.
+This message does not prove that a live API preserves existing values when the
+field is omitted; verify that behavior during resource acceptance testing.
+
 ## Diagnostics that are not failures
 
 | Severity | What to do |

@@ -497,3 +497,24 @@ func TestRegistryErrorPreservesAddress(t *testing.T) {
 		t.Fatalf("nested registry error: %v", err)
 	}
 }
+
+func TestDecodeRegistryFieldExclusions(t *testing.T) {
+	body := strings.Replace(databricksRegistry, "    tf_description: Provides", "    exclude_fields: [data.attributes.migration_metadata]\n    tf_description: Provides", 1)
+	metas := decodeRegistry(t, body)
+	if len(metas[0].ExcludeFields) != 1 || metas[0].ExcludeFields[0] != "data.attributes.migration_metadata" {
+		t.Fatalf("resource exclusions not decoded: %+v", metas[0])
+	}
+	if len(metas[1].ExcludeFields) != 0 || len(metas[2].ExcludeFields) != 0 {
+		t.Fatal("exclusion leaked to data sources")
+	}
+	for _, value := range []string{"[]", "null", "[data.attributes.x, data.attributes.x]", "[data.attributes.*]", "[data.id]", "[data.attributes]", "[1]"} {
+		t.Run(value, func(t *testing.T) {
+			decodeRegistryErr(t, strings.Replace(body, "[data.attributes.migration_metadata]", value, 1))
+		})
+	}
+	for _, block := range []string{"datasource_singular", "datasource_list"} {
+		t.Run(block, func(t *testing.T) {
+			decodeRegistryErr(t, strings.Replace(databricksRegistry, "  "+block+":", "  "+block+":\n    exclude_fields: [data.attributes.x]", 1))
+		})
+	}
+}

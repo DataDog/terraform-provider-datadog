@@ -464,3 +464,21 @@ func widgetResourceOperation() *model.Operation {
 	create.ResolvedGroup = &model.ResolvedGroup{Create: create, Read: read, Update: update, Delete: del}
 	return create
 }
+
+var _ = Describe("resource field exclusion emission", func() {
+	It("omits an incompatible API-only property from schema, requests and state", func() {
+		op := widgetResourceOperation()
+		operationAttributes(op.RequestSchema).Properties["migration_metadata"] = &model.Schema{Kind: model.SchemaKindMap, Items: &model.Schema{Kind: model.SchemaKindUnsupported}}
+		operationAttributes(op.ResponseSchema).Properties["migration_metadata"] = &model.Schema{Kind: model.SchemaKindUnsupported}
+		op.Tracking.ExcludeFields = []string{"data.attributes.migration_metadata"}
+		art, err := model.BuildArtifact(op)
+		Expect(err).NotTo(HaveOccurred())
+		view, err := BuildResourceView(art)
+		Expect(err).NotTo(HaveOccurred())
+		source := string(mustRenderResource(view))
+		Expect(source).NotTo(ContainSubstring("migration_metadata"))
+		Expect(source).NotTo(ContainSubstring("MigrationMetadata"))
+		Expect(source).To(ContainSubstring("bodyAttributes.SetPriority"))
+		Expect(source).To(ContainSubstring("GetPriorityOk"))
+	})
+})

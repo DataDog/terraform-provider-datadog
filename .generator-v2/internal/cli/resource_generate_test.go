@@ -1,10 +1,15 @@
 package cli
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/terraform-providers/terraform-provider-datadog/generator/internal/model"
+	"github.com/terraform-providers/terraform-provider-datadog/generator/internal/parser"
 )
 
 // readThingResourceFixture returns the annotated full-CRUD resource spec at
@@ -142,5 +147,128 @@ func TestGenerateWiresResourceOverwrite(t *testing.T) {
 	}
 	if !strings.Contains(prov, "NewAPIKeyResource") || !strings.Contains(prov, "NewHostsResource") {
 		t.Errorf("removal disturbed neighboring Resources entries:\n%s", prov)
+	}
+}
+
+// End-to-end annotation parsing, model projection, Go emission and
+// reporting. The original public schema stays unchanged across both runs.
+func TestGenerateResourceExcludesAPIMetadata(t *testing.T) {
+	spec := strings.Replace(readThingResourceFixture(t), "      required: [name]\n      properties:", "      required: [name]\n      properties:\n        migration_metadata:\n          type: object\n          additionalProperties: {}", 1)
+	dir := t.TempDir()
+	specPath := filepath.Join(dir, "thing.yaml")
+	run := func(input string) error {
+		if err := os.WriteFile(specPath, []byte(input), 0600); err != nil {
+			t.Fatal(err)
+		}
+		return runTfgen("generate", "--spec", specPath, "--output-root", dir, "--examples-output-root", filepath.Join(dir, "examples"), "--tests-output-root", filepath.Join(dir, "tests"), "--report", filepath.Join(dir, "report.json"))
+	}
+	if err := run(spec); err == nil {
+		t.Fatal("unconstrained metadata generated without opt-out")
+	}
+	annotated := strings.Replace(spec, "        artifact_name: thing\n", "        artifact_name: thing\n        exclude_fields: [data.attributes.migration_metadata]\n", 1)
+	if err := run(annotated); err != nil {
+		t.Fatalf("excluded metadata should generate: %v", err)
+	}
+	source := mustRead(t, filepath.Join(dir, "resource_datadog_thing.go"))
+	for _, unwanted := range []string{"migration_metadata", "MigrationMetadata"} {
+		if strings.Contains(source, unwanted) {
+			t.Fatalf("excluded field %q leaked into Go", unwanted)
+		}
+	}
+	if !strings.Contains(source, "SetName") || !strings.Contains(source, "GetNameOk") {
+		t.Fatal("name mapping lost")
+	}
+	report := mustRead(t, filepath.Join(dir, "report.json"))
+	if !strings.Contains(report, "exclude_fields omitted") {
+		t.Fatal("report omitted exclusion diagnostic")
+	}
+	if err := run(spec); err == nil {
+		t.Fatal("second unannotated run silently reused excluded schema")
+	}
+}
+
+// An excluded parent can contain a union that cannot bind to the SDK. Resource
+// projection must run before SDK binding, without changing the shared operations
+// a sibling artifact still needs to validate.
+func TestResourceExclusionsPrecedeSDKBinding(t *testing.T) {
+	for _, parent := range []string{"object", "map"} {
+		t.Run(parent, func(t *testing.T) {
+			nested := `        migration_metadata:
+          type: object
+          properties:
+            detail:
+              type: object
+              additionalProperties:
+                oneOf:
+                  - type: string
+                  - type: boolean
+`
+			if parent == "map" {
+				nested = `        migration_metadata:
+          type: object
+          additionalProperties:
+            oneOf:
+              - type: string
+              - type: boolean
+`
+			}
+			input := strings.Replace(readThingResourceFixture(t), "      required: [name]\n      properties:\n", "      required: [name]\n      properties:\n"+nested, 1)
+			input = strings.Replace(input, "        artifact_name: thing\n", "        artifact_name: thing\n        exclude_fields: [data.attributes.migration_metadata]\n", 1)
+			dir := t.TempDir()
+			specPath := filepath.Join(dir, "thing.yaml")
+			if err := os.WriteFile(specPath, []byte(input), 0600); err != nil {
+				t.Fatal(err)
+			}
+			spec, err := parser.LoadSpec(specPath)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var op *model.Operation
+			for _, candidate := range spec.Operations {
+				if candidate.Tracking != nil && candidate.Tracking.ArtifactKind == model.ArtifactKindResource && candidate.Tracking.ArtifactName == "thing" {
+					op = candidate
+					break
+				}
+			}
+			if op == nil {
+				t.Fatal("thing resource missing")
+			}
+			beforeCreate := model.CloneSchema(op.ResolvedGroup.Create.RequestSchema)
+			beforeRead := model.CloneSchema(op.ResolvedGroup.Read.ResponseSchema)
+			for _, want := range []string{"created", "unchanged"} {
+				entry, _ := generateResourceArtifact(op, dir, false, nil, nil)
+				if string(entry.Status) != want {
+					t.Fatalf("want status %s; got %s: %+v", want, entry.Status, entry.Diagnostics)
+				}
+				matches := 0
+				for _, diag := range entry.Diagnostics {
+					if strings.Contains(diag.Message, "exclude_fields omitted") {
+						matches++
+					}
+				}
+				if matches != 1 {
+					t.Fatalf("want exactly one exclusion diagnostic, got %+v", entry.Diagnostics)
+				}
+			}
+			if !reflect.DeepEqual(beforeCreate, op.ResolvedGroup.Create.RequestSchema) || !reflect.DeepEqual(beforeRead, op.ResolvedGroup.Read.ResponseSchema) {
+				t.Fatal("projection/binding mutated shared schemas")
+			}
+			if len(op.Tracking.ExcludeFields) != 1 {
+				t.Fatal("original exclusion configuration was consumed")
+			}
+			source := mustRead(t, filepath.Join(dir, "resource_datadog_thing.go"))
+			if strings.Contains(source, "MigrationMetadata") || strings.Contains(source, "migration_metadata") {
+				t.Fatal("excluded field leaked into generated resource")
+			}
+			// Keep the same backing operations, with no exclusion on this sibling.
+			sibling := *op
+			tracking := *op.Tracking
+			tracking.ExcludeFields = nil
+			sibling.Tracking = &tracking
+			entry, _ := generateResourceArtifact(&sibling, dir, false, nil, nil)
+			if string(entry.Status) != "failed" || !strings.Contains(fmt.Sprint(entry.Diagnostics), "unresolved SDK oneOf") {
+				t.Fatalf("unexcluded sibling must retain SDK failure: %+v", entry)
+			}
+		})
 	}
 }
