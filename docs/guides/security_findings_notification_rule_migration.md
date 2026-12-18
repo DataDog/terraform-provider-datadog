@@ -45,7 +45,7 @@ chmod +x migrate-findings-notification-rules.sh
 ./migrate-findings-notification-rules.sh
 ```
 
-The script ships with every provider release. To verify what you downloaded before running it, fetch the `SHA256SUMS` file from the same release and check the `migrate-findings-notification-rules.sh` line against the output of `shasum -a 256 migrate-findings-notification-rules.sh`.
+The script ships with every provider release. To verify what you downloaded before running it, fetch the `SHA256SUMS` file from the release page (its file name includes the provider version, so take it from the same release you downloaded the script from) and check the `migrate-findings-notification-rules.sh` line against the output of `shasum -a 256 migrate-findings-notification-rules.sh`.
 
 Then follow the steps the script prints:
 
