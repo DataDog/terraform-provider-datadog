@@ -100,6 +100,10 @@ func TestIsStaleTestRumApplication(t *testing.T) {
 		{"my-tf-app-local-1796982003", old, false},
 		{"tf-checkout-123-1796982003", old, false},
 		{"tf-TestAccDatadogRUMApplication_Basic-local-1796982003-staging", old, false},
+		// The fixed applications that retention filter and operation tests share. Deleting one
+		// burns its ID for good.
+		{rumSharedTestApplication.name, old, false},
+		{rumRetentionFiltersOrderTestApplication.name, old, false},
 	} {
 		if got := isStaleTestRumApplication(tc.name, tc.createdAt, cutoff); got != tc.want {
 			t.Errorf("isStaleTestRumApplication(%q) = %v, want %v", tc.name, got, tc.want)
