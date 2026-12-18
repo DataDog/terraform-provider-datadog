@@ -244,6 +244,13 @@ func buildFrameworkDatadogClient(ctx context.Context, httpClient *http.Client) *
 	config.SetUnstableOperationEnabled("v2.GetGovernanceControlNotificationSettings", true)
 	config.SetUnstableOperationEnabled("v2.UpdateGovernanceControlNotificationSettings", true)
 
+	// Enable Telemetry Quotas
+	config.SetUnstableOperationEnabled("v2.CreateTelemetryQuota", true)
+	config.SetUnstableOperationEnabled("v2.GetTelemetryQuota", true)
+	config.SetUnstableOperationEnabled("v2.UpdateTelemetryQuota", true)
+	config.SetUnstableOperationEnabled("v2.DeleteTelemetryQuota", true)
+	config.SetUnstableOperationEnabled("v2.ListTelemetryQuotas", true)
+
 	// Enable Governance Tag Rules
 	config.SetUnstableOperationEnabled("v2.CreateTagRule", true)
 	config.SetUnstableOperationEnabled("v2.GetTagRule", true)
