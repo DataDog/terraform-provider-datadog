@@ -30,7 +30,7 @@ interactions:
         trailer: {}
         content_length: 583
         uncompressed: false
-        body: '{"data":{"id":"egz-aiq-ppv","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797605427328,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605427328,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"test-ds-neither-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_NeitherSet-local-1797605424","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
+        body: '{"data":{"id":"egz-aiq-ppv","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797605427328,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797605427328,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"test-ds-neither-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_NeitherSet-local-1797605424","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json

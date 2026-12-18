@@ -30,7 +30,7 @@ interactions:
         trailer: {}
         content_length: 521
         uncompressed: false
-        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605441889,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":""}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797605441889,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":""}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
@@ -63,7 +63,7 @@ interactions:
         trailer: {}
         content_length: 521
         uncompressed: false
-        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605441889,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":""}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797605441889,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":""}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
@@ -96,7 +96,7 @@ interactions:
         trailer: {}
         content_length: 521
         uncompressed: false
-        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605441889,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":""}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797605441889,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":""}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
@@ -129,7 +129,7 @@ interactions:
         trailer: {}
         content_length: 521
         uncompressed: false
-        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605441889,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":""}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797605441889,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":""}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
@@ -165,7 +165,7 @@ interactions:
         trailer: {}
         content_length: 555
         uncompressed: false
-        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605444118,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical env:prod"}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797605441889,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797605444118,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical env:prod"}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
@@ -198,7 +198,7 @@ interactions:
         trailer: {}
         content_length: 555
         uncompressed: false
-        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605444118,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical env:prod"}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797605441889,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797605444118,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical env:prod"}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
@@ -231,7 +231,7 @@ interactions:
         trailer: {}
         content_length: 555
         uncompressed: false
-        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605444118,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical env:prod"}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797605441889,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797605444118,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical env:prod"}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
@@ -264,7 +264,7 @@ interactions:
         trailer: {}
         content_length: 555
         uncompressed: false
-        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605444118,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical env:prod"}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797605441889,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797605444118,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical env:prod"}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
@@ -300,7 +300,7 @@ interactions:
         trailer: {}
         content_length: 540
         uncompressed: false
-        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":false,"modified_at":1797605446322,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":false,"modified_at":1797605446322,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
@@ -333,7 +333,7 @@ interactions:
         trailer: {}
         content_length: 540
         uncompressed: false
-        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":false,"modified_at":1797605446322,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":false,"modified_at":1797605446322,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
@@ -366,7 +366,7 @@ interactions:
         trailer: {}
         content_length: 540
         uncompressed: false
-        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":false,"modified_at":1797605446322,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":false,"modified_at":1797605446322,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
@@ -399,7 +399,7 @@ interactions:
         trailer: {}
         content_length: 540
         uncompressed: false
-        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":false,"modified_at":1797605446322,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":false,"modified_at":1797605446322,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
@@ -435,7 +435,7 @@ interactions:
         trailer: {}
         content_length: 600
         uncompressed: false
-        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605449083,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"dynamic","fallback":"@slack-fallback"},"rule":{"finding_types":["misconfiguration","static_code_vulnerability"],"query":"@risk.has_exploit_available:true @severity:high"}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797605449083,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"dynamic","fallback":"@slack-fallback"},"rule":{"finding_types":["misconfiguration","static_code_vulnerability"],"query":"@risk.has_exploit_available:true @severity:high"}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
@@ -468,7 +468,7 @@ interactions:
         trailer: {}
         content_length: 600
         uncompressed: false
-        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605449083,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"dynamic","fallback":"@slack-fallback"},"rule":{"finding_types":["misconfiguration","static_code_vulnerability"],"query":"@risk.has_exploit_available:true @severity:high"}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797605449083,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"dynamic","fallback":"@slack-fallback"},"rule":{"finding_types":["misconfiguration","static_code_vulnerability"],"query":"@risk.has_exploit_available:true @severity:high"}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
@@ -501,7 +501,7 @@ interactions:
         trailer: {}
         content_length: 600
         uncompressed: false
-        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605449083,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"dynamic","fallback":"@slack-fallback"},"rule":{"finding_types":["misconfiguration","static_code_vulnerability"],"query":"@risk.has_exploit_available:true @severity:high"}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797605449083,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"dynamic","fallback":"@slack-fallback"},"rule":{"finding_types":["misconfiguration","static_code_vulnerability"],"query":"@risk.has_exploit_available:true @severity:high"}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
@@ -534,7 +534,7 @@ interactions:
         trailer: {}
         content_length: 600
         uncompressed: false
-        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605449083,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"dynamic","fallback":"@slack-fallback"},"rule":{"finding_types":["misconfiguration","static_code_vulnerability"],"query":"@risk.has_exploit_available:true @severity:high"}}}}'
+        body: '{"data":{"id":"wta-kgs-2y6","type":"notification_rules","attributes":{"aggregation":{"window":0},"created_at":1797605441889,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797605449083,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"tf-TestAccDatadogSecurityFindingsNotificationRule-local-1797605440","routing":{"mode":"dynamic","fallback":"@slack-fallback"},"rule":{"finding_types":["misconfiguration","static_code_vulnerability"],"query":"@risk.has_exploit_available:true @severity:high"}}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json

@@ -30,7 +30,7 @@ interactions:
     trailer: {}
     content_length: 586
     uncompressed: false
-    body: '{"data":{"id":"xmt-kix-fr3","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797605336994,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605336994,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"test-ds-nomatch-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_ByNameNoMatch-local-1797605333","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
+    body: '{"data":{"id":"xmt-kix-fr3","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797605336994,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797605336994,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"test-ds-nomatch-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_ByNameNoMatch-local-1797605333","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
     headers:
       Content-Type:
       - application/vnd.api+json
@@ -63,7 +63,7 @@ interactions:
     trailer: {}
     content_length: -1
     uncompressed: true
-    body: '{"data":[{"id":"xmt-kix-fr3","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797605336994,"created_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"enabled":true,"modified_at":1797605336994,"modified_by":{"id":"64841212-d6b5-4a0f-b9bf-6039889f8735","name":"Romain Ageron"},"name":"test-ds-nomatch-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_ByNameNoMatch-local-1797605333","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}],"meta":{"page":{"total_filtered_count":1}},"links":{"first":"/api/v2/security/findings/notification_rules?page[size]=1000&page[number]=0","last":"/api/v2/security/findings/notification_rules?page[size]=1000&page[number]=0"}}'
+    body: '{"data":[{"id":"xmt-kix-fr3","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797605336994,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797605336994,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"test-ds-nomatch-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_ByNameNoMatch-local-1797605333","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}],"meta":{"page":{"total_filtered_count":1}},"links":{"first":"/api/v2/security/findings/notification_rules?page[size]=1000&page[number]=0","last":"/api/v2/security/findings/notification_rules?page[size]=1000&page[number]=0"}}'
     headers:
       Content-Type:
       - application/vnd.api+json
