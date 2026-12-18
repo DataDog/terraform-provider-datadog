@@ -1,0 +1,139 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 318
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"dynamic_recipients":{"channel_types":["email","slack"],"fallback_recipients":["slack-foo"],"type":"team"},"filter":{"tags":["env:tf-TestAccMonitorNotificationRuleWithDynamicRecipients_Create-local-1797454279","host:abc"]},"name":"A notification rule name"},"type":"monitor-notification-rule"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/monitor/notification_rule
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"type":"monitor-notification-rule","id":"afecc20d-8d90-4551-a9e6-d16e19f55931","attributes":{"name":"A notification rule name","created_at":"2026-12-16T20:51:22.248181+00:00","modified_at":"2026-12-16T20:51:22.267793+00:00","filter":{"tags":["env:tf-TestAccMonitorNotificationRuleWithDynamicRecipients_Create-local-1797454279","host:abc"]},"dynamic_recipients":{"type":"team","channel_types":["email","slack"],"fallback_recipients":["slack-foo"]},"active":true},"relationships":{"created_by":{"data":{"type":"users","id":"3ad549bf-eba0-11e9-a77a-0705486660d0"}}}},"included":[{"type":"users","id":"3ad549bf-eba0-11e9-a77a-0705486660d0","attributes":{"uuid":"3ad549bf-eba0-11e9-a77a-0705486660d0","name":"frog","handle":"frog@datadoghq.com","created_at":"2019-10-02T08:15:39.795051+00:00","modified_at":"2025-12-08T15:13:02.852536+00:00","email":"frog@datadoghq.com","icon":"https://secure.gravatar.com/avatar/28a16dfe36e73b60c1d55872cb0f1172?s=48&d=retro","title":null,"verified":true,"service_account":false,"disabled":false,"allowed_login_methods":[],"status":"Active","last_login_time":null}}]}'
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 272.277292ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/monitor/notification_rule/afecc20d-8d90-4551-a9e6-d16e19f55931
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"type":"monitor-notification-rule","id":"afecc20d-8d90-4551-a9e6-d16e19f55931","attributes":{"name":"A notification rule name","created_at":"2026-12-16T20:51:22.248181+00:00","modified_at":"2026-12-16T20:51:22.267794+00:00","filter":{"tags":["env:tf-TestAccMonitorNotificationRuleWithDynamicRecipients_Create-local-1797454279","host:abc"]},"dynamic_recipients":{"type":"team","channel_types":["email","slack"],"fallback_recipients":["slack-foo"]},"active":true}}}'
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 64.151958ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/monitor/notification_rule/afecc20d-8d90-4551-a9e6-d16e19f55931
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"type":"monitor-notification-rule","id":"afecc20d-8d90-4551-a9e6-d16e19f55931","attributes":{"name":"A notification rule name","created_at":"2026-12-16T20:51:22.248181+00:00","modified_at":"2026-12-16T20:51:22.267794+00:00","filter":{"tags":["env:tf-TestAccMonitorNotificationRuleWithDynamicRecipients_Create-local-1797454279","host:abc"]},"dynamic_recipients":{"type":"team","channel_types":["email","slack"],"fallback_recipients":["slack-foo"]},"active":true}}}'
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 71.284ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/monitor/notification_rule/afecc20d-8d90-4551-a9e6-d16e19f55931
+        method: DELETE
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 163.121375ms

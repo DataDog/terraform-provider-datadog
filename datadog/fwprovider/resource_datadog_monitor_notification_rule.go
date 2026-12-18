@@ -2,6 +2,7 @@ package fwprovider
 
 import (
 	"context"
+	"sort"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
@@ -21,6 +22,7 @@ import (
 
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/fwutils"
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/utils"
+	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/validators"
 )
 
 const resourceType = "monitor-notification-rule"
@@ -43,6 +45,13 @@ type MonitorNotificationRuleModel struct {
 	MonitorNotificationRuleConditionalRecipients *MonitorNotificationRuleConditionalRecipients `tfsdk:"conditional_recipients"`
 	MonitorNotificationRuleBundleConfig          *MonitorNotificationRuleBundleConfig          `tfsdk:"bundle_config"`
 	RuleOptions                                  types.Object                                  `tfsdk:"rule_options"`
+	DynamicRecipients                            *MonitorNotificationRuleDynamicRecipients     `tfsdk:"dynamic_recipients"`
+}
+
+type MonitorNotificationRuleDynamicRecipients struct {
+	Type               types.String `tfsdk:"type"`
+	FallbackRecipients types.Set    `tfsdk:"fallback_recipients"`
+	ChannelTypes       types.Set    `tfsdk:"channel_types"`
 }
 
 type MonitorNotificationRuleFilter struct {
@@ -88,6 +97,7 @@ func (r *MonitorNotificationRuleResource) ConfigValidators(ctx context.Context) 
 		resourcevalidator.ExactlyOneOf(
 			frameworkPath.MatchRoot("recipients"),
 			frameworkPath.MatchRoot("conditional_recipients"),
+			frameworkPath.MatchRoot("dynamic_recipients"),
 		),
 		resourcevalidator.Any(
 			resourcevalidator.RequiredTogether(
@@ -123,7 +133,7 @@ func (r *MonitorNotificationRuleResource) Schema(_ context.Context, _ resource.S
 			},
 			"recipients": schema.SetAttribute{
 				ElementType: types.StringType,
-				Description: "List of recipients to notify. Cannot be used with `conditional_recipients`.",
+				Description: "List of recipients to notify. Cannot be used with `conditional_recipients` or `dynamic_recipients`.",
 				Optional:    true,
 				Validators: []validator.Set{
 					setvalidator.SizeAtLeast(1),
@@ -140,6 +150,40 @@ func (r *MonitorNotificationRuleResource) Schema(_ context.Context, _ resource.S
 					"is_threaded": schema.BoolAttribute{
 						Description: "Whether notifications from this rule are threaded. When `true`, follow-up notifications for the same monitor alert are posted in Slack as replies to the first notification. Cannot be `true` when `bundle_config` is set.",
 						Required:    true,
+					},
+				},
+			},
+			"dynamic_recipients": schema.SingleNestedAttribute{
+				Description: "Use dynamic recipients to route notifications to the owners of the team or service tagged on the monitor alert, instead of a fixed list of recipients. Cannot be used with `recipients` or `conditional_recipients`, or with an enabled `bundle_config`.",
+				Optional:    true,
+				Attributes: map[string]schema.Attribute{
+					"type": schema.StringAttribute{
+						Description: "How owners are resolved: `team` routes to the teams in the alert's `team` tag, and `service` routes to the owners of the service in the alert's `service` tag.",
+						Required:    true,
+						Validators: []validator.String{
+							validators.NewEnumValidator[validator.String](datadogV2.NewMonitorNotificationRuleDynamicRecipientsTypeFromValue),
+						},
+					},
+					"fallback_recipients": schema.SetAttribute{
+						ElementType: types.StringType,
+						Description: "Recipients to notify when no owner can be resolved from the alert. Uses the same format as the monitor `message` field. Must not start with an '@'.",
+						Required:    true,
+						Validators: []validator.Set{
+							setvalidator.SizeAtLeast(1),
+						},
+					},
+					"channel_types": schema.SetAttribute{
+						ElementType: types.StringType,
+						Description: "The notification channel types to route to. Each channel type must already be set up for the organization. When omitted on creation, notifications are routed to all channel types, including channel types set up later, and Datadog returns every channel type. If removed after being set, the value stored in Datadog is kept.",
+						Optional:    true,
+						Computed:    true,
+						PlanModifiers: []planmodifier.Set{
+							channelTypesUseStateForUnknown{},
+						},
+						Validators: []validator.Set{
+							setvalidator.SizeAtLeast(1),
+							setvalidator.ValueStringsAre(validators.NewEnumValidator[validator.String](datadogV2.NewMonitorNotificationRuleDynamicRecipientsChannelTypeFromValue)),
+						},
 					},
 				},
 			},
@@ -166,7 +210,7 @@ func (r *MonitorNotificationRuleResource) Schema(_ context.Context, _ resource.S
 				},
 			},
 			"conditional_recipients": schema.SingleNestedBlock{
-				Description: "Use conditional recipients to define different recipients for different situations. Cannot be used with `recipients`.",
+				Description: "Use conditional recipients to define different recipients for different situations. Cannot be used with `recipients` or `dynamic_recipients`.",
 				Attributes: map[string]schema.Attribute{
 					"fallback_recipients": schema.SetAttribute{
 						ElementType: types.StringType,
@@ -334,6 +378,31 @@ func (r *MonitorNotificationRuleResource) updateState(ctx context.Context, state
 	r.updateConditionalRecipientsState(ctx, state, attributes)
 	r.updateBundleConfigState(state, attributes)
 	r.updateRuleOptionsState(ctx, state, attributes)
+	r.updateDynamicRecipientsState(ctx, state, attributes)
+}
+
+func (r *MonitorNotificationRuleResource) updateDynamicRecipientsState(ctx context.Context, state *MonitorNotificationRuleModel, attributes datadogV2.MonitorNotificationRuleResponseAttributes) {
+	dynamicRecipients, ok := attributes.GetDynamicRecipientsOk()
+	if !ok || dynamicRecipients == nil {
+		state.DynamicRecipients = nil
+		return
+	}
+
+	// channel_types is Computed, so it must be known after apply even if the API omits it.
+	channelTypes := types.SetNull(types.StringType)
+	if channelTypesResp, ok := dynamicRecipients.GetChannelTypesOk(); ok && channelTypesResp != nil {
+		values := make([]string, 0, len(*channelTypesResp))
+		for _, channelType := range *channelTypesResp {
+			values = append(values, string(channelType))
+		}
+		channelTypes, _ = types.SetValueFrom(ctx, types.StringType, values)
+	}
+
+	state.DynamicRecipients = &MonitorNotificationRuleDynamicRecipients{
+		Type:               types.StringValue(string(dynamicRecipients.GetType())),
+		FallbackRecipients: fwutils.ToTerraformSetString(ctx, dynamicRecipients.GetFallbackRecipientsOk),
+		ChannelTypes:       channelTypes,
+	}
 }
 
 func (r *MonitorNotificationRuleResource) updateConditionalRecipientsState(ctx context.Context, state *MonitorNotificationRuleModel, attributes datadogV2.MonitorNotificationRuleResponseAttributes) {
@@ -420,6 +489,10 @@ func (r *MonitorNotificationRuleResource) buildRequestAttributes(ctx context.Con
 		attributes.SetRuleOptions(*ruleOptions)
 	}
 
+	if dynamicRecipients := r.buildDynamicRecipientsRequest(ctx, state.DynamicRecipients); dynamicRecipients != nil {
+		attributes.SetDynamicRecipients(*dynamicRecipients)
+	}
+
 	return attributes, diags
 }
 
@@ -487,4 +560,48 @@ func (r *MonitorNotificationRuleResource) buildRuleOptionsRequest(ctx context.Co
 		return nil
 	}
 	return datadogV2.NewMonitorNotificationRuleOptions(ruleOptions.IsThreaded.ValueBool())
+}
+
+// buildDynamicRecipientsRequest leaves channel_types unset when it is null or unknown. That only
+// happens when dynamic_recipients is first set without channel_types (UseStateForUnknown keeps the
+// stored value otherwise), and Datadog then routes to all channel types.
+func (r *MonitorNotificationRuleResource) buildDynamicRecipientsRequest(ctx context.Context, dynamicRecipients *MonitorNotificationRuleDynamicRecipients) *datadogV2.MonitorNotificationRuleDynamicRecipients {
+	if dynamicRecipients == nil {
+		return nil
+	}
+	dynamicRecipientsReq := datadogV2.NewMonitorNotificationRuleDynamicRecipientsWithDefaults()
+	dynamicRecipientsReq.SetType(datadogV2.MonitorNotificationRuleDynamicRecipientsType(dynamicRecipients.Type.ValueString()))
+	fwutils.SetOptStringList(dynamicRecipients.FallbackRecipients, dynamicRecipientsReq.SetFallbackRecipients, ctx)
+	if !dynamicRecipients.ChannelTypes.IsNull() && !dynamicRecipients.ChannelTypes.IsUnknown() {
+		var channelTypes []string
+		dynamicRecipients.ChannelTypes.ElementsAs(ctx, &channelTypes, false)
+		sort.Strings(channelTypes)
+		channelTypesReq := make([]datadogV2.MonitorNotificationRuleDynamicRecipientsChannelType, 0, len(channelTypes))
+		for _, channelType := range channelTypes {
+			channelTypesReq = append(channelTypesReq, datadogV2.MonitorNotificationRuleDynamicRecipientsChannelType(channelType))
+		}
+		dynamicRecipientsReq.SetChannelTypes(channelTypesReq)
+	}
+	return dynamicRecipientsReq
+}
+
+// channelTypesUseStateForUnknown keeps the stored channel_types when they are removed from config.
+// Unlike setplanmodifier.UseStateForUnknown, it leaves the plan unknown when state holds no value,
+// which happens when dynamic_recipients is added to an existing rule: Datadog then fills in every
+// channel type.
+type channelTypesUseStateForUnknown struct{}
+
+func (m channelTypesUseStateForUnknown) Description(_ context.Context) string {
+	return "Keeps the stored channel_types when they are removed from config."
+}
+
+func (m channelTypesUseStateForUnknown) MarkdownDescription(ctx context.Context) string {
+	return m.Description(ctx)
+}
+
+func (m channelTypesUseStateForUnknown) PlanModifySet(_ context.Context, req planmodifier.SetRequest, resp *planmodifier.SetResponse) {
+	if !resp.PlanValue.IsUnknown() || req.ConfigValue.IsUnknown() || req.StateValue.IsNull() || req.StateValue.IsUnknown() {
+		return
+	}
+	resp.PlanValue = req.StateValue
 }

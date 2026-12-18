@@ -303,6 +303,131 @@ func TestAccMonitorNotificationRuleWithBundleConfigEnabled_Update(t *testing.T) 
 	})
 }
 
+func TestAccMonitorNotificationRuleWithDynamicRecipients_Create(t *testing.T) {
+	t.Parallel()
+	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+	uniq := uniqueEntityName(ctx, t)
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy:             testAccCheckDatadogMonitorNotificationRuleDestroy(providers.frameworkProvider),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccCheckDatadogMonitorNotificationRule_dynamicRecipients(uniq, `dynamic_recipients = {
+	  type                = "team"
+	  fallback_recipients = ["slack-foo"]
+	  channel_types       = ["slack", "email"]
+	}`),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogMonitorNotificationRuleExists(providers.frameworkProvider),
+					resource.TestCheckNoResourceAttr(
+						"datadog_monitor_notification_rule.r", "recipients.#"),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor_notification_rule.r", "dynamic_recipients.type", "team"),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor_notification_rule.r", "dynamic_recipients.fallback_recipients.#", "1"),
+					resource.TestCheckTypeSetElemAttr(
+						"datadog_monitor_notification_rule.r", "dynamic_recipients.fallback_recipients.*", "slack-foo"),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor_notification_rule.r", "dynamic_recipients.channel_types.#", "2"),
+					resource.TestCheckTypeSetElemAttr(
+						"datadog_monitor_notification_rule.r", "dynamic_recipients.channel_types.*", "slack"),
+					resource.TestCheckTypeSetElemAttr(
+						"datadog_monitor_notification_rule.r", "dynamic_recipients.channel_types.*", "email"),
+				),
+			},
+			{
+				ResourceName:      "datadog_monitor_notification_rule.r",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func TestAccMonitorNotificationRuleWithDynamicRecipients_Update(t *testing.T) {
+	t.Parallel()
+	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+	uniq := uniqueEntityName(ctx, t)
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy:             testAccCheckDatadogMonitorNotificationRuleDestroy(providers.frameworkProvider),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccCheckDatadogMonitorNotificationRule_dynamicRecipients(uniq, `recipients = ["slack-foo"]`),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogMonitorNotificationRuleExists(providers.frameworkProvider),
+					resource.TestCheckNoResourceAttr(
+						"datadog_monitor_notification_rule.r", "dynamic_recipients.type"),
+				),
+			},
+			{
+				// channel_types omitted: Datadog routes to, and returns, every channel type.
+				Config: testAccCheckDatadogMonitorNotificationRule_dynamicRecipients(uniq, `dynamic_recipients = {
+	  type                = "team"
+	  fallback_recipients = ["slack-foo"]
+	}`),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogMonitorNotificationRuleExists(providers.frameworkProvider),
+					resource.TestCheckNoResourceAttr(
+						"datadog_monitor_notification_rule.r", "recipients.#"),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor_notification_rule.r", "dynamic_recipients.type", "team"),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor_notification_rule.r", "dynamic_recipients.channel_types.#", "6"),
+				),
+			},
+			{
+				Config: testAccCheckDatadogMonitorNotificationRule_dynamicRecipients(uniq, `dynamic_recipients = {
+	  type                = "service"
+	  fallback_recipients = ["slack-foo", "slack-bar"]
+	  channel_types       = ["slack"]
+	}`),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogMonitorNotificationRuleExists(providers.frameworkProvider),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor_notification_rule.r", "dynamic_recipients.type", "service"),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor_notification_rule.r", "dynamic_recipients.fallback_recipients.#", "2"),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor_notification_rule.r", "dynamic_recipients.channel_types.#", "1"),
+					resource.TestCheckTypeSetElemAttr(
+						"datadog_monitor_notification_rule.r", "dynamic_recipients.channel_types.*", "slack"),
+				),
+			},
+			{
+				// channel_types removed from config while fallback_recipients changes: the update sends
+				// the stored channel_types, so Datadog keeps them.
+				Config: testAccCheckDatadogMonitorNotificationRule_dynamicRecipients(uniq, `dynamic_recipients = {
+	  type                = "service"
+	  fallback_recipients = ["slack-foo"]
+	}`),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogMonitorNotificationRuleExists(providers.frameworkProvider),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor_notification_rule.r", "dynamic_recipients.fallback_recipients.#", "1"),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor_notification_rule.r", "dynamic_recipients.channel_types.#", "1"),
+					resource.TestCheckTypeSetElemAttr(
+						"datadog_monitor_notification_rule.r", "dynamic_recipients.channel_types.*", "slack"),
+				),
+			},
+			{
+				// dynamic_recipients removed from config: Datadog clears it.
+				Config: testAccCheckDatadogMonitorNotificationRule_dynamicRecipients(uniq, `recipients = ["slack-foo"]`),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogMonitorNotificationRuleExists(providers.frameworkProvider),
+					resource.TestCheckResourceAttr(
+						"datadog_monitor_notification_rule.r", "recipients.#", "1"),
+					resource.TestCheckNoResourceAttr(
+						"datadog_monitor_notification_rule.r", "dynamic_recipients.type"),
+				),
+			},
+		},
+	})
+}
+
 func TestAccMonitorNotificationRule_Update(t *testing.T) {
 	t.Parallel()
 	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
@@ -441,6 +566,16 @@ func testAccCheckDatadogMonitorNotificationRule_ruleOptions(uniq string, ruleOpt
 	}
 	%s
 }`, uniq, ruleOptions)
+}
+
+func testAccCheckDatadogMonitorNotificationRule_dynamicRecipients(uniq string, recipients string) string {
+	return fmt.Sprintf(`resource "datadog_monitor_notification_rule" "r" {
+    name = "A notification rule name"
+	filter {
+	  tags = ["env:%s", "host:abc"]
+	}
+	%s
+}`, uniq, recipients)
 }
 
 func testAccCheckDatadogMonitorNotificationRuleDestroy(accProvider *fwprovider.FrameworkProvider) func(*terraform.State) error {
