@@ -7,9 +7,9 @@ description: |-
 
 ### Migrating findings notification rules to `datadog_security_findings_notification_rule`
 
-~> **Do not delete the old resource** Simply removing a `datadog_security_notification_rule` resource from your configuration makes Terraform destroy the notification rule on the server. The rule would be gone, not migrated. Follow one of the migration paths below instead.
+~> **Do not delete the old resource** Removing a `datadog_security_notification_rule` resource from your configuration makes Terraform destroy the notification rule on the server. The rule would be gone, not migrated. Follow one of the migration paths below instead.
 
-The [`datadog_security_findings_notification_rule`](../resources/security_findings_notification_rule.md) resource manages notification rules for security **findings** (vulnerabilities, misconfigurations, etc.) through a dedicated API that follows the findings schema: finding types instead of rule types, severity filters expressed directly in the query, and dynamic routing as a first-class concept. Existing rules were migrated server-side, so no data changes are needed: this guide only hands them over from the legacy resource to the new one.
+The [`datadog_security_findings_notification_rule`](../resources/security_findings_notification_rule.md) resource manages notification rules for security **findings** (vulnerabilities, misconfigurations, etc.) through a dedicated API that follows the findings schema: finding types instead of rule types, severity filters expressed directly in the query, and dynamic routing support. Existing rules were migrated server-side, so no data changes are needed: this guide only hands them over from the legacy resource to the new one.
 
 Signal notification rules (`trigger_source = "security_signals"`) are **not** concerned: they keep using `datadog_security_notification_rule`.
 
@@ -40,17 +40,19 @@ It never changes anything on the server, never runs apply, and never modifies ex
 From the terraform workspace holding the rules:
 
 ```sh
-curl -O https://raw.githubusercontent.com/DataDog/terraform-provider-datadog/master/scripts/migrate-findings-notification-rules.sh
+curl -O https://github.com/DataDog/terraform-provider-datadog/releases/latest/download/migrate-findings-notification-rules.sh
 chmod +x migrate-findings-notification-rules.sh
 ./migrate-findings-notification-rules.sh
 ```
+
+The script ships with every provider release. To verify what you downloaded before running it, fetch the `SHA256SUMS` file from the same release and check the `migrate-findings-notification-rules.sh` line against the output of `shasum -a 256 migrate-findings-notification-rules.sh`.
 
 Then follow the steps the script prints:
 
 1. Remove only the migrated findings rules blocks from the config.
 2. `terraform plan` (expect imports only, nothing destroyed)
 3. `terraform apply`
-4. Delete `findings-migration.tf`
+4. After a successful apply, delete `findings-migration.tf`
 
 The generated configuration comes from the migrated server state: the finding types and the full query (severity filters included, already translated to the findings schema) are taken from the server, so you do not need to map rule types to finding types, fold the severities into the query, or translate legacy query terms yourself.
 
@@ -130,6 +132,8 @@ First write the new configuration by hand as in path B (the import needs the res
 terraform state rm datadog_security_notification_rule.my_rule
 terraform import datadog_security_findings_notification_rule.my_rule yq9-t9l-bso
 ```
+
+Keep this order. Running the `state rm` before the new configuration is written leaves the rule tracked by neither resource, and swapping the two commands makes the import fail.
 
 Always run `terraform plan` after the import and confirm there is no diff on the rule before applying.
 

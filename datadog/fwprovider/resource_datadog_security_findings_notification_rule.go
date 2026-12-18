@@ -88,7 +88,7 @@ func (r *securityFindingsNotificationRuleResource) Metadata(_ context.Context, _
 
 func (r *securityFindingsNotificationRuleResource) Schema(_ context.Context, _ resource.SchemaRequest, response *resource.SchemaResponse) {
 	response.Schema = schema.Schema{
-		Description: "Provides a Datadog security findings notification rule: rules that send notifications when findings match their finding types and query. Signal notification rules stay on datadog_security_notification_rule. This endpoint is in Preview.",
+		Description: "Provides a Datadog security findings notification rule: rules that send notifications when findings match their finding types and query. Signal notification rules stay on datadog_security_notification_rule. This resource is in Preview.",
 		Attributes: map[string]schema.Attribute{
 			"id": utils.ResourceIDAttribute(),
 			"name": schema.StringAttribute{
