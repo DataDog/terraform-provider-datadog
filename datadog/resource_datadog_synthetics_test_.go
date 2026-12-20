@@ -1514,6 +1514,12 @@ func syntheticsBrowserStepParams() schema.Schema {
 		Required:    true,
 		Elem: &schema.Resource{
 			Schema: map[string]*schema.Schema{
+				"allowed_request_errors": {
+					Description:  "For an \"assert video playing\" step, how many video request errors are allowed before the step fails, from 0 to 100. Only used when `fail_on_request_errors` is true. Defaults to 0.",
+					Type:         schema.TypeInt,
+					Optional:     true,
+					ValidateFunc: validation.IntBetween(0, 100),
+				},
 				"append_to_content": {
 					Description: "Whether to append the `value` to existing text input content for a \"typeText\" step. By default, content is cleared before text input.",
 					Type:        schema.TypeBool,
@@ -1613,6 +1619,11 @@ func syntheticsBrowserStepParams() schema.Schema {
 					Type:        schema.TypeString,
 					Optional:    true,
 				},
+				"fail_on_request_errors": {
+					Description: "For an \"assert video playing\" step, whether the step fails on video request errors. Each video playlist or chunk request that fails or returns a 4xx or 5xx status counts as an error, player retries included. Cancelled and blocked requests don't count. Requires `keep_playing_for` of at least 1.",
+					Type:        schema.TypeBool,
+					Optional:    true,
+				},
 				"file": {
 					Description: `JSON encoded string used for an "assert download" step. Refer to the examples for a usage example showing the schema.`,
 					Type:        schema.TypeString,
@@ -1676,6 +1687,12 @@ func syntheticsBrowserStepParams() schema.Schema {
 					Description: "Request for an API step.",
 					Type:        schema.TypeString,
 					Optional:    true,
+				},
+				"request_url_pattern": {
+					Description:  "For an \"assert video playing\" step, a JavaScript regular expression, without slashes or flags, matched against the full request URL to pick the requests to check. It replaces the automatic video request detection. Up to 1500 characters. Only used when `fail_on_request_errors` is true.",
+					Type:         schema.TypeString,
+					Optional:     true,
+					ValidateFunc: validation.StringLenBetween(0, 1500),
 				},
 				"requests": {
 					Description: `Details of the requests for an "assert request" step, JSON encoded string. Refer to the examples for a usage example showing the schema.`,
@@ -2158,6 +2175,9 @@ func resourceDatadogSyntheticsTestCustomizeDiff(ctx context.Context, diff *schem
 		if err := validateDragDropStepOrdering(diff); err != nil {
 			return err
 		}
+		if err := validateVideoRequestErrorsKeepPlayingFor(diff); err != nil {
+			return err
+		}
 	}
 
 	// Validate gRPC message requirements during planning
@@ -2210,6 +2230,28 @@ func validateDragDropStepOrdering(diff *schema.ResourceDiff) error {
 			if prev["type"].(string) != string(datadogV1.SYNTHETICSSTEPTYPE_DRAG) {
 				errs = append(errs, fmt.Errorf("browser_step[%d]: a \"drop\" step must be immediately preceded by a \"drag\" step, got %q", i, prev["type"]))
 			}
+		}
+	}
+	return errors.Join(errs...)
+}
+
+func validateVideoRequestErrorsKeepPlayingFor(diff *schema.ResourceDiff) error {
+	steps, ok := diff.Get("browser_step").([]interface{})
+	if !ok {
+		return nil
+	}
+	var errs []error
+	for i, s := range steps {
+		step, ok := s.(map[string]interface{})
+		if !ok || step["type"] != string(datadogV1.SYNTHETICSSTEPTYPE_ASSERT_VIDEO_PLAYING) {
+			continue
+		}
+		keepKey := fmt.Sprintf("browser_step.%d.params.0.keep_playing_for", i)
+		if !diff.NewValueKnown(keepKey) {
+			continue
+		}
+		if diff.Get(fmt.Sprintf("browser_step.%d.params.0.fail_on_request_errors", i)).(bool) && diff.Get(keepKey).(int) < 1 {
+			errs = append(errs, fmt.Errorf("browser_step[%d]: fail_on_request_errors requires keep_playing_for of at least 1", i))
 		}
 	}
 	return errors.Join(errs...)
@@ -6178,8 +6220,14 @@ func convertStepParamsValueForConfig(stepType interface{}, key string, value int
 		}
 		return result, diags
 
-	case "keep_playing_for":
+	case "keep_playing_for", "allowed_request_errors":
 		if v, ok := value.(int); ok && v != 0 {
+			return v, diags
+		}
+		return nil, diags
+
+	case "fail_on_request_errors":
+		if v, ok := value.(bool); ok && v {
 			return v, diags
 		}
 		return nil, diags
@@ -6300,6 +6348,24 @@ func convertStepParamsKey(key string) string {
 
 	case "freezeThreshold":
 		return "freeze_threshold"
+
+	case "fail_on_request_errors":
+		return "failOnRequestErrors"
+
+	case "failOnRequestErrors":
+		return "fail_on_request_errors"
+
+	case "allowed_request_errors":
+		return "allowedRequestErrors"
+
+	case "allowedRequestErrors":
+		return "allowed_request_errors"
+
+	case "request_url_pattern":
+		return "requestUrlPattern"
+
+	case "requestUrlPattern":
+		return "request_url_pattern"
 	}
 
 	return key
@@ -6544,7 +6610,7 @@ func getParamsKeysForStepType(stepType datadogV1.SyntheticsStepType) []string {
 		return []string{"requests"}
 
 	case datadogV1.SYNTHETICSSTEPTYPE_ASSERT_VIDEO_PLAYING:
-		return []string{"element", "freeze_threshold", "keep_playing_for"}
+		return []string{"allowed_request_errors", "element", "fail_on_request_errors", "freeze_threshold", "keep_playing_for", "request_url_pattern"}
 
 	case datadogV1.SYNTHETICSSTEPTYPE_CLICK:
 		return []string{"click_type", "click_with_javascript", "element"}
