@@ -1,0 +1,2 @@
+terraform import datadog_ci_visibility_github_status.account github.com/example
+terraform import datadog_ci_visibility_github_status.repository github.com/example/app
