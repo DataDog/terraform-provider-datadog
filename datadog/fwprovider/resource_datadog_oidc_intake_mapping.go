@@ -3,9 +3,12 @@ package fwprovider
 
 import (
 	"context"
+	"regexp"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/google/uuid"
+	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -77,6 +80,9 @@ func (r *datadogOidcIntakeMappingResource) Schema(_ context.Context, _ resource.
 				ElementType: types.StringType,
 				Optional:    true,
 				Computed:    true,
+				Validators: []validator.Set{
+					setvalidator.ValueStringsAre(stringvalidator.UTF8LengthBetween(1, 64), stringvalidator.RegexMatches(regexp.MustCompile("^[a-z0-9_]+$"), "")),
+				},
 
 				PlanModifiers: []planmodifier.Set{
 					setplanmodifier.UseStateForUnknown(),
@@ -95,6 +101,9 @@ func (r *datadogOidcIntakeMappingResource) Schema(_ context.Context, _ resource.
 				Description: "Legacy glob pattern matched against the provider identity claim. A mapping uses either\n`identity_pattern` or `claim_matchers`.",
 				Optional:    true,
 				Computed:    true,
+				Validators: []validator.String{
+					stringvalidator.UTF8LengthAtMost(500),
+				},
 
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
@@ -151,6 +160,10 @@ func (r *datadogOidcIntakeMappingResource) Schema(_ context.Context, _ resource.
 							Description: "Accepted values for this claim.",
 							ElementType: types.StringType,
 							Required:    true,
+							Validators: []validator.List{
+								listvalidator.SizeAtLeast(1),
+								listvalidator.ValueStringsAre(stringvalidator.UTF8LengthAtMost(500)),
+							},
 
 							PlanModifiers: []planmodifier.List{
 								listplanmodifier.RequiresReplace(),

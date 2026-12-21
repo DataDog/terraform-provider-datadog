@@ -4,6 +4,7 @@ package fwprovider
 import (
 	"context"
 	"fmt"
+	"regexp"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/hashicorp/terraform-plugin-framework-validators/objectvalidator"
@@ -289,6 +290,9 @@ func (r *datadogIntegrationSnowflakeAccountResource) Schema(_ context.Context, _
 										Description: "Snowflake query tags ingested as a comma-separated list of tag names, so that cost data can be broken down by them in Cloud Cost Management.",
 										Optional:    true,
 										Computed:    true,
+										Validators: []validator.String{
+											stringvalidator.RegexMatches(regexp.MustCompile("^([a-zA-Z0-9_.-]+(,[a-zA-Z0-9_.-]+)*)?$"), ""),
+										},
 
 										PlanModifiers: []planmodifier.String{
 											stringplanmodifier.UseStateForUnknown(),
