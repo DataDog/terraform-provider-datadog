@@ -108,7 +108,7 @@ Optional:
 
 Optional:
 
-- `query_tags` (String) Snowflake query tags ingested as a comma-separated list of tag names, so that cost data can be broken down by them in Cloud Cost Management.
+- `query_tags` (String) Snowflake query tags ingested as a comma-separated list of tag names, so that cost data can be broken down by them in Cloud Cost Management. Value must match regular expression '^([a-zA-Z0-9_.-]+(,[a-zA-Z0-9_.-]+)*)?$'.
 
 
 
