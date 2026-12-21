@@ -7,6 +7,7 @@ import (
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
+	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -36,11 +37,12 @@ type onCallScheduleResource struct {
 }
 
 type onCallScheduleModel struct {
-	ID       types.String   `tfsdk:"id"`
-	Name     types.String   `tfsdk:"name"`
-	TimeZone types.String   `tfsdk:"time_zone"`
-	Teams    types.List     `tfsdk:"teams"`
-	Layers   []*layersModel `tfsdk:"layer"`
+	ID            types.String   `tfsdk:"id"`
+	Name          types.String   `tfsdk:"name"`
+	TimeZone      types.String   `tfsdk:"time_zone"`
+	Teams         types.List     `tfsdk:"teams"`
+	MaxResponders types.Int64    `tfsdk:"max_responders"`
+	Layers        []*layersModel `tfsdk:"layer"`
 }
 
 type layersModel struct {
@@ -142,6 +144,12 @@ func (r *onCallScheduleResource) Schema(_ context.Context, _ resource.SchemaRequ
 				Computed:    true,
 				ElementType: types.StringType,
 				Default:     listdefault.StaticValue(types.ListValueMust(types.StringType, []attr.Value{})),
+			},
+			"max_responders": schema.Int64Attribute{
+				Description: "The maximum number of users who can be on call at the same time. Must be no greater than the number of layers. When omitted, the API default (`1`) applies.",
+				Optional:    true,
+				Computed:    true,
+				Validators:  []validator.Int64{int64validator.Between(1, 10)},
 			},
 			"id": utils.ResourceIDAttribute(),
 		},
@@ -441,6 +449,8 @@ func (r *onCallScheduleResource) newState(ctx context.Context, resp *datadogV2.S
 		state.TimeZone = types.StringValue(*timeZone)
 	}
 
+	state.MaxResponders = types.Int64PointerValue(attributes.MaxResponders)
+
 	teams := make([]string, len(data.GetRelationships().Teams.GetData()))
 	for i, team := range data.GetRelationships().Teams.GetData() {
 		teams[i] = team.GetId()
@@ -575,6 +585,9 @@ func (r *onCallScheduleResource) buildOnCallScheduleRequestBody(ctx context.Cont
 	if !state.TimeZone.IsNull() {
 		attributes.SetTimeZone(state.TimeZone.ValueString())
 	}
+	if !state.MaxResponders.IsNull() && !state.MaxResponders.IsUnknown() {
+		attributes.SetMaxResponders(state.MaxResponders.ValueInt64())
+	}
 
 	var layers []datadogV2.ScheduleCreateRequestDataAttributesLayersItems
 	for _, layersTFItem := range state.Layers {
@@ -702,6 +715,9 @@ func (r *onCallScheduleResource) buildOnCallScheduleUpdateRequestBody(
 	}
 	if !plan.TimeZone.IsNull() {
 		attributes.SetTimeZone(plan.TimeZone.ValueString())
+	}
+	if !plan.MaxResponders.IsNull() && !plan.MaxResponders.IsUnknown() {
+		attributes.SetMaxResponders(plan.MaxResponders.ValueInt64())
 	}
 
 	if plan.Layers != nil {

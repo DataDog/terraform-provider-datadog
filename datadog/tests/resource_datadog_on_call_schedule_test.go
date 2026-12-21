@@ -25,6 +25,9 @@ var OnCallScheduleTest string
 //go:embed resource_datadog_on_call_schedule_swap_test.tf
 var OnCallScheduleSwapTest string
 
+//go:embed resource_datadog_on_call_schedule_max_responders_test.tf
+var OnCallScheduleMaxRespondersTest string
+
 func TestAccOnCallScheduleCreateAndUpdate(t *testing.T) {
 	t.Parallel()
 	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
@@ -175,6 +178,54 @@ func TestAccOnCallScheduleLayerIDSwapNames(t *testing.T) {
 						return nil
 					}),
 				),
+			},
+		},
+	})
+}
+
+func TestAccOnCallScheduleMaxResponders(t *testing.T) {
+	skipIfNoCassette(t)
+	t.Parallel()
+	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+	uniq := strings.ToLower(uniqueEntityName(ctx, t))
+	const resourceName = "datadog_on_call_schedule.max_responders"
+
+	config := func(maxResponders string) string {
+		return strings.NewReplacer(
+			"MAX_RESPONDERS_SCHEDULE_NAME", uniq,
+			"# MAX_RESPONDERS_ATTRIBUTE", maxResponders,
+		).Replace(OnCallScheduleMaxRespondersTest)
+	}
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy:             testAccCheckDatadogOnCallScheduleDestroy(providers.frameworkProvider),
+		Steps: []resource.TestStep{
+			// Omitted: the API default applies and is read back, without a perpetual diff.
+			{
+				Config: config(""),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogOnCallScheduleExists(providers.frameworkProvider),
+					resource.TestCheckResourceAttr(resourceName, "max_responders", "1"),
+				),
+			},
+			{
+				Config:   config(""),
+				PlanOnly: true,
+			},
+			// Set on update.
+			{
+				Config: config("max_responders = 2"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogOnCallScheduleExists(providers.frameworkProvider),
+					resource.TestCheckResourceAttr(resourceName, "max_responders", "2"),
+				),
+			},
+			// Read back on import.
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 		},
 	})

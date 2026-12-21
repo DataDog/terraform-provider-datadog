@@ -17,6 +17,8 @@ resource "datadog_on_call_schedule" "test" {
   name      = "Team A On-Call"
   time_zone = "America/New_York"
   teams     = ["00000000-aba2-0000-0000-000000000000"]
+  # Up to two users can be on call at the same time (between 1 and the number of layers, at most 10)
+  max_responders = 2
   layer {
     name           = "Primary On-Call Layer"
     effective_date = "2025-01-01T00:00:00Z"
@@ -59,6 +61,7 @@ resource "datadog_on_call_schedule" "test" {
 
 ### Optional
 
+- `max_responders` (Number) The maximum number of users who can be on call at the same time. Must be no greater than the number of layers. When omitted, the API default (`1`) applies. Value must be between 1 and 10.
 - `teams` (List of String) A list of team ids associated with the schedule.
 
 ### Read-Only
