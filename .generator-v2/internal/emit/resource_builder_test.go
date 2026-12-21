@@ -125,25 +125,25 @@ var _ = Describe("BuildResourceView", func() {
 
 		By("required in Create, present in Update and the response -> Required, request-settable")
 		Expect(attrByPath(schemaTree(view), "name")).To(Equal(AttrView{
-			TFName: "name", TFType: "schema.StringAttribute", Description: "Name of the incident type.", Required: true,
+			TFName: "name", TFType: "schema.StringAttribute", ValueType: "types.StringType", Description: "Name of the incident type.", Required: true,
 		}))
 
 		By("optional, present in the response -> Optional+Computed with UseStateForUnknown")
 		Expect(attrByPath(schemaTree(view), "description")).To(Equal(AttrView{
-			TFName: "description", TFType: "schema.StringAttribute", Description: "Description of the incident type.",
+			TFName: "description", TFType: "schema.StringAttribute", ValueType: "types.StringType", Description: "Description of the incident type.",
 			Optional: true, Computed: true,
 			PlanModifiers: []string{"stringplanmodifier.UseStateForUnknown"}, PlanModifierType: "String",
 		}))
 
 		By("Create-only, absent from the response -> Optional with replacement on change")
 		Expect(attrByPath(schemaTree(view), "internal_note")).To(Equal(AttrView{
-			TFName: "internal_note", TFType: "schema.StringAttribute", Description: "Internal note.", Optional: true,
+			TFName: "internal_note", TFType: "schema.StringAttribute", ValueType: "types.StringType", Description: "Internal note.", Optional: true,
 			PlanModifiers: []string{"stringplanmodifier.RequiresReplace"}, PlanModifierType: "String",
 		}))
 
 		By("response-only -> Computed only, not request-settable")
 		Expect(attrByPath(schemaTree(view), "last_seen")).To(Equal(AttrView{
-			TFName: "last_seen", TFType: "schema.StringAttribute", Description: "Last time this incident type was seen.", Computed: true,
+			TFName: "last_seen", TFType: "schema.StringAttribute", ValueType: "types.StringType", Description: "Last time this incident type was seen.", Computed: true,
 		}))
 
 		const attrsTarget = "bodyAttributes"

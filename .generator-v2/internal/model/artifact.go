@@ -210,6 +210,9 @@ func replacementListFields(attrs []*Attribute, request *Schema, inList bool) {
 		if attr.TfType == "schema.ListNestedAttribute" {
 			attr.PreserveEmpty = inList || (attr.Required && field != nil && !field.Nullable)
 		}
+		if inList && attr.TfType == "schema.SetNestedAttribute" && attr.InResponse && (attr.Required || attr.Optional) {
+			attr.PlanModifiers = append(attr.PlanModifiers, PlanModifierSpec{Name: "planmodifiers.ReplacementSet"})
+		}
 		if inList && attr.Optional && attr.Computed && attr.Default == nil {
 			attr.PlanModifiers = slices.DeleteFunc(attr.PlanModifiers, func(m PlanModifierSpec) bool {
 				return strings.HasSuffix(m.Name, ".UseStateForUnknown")

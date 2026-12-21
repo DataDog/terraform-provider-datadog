@@ -30,8 +30,10 @@ func FrameworkType(s *Schema) (tfType, goType string, err error) {
 			}
 			return "schema.ListAttribute", "types.List", nil
 		case SchemaKindObject, SchemaKindOneOf:
-			// Object and union elements stay lists even under uniqueItems:
-			// nested sets are not generated yet.
+			// Union envelopes still use the ordered list mapper.
+			if s.UniqueItems && s.Items.Kind == SchemaKindObject {
+				return "schema.SetNestedAttribute", "types.Set", nil
+			}
 			return "schema.ListNestedAttribute", "types.List", nil
 		default:
 			return "", "", fmt.Errorf("model: array element kind %q is not representable%s", s.Items.Kind, reasonText(s.Items.UnsupportedReason))
