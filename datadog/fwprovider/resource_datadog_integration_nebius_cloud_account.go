@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
+	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/objectvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -134,6 +135,9 @@ func (r *datadogIntegrationNebiusCloudAccountResource) Schema(_ context.Context,
 			"name": schema.StringAttribute{
 				Description: "Human-readable name of the Nebius Cloud integration account.",
 				Required:    true,
+				Validators: []validator.String{
+					stringvalidator.UTF8LengthAtMost(255),
+				},
 			},
 
 			"authentication": schema.SingleNestedAttribute{
@@ -162,6 +166,9 @@ func (r *datadogIntegrationNebiusCloudAccountResource) Schema(_ context.Context,
 									Description: "ID of the public key half of the authorized key pair. Omitted when unset.",
 									Optional:    true,
 									Computed:    true,
+									Validators: []validator.String{
+										stringvalidator.UTF8LengthAtMost(255),
+									},
 
 									PlanModifiers: []planmodifier.String{
 										stringplanmodifier.UseStateForUnknown(),
@@ -170,6 +177,9 @@ func (r *datadogIntegrationNebiusCloudAccountResource) Schema(_ context.Context,
 								"service_account_id": schema.StringAttribute{
 									Description: "ID of the Nebius service account the account authenticates as.",
 									Required:    true,
+									Validators: []validator.String{
+										stringvalidator.UTF8LengthAtMost(255),
+									},
 								},
 							},
 							fwutils.CreateWriteOnlySecretAttributes(resourceDatadogIntegrationNebiusCloudAccount_AuthenticationNebiusCloudIntegrationAccountServiceAccountAuthPrivateKeyWriteOnlySecretConfig),
@@ -212,6 +222,9 @@ func (r *datadogIntegrationNebiusCloudAccountResource) Schema(_ context.Context,
 											Description: "ID of the Nebius Object Storage access key used to read the cost export bucket.",
 											Optional:    true,
 											Computed:    true,
+											Validators: []validator.String{
+												stringvalidator.UTF8LengthAtMost(255),
+											},
 
 											PlanModifiers: []planmodifier.String{
 												stringplanmodifier.UseStateForUnknown(),
@@ -221,6 +234,9 @@ func (r *datadogIntegrationNebiusCloudAccountResource) Schema(_ context.Context,
 											Description: "Name of the Nebius Object Storage bucket holding the cost export.",
 											Optional:    true,
 											Computed:    true,
+											Validators: []validator.String{
+												stringvalidator.UTF8LengthAtMost(255),
+											},
 
 											PlanModifiers: []planmodifier.String{
 												stringplanmodifier.UseStateForUnknown(),
@@ -230,6 +246,9 @@ func (r *datadogIntegrationNebiusCloudAccountResource) Schema(_ context.Context,
 											Description: "Prefix path within the bucket that locates the cost export.",
 											Optional:    true,
 											Computed:    true,
+											Validators: []validator.String{
+												stringvalidator.UTF8LengthAtMost(255),
+											},
 
 											PlanModifiers: []planmodifier.String{
 												stringplanmodifier.UseStateForUnknown(),
@@ -239,6 +258,9 @@ func (r *datadogIntegrationNebiusCloudAccountResource) Schema(_ context.Context,
 											Description: "Region of the Nebius Object Storage bucket, such as `eu-north1`.",
 											Optional:    true,
 											Computed:    true,
+											Validators: []validator.String{
+												stringvalidator.UTF8LengthAtMost(255),
+											},
 
 											PlanModifiers: []planmodifier.String{
 												stringplanmodifier.UseStateForUnknown(),
@@ -354,6 +376,9 @@ func (r *datadogIntegrationNebiusCloudAccountResource) Schema(_ context.Context,
 						ElementType: types.StringType,
 						Optional:    true,
 						Computed:    true,
+						Validators: []validator.List{
+							listvalidator.ValueStringsAre(stringvalidator.UTF8LengthAtMost(200)),
+						},
 
 						PlanModifiers: []planmodifier.List{
 							listplanmodifier.UseStateForUnknown(),
@@ -362,6 +387,9 @@ func (r *datadogIntegrationNebiusCloudAccountResource) Schema(_ context.Context,
 					"tenant_id": schema.StringAttribute{
 						Description: "ID of the Nebius tenant being monitored.",
 						Required:    true,
+						Validators: []validator.String{
+							stringvalidator.UTF8LengthAtMost(255),
+						},
 					},
 
 					"metrics_config": schema.SingleNestedAttribute{
@@ -373,6 +401,9 @@ func (r *datadogIntegrationNebiusCloudAccountResource) Schema(_ context.Context,
 								ElementType: types.StringType,
 								Optional:    true,
 								Computed:    true,
+								Validators: []validator.List{
+									listvalidator.ValueStringsAre(stringvalidator.UTF8LengthAtMost(255)),
+								},
 
 								PlanModifiers: []planmodifier.List{
 									listplanmodifier.UseStateForUnknown(),

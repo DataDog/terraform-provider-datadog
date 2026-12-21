@@ -6,6 +6,7 @@ import (
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/google/uuid"
+	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -94,6 +95,9 @@ func (r *datadogOidcIdentityMappingResource) Schema(_ context.Context, _ resourc
 				Description: "Legacy glob pattern matched against the provider identity claim. Supply this or claim_matchers, but not both. Prefer claim_matchers with exact mode for a single Kubernetes service account.",
 				Optional:    true,
 				Computed:    true,
+				Validators: []validator.String{
+					stringvalidator.UTF8LengthAtMost(500),
+				},
 
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
@@ -142,6 +146,10 @@ func (r *datadogOidcIdentityMappingResource) Schema(_ context.Context, _ resourc
 							Description: "Accepted values for this claim.",
 							ElementType: types.StringType,
 							Required:    true,
+							Validators: []validator.List{
+								listvalidator.SizeAtLeast(1),
+								listvalidator.ValueStringsAre(stringvalidator.UTF8LengthAtMost(500)),
+							},
 
 							PlanModifiers: []planmodifier.List{
 								listplanmodifier.RequiresReplace(),
