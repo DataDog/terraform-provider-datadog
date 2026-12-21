@@ -154,7 +154,7 @@ func (r *securityMonitoringSignalGroupingStrategyConfigurationResource) Delete(c
 	if state.Version.IsNull() {
 		return
 	}
-	httpResp, err := r.api.DeleteSignalGroupingStrategyConfiguration(r.auth, state.StrategyId.ValueString(), int32(state.Version.ValueInt64()))
+	httpResp, err := r.api.DeleteSignalGroupingStrategyConfiguration(r.auth, state.StrategyId.ValueString(), int32(state.Version.ValueInt64())) //nolint:gosec // API-assigned monotonic counter, fits int32
 	if err != nil && (httpResp == nil || httpResp.StatusCode != http.StatusNotFound) {
 		response.Diagnostics.Append(signalGroupingErrorDiag(err, httpResp, "error resetting signal grouping strategy configuration"))
 	}
@@ -169,7 +169,7 @@ func (r *securityMonitoringSignalGroupingStrategyConfigurationResource) put(plan
 	}
 	var version *int32
 	if !plan.Version.IsNull() {
-		v := int32(plan.Version.ValueInt64())
+		v := int32(plan.Version.ValueInt64()) //nolint:gosec // API-assigned monotonic counter, fits int32
 		version = &v
 	}
 	strategyId := plan.StrategyId.ValueString()

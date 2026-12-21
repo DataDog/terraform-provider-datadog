@@ -201,7 +201,7 @@ func (r *securityMonitoringSignalGroupingStrategyResource) Update(ctx context.Co
 		Name:        plan.Name.ValueStringPointer(),
 		Description: plan.Description.ValueStringPointer(),
 		Spec:        &spec,
-		Version:     int32(state.Version.ValueInt64()),
+		Version:     int32(state.Version.ValueInt64()), //nolint:gosec // API-assigned monotonic counter, fits int32
 	}
 	res, httpResp, err := r.api.UpdateSignalGroupingStrategy(r.auth, state.Id.ValueString(), datadogV2.SignalGroupingStrategyUpdateRequest{
 		Data: datadogV2.SignalGroupingStrategyUpdateData{Id: state.Id.ValueString(), Type: datadogV2.SIGNALGROUPINGSTRATEGIESTYPE_SIGNAL_GROUPING_STRATEGIES, Attributes: attributes},
@@ -227,7 +227,7 @@ func (r *securityMonitoringSignalGroupingStrategyResource) Delete(ctx context.Co
 		return
 	}
 
-	httpResp, err := r.api.DeleteSignalGroupingStrategy(r.auth, state.Id.ValueString(), int32(state.Version.ValueInt64()))
+	httpResp, err := r.api.DeleteSignalGroupingStrategy(r.auth, state.Id.ValueString(), int32(state.Version.ValueInt64())) //nolint:gosec // API-assigned monotonic counter, fits int32
 	if err != nil {
 		if httpResp != nil && httpResp.StatusCode == http.StatusNotFound {
 			return
