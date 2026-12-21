@@ -24,6 +24,7 @@ resource "datadog_on_call_team_routing_rules" "team_rules_test" {
         include_description = true
         include_source      = true
         mirror_replies      = true
+        thread_timeline     = true
       }
     }
     time_restrictions {
@@ -191,6 +192,7 @@ Optional:
 - `include_description` (Boolean) Whether to include the page description in the Slack message. Defaults to `false`.
 - `include_source` (Boolean) Whether to include the page source in the Slack message. Defaults to `false`.
 - `mirror_replies` (Boolean) Whether to mirror replies in the Slack thread to the page timeline. Defaults to `false`.
+- `thread_timeline` (Boolean) Whether to post page timeline updates as replies in the Slack thread. Defaults to `false`.
 - `workspace` (String) Slack workspace ID.
 
 
