@@ -25,9 +25,16 @@ data "datadog_user" "maintainer" {
   filter = "maintainer@example.com"
 }
 
-# "editor" allows deploying to the scope's Agents; "viewer" only allows viewing the scope.
+data "datadog_current_user" "me" {}
+
+# "editor" allows deploying to the scope's Agents. Access scopes can't be hidden:
+# the whole organization must keep the "viewer" relation.
 resource "datadog_restriction_policy" "staging" {
   resource_id = "fleet-scope:${datadog_fleet_access_scope.staging.id}"
+  bindings {
+    relation   = "viewer"
+    principals = ["org:${data.datadog_current_user.me.org_id}"]
+  }
   bindings {
     relation = "editor"
     principals = [

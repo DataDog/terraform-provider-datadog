@@ -3,12 +3,12 @@
 page_title: "datadog_fleet_access_scope Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Provides a Datadog Fleet Automation access scope. An access scope defines a group of Agents, matched by a fleet query, and the deployment types it governs. This resource does not grant access to anyone: manage the users, roles, and teams that can use the scope with datadog_restriction_policy on the resource fleet-scope:<id> (the editor relation allows deploying to the scope's Agents, viewer only allows viewing it). Deleting the scope also deletes its restriction policy. Access scope endpoints are in Preview and require an application key with the hosts_read and user_access_manage permissions.
+  Provides a Datadog Fleet Automation access scope. An access scope defines a group of Agents, matched by a fleet query, and the deployment types it governs. This resource does not grant access to anyone: manage the users, roles, and teams that can use the scope with datadog_restriction_policy on the resource fleet-scope:<id> (the editor relation allows deploying to the scope's Agents). Every scope stays visible to the whole organization, so the policy must bind viewer to org:<org_id>. Deleting the scope also deletes its restriction policy. Access scope endpoints are in Preview and require an application key with the hosts_read and user_access_manage permissions.
 ---
 
 # datadog_fleet_access_scope (Resource)
 
-Provides a Datadog Fleet Automation access scope. An access scope defines a group of Agents, matched by a fleet query, and the deployment types it governs. This resource does not grant access to anyone: manage the users, roles, and teams that can use the scope with `datadog_restriction_policy` on the resource `fleet-scope:<id>` (the `editor` relation allows deploying to the scope's Agents, `viewer` only allows viewing it). Deleting the scope also deletes its restriction policy. Access scope endpoints are in Preview and require an application key with the `hosts_read` and `user_access_manage` permissions.
+Provides a Datadog Fleet Automation access scope. An access scope defines a group of Agents, matched by a fleet query, and the deployment types it governs. This resource does not grant access to anyone: manage the users, roles, and teams that can use the scope with `datadog_restriction_policy` on the resource `fleet-scope:<id>` (the `editor` relation allows deploying to the scope's Agents). Every scope stays visible to the whole organization, so the policy must bind `viewer` to `org:<org_id>`. Deleting the scope also deletes its restriction policy. Access scope endpoints are in Preview and require an application key with the `hosts_read` and `user_access_manage` permissions.
 
 ## Example Usage
 
@@ -40,9 +40,16 @@ data "datadog_user" "maintainer" {
   filter = "maintainer@example.com"
 }
 
-# "editor" allows deploying to the scope's Agents; "viewer" only allows viewing the scope.
+data "datadog_current_user" "me" {}
+
+# "editor" allows deploying to the scope's Agents. Access scopes can't be hidden:
+# the whole organization must keep the "viewer" relation.
 resource "datadog_restriction_policy" "staging" {
   resource_id = "fleet-scope:${datadog_fleet_access_scope.staging.id}"
+  bindings {
+    relation   = "viewer"
+    principals = ["org:${data.datadog_current_user.me.org_id}"]
+  }
   bindings {
     relation = "editor"
     principals = [

@@ -122,6 +122,10 @@ resource "datadog_fleet_access_scope" "test" {
 resource "datadog_restriction_policy" "test" {
   resource_id = "fleet-scope:${datadog_fleet_access_scope.test.id}"
   bindings {
+    relation   = "viewer"
+    principals = ["org:${data.datadog_current_user.me.org_id}"]
+  }
+  bindings {
     relation   = "editor"
     principals = ["user:${data.datadog_current_user.me.id}"]
   }

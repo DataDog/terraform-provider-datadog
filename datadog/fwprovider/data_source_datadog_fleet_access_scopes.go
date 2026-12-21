@@ -69,9 +69,9 @@ func (d *fleetAccessScopesDataSource) Schema(_ context.Context, _ datasource.Sch
 }
 
 func (d *fleetAccessScopesDataSource) Read(ctx context.Context, _ datasource.ReadRequest, response *datasource.ReadResponse) {
-	scopes, totalCount, httpResponse, err := listAllFleetAccessScopes(d.Auth, d.Api)
+	scopes, totalCount, _, err := listAllFleetAccessScopes(d.Auth, d.Api)
 	if err != nil {
-		response.Diagnostics.Append(utils.FrameworkErrorDiag(utils.TranslateClientError(err, httpResponse, "error listing Fleet Automation access scopes"), ""))
+		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error listing Fleet Automation access scopes"))
 		return
 	}
 

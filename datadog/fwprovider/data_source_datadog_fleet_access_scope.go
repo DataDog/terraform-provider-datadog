@@ -73,7 +73,7 @@ func (d *fleetAccessScopeDataSource) Read(ctx context.Context, request datasourc
 			)
 			return
 		}
-		response.Diagnostics.Append(utils.FrameworkErrorDiag(utils.TranslateClientError(err, httpResponse, "error retrieving Fleet Automation access scope"), ""))
+		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error retrieving Fleet Automation access scope"))
 		return
 	}
 
