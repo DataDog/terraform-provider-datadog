@@ -23,7 +23,7 @@ func TestSignalGroupingErrorDiagConflict(t *testing.T) {
 			err := datadog.GenericOpenAPIError{
 				ErrorBody:    []byte(body),
 				ErrorMessage: "409 Conflict",
-				ErrorModel:   datadogV2.SignalGroupingErrorResponse{Errors: []datadogV2.SignalGroupingError{{Code: datadog.PtrString(tc.code)}}},
+				ErrorModel:   datadogV2.JSONAPIErrorResponse{Errors: []datadogV2.JSONAPIErrorItem{{Code: datadog.PtrString(tc.code)}}},
 			}
 			d := signalGroupingErrorDiag(err, &http.Response{StatusCode: http.StatusConflict}, "error updating signal grouping strategy")
 			if got := d.Summary() + d.Detail(); !strings.Contains(got, tc.wantDetail) {

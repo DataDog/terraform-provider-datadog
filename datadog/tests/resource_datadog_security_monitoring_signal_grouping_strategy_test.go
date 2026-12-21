@@ -102,6 +102,11 @@ func TestAccSecurityMonitoringSignalGroupingStrategyConfiguration_Basic(t *testi
 				Check: resource.TestCheckResourceAttr(resourceName, "values", `{"lookback":21600}`),
 			},
 			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config:      testAccSignalGroupingStrategyConfigurationConfig(1234),
 				ExpectError: regexp.MustCompile(`400 Bad Request`),
 			},

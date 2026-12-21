@@ -239,7 +239,7 @@ func (r *securityMonitoringSignalGroupingStrategyResource) Delete(ctx context.Co
 func signalGroupingErrorDiag(err error, httpResp *http.Response, msg string) diag.Diagnostic {
 	var apiErr datadog.GenericOpenAPIError
 	if httpResp != nil && httpResp.StatusCode == http.StatusConflict && errors.As(err, &apiErr) {
-		if body, ok := apiErr.Model().(datadogV2.SignalGroupingErrorResponse); ok {
+		if body, ok := apiErr.Model().(datadogV2.JSONAPIErrorResponse); ok {
 			for _, e := range body.Errors {
 				if e.GetCode() == "version_conflict" {
 					return diag.NewErrorDiagnostic(msg, "It was changed outside Terraform. Refresh the state and apply again.")
