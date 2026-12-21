@@ -2,8 +2,10 @@ package fwprovider
 
 import (
 	"context"
+	"errors"
 	"net/http"
 
+	"github.com/DataDog/datadog-api-client-go/v2/api/datadog"
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -235,8 +237,15 @@ func (r *securityMonitoringSignalGroupingStrategyResource) Delete(ctx context.Co
 }
 
 func signalGroupingErrorDiag(err error, httpResp *http.Response, msg string) diag.Diagnostic {
-	if httpResp != nil && httpResp.StatusCode == http.StatusConflict {
-		return diag.NewErrorDiagnostic(msg, "It was changed outside Terraform. Refresh the state and apply again.")
+	var apiErr datadog.GenericOpenAPIError
+	if httpResp != nil && httpResp.StatusCode == http.StatusConflict && errors.As(err, &apiErr) {
+		if body, ok := apiErr.Model().(datadogV2.SignalGroupingErrorResponse); ok {
+			for _, e := range body.Errors {
+				if e.GetCode() == "version_conflict" {
+					return diag.NewErrorDiagnostic(msg, "It was changed outside Terraform. Refresh the state and apply again.")
+				}
+			}
+		}
 	}
 	return utils.FrameworkErrorDiag(err, msg)
 }

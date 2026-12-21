@@ -92,6 +92,10 @@ func (r *securityMonitoringSignalGroupingStrategyConfigurationResource) Create(c
 		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error reading signal grouping strategy configuration"))
 		return
 	}
+	if err := utils.CheckForUnparsed(current); err != nil {
+		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "response contains unparsed object"))
+		return
+	}
 	plan.Version = types.Int64Null()
 	if v, ok := current.Data.Attributes.GetVersionOk(); ok {
 		plan.Version = types.Int64Value(int64(*v))
@@ -116,6 +120,10 @@ func (r *securityMonitoringSignalGroupingStrategyConfigurationResource) Read(ctx
 			return
 		}
 		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error reading signal grouping strategy configuration"))
+		return
+	}
+	if err := utils.CheckForUnparsed(res); err != nil {
+		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "response contains unparsed object"))
 		return
 	}
 	response.Diagnostics.Append(updateSignalGroupingStrategyConfigurationState(&state, &res.Data)...)
@@ -174,6 +182,10 @@ func (r *securityMonitoringSignalGroupingStrategyConfigurationResource) put(plan
 	})
 	if err != nil {
 		diags.Append(signalGroupingErrorDiag(err, httpResp, "error updating signal grouping strategy configuration"))
+		return diags
+	}
+	if err := utils.CheckForUnparsed(res); err != nil {
+		diags.Append(utils.FrameworkErrorDiag(err, "response contains unparsed object"))
 		return diags
 	}
 	diags.Append(updateSignalGroupingStrategyConfigurationState(plan, &res.Data)...)
