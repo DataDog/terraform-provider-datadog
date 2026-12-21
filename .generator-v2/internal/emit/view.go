@@ -294,8 +294,7 @@ type AttrView struct {
 	// TFName is the Terraform attribute key, snake_case, e.g. "link_count".
 	TFName string
 	// TFType is the framework attribute type token for a leaf, e.g.
-	// "schema.StringAttribute". Ignored for nested containers (ListBlock picks
-	// the type).
+	// "schema.StringAttribute". Ignored for nested containers.
 	TFType string
 	// ElementType is the framework attr.Type rendered on a schema.ListAttribute,
 	// e.g. "types.StringType". Non-empty only for a collection-of-primitive leaf.
@@ -312,11 +311,15 @@ type AttrView struct {
 	Computed  bool
 	Sensitive bool
 
-	// IsBlock marks a nested object/list; templates render it in an Attributes map.
-	IsBlock bool
-	// ListBlock renders schema.ListNestedAttribute when true and
-	// schema.SingleNestedAttribute when false. Ignored unless IsBlock.
+	// IsBlock marks a nested attribute. No collection flag means a single object.
+	IsBlock   bool
 	ListBlock bool
+	SetBlock  bool
+	// ComputedValue renders a read-only object in a set as one typed value,
+	// not a nested schema whose children participate in element matching.
+	ComputedValue bool
+	// ValueType is the Framework type of a leaf inside such an object.
+	ValueType string
 
 	// Validators renders the "Validators: []validator.<T>{...}" field, one
 	// rendered constructor call per entry (e.g. `stringvalidator.OneOf("a", "b")`).
@@ -656,6 +659,7 @@ type ResourceView struct {
 	ValidatorPackages       []string
 	UsesPlanModifiers       bool
 	UsesCustomPlanModifiers bool
+	UsesAttrTypes           bool
 	PlanModifierPackages    []string
 	DefaultPackages         []string
 	// UsesUUID and UsesStrconv add the google/uuid and strconv imports for a

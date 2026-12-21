@@ -435,8 +435,8 @@ type Schema struct {
 	Required []string
 	// Items is populated for arrays only.
 	Items *Schema
-	// UniqueItems records an array's `uniqueItems: true`. A primitive-element
-	// array declaring it becomes a Terraform set; any other array stays a list.
+	// UniqueItems records an array's `uniqueItems: true`. Primitive and object
+	// arrays declaring it become Terraform sets; union arrays remain lists.
 	UniqueItems bool
 	// OneOf is populated when Kind is SchemaKindOneOf, carrying the envelope
 	// identity, its non-null alternatives and their SDK binding metadata.
