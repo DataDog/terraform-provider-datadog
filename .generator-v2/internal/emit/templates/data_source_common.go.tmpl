@@ -247,7 +247,13 @@ if {{ .Var }}, ok := {{ .GetterOk }}; ok && {{ .Var }} != nil {
 if {{ .Var }}, ok := {{ .GetterOk }}; ok && {{ .Var }} != nil{{ if .PreserveConfiguredPresence }} && {{ .LHS }} != nil{{ end }} {
 	{{- if .PreserveExisting }}
 	{{ .ExistingVar }} := {{ .LHS }}
+	{{- end }}
+	{{- if .PreserveEmpty }}
+	{{ .LHS }} = make([]*{{ .ElemStruct }}, 0, len(*{{ .Var }}))
+	{{- else if .PreserveExisting }}
 	{{ .LHS }} = nil
+	{{- end }}
+	{{- if .PreserveExisting }}
 	for {{ .LoopIndex }}, {{ .LoopVar }} := range *{{ .Var }} {
 		{{ .ElemVar }} := &{{ .ElemStruct }}{}
 		if len({{ .ExistingVar }}) > {{ .LoopIndex }} && {{ .ExistingVar }}[{{ .LoopIndex }}] != nil {
