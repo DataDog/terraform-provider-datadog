@@ -377,8 +377,12 @@ func telemetryQuotaInt32(v types.Int64) int32 {
 	return int32(v.ValueInt64()) //nolint:gosec // schema-validated range 0-150 fits int32
 }
 
+// telemetryQuotaOptionalInt maps an optional percentage from the API into state. `0` is the
+// API's "off" value and never valid in the schema (minimum 1), so it is treated as unset;
+// otherwise an echoed `0` after turning sampling or dropping off would make state disagree
+// with a configuration that omits the attribute.
 func telemetryQuotaOptionalInt(v *int32) types.Int64 {
-	if v == nil {
+	if v == nil || *v == 0 {
 		return types.Int64Null()
 	}
 	return types.Int64Value(int64(*v))

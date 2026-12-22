@@ -236,4 +236,14 @@ func TestTelemetryQuotaFlatten(t *testing.T) {
 	require.False(t, flattenTelemetryQuota(ctx, &state, *data).HasError())
 	require.Equal(t, "sampling", state.Status.ValueString())
 	require.Equal(t, telemetryQuotaTestThresholds(t, map[int64][]string{75: {"@a"}}, 75), state.NotificationThresholds)
+
+	// `0` is the API's "off" value; if a response echoes it, state stays null.
+	attrs.SetSamplingRate(0)
+	attrs.SetSamplingThreshold(0)
+	attrs.SetDroppingThreshold(0)
+	data.Attributes = *attrs
+	require.False(t, flattenTelemetryQuota(ctx, &state, *data).HasError())
+	require.True(t, state.SamplingRate.IsNull())
+	require.True(t, state.SamplingThreshold.IsNull())
+	require.True(t, state.DroppingThreshold.IsNull())
 }
