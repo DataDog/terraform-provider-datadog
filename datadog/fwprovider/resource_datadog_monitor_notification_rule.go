@@ -389,7 +389,8 @@ func (r *MonitorNotificationRuleResource) updateDynamicRecipientsState(ctx conte
 		unset := state.DynamicRecipients == nil || state.DynamicRecipients.ChannelTypes.IsNull()
 		routesToAll := containsAllChannelTypes(*channelTypesResp)
 		// Datadog returns every channel type when channel_types is omitted; keep it null to match the config.
-		if !(unset && routesToAll) {
+		keepNull := unset && routesToAll
+		if !keepNull {
 			values := make([]string, 0, len(*channelTypesResp))
 			for _, channelType := range *channelTypesResp {
 				values = append(values, string(channelType))
