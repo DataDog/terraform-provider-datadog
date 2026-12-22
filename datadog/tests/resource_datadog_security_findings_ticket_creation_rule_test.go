@@ -16,8 +16,9 @@ import (
 )
 
 const (
-	ticketCreationTestProjectID  = "11111111-1111-1111-1111-111111111111"
-	ticketCreationTestAssigneeID = "22222222-2222-2222-2222-222222222222"
+	ticketCreationTestProjectID             = "11111111-1111-1111-1111-111111111111"
+	ticketCreationTestAssigneeID            = "22222222-2222-2222-2222-222222222222"
+	ticketCreationTestIntegrationTemplateID = "55555555-5555-5555-5555-555555555555"
 )
 
 // TestAccDatadogSecurityFindingsTicketCreationRule covers the basic create -> update -> import
@@ -125,6 +126,90 @@ resource "datadog_security_findings_ticket_creation_rule" "test" {
 					resource.TestCheckResourceAttr(resourceName, "action.target", "linear"),
 					resource.TestCheckResourceAttr(resourceName, "action.fields",
 						`{"linear_label_ids":["44444444-4444-4444-4444-444444444444"],"linear_project_id":"33333333-3333-3333-3333-333333333333"}`),
+					resource.TestCheckNoResourceAttr(resourceName, "action.auto_disabled_reason"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+// TestAccDatadogSecurityFindingsTicketCreationRule_ServiceNowTemplate covers a ServiceNow rule that
+// creates tickets from an integration template: first with no project, then with a project added,
+// then imported. A rule without a project must keep project_id absent from state.
+func TestAccDatadogSecurityFindingsTicketCreationRule_ServiceNowTemplate(t *testing.T) {
+	t.Parallel()
+	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+	uniq := uniqueEntityName(ctx, t)
+	resourceName := "datadog_security_findings_ticket_creation_rule.test"
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy:             testAccCheckDatadogSecurityFindingsTicketCreationRuleDestroy(providers.frameworkProvider),
+		Steps: []resource.TestStep{
+			{
+				Config: fmt.Sprintf(`
+resource "datadog_security_findings_ticket_creation_rule" "test" {
+  name    = "%s"
+  enabled = false
+  rule = {
+    finding_types = ["misconfiguration"]
+    query         = "env:prod @severity:critical"
+  }
+  action = {
+    integration_template_id = "%s"
+    target                  = "servicenow"
+    max_tickets_per_day     = 10
+  }
+}
+`, uniq, ticketCreationTestIntegrationTemplateID),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogSecurityFindingsTicketCreationRuleExists(providers.frameworkProvider, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "name", uniq),
+					resource.TestCheckResourceAttr(resourceName, "enabled", "false"),
+					resource.TestCheckResourceAttr(resourceName, "rule.finding_types.0", "misconfiguration"),
+					resource.TestCheckResourceAttr(resourceName, "rule.query", "env:prod @severity:critical"),
+					resource.TestCheckResourceAttr(resourceName, "action.target", "servicenow"),
+					resource.TestCheckResourceAttr(resourceName, "action.integration_template_id", ticketCreationTestIntegrationTemplateID),
+					resource.TestCheckResourceAttr(resourceName, "action.max_tickets_per_day", "10"),
+					resource.TestCheckNoResourceAttr(resourceName, "action.project_id"),
+					resource.TestCheckNoResourceAttr(resourceName, "action.assignee_id"),
+					resource.TestCheckNoResourceAttr(resourceName, "action.fields"),
+					resource.TestCheckNoResourceAttr(resourceName, "action.auto_disabled_reason"),
+				),
+			},
+			{
+				Config: fmt.Sprintf(`
+resource "datadog_security_findings_ticket_creation_rule" "test" {
+  name    = "%s"
+  enabled = false
+  rule = {
+    finding_types = ["misconfiguration"]
+    query         = "env:prod @severity:critical"
+  }
+  action = {
+    project_id              = "%s"
+    integration_template_id = "%s"
+    target                  = "servicenow"
+    max_tickets_per_day     = 10
+  }
+}
+`, uniq, ticketCreationTestProjectID, ticketCreationTestIntegrationTemplateID),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogSecurityFindingsTicketCreationRuleExists(providers.frameworkProvider, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "name", uniq),
+					resource.TestCheckResourceAttr(resourceName, "enabled", "false"),
+					resource.TestCheckResourceAttr(resourceName, "action.target", "servicenow"),
+					resource.TestCheckResourceAttr(resourceName, "action.project_id", ticketCreationTestProjectID),
+					resource.TestCheckResourceAttr(resourceName, "action.integration_template_id", ticketCreationTestIntegrationTemplateID),
+					resource.TestCheckResourceAttr(resourceName, "action.max_tickets_per_day", "10"),
+					resource.TestCheckNoResourceAttr(resourceName, "action.assignee_id"),
+					resource.TestCheckNoResourceAttr(resourceName, "action.fields"),
 					resource.TestCheckNoResourceAttr(resourceName, "action.auto_disabled_reason"),
 				),
 			},
@@ -267,8 +352,8 @@ resource "datadog_security_findings_ticket_creation_rule" "test" {
 	})
 }
 
-// TestAccDatadogSecurityFindingsTicketCreationRule_Validation exercises the schema validators and
-// the apply-time project_id parse. Each step fails before any rule is created.
+// TestAccDatadogSecurityFindingsTicketCreationRule_Validation exercises the schema and config
+// validators. Each step fails before any rule is created.
 func TestAccDatadogSecurityFindingsTicketCreationRule_Validation(t *testing.T) {
 	t.Parallel()
 	ctx, _, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
@@ -345,6 +430,22 @@ resource "datadog_security_findings_ticket_creation_rule" "test" {
 }
 `, uniq),
 				ExpectError: regexp.MustCompile("must be a valid UUID"),
+			},
+			{
+				// The action needs a project, an integration template, or both.
+				Config: fmt.Sprintf(`
+resource "datadog_security_findings_ticket_creation_rule" "test" {
+  name = "%s"
+  rule = {
+    finding_types = ["misconfiguration"]
+  }
+  action = {
+    target              = "servicenow"
+    max_tickets_per_day = 100
+  }
+}
+`, uniq),
+				ExpectError: regexp.MustCompile(`At least one of these attributes must be configured:\s+\[action.project_id,action.integration_template_id\]`),
 			},
 			{
 				// The rule attribute is required.
@@ -561,7 +662,12 @@ func testAccTicketCreationRuleRenameOutOfBand(accProvider *fwprovider.FrameworkP
 		// rebuild a request action from the fields we are allowed to send back.
 		respAction := attrs.GetAction()
 		action := datadogV2.NewTicketCreationRuleActionWithDefaults()
-		action.SetProjectId(respAction.GetProjectId())
+		if respAction.HasProjectId() {
+			action.SetProjectId(respAction.GetProjectId())
+		}
+		if respAction.HasIntegrationTemplateId() {
+			action.SetIntegrationTemplateId(respAction.GetIntegrationTemplateId())
+		}
 		action.SetTarget(respAction.GetTarget())
 		action.SetMaxTicketsPerDay(respAction.GetMaxTicketsPerDay())
 		if respAction.HasAssigneeId() {

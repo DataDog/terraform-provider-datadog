@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/resourcevalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	frameworkPath "github.com/hashicorp/terraform-plugin-framework/path"
@@ -22,8 +23,9 @@ import (
 )
 
 var (
-	_ resource.ResourceWithConfigure   = &securityFindingsTicketCreationRuleResource{}
-	_ resource.ResourceWithImportState = &securityFindingsTicketCreationRuleResource{}
+	_ resource.ResourceWithConfigure        = &securityFindingsTicketCreationRuleResource{}
+	_ resource.ResourceWithImportState      = &securityFindingsTicketCreationRuleResource{}
+	_ resource.ResourceWithConfigValidators = &securityFindingsTicketCreationRuleResource{}
 )
 
 type securityFindingsTicketCreationRuleResource struct {
@@ -40,12 +42,13 @@ type securityFindingsTicketCreationRuleModel struct {
 }
 
 type ticketCreationRuleActionModel struct {
-	ProjectID          types.String         `tfsdk:"project_id"`
-	Target             types.String         `tfsdk:"target"`
-	AssigneeID         types.String         `tfsdk:"assignee_id"`
-	Fields             jsontypes.Normalized `tfsdk:"fields"`
-	MaxTicketsPerDay   types.Int64          `tfsdk:"max_tickets_per_day"`
-	AutoDisabledReason types.String         `tfsdk:"auto_disabled_reason"`
+	ProjectID             types.String         `tfsdk:"project_id"`
+	IntegrationTemplateID types.String         `tfsdk:"integration_template_id"`
+	Target                types.String         `tfsdk:"target"`
+	AssigneeID            types.String         `tfsdk:"assignee_id"`
+	Fields                jsontypes.Normalized `tfsdk:"fields"`
+	MaxTicketsPerDay      types.Int64          `tfsdk:"max_tickets_per_day"`
+	AutoDisabledReason    types.String         `tfsdk:"auto_disabled_reason"`
 }
 
 func NewSecurityFindingsTicketCreationRuleResource() resource.Resource {
@@ -86,8 +89,13 @@ func (r *securityFindingsTicketCreationRuleResource) Schema(_ context.Context, _
 				Required:    true,
 				Attributes: map[string]schema.Attribute{
 					"project_id": schema.StringAttribute{
-						Description: "The UUID of the Datadog Work Management (formerly Case Management) project.",
-						Required:    true,
+						Description: "The UUID of the Datadog Work Management (formerly Case Management) project in which the cases are created. Without `integration_template_id`, Jira, Linear, and ServiceNow tickets are created from the project's default integration template for `target`, so the project must have one. Required when `integration_template_id` is not set or `target` is `case_management`.",
+						Optional:    true,
+						Validators:  []validator.String{uuidValidator},
+					},
+					"integration_template_id": schema.StringAttribute{
+						Description: "The UUID of the integration template used to create the tickets: a Jira template for `target: jira`, a Linear template for `target: linear`, or a ServiceNow template for `target: servicenow`. Not supported for `target: case_management`. Required when `project_id` is not set. Datadog checks the template when the rule creates tickets, not when the rule is saved: if the template is missing or doesn't match `target`, Datadog disables the rule and sets `auto_disabled_reason`.",
+						Optional:    true,
 						Validators:  []validator.String{uuidValidator},
 					},
 					"target": schema.StringAttribute{
@@ -101,7 +109,7 @@ func (r *securityFindingsTicketCreationRuleResource) Schema(_ context.Context, _
 						Validators:  []validator.String{uuidValidator},
 					},
 					"fields": schema.StringAttribute{
-						Description: "A JSON-encoded object of target-specific fields for the ticket to create. For `target: jira`, the custom fields of the Jira issue. For the list of available fields, see the [Jira documentation](https://developer.atlassian.com/cloud/jira/platform/rest/v2/api-group-issues/#api-rest-api-2-issue-createmeta-projectidorkey-issuetypes-issuetypeid-get). For `target: linear`, the optional keys `linear_project_id` (string, the identifier of the Linear project the issue is created in) and `linear_label_ids` (array of strings, the identifiers of the Linear labels applied to the issue).",
+						Description: "A JSON-encoded object of target-specific fields for the ticket to create. For `target: jira`, the custom fields of the Jira issue. For the list of available fields, see the [Jira documentation](https://developer.atlassian.com/cloud/jira/platform/rest/v2/api-group-issues/#api-rest-api-2-issue-createmeta-projectidorkey-issuetypes-issuetypeid-get). For `target: linear`, the optional keys `linear_project_id` (string, the identifier of the Linear project the issue is created in) and `linear_label_ids` (array of strings, the identifiers of the Linear labels applied to the issue). For `target: servicenow`, must be empty.",
 						Optional:    true,
 						CustomType:  jsontypes.NormalizedType{},
 					},
@@ -119,6 +127,15 @@ func (r *securityFindingsTicketCreationRuleResource) Schema(_ context.Context, _
 				},
 			},
 		},
+	}
+}
+
+func (r *securityFindingsTicketCreationRuleResource) ConfigValidators(_ context.Context) []resource.ConfigValidator {
+	return []resource.ConfigValidator{
+		resourcevalidator.AtLeastOneOf(
+			frameworkPath.MatchRoot("action").AtName("project_id"),
+			frameworkPath.MatchRoot("action").AtName("integration_template_id"),
+		),
 	}
 }
 
@@ -262,9 +279,18 @@ func (r *securityFindingsTicketCreationRuleResource) updateState(ctx context.Con
 
 	action := attributes.GetAction()
 	actionModel := &ticketCreationRuleActionModel{
-		ProjectID:        types.StringValue(action.GetProjectId().String()),
 		Target:           types.StringValue(string(action.GetTarget())),
 		MaxTicketsPerDay: types.Int64Value(action.GetMaxTicketsPerDay()),
+	}
+	if action.HasProjectId() {
+		actionModel.ProjectID = types.StringValue(action.GetProjectId().String())
+	} else {
+		actionModel.ProjectID = types.StringNull()
+	}
+	if action.HasIntegrationTemplateId() {
+		actionModel.IntegrationTemplateID = types.StringValue(action.GetIntegrationTemplateId().String())
+	} else {
+		actionModel.IntegrationTemplateID = types.StringNull()
 	}
 	if action.HasAssigneeId() {
 		actionModel.AssigneeID = types.StringValue(action.GetAssigneeId().String())
@@ -301,14 +327,23 @@ func (r *securityFindingsTicketCreationRuleResource) buildRuleAttributes(ctx con
 		return nil, diags
 	}
 
-	projectID, err := uuid.Parse(state.Action.ProjectID.ValueString())
-	if err != nil {
-		diags.AddError("invalid project_id", err.Error())
-		return nil, diags
-	}
-
 	action := datadogV2.NewTicketCreationRuleActionWithDefaults()
-	action.SetProjectId(projectID)
+	if !state.Action.ProjectID.IsNull() && !state.Action.ProjectID.IsUnknown() {
+		projectID, err := uuid.Parse(state.Action.ProjectID.ValueString())
+		if err != nil {
+			diags.AddError("invalid project_id", err.Error())
+			return nil, diags
+		}
+		action.SetProjectId(projectID)
+	}
+	if !state.Action.IntegrationTemplateID.IsNull() && !state.Action.IntegrationTemplateID.IsUnknown() {
+		templateID, err := uuid.Parse(state.Action.IntegrationTemplateID.ValueString())
+		if err != nil {
+			diags.AddError("invalid integration_template_id", err.Error())
+			return nil, diags
+		}
+		action.SetIntegrationTemplateId(templateID)
+	}
 	action.SetTarget(datadogV2.TicketCreationTarget(state.Action.Target.ValueString()))
 	action.SetMaxTicketsPerDay(state.Action.MaxTicketsPerDay.ValueInt64())
 
