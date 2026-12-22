@@ -162,17 +162,17 @@ func (r *securityAnalystDetectionRuleResource) Delete(ctx context.Context, reque
 		return
 	}
 
-	response.Diagnostics.Append(r.write(ctx, &state, state.ID.ValueString(), false)...)
+	ruleID := state.ID.ValueString()
+	_, httpResp, err := r.Api.UpdateSecurityAgentDetectionRule(r.Auth, ruleID, newSecurityAnalystDetectionRuleUpdateRequest(ruleID, false))
+	if err != nil && (httpResp == nil || httpResp.StatusCode != 404) {
+		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error turning off security analyst detection rule"))
+	}
 }
 
 func (r *securityAnalystDetectionRuleResource) write(ctx context.Context, state *securityAnalystDetectionRuleModel, ruleID string, enabled bool) diag.Diagnostics {
 	var diags diag.Diagnostics
 
-	attributes := datadogV2.NewSecurityAgentDetectionRuleUpdateAttributes(enabled)
-	data := datadogV2.NewSecurityAgentDetectionRuleUpdateData(*attributes, ruleID, datadogV2.SECURITYAGENTDETECTIONRULETYPE_SECURITY_AGENT_DETECTION_RULE)
-	body := datadogV2.NewSecurityAgentDetectionRuleUpdateRequest(*data)
-
-	resp, _, err := r.Api.UpdateSecurityAgentDetectionRule(r.Auth, ruleID, *body)
+	resp, _, err := r.Api.UpdateSecurityAgentDetectionRule(r.Auth, ruleID, newSecurityAnalystDetectionRuleUpdateRequest(ruleID, enabled))
 	if err != nil {
 		diags.Append(utils.FrameworkErrorDiag(err, "error writing security analyst detection rule"))
 		return diags
@@ -184,6 +184,12 @@ func (r *securityAnalystDetectionRuleResource) write(ctx context.Context, state 
 
 	diags.Append(updateSecurityAnalystDetectionRuleState(ctx, state, &resp)...)
 	return diags
+}
+
+func newSecurityAnalystDetectionRuleUpdateRequest(ruleID string, enabled bool) datadogV2.SecurityAgentDetectionRuleUpdateRequest {
+	attributes := datadogV2.NewSecurityAgentDetectionRuleUpdateAttributes(enabled)
+	data := datadogV2.NewSecurityAgentDetectionRuleUpdateData(*attributes, ruleID, datadogV2.SECURITYAGENTDETECTIONRULETYPE_SECURITY_AGENT_DETECTION_RULE)
+	return *datadogV2.NewSecurityAgentDetectionRuleUpdateRequest(*data)
 }
 
 func updateSecurityAnalystDetectionRuleState(ctx context.Context, state *securityAnalystDetectionRuleModel, resp *datadogV2.SecurityAgentDetectionRuleResponse) diag.Diagnostics {
