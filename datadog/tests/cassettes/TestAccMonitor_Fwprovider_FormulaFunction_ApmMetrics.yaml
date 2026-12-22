@@ -1,0 +1,515 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 528
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"draft_status":"published","message":"test","name":"tf-TestAccMonitor_Fwprovider_FormulaFunction_ApmMetrics-local-1797961429","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":0.1},"variables":[{"data_source":"apm_metrics","name":"query1","operation_name":"my-operation","query_filter":"env:prod","service":"my-service","stat":"error_rate"}]},"priority":null,"query":"formula(\"query1\").rollup(\"avg\").last(\"5m\") \u003e 0.1","type":"apm-metric alert"}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/monitor/validate
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 3
+        uncompressed: false
+        body: |
+            {}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 70.112167ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 528
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"draft_status":"published","message":"test","name":"tf-TestAccMonitor_Fwprovider_FormulaFunction_ApmMetrics-local-1797961429","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":0.1},"variables":[{"data_source":"apm_metrics","name":"query1","operation_name":"my-operation","query_filter":"env:prod","service":"my-service","stat":"error_rate"}]},"priority":null,"query":"formula(\"query1\").rollup(\"avg\").last(\"5m\") \u003e 0.1","type":"apm-metric alert"}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/monitor/validate
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 3
+        uncompressed: false
+        body: |
+            {}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 69.630875ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 538
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"draft_status":"published","message":"test","name":"tf-TestAccMonitor_Fwprovider_FormulaFunction_ApmMetrics-local-1797961429","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":0.1},"variables":[{"data_source":"apm_metrics","name":"query1","operation_name":"my-operation","query_filter":"env:prod","service":"my-service","stat":"error_rate"}]},"priority":null,"query":"formula(\"query1\").rollup(\"avg\").last(\"5m\") \u003e 0.1","tags":[],"type":"apm-metric alert"}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/monitor
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: |
+            {"id":356940032,"org_id":321813,"type":"apm-metric alert","name":"tf-TestAccMonitor_Fwprovider_FormulaFunction_ApmMetrics-local-1797961429","message":"test","tags":[],"query":"formula(\"query1\").rollup(\"avg\").last(\"5m\") > 0.1","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":0.1},"variables":[{"data_source":"apm_metrics","name":"query1","operation_name":"my-operation","query_filter":"env:prod","service":"my-service","stat":"error_rate"}],"silenced":{}},"multi":false,"created_at":1797961432000,"created":"2026-12-22T17:43:52.078790+00:00","modified":"2026-12-22T17:43:52.078790+00:00","deleted":null,"priority":null,"restricted_roles":null,"restriction_policy":null,"draft_status":"published","assets":[],"overall_state_modified":null,"overall_state":"No Data","creator":{"name":"frog","handle":"frog@datadoghq.com","email":"frog@datadoghq.com","id":1445416}}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 295.819125ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 562
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"draft_status":"published","message":"test","name":"tf-TestAccMonitor_Fwprovider_FormulaFunction_ApmMetrics-local-1797961429","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":0.1},"variables":[{"data_source":"apm_metrics","name":"query1","operation_name":"my-operation","query_filter":"env:prod","service":"my-service","stat":"error_rate"}]},"priority":null,"query":"formula(\"query1\").rollup(\"avg\").last(\"5m\") \u003e 0.1","restricted_roles":null,"tags":[],"type":"apm-metric alert"}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/monitor/356940032/validate
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 3
+        uncompressed: false
+        body: |
+            {}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 75.009459ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/monitor/356940032?with_assets=true
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: |
+            {"id":356940032,"org_id":321813,"type":"apm-metric alert","name":"tf-TestAccMonitor_Fwprovider_FormulaFunction_ApmMetrics-local-1797961429","message":"test","tags":[],"query":"formula(\"query1\").rollup(\"avg\").last(\"5m\") > 0.1","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":0.1},"variables":[{"data_source":"apm_metrics","name":"query1","operation_name":"my-operation","query_filter":"env:prod","service":"my-service","stat":"error_rate"}],"silenced":{}},"multi":false,"created_at":1797961432000,"created":"2026-12-22T17:43:52.078790+00:00","modified":"2026-12-22T17:43:52.078790+00:00","deleted":null,"priority":null,"restricted_roles":null,"draft_status":"published","assets":[],"overall_state_modified":null,"overall_state":"No Data","creator":{"name":"frog","email":"frog@datadoghq.com","handle":"frog@datadoghq.com","id":1445416}}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 100.760667ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 562
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"draft_status":"published","message":"test","name":"tf-TestAccMonitor_Fwprovider_FormulaFunction_ApmMetrics-local-1797961429","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":0.1},"variables":[{"data_source":"apm_metrics","name":"query1","operation_name":"my-operation","query_filter":"env:prod","service":"my-service","stat":"error_rate"}]},"priority":null,"query":"formula(\"query1\").rollup(\"avg\").last(\"5m\") \u003e 0.1","restricted_roles":null,"tags":[],"type":"apm-metric alert"}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/monitor/356940032/validate
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 3
+        uncompressed: false
+        body: |
+            {}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 72.8565ms
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/monitor/356940032?with_assets=true
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: |
+            {"id":356940032,"org_id":321813,"type":"apm-metric alert","name":"tf-TestAccMonitor_Fwprovider_FormulaFunction_ApmMetrics-local-1797961429","message":"test","tags":[],"query":"formula(\"query1\").rollup(\"avg\").last(\"5m\") > 0.1","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":0.1},"variables":[{"data_source":"apm_metrics","name":"query1","operation_name":"my-operation","query_filter":"env:prod","service":"my-service","stat":"error_rate"}],"silenced":{}},"multi":false,"created_at":1797961432000,"created":"2026-12-22T17:43:52.078790+00:00","modified":"2026-12-22T17:43:52.078790+00:00","deleted":null,"priority":null,"restricted_roles":null,"draft_status":"published","assets":[],"overall_state_modified":null,"overall_state":"No Data","creator":{"name":"frog","email":"frog@datadoghq.com","handle":"frog@datadoghq.com","id":1445416}}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 89.567458ms
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 612
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"draft_status":"published","message":"test","name":"tf-TestAccMonitor_Fwprovider_FormulaFunction_ApmMetrics-local-1797961429","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":500},"variables":[{"data_source":"apm_metrics","group_by":["operation_name","env"],"name":"query1","operation_mode":"union","resource_name":"my-resource","service":"updated-service","span_kind":"server","stat":"latency_p95"}]},"priority":null,"query":"formula(\"query1\").rollup(\"avg\").last(\"5m\") \u003e 500","restricted_roles":null,"type":"apm-metric alert"}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/monitor/356940032/validate
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 3
+        uncompressed: false
+        body: |
+            {}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 76.366541ms
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 612
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"draft_status":"published","message":"test","name":"tf-TestAccMonitor_Fwprovider_FormulaFunction_ApmMetrics-local-1797961429","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":500},"variables":[{"data_source":"apm_metrics","group_by":["operation_name","env"],"name":"query1","operation_mode":"union","resource_name":"my-resource","service":"updated-service","span_kind":"server","stat":"latency_p95"}]},"priority":null,"query":"formula(\"query1\").rollup(\"avg\").last(\"5m\") \u003e 500","restricted_roles":null,"type":"apm-metric alert"}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/monitor/356940032/validate
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 3
+        uncompressed: false
+        body: |
+            {}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 84.936ms
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 622
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"draft_status":"published","message":"test","name":"tf-TestAccMonitor_Fwprovider_FormulaFunction_ApmMetrics-local-1797961429","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":500},"variables":[{"data_source":"apm_metrics","group_by":["operation_name","env"],"name":"query1","operation_mode":"union","resource_name":"my-resource","service":"updated-service","span_kind":"server","stat":"latency_p95"}]},"priority":null,"query":"formula(\"query1\").rollup(\"avg\").last(\"5m\") \u003e 500","restricted_roles":null,"tags":[],"type":"apm-metric alert"}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/monitor/356940032
+        method: PUT
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: |
+            {"id":356940032,"org_id":321813,"type":"apm-metric alert","name":"tf-TestAccMonitor_Fwprovider_FormulaFunction_ApmMetrics-local-1797961429","message":"test","tags":[],"query":"formula(\"query1\").rollup(\"avg\").last(\"5m\") > 500","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":500.0},"variables":[{"data_source":"apm_metrics","group_by":["operation_name","env"],"name":"query1","operation_mode":"union","resource_name":"my-resource","service":"updated-service","span_kind":"server","stat":"latency_p95"}],"silenced":{}},"multi":true,"created_at":1797961432000,"created":"2026-12-22T17:43:52.078790+00:00","modified":"2026-12-22T17:43:54.789398+00:00","deleted":null,"priority":null,"restricted_roles":null,"restriction_policy":null,"draft_status":"published","assets":[],"overall_state_modified":null,"overall_state":"No Data"}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 269.131625ms
+    - id: 10
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 622
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"draft_status":"published","message":"test","name":"tf-TestAccMonitor_Fwprovider_FormulaFunction_ApmMetrics-local-1797961429","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":500},"variables":[{"data_source":"apm_metrics","group_by":["operation_name","env"],"name":"query1","operation_mode":"union","resource_name":"my-resource","service":"updated-service","span_kind":"server","stat":"latency_p95"}]},"priority":null,"query":"formula(\"query1\").rollup(\"avg\").last(\"5m\") \u003e 500","restricted_roles":null,"tags":[],"type":"apm-metric alert"}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/monitor/356940032/validate
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 3
+        uncompressed: false
+        body: |
+            {}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 68.340417ms
+    - id: 11
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/monitor/356940032?with_assets=true
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: |
+            {"id":356940032,"org_id":321813,"type":"apm-metric alert","name":"tf-TestAccMonitor_Fwprovider_FormulaFunction_ApmMetrics-local-1797961429","message":"test","tags":[],"query":"formula(\"query1\").rollup(\"avg\").last(\"5m\") > 500","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":500.0},"variables":[{"data_source":"apm_metrics","group_by":["operation_name","env"],"name":"query1","operation_mode":"union","resource_name":"my-resource","service":"updated-service","span_kind":"server","stat":"latency_p95"}],"silenced":{}},"multi":true,"created_at":1797961432000,"created":"2026-12-22T17:43:52.078790+00:00","modified":"2026-12-22T17:43:54.789398+00:00","deleted":null,"priority":null,"restricted_roles":null,"draft_status":"published","assets":[],"overall_state_modified":"2026-12-22T17:43:55+00:00","overall_state":"No Data","creator":{"name":"frog","email":"frog@datadoghq.com","handle":"frog@datadoghq.com","id":1445416}}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 84.625ms
+    - id: 12
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 622
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"draft_status":"published","message":"test","name":"tf-TestAccMonitor_Fwprovider_FormulaFunction_ApmMetrics-local-1797961429","options":{"include_tags":true,"new_host_delay":300,"notify_audit":false,"notify_no_data":false,"thresholds":{"critical":500},"variables":[{"data_source":"apm_metrics","group_by":["operation_name","env"],"name":"query1","operation_mode":"union","resource_name":"my-resource","service":"updated-service","span_kind":"server","stat":"latency_p95"}]},"priority":null,"query":"formula(\"query1\").rollup(\"avg\").last(\"5m\") \u003e 500","restricted_roles":null,"tags":[],"type":"apm-metric alert"}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/monitor/356940032/validate
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 3
+        uncompressed: false
+        body: |
+            {}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 77.7615ms
+    - id: 13
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/monitor/356940032
+        method: DELETE
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: |
+            {"deleted_monitor_id":356940032}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 263.360292ms
