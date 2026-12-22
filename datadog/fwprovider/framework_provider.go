@@ -202,6 +202,7 @@ var Resources = []func() resource.Resource{
 	NewStatusPageMaintenanceTemplateResource,
 	NewDatadogSecurityAnalystSituationalKnowledgeResource,
 	NewSecurityAnalystGlobalKnowledgeResource,
+	NewSecurityAnalystDetectionRuleResource,
 }
 
 var Datasources = []func() datasource.DataSource{
