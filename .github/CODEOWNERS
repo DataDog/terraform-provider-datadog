@@ -310,6 +310,8 @@ datadog/**/*datadog_feature_flag_environment*      @DataDog/api-reliability
 examples/**/datadog_feature_flag_environment*      @DataDog/api-reliability
 datadog/**/*datadog_security_analyst_skill*        @DataDog/api-reliability
 examples/**/datadog_security_analyst_skill*        @DataDog/api-reliability
+datadog/**/*datadog_security_analyst_situational_knowledge* @DataDog/api-reliability
+examples/**/datadog_security_analyst_situational_knowledge* @DataDog/api-reliability
 datadog/**/*datadog_security_analyst_global_knowledge* @DataDog/api-reliability
 examples/**/datadog_security_analyst_global_knowledge* @DataDog/api-reliability
 

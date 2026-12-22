@@ -306,6 +306,11 @@ func buildFrameworkDatadogClient(ctx context.Context, httpClient *http.Client) *
 	config.SetUnstableOperationEnabled("v2.UpdateAiGatewayBudget", true)
 	config.SetUnstableOperationEnabled("v2.DeleteAiGatewayBudget", true)
 
+	// Enable Bits Security Analyst situational knowledge
+	config.SetUnstableOperationEnabled("v2.CreateSecurityAgentSituationalKnowledge", true)
+	config.SetUnstableOperationEnabled("v2.GetSecurityAgentSituationalKnowledge", true)
+	config.SetUnstableOperationEnabled("v2.UpdateSecurityAgentSituationalKnowledge", true)
+	config.SetUnstableOperationEnabled("v2.DeleteSecurityAgentSituationalKnowledge", true)
 	// Enable Bits Security Analyst global knowledge
 	config.SetUnstableOperationEnabled("v2.GetSecurityAgentGlobalKnowledge", true)
 	config.SetUnstableOperationEnabled("v2.UpdateSecurityAgentGlobalKnowledge", true)
