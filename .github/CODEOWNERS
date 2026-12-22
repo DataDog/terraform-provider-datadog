@@ -318,6 +318,8 @@ datadog/**/*datadog_security_analyst_global_knowledge* @DataDog/api-reliability
 examples/**/datadog_security_analyst_global_knowledge* @DataDog/api-reliability
 datadog/**/*datadog_integration_openai_compliance_account* @DataDog/api-reliability
 examples/**/datadog_integration_openai_compliance_account* @DataDog/api-reliability
+datadog/**/*datadog_security_analyst_detection_rule* @DataDog/api-reliability
+examples/**/datadog_security_analyst_detection_rule* @DataDog/api-reliability
 
 # Resource-specific sweepers
 datadog/tests/api_key_sweep_test.go               @DataDog/credential-management
