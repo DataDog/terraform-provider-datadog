@@ -173,7 +173,7 @@ func TestMonitorNotificationRuleBuildDynamicRecipientsRequest(t *testing.T) {
 		wantChannelTypes []datadogV2.MonitorNotificationRuleDynamicRecipientsChannelType
 	}{
 		{name: "null channel_types is not sent", channelTypes: types.SetNull(types.StringType)},
-		// When dynamic_recipients is first set without channel_types, the planned value is unknown.
+		// A channel_types value that comes from an unknown expression.
 		{name: "unknown channel_types is not sent", channelTypes: types.SetUnknown(types.StringType)},
 		{
 			name: "channel_types are sent sorted",
@@ -244,6 +244,41 @@ func TestMonitorNotificationRuleUpdateDynamicRecipientsState(t *testing.T) {
 		}
 		if !reflect.DeepEqual(state.DynamicRecipients, want) {
 			t.Fatalf("expected %+v, got %+v", want, state.DynamicRecipients)
+		}
+	})
+
+	allChannelTypes := func() *datadogV2.MonitorNotificationRuleDynamicRecipients {
+		dynamicRecipients := datadogV2.NewMonitorNotificationRuleDynamicRecipients(
+			[]string{"slack-foo"}, datadogV2.MONITORNOTIFICATIONRULEDYNAMICRECIPIENTSTYPE_TEAM)
+		var channelType datadogV2.MonitorNotificationRuleDynamicRecipientsChannelType
+		dynamicRecipients.SetChannelTypes(channelType.GetAllowedValues())
+		return dynamicRecipients
+	}
+
+	t.Run("every channel type stays null when channel_types is not configured", func(t *testing.T) {
+		attributes := datadogV2.MonitorNotificationRuleResponseAttributes{}
+		attributes.SetDynamicRecipients(*allChannelTypes())
+
+		state := &MonitorNotificationRuleModel{DynamicRecipients: &MonitorNotificationRuleDynamicRecipients{
+			ChannelTypes: types.SetNull(types.StringType),
+		}}
+		r.updateDynamicRecipientsState(ctx, state, attributes)
+		if !state.DynamicRecipients.ChannelTypes.IsNull() {
+			t.Fatalf("expected null channel_types, got %v", state.DynamicRecipients.ChannelTypes)
+		}
+	})
+
+	t.Run("every channel type is read back when channel_types is configured", func(t *testing.T) {
+		attributes := datadogV2.MonitorNotificationRuleResponseAttributes{}
+		attributes.SetDynamicRecipients(*allChannelTypes())
+
+		state := &MonitorNotificationRuleModel{DynamicRecipients: &MonitorNotificationRuleDynamicRecipients{
+			ChannelTypes: types.SetValueMust(types.StringType, []attr.Value{types.StringValue("slack")}),
+		}}
+		r.updateDynamicRecipientsState(ctx, state, attributes)
+		var channelType datadogV2.MonitorNotificationRuleDynamicRecipientsChannelType
+		if got, want := len(state.DynamicRecipients.ChannelTypes.Elements()), len(channelType.GetAllowedValues()); got != want {
+			t.Fatalf("expected %d channel_types, got %v", want, state.DynamicRecipients.ChannelTypes)
 		}
 	})
 

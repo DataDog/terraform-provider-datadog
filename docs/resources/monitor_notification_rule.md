@@ -110,7 +110,7 @@ Required:
 
 Optional:
 
-- `channel_types` (Set of String) The notification channel types to route to. Each channel type must already be set up for the organization. When omitted on creation, notifications are routed to all channel types, including channel types set up later, and Datadog returns every channel type. If removed after being set, the value stored in Datadog is kept.
+- `channel_types` (Set of String) The notification channel types to route to. Each channel type must already be set up for the organization. When omitted, notifications are routed to all channel types, including channel types set up later.
 
 
 <a id="nestedblock--filter"></a>

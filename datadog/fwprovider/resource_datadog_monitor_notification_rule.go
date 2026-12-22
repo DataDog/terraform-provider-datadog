@@ -174,12 +174,8 @@ func (r *MonitorNotificationRuleResource) Schema(_ context.Context, _ resource.S
 					},
 					"channel_types": schema.SetAttribute{
 						ElementType: types.StringType,
-						Description: "The notification channel types to route to. Each channel type must already be set up for the organization. When omitted on creation, notifications are routed to all channel types, including channel types set up later, and Datadog returns every channel type. If removed after being set, the value stored in Datadog is kept.",
+						Description: "The notification channel types to route to. Each channel type must already be set up for the organization. When omitted, notifications are routed to all channel types, including channel types set up later.",
 						Optional:    true,
-						Computed:    true,
-						PlanModifiers: []planmodifier.Set{
-							channelTypesUseStateForUnknown{},
-						},
 						Validators: []validator.Set{
 							setvalidator.SizeAtLeast(1),
 							setvalidator.ValueStringsAre(validators.NewEnumValidator[validator.String](datadogV2.NewMonitorNotificationRuleDynamicRecipientsChannelTypeFromValue)),
@@ -388,14 +384,19 @@ func (r *MonitorNotificationRuleResource) updateDynamicRecipientsState(ctx conte
 		return
 	}
 
-	// channel_types is Computed, so it must be known after apply even if the API omits it.
+	// When channel_types is omitted, Datadog routes to all channel types and returns every one of
+	// them. Keep it null in that case so the state matches the config; any narrower list is real
+	// and is read back.
 	channelTypes := types.SetNull(types.StringType)
 	if channelTypesResp, ok := dynamicRecipients.GetChannelTypesOk(); ok && channelTypesResp != nil {
-		values := make([]string, 0, len(*channelTypesResp))
-		for _, channelType := range *channelTypesResp {
-			values = append(values, string(channelType))
+		omitted := state.DynamicRecipients == nil || state.DynamicRecipients.ChannelTypes.IsNull()
+		if !omitted || !containsAllChannelTypes(*channelTypesResp) {
+			values := make([]string, 0, len(*channelTypesResp))
+			for _, channelType := range *channelTypesResp {
+				values = append(values, string(channelType))
+			}
+			channelTypes, _ = types.SetValueFrom(ctx, types.StringType, values)
 		}
-		channelTypes, _ = types.SetValueFrom(ctx, types.StringType, values)
 	}
 
 	state.DynamicRecipients = &MonitorNotificationRuleDynamicRecipients{
@@ -403,6 +404,23 @@ func (r *MonitorNotificationRuleResource) updateDynamicRecipientsState(ctx conte
 		FallbackRecipients: fwutils.ToTerraformSetString(ctx, dynamicRecipients.GetFallbackRecipientsOk),
 		ChannelTypes:       channelTypes,
 	}
+}
+
+// containsAllChannelTypes reports whether channelTypes includes every channel type the client
+// knows. Datadog may return channel types added after this client was generated, so extra values
+// still count as all.
+func containsAllChannelTypes(channelTypes []datadogV2.MonitorNotificationRuleDynamicRecipientsChannelType) bool {
+	present := make(map[datadogV2.MonitorNotificationRuleDynamicRecipientsChannelType]bool, len(channelTypes))
+	for _, channelType := range channelTypes {
+		present[channelType] = true
+	}
+	var allChannelTypes datadogV2.MonitorNotificationRuleDynamicRecipientsChannelType
+	for _, channelType := range allChannelTypes.GetAllowedValues() {
+		if !present[channelType] {
+			return false
+		}
+	}
+	return true
 }
 
 func (r *MonitorNotificationRuleResource) updateConditionalRecipientsState(ctx context.Context, state *MonitorNotificationRuleModel, attributes datadogV2.MonitorNotificationRuleResponseAttributes) {
@@ -562,9 +580,8 @@ func (r *MonitorNotificationRuleResource) buildRuleOptionsRequest(ctx context.Co
 	return datadogV2.NewMonitorNotificationRuleOptions(ruleOptions.IsThreaded.ValueBool())
 }
 
-// buildDynamicRecipientsRequest leaves channel_types unset when it is null or unknown. That only
-// happens when dynamic_recipients is first set without channel_types (UseStateForUnknown keeps the
-// stored value otherwise), and Datadog then routes to all channel types.
+// buildDynamicRecipientsRequest leaves channel_types unset when it is null or unknown, so Datadog
+// routes to all channel types.
 func (r *MonitorNotificationRuleResource) buildDynamicRecipientsRequest(ctx context.Context, dynamicRecipients *MonitorNotificationRuleDynamicRecipients) *datadogV2.MonitorNotificationRuleDynamicRecipients {
 	if dynamicRecipients == nil {
 		return nil
@@ -583,25 +600,4 @@ func (r *MonitorNotificationRuleResource) buildDynamicRecipientsRequest(ctx cont
 		dynamicRecipientsReq.SetChannelTypes(channelTypesReq)
 	}
 	return dynamicRecipientsReq
-}
-
-// channelTypesUseStateForUnknown keeps the stored channel_types when they are removed from config.
-// Unlike setplanmodifier.UseStateForUnknown, it leaves the plan unknown when state holds no value,
-// which happens when dynamic_recipients is added to an existing rule: Datadog then fills in every
-// channel type.
-type channelTypesUseStateForUnknown struct{}
-
-func (m channelTypesUseStateForUnknown) Description(_ context.Context) string {
-	return "Keeps the stored channel_types when they are removed from config."
-}
-
-func (m channelTypesUseStateForUnknown) MarkdownDescription(ctx context.Context) string {
-	return m.Description(ctx)
-}
-
-func (m channelTypesUseStateForUnknown) PlanModifySet(_ context.Context, req planmodifier.SetRequest, resp *planmodifier.SetResponse) {
-	if !resp.PlanValue.IsUnknown() || req.ConfigValue.IsUnknown() || req.StateValue.IsNull() || req.StateValue.IsUnknown() {
-		return
-	}
-	resp.PlanValue = req.StateValue
 }

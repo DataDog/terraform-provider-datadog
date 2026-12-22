@@ -363,7 +363,7 @@ func TestAccMonitorNotificationRuleWithDynamicRecipients_Update(t *testing.T) {
 				),
 			},
 			{
-				// channel_types omitted: Datadog routes to, and returns, every channel type.
+				// channel_types omitted: Datadog routes to every channel type, and state keeps it null.
 				Config: testAccCheckDatadogMonitorNotificationRule_dynamicRecipients(uniq, `dynamic_recipients = {
 	  type                = "team"
 	  fallback_recipients = ["slack-foo"]
@@ -374,8 +374,8 @@ func TestAccMonitorNotificationRuleWithDynamicRecipients_Update(t *testing.T) {
 						"datadog_monitor_notification_rule.r", "recipients.#"),
 					resource.TestCheckResourceAttr(
 						"datadog_monitor_notification_rule.r", "dynamic_recipients.type", "team"),
-					resource.TestCheckResourceAttr(
-						"datadog_monitor_notification_rule.r", "dynamic_recipients.channel_types.#", "6"),
+					resource.TestCheckNoResourceAttr(
+						"datadog_monitor_notification_rule.r", "dynamic_recipients.channel_types.#"),
 				),
 			},
 			{
@@ -397,20 +397,18 @@ func TestAccMonitorNotificationRuleWithDynamicRecipients_Update(t *testing.T) {
 				),
 			},
 			{
-				// channel_types removed from config while fallback_recipients changes: the update sends
-				// the stored channel_types, so Datadog keeps them.
+				// channel_types removed from config: it isn't sent, so Datadog routes to every channel type
+				// again. If Datadog kept ["slack"], the apply would fail with an inconsistent result.
 				Config: testAccCheckDatadogMonitorNotificationRule_dynamicRecipients(uniq, `dynamic_recipients = {
 	  type                = "service"
-	  fallback_recipients = ["slack-foo"]
+	  fallback_recipients = ["slack-foo", "slack-bar"]
 	}`),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckDatadogMonitorNotificationRuleExists(providers.frameworkProvider),
 					resource.TestCheckResourceAttr(
-						"datadog_monitor_notification_rule.r", "dynamic_recipients.fallback_recipients.#", "1"),
-					resource.TestCheckResourceAttr(
-						"datadog_monitor_notification_rule.r", "dynamic_recipients.channel_types.#", "1"),
-					resource.TestCheckTypeSetElemAttr(
-						"datadog_monitor_notification_rule.r", "dynamic_recipients.channel_types.*", "slack"),
+						"datadog_monitor_notification_rule.r", "dynamic_recipients.fallback_recipients.#", "2"),
+					resource.TestCheckNoResourceAttr(
+						"datadog_monitor_notification_rule.r", "dynamic_recipients.channel_types.#"),
 				),
 			},
 			{
