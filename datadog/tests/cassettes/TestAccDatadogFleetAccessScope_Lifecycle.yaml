@@ -33,7 +33,7 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 278.040442ms
+        duration: 262.779455ms
     - id: 1
       request:
         proto: HTTP/1.1
@@ -46,7 +46,7 @@ interactions:
         remote_addr: ""
         request_uri: ""
         body: |
-            {"data":{"attributes":{"description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797946195","features":{"configure":true,"upgrade":false},"query":"env:terraform-fleet-test host:nonexistent-1797946195"},"type":"access_scope"}}
+            {"data":{"attributes":{"description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118","features":{"configure":true,"upgrade":false},"query":"env:terraform-fleet-test host:nonexistent-1797949118"},"type":"access_scope"}}
         form: {}
         headers:
             Accept:
@@ -63,14 +63,47 @@ interactions:
         trailer: {}
         content_length: 413
         uncompressed: false
-        body: '{"data":{"id":"3cccace7-6ad4-488f-9be9-a89921b572eb","type":"access_scope","attributes":{"created_at":"2026-12-22T13:29:59Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797946195","features":{"upgrade":false,"configure":true},"query":"env:terraform-fleet-test host:nonexistent-1797946195","updated_at":"2026-12-22T13:29:59Z","updated_by":"test@example.com"}}}'
+        body: '{"data":{"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope","attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118","features":{"upgrade":false,"configure":true},"query":"env:terraform-fleet-test host:nonexistent-1797949118","updated_at":"2026-12-22T14:18:42Z","updated_by":"test@example.com"}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 201 Created
         code: 201
-        duration: 122.748551ms
+        duration: 109.626685ms
     - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 413
+        uncompressed: false
+        body: '{"data":{"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope","attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118","features":{"upgrade":false,"configure":true},"query":"env:terraform-fleet-test host:nonexistent-1797949118","updated_at":"2026-12-22T14:18:42Z","updated_by":"test@example.com"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 107.686899ms
+    - id: 3
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -96,46 +129,13 @@ interactions:
         trailer: {}
         content_length: 449
         uncompressed: true
-        body: '{"data":[{"attributes":{"created_at":"2026-12-22T13:29:59Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797946195","features":{"configure":true,"upgrade":false},"query":"env:terraform-fleet-test host:nonexistent-1797946195","updated_at":"2026-12-22T13:29:59Z","updated_by":"test@example.com"},"id":"3cccace7-6ad4-488f-9be9-a89921b572eb","type":"access_scope"}],"meta":{"page":{"total_count":1}}}'
+        body: '{"data":[{"attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118","features":{"configure":true,"upgrade":false},"query":"env:terraform-fleet-test host:nonexistent-1797949118","updated_at":"2026-12-22T14:18:42Z","updated_by":"test@example.com"},"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope"}],"meta":{"page":{"total_count":1}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 111.324247ms
-    - id: 3
-      request:
-        proto: HTTP/1.1
-        proto_major: 1
-        proto_minor: 1
-        content_length: 0
-        transfer_encoding: []
-        trailer: {}
-        host: api.datadoghq.com
-        remote_addr: ""
-        request_uri: ""
-        body: ""
-        form: {}
-        headers:
-            Accept:
-                - application/json
-        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/3cccace7-6ad4-488f-9be9-a89921b572eb
-        method: GET
-      response:
-        proto: HTTP/2.0
-        proto_major: 2
-        proto_minor: 0
-        transfer_encoding: []
-        trailer: {}
-        content_length: 413
-        uncompressed: false
-        body: '{"data":{"id":"3cccace7-6ad4-488f-9be9-a89921b572eb","type":"access_scope","attributes":{"created_at":"2026-12-22T13:29:59Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797946195","features":{"upgrade":false,"configure":true},"query":"env:terraform-fleet-test host:nonexistent-1797946195","updated_at":"2026-12-22T13:29:59Z","updated_by":"test@example.com"}}}'
-        headers:
-            Content-Type:
-                - application/vnd.api+json
-        status: 200 OK
-        code: 200
-        duration: 112.040186ms
+        duration: 108.582446ms
     - id: 4
       request:
         proto: HTTP/1.1
@@ -148,14 +148,14 @@ interactions:
         remote_addr: ""
         request_uri: ""
         body: |
-            {"data":{"attributes":{"bindings":[{"principals":["org:aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"],"relation":"viewer"},{"principals":["user:11111111-2222-3333-4444-555555555555"],"relation":"editor"}]},"id":"fleet-scope:3cccace7-6ad4-488f-9be9-a89921b572eb","type":"restriction_policy"}}
+            {"data":{"attributes":{"bindings":[{"principals":["org:aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"],"relation":"viewer"},{"principals":["user:11111111-2222-3333-4444-555555555555"],"relation":"editor"}]},"id":"fleet-scope:d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"restriction_policy"}}
         form: {}
         headers:
             Accept:
                 - application/json
             Content-Type:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/restriction_policy/fleet-scope:3cccace7-6ad4-488f-9be9-a89921b572eb
+        url: https://api.datadoghq.com/api/v2/restriction_policy/fleet-scope:d5f5367e-c52a-442f-ba09-d3a80f2de6ff
         method: POST
       response:
         proto: HTTP/2.0
@@ -166,13 +166,13 @@ interactions:
         content_length: 284
         uncompressed: false
         body: |
-            {"data":{"type":"restriction_policy","id":"fleet-scope:3cccace7-6ad4-488f-9be9-a89921b572eb","attributes":{"bindings":[{"relation":"editor","principals":["user:11111111-2222-3333-4444-555555555555"]},{"relation":"viewer","principals":["org:aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"]}]}}}
+            {"data":{"type":"restriction_policy","id":"fleet-scope:d5f5367e-c52a-442f-ba09-d3a80f2de6ff","attributes":{"bindings":[{"relation":"editor","principals":["user:11111111-2222-3333-4444-555555555555"]},{"relation":"viewer","principals":["org:aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"]}]}}}
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 154.818156ms
+        duration: 153.15867ms
     - id: 5
       request:
         proto: HTTP/1.1
@@ -189,7 +189,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/3cccace7-6ad4-488f-9be9-a89921b572eb
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
         method: GET
       response:
         proto: HTTP/2.0
@@ -199,13 +199,13 @@ interactions:
         trailer: {}
         content_length: 413
         uncompressed: false
-        body: '{"data":{"id":"3cccace7-6ad4-488f-9be9-a89921b572eb","type":"access_scope","attributes":{"created_at":"2026-12-22T13:29:59Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797946195","features":{"upgrade":false,"configure":true},"query":"env:terraform-fleet-test host:nonexistent-1797946195","updated_at":"2026-12-22T13:29:59Z","updated_by":"test@example.com"}}}'
+        body: '{"data":{"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope","attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118","features":{"upgrade":false,"configure":true},"query":"env:terraform-fleet-test host:nonexistent-1797949118","updated_at":"2026-12-22T14:18:42Z","updated_by":"test@example.com"}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 110.207156ms
+        duration: 112.651095ms
     - id: 6
       request:
         proto: HTTP/1.1
@@ -232,13 +232,13 @@ interactions:
         trailer: {}
         content_length: 449
         uncompressed: true
-        body: '{"data":[{"attributes":{"created_at":"2026-12-22T13:29:59Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797946195","features":{"configure":true,"upgrade":false},"query":"env:terraform-fleet-test host:nonexistent-1797946195","updated_at":"2026-12-22T13:29:59Z","updated_by":"test@example.com"},"id":"3cccace7-6ad4-488f-9be9-a89921b572eb","type":"access_scope"}],"meta":{"page":{"total_count":1}}}'
+        body: '{"data":[{"attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118","features":{"configure":true,"upgrade":false},"query":"env:terraform-fleet-test host:nonexistent-1797949118","updated_at":"2026-12-22T14:18:42Z","updated_by":"test@example.com"},"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope"}],"meta":{"page":{"total_count":1}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 111.922625ms
+        duration: 112.827035ms
     - id: 7
       request:
         proto: HTTP/1.1
@@ -271,7 +271,7 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 294.214997ms
+        duration: 874.399542ms
     - id: 8
       request:
         proto: HTTP/1.1
@@ -288,7 +288,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/3cccace7-6ad4-488f-9be9-a89921b572eb
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
         method: GET
       response:
         proto: HTTP/2.0
@@ -298,13 +298,13 @@ interactions:
         trailer: {}
         content_length: 413
         uncompressed: false
-        body: '{"data":{"id":"3cccace7-6ad4-488f-9be9-a89921b572eb","type":"access_scope","attributes":{"created_at":"2026-12-22T13:29:59Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797946195","features":{"upgrade":false,"configure":true},"query":"env:terraform-fleet-test host:nonexistent-1797946195","updated_at":"2026-12-22T13:29:59Z","updated_by":"test@example.com"}}}'
+        body: '{"data":{"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope","attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118","features":{"upgrade":false,"configure":true},"query":"env:terraform-fleet-test host:nonexistent-1797949118","updated_at":"2026-12-22T14:18:42Z","updated_by":"test@example.com"}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 108.491146ms
+        duration: 110.740814ms
     - id: 9
       request:
         proto: HTTP/1.1
@@ -321,7 +321,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/3cccace7-6ad4-488f-9be9-a89921b572eb
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
         method: GET
       response:
         proto: HTTP/2.0
@@ -331,13 +331,13 @@ interactions:
         trailer: {}
         content_length: 413
         uncompressed: false
-        body: '{"data":{"id":"3cccace7-6ad4-488f-9be9-a89921b572eb","type":"access_scope","attributes":{"created_at":"2026-12-22T13:29:59Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797946195","features":{"upgrade":false,"configure":true},"query":"env:terraform-fleet-test host:nonexistent-1797946195","updated_at":"2026-12-22T13:29:59Z","updated_by":"test@example.com"}}}'
+        body: '{"data":{"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope","attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118","features":{"upgrade":false,"configure":true},"query":"env:terraform-fleet-test host:nonexistent-1797949118","updated_at":"2026-12-22T14:18:42Z","updated_by":"test@example.com"}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 109.532922ms
+        duration: 110.540464ms
     - id: 10
       request:
         proto: HTTP/1.1
@@ -364,13 +364,13 @@ interactions:
         trailer: {}
         content_length: 449
         uncompressed: true
-        body: '{"data":[{"attributes":{"created_at":"2026-12-22T13:29:59Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797946195","features":{"configure":true,"upgrade":false},"query":"env:terraform-fleet-test host:nonexistent-1797946195","updated_at":"2026-12-22T13:29:59Z","updated_by":"test@example.com"},"id":"3cccace7-6ad4-488f-9be9-a89921b572eb","type":"access_scope"}],"meta":{"page":{"total_count":1}}}'
+        body: '{"data":[{"attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118","features":{"configure":true,"upgrade":false},"query":"env:terraform-fleet-test host:nonexistent-1797949118","updated_at":"2026-12-22T14:18:42Z","updated_by":"test@example.com"},"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope"}],"meta":{"page":{"total_count":1}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 111.610414ms
+        duration: 113.048416ms
     - id: 11
       request:
         proto: HTTP/1.1
@@ -403,7 +403,7 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 291.298819ms
+        duration: 272.413565ms
     - id: 12
       request:
         proto: HTTP/1.1
@@ -420,7 +420,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/restriction_policy/fleet-scope:3cccace7-6ad4-488f-9be9-a89921b572eb
+        url: https://api.datadoghq.com/api/v2/restriction_policy/fleet-scope:d5f5367e-c52a-442f-ba09-d3a80f2de6ff
         method: GET
       response:
         proto: HTTP/2.0
@@ -431,13 +431,13 @@ interactions:
         content_length: 284
         uncompressed: false
         body: |
-            {"data":{"type":"restriction_policy","id":"fleet-scope:3cccace7-6ad4-488f-9be9-a89921b572eb","attributes":{"bindings":[{"relation":"editor","principals":["user:11111111-2222-3333-4444-555555555555"]},{"relation":"viewer","principals":["org:aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"]}]}}}
+            {"data":{"type":"restriction_policy","id":"fleet-scope:d5f5367e-c52a-442f-ba09-d3a80f2de6ff","attributes":{"bindings":[{"relation":"editor","principals":["user:11111111-2222-3333-4444-555555555555"]},{"relation":"viewer","principals":["org:aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"]}]}}}
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 108.312571ms
+        duration: 101.441027ms
     - id: 13
       request:
         proto: HTTP/1.1
@@ -454,7 +454,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/3cccace7-6ad4-488f-9be9-a89921b572eb
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
         method: GET
       response:
         proto: HTTP/2.0
@@ -464,13 +464,13 @@ interactions:
         trailer: {}
         content_length: 413
         uncompressed: false
-        body: '{"data":{"id":"3cccace7-6ad4-488f-9be9-a89921b572eb","type":"access_scope","attributes":{"created_at":"2026-12-22T13:29:59Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797946195","features":{"upgrade":false,"configure":true},"query":"env:terraform-fleet-test host:nonexistent-1797946195","updated_at":"2026-12-22T13:29:59Z","updated_by":"test@example.com"}}}'
+        body: '{"data":{"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope","attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118","features":{"upgrade":false,"configure":true},"query":"env:terraform-fleet-test host:nonexistent-1797949118","updated_at":"2026-12-22T14:18:42Z","updated_by":"test@example.com"}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 111.27788ms
+        duration: 110.8739ms
     - id: 14
       request:
         proto: HTTP/1.1
@@ -503,7 +503,7 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 306.902902ms
+        duration: 378.461918ms
     - id: 15
       request:
         proto: HTTP/1.1
@@ -520,7 +520,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/restriction_policy/fleet-scope:3cccace7-6ad4-488f-9be9-a89921b572eb
+        url: https://api.datadoghq.com/api/v2/restriction_policy/fleet-scope:d5f5367e-c52a-442f-ba09-d3a80f2de6ff
         method: GET
       response:
         proto: HTTP/2.0
@@ -531,13 +531,13 @@ interactions:
         content_length: 284
         uncompressed: false
         body: |
-            {"data":{"type":"restriction_policy","id":"fleet-scope:3cccace7-6ad4-488f-9be9-a89921b572eb","attributes":{"bindings":[{"relation":"editor","principals":["user:11111111-2222-3333-4444-555555555555"]},{"relation":"viewer","principals":["org:aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"]}]}}}
+            {"data":{"type":"restriction_policy","id":"fleet-scope:d5f5367e-c52a-442f-ba09-d3a80f2de6ff","attributes":{"bindings":[{"relation":"editor","principals":["user:11111111-2222-3333-4444-555555555555"]},{"relation":"viewer","principals":["org:aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"]}]}}}
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 101.629024ms
+        duration: 102.772049ms
     - id: 16
       request:
         proto: HTTP/1.1
@@ -550,14 +550,14 @@ interactions:
         remote_addr: ""
         request_uri: ""
         body: |
-            {"data":{"attributes":{"description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797946195-updated","features":{"configure":false,"upgrade":true},"query":""},"id":"3cccace7-6ad4-488f-9be9-a89921b572eb","type":"access_scope"}}
+            {"data":{"attributes":{"description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118-updated","features":{"configure":false,"upgrade":true},"query":""},"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope"}}
         form: {}
         headers:
             Accept:
                 - application/json
             Content-Type:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/3cccace7-6ad4-488f-9be9-a89921b572eb
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
         method: PATCH
       response:
         proto: HTTP/2.0
@@ -567,13 +567,13 @@ interactions:
         trailer: {}
         content_length: 369
         uncompressed: false
-        body: '{"data":{"id":"3cccace7-6ad4-488f-9be9-a89921b572eb","type":"access_scope","attributes":{"created_at":"2026-12-22T13:29:59Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797946195-updated","features":{"upgrade":true,"configure":false},"query":"","updated_at":"2026-12-22T13:30:05Z","updated_by":"test@example.com"}}}'
+        body: '{"data":{"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope","attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118-updated","features":{"upgrade":true,"configure":false},"query":"","updated_at":"2026-12-22T14:18:49Z","updated_by":"test@example.com"}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 121.41785ms
+        duration: 118.031097ms
     - id: 17
       request:
         proto: HTTP/1.1
@@ -600,13 +600,13 @@ interactions:
         trailer: {}
         content_length: 405
         uncompressed: true
-        body: '{"data":[{"attributes":{"created_at":"2026-12-22T13:29:59Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797946195-updated","features":{"configure":false,"upgrade":true},"query":"","updated_at":"2026-12-22T13:30:05Z","updated_by":"test@example.com"},"id":"3cccace7-6ad4-488f-9be9-a89921b572eb","type":"access_scope"}],"meta":{"page":{"total_count":1}}}'
+        body: '{"data":[{"attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118-updated","features":{"configure":false,"upgrade":true},"query":"","updated_at":"2026-12-22T14:18:49Z","updated_by":"test@example.com"},"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope"}],"meta":{"page":{"total_count":1}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 120.333488ms
+        duration: 106.960565ms
     - id: 18
       request:
         proto: HTTP/1.1
@@ -623,7 +623,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/3cccace7-6ad4-488f-9be9-a89921b572eb
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
         method: GET
       response:
         proto: HTTP/2.0
@@ -633,13 +633,13 @@ interactions:
         trailer: {}
         content_length: 369
         uncompressed: false
-        body: '{"data":{"id":"3cccace7-6ad4-488f-9be9-a89921b572eb","type":"access_scope","attributes":{"created_at":"2026-12-22T13:29:59Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797946195-updated","features":{"upgrade":true,"configure":false},"query":"","updated_at":"2026-12-22T13:30:05Z","updated_by":"test@example.com"}}}'
+        body: '{"data":{"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope","attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118-updated","features":{"upgrade":true,"configure":false},"query":"","updated_at":"2026-12-22T14:18:49Z","updated_by":"test@example.com"}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 123.139415ms
+        duration: 109.27185ms
     - id: 19
       request:
         proto: HTTP/1.1
@@ -656,7 +656,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/3cccace7-6ad4-488f-9be9-a89921b572eb
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
         method: GET
       response:
         proto: HTTP/2.0
@@ -666,13 +666,13 @@ interactions:
         trailer: {}
         content_length: 369
         uncompressed: false
-        body: '{"data":{"id":"3cccace7-6ad4-488f-9be9-a89921b572eb","type":"access_scope","attributes":{"created_at":"2026-12-22T13:29:59Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797946195-updated","features":{"upgrade":true,"configure":false},"query":"","updated_at":"2026-12-22T13:30:05Z","updated_by":"test@example.com"}}}'
+        body: '{"data":{"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope","attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118-updated","features":{"upgrade":true,"configure":false},"query":"","updated_at":"2026-12-22T14:18:49Z","updated_by":"test@example.com"}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 109.049129ms
+        duration: 109.375963ms
     - id: 20
       request:
         proto: HTTP/1.1
@@ -699,13 +699,13 @@ interactions:
         trailer: {}
         content_length: 405
         uncompressed: true
-        body: '{"data":[{"attributes":{"created_at":"2026-12-22T13:29:59Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797946195-updated","features":{"configure":false,"upgrade":true},"query":"","updated_at":"2026-12-22T13:30:05Z","updated_by":"test@example.com"},"id":"3cccace7-6ad4-488f-9be9-a89921b572eb","type":"access_scope"}],"meta":{"page":{"total_count":1}}}'
+        body: '{"data":[{"attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118-updated","features":{"configure":false,"upgrade":true},"query":"","updated_at":"2026-12-22T14:18:49Z","updated_by":"test@example.com"},"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope"}],"meta":{"page":{"total_count":1}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 110.123169ms
+        duration: 113.170604ms
     - id: 21
       request:
         proto: HTTP/1.1
@@ -738,7 +738,7 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 328.344625ms
+        duration: 264.033514ms
     - id: 22
       request:
         proto: HTTP/1.1
@@ -755,7 +755,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/3cccace7-6ad4-488f-9be9-a89921b572eb
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
         method: GET
       response:
         proto: HTTP/2.0
@@ -765,13 +765,13 @@ interactions:
         trailer: {}
         content_length: 369
         uncompressed: false
-        body: '{"data":{"id":"3cccace7-6ad4-488f-9be9-a89921b572eb","type":"access_scope","attributes":{"created_at":"2026-12-22T13:29:59Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797946195-updated","features":{"upgrade":true,"configure":false},"query":"","updated_at":"2026-12-22T13:30:05Z","updated_by":"test@example.com"}}}'
+        body: '{"data":{"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope","attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118-updated","features":{"upgrade":true,"configure":false},"query":"","updated_at":"2026-12-22T14:18:49Z","updated_by":"test@example.com"}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 108.641593ms
+        duration: 105.870648ms
     - id: 23
       request:
         proto: HTTP/1.1
@@ -798,13 +798,13 @@ interactions:
         trailer: {}
         content_length: 405
         uncompressed: true
-        body: '{"data":[{"attributes":{"created_at":"2026-12-22T13:29:59Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797946195-updated","features":{"configure":false,"upgrade":true},"query":"","updated_at":"2026-12-22T13:30:05Z","updated_by":"test@example.com"},"id":"3cccace7-6ad4-488f-9be9-a89921b572eb","type":"access_scope"}],"meta":{"page":{"total_count":1}}}'
+        body: '{"data":[{"attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118-updated","features":{"configure":false,"upgrade":true},"query":"","updated_at":"2026-12-22T14:18:49Z","updated_by":"test@example.com"},"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope"}],"meta":{"page":{"total_count":1}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 107.662059ms
+        duration: 107.820461ms
     - id: 24
       request:
         proto: HTTP/1.1
@@ -821,7 +821,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/3cccace7-6ad4-488f-9be9-a89921b572eb
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
         method: GET
       response:
         proto: HTTP/2.0
@@ -831,13 +831,13 @@ interactions:
         trailer: {}
         content_length: 369
         uncompressed: false
-        body: '{"data":{"id":"3cccace7-6ad4-488f-9be9-a89921b572eb","type":"access_scope","attributes":{"created_at":"2026-12-22T13:29:59Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797946195-updated","features":{"upgrade":true,"configure":false},"query":"","updated_at":"2026-12-22T13:30:05Z","updated_by":"test@example.com"}}}'
+        body: '{"data":{"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope","attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118-updated","features":{"upgrade":true,"configure":false},"query":"","updated_at":"2026-12-22T14:18:49Z","updated_by":"test@example.com"}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 108.756497ms
+        duration: 109.510419ms
     - id: 25
       request:
         proto: HTTP/1.1
@@ -870,7 +870,7 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 460.909706ms
+        duration: 300.157851ms
     - id: 26
       request:
         proto: HTTP/1.1
@@ -887,7 +887,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/restriction_policy/fleet-scope:3cccace7-6ad4-488f-9be9-a89921b572eb
+        url: https://api.datadoghq.com/api/v2/restriction_policy/fleet-scope:d5f5367e-c52a-442f-ba09-d3a80f2de6ff
         method: GET
       response:
         proto: HTTP/2.0
@@ -898,13 +898,13 @@ interactions:
         content_length: 284
         uncompressed: false
         body: |
-            {"data":{"type":"restriction_policy","id":"fleet-scope:3cccace7-6ad4-488f-9be9-a89921b572eb","attributes":{"bindings":[{"relation":"editor","principals":["user:11111111-2222-3333-4444-555555555555"]},{"relation":"viewer","principals":["org:aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"]}]}}}
+            {"data":{"type":"restriction_policy","id":"fleet-scope:d5f5367e-c52a-442f-ba09-d3a80f2de6ff","attributes":{"bindings":[{"relation":"editor","principals":["user:11111111-2222-3333-4444-555555555555"]},{"relation":"viewer","principals":["org:aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"]}]}}}
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 101.711805ms
+        duration: 102.896846ms
     - id: 27
       request:
         proto: HTTP/1.1
@@ -921,7 +921,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/3cccace7-6ad4-488f-9be9-a89921b572eb
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
         method: GET
       response:
         proto: HTTP/2.0
@@ -931,13 +931,13 @@ interactions:
         trailer: {}
         content_length: 369
         uncompressed: false
-        body: '{"data":{"id":"3cccace7-6ad4-488f-9be9-a89921b572eb","type":"access_scope","attributes":{"created_at":"2026-12-22T13:29:59Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797946195-updated","features":{"upgrade":true,"configure":false},"query":"","updated_at":"2026-12-22T13:30:05Z","updated_by":"test@example.com"}}}'
+        body: '{"data":{"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope","attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118-updated","features":{"upgrade":true,"configure":false},"query":"","updated_at":"2026-12-22T14:18:49Z","updated_by":"test@example.com"}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 111.421297ms
+        duration: 108.503284ms
     - id: 28
       request:
         proto: HTTP/1.1
@@ -954,7 +954,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/3cccace7-6ad4-488f-9be9-a89921b572eb
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
         method: GET
       response:
         proto: HTTP/2.0
@@ -964,13 +964,13 @@ interactions:
         trailer: {}
         content_length: 369
         uncompressed: false
-        body: '{"data":{"id":"3cccace7-6ad4-488f-9be9-a89921b572eb","type":"access_scope","attributes":{"created_at":"2026-12-22T13:29:59Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797946195-updated","features":{"upgrade":true,"configure":false},"query":"","updated_at":"2026-12-22T13:30:05Z","updated_by":"test@example.com"}}}'
+        body: '{"data":{"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope","attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118-updated","features":{"upgrade":true,"configure":false},"query":"","updated_at":"2026-12-22T14:18:49Z","updated_by":"test@example.com"}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 110.960371ms
+        duration: 105.279385ms
     - id: 29
       request:
         proto: HTTP/1.1
@@ -997,13 +997,13 @@ interactions:
         trailer: {}
         content_length: 405
         uncompressed: true
-        body: '{"data":[{"attributes":{"created_at":"2026-12-22T13:29:59Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797946195-updated","features":{"configure":false,"upgrade":true},"query":"","updated_at":"2026-12-22T13:30:05Z","updated_by":"test@example.com"},"id":"3cccace7-6ad4-488f-9be9-a89921b572eb","type":"access_scope"}],"meta":{"page":{"total_count":1}}}'
+        body: '{"data":[{"attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118-updated","features":{"configure":false,"upgrade":true},"query":"","updated_at":"2026-12-22T14:18:49Z","updated_by":"test@example.com"},"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope"}],"meta":{"page":{"total_count":1}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 115.756602ms
+        duration: 108.427051ms
     - id: 30
       request:
         proto: HTTP/1.1
@@ -1036,7 +1036,7 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 299.506191ms
+        duration: 266.44266ms
     - id: 31
       request:
         proto: HTTP/1.1
@@ -1053,7 +1053,7 @@ interactions:
         headers:
             Accept:
                 - '*/*'
-        url: https://api.datadoghq.com/api/v2/restriction_policy/fleet-scope:3cccace7-6ad4-488f-9be9-a89921b572eb
+        url: https://api.datadoghq.com/api/v2/restriction_policy/fleet-scope:d5f5367e-c52a-442f-ba09-d3a80f2de6ff
         method: DELETE
       response:
         proto: HTTP/2.0
@@ -1069,7 +1069,7 @@ interactions:
                 - application/json
         status: 204 No Content
         code: 204
-        duration: 125.839711ms
+        duration: 132.784778ms
     - id: 32
       request:
         proto: HTTP/1.1
@@ -1086,7 +1086,7 @@ interactions:
         headers:
             Accept:
                 - '*/*'
-        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/3cccace7-6ad4-488f-9be9-a89921b572eb
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
         method: DELETE
       response:
         proto: HTTP/2.0
@@ -1100,7 +1100,7 @@ interactions:
         headers: {}
         status: 204 No Content
         code: 204
-        duration: 137.794233ms
+        duration: 134.239285ms
     - id: 33
       request:
         proto: HTTP/1.1
@@ -1116,9 +1116,9 @@ interactions:
         form: {}
         headers:
             Accept:
-                - application/json
-        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/3cccace7-6ad4-488f-9be9-a89921b572eb
-        method: GET
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
+        method: DELETE
       response:
         proto: HTTP/2.0
         proto_major: 2
@@ -1133,4 +1133,4 @@ interactions:
                 - application/vnd.api+json
         status: 404 Not Found
         code: 404
-        duration: 109.603749ms
+        duration: 109.941072ms

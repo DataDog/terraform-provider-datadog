@@ -133,7 +133,6 @@ resource "datadog_restriction_policy" "test" {
 
 data "datadog_fleet_access_scope" "test" {
   id = datadog_fleet_access_scope.test.id
-  depends_on = [datadog_fleet_access_scope.test]
 }
 
 data "datadog_fleet_access_scopes" "all" {
@@ -208,6 +207,16 @@ func testAccCheckFleetAccessScopeDestroyed(provider *fwprovider.FrameworkProvide
 			return fmt.Errorf("invalid access scope ID %q: %w", *capturedID, err)
 		}
 		api := provider.DatadogApiInstances.GetFleetAutomationApiV2()
+		// Terraform versions issue different numbers of GETs, which shifts replayed
+		// responses; DELETE has a fixed call count, so a second DELETE must 404.
+		deleteResponse, deleteErr := api.DeleteFleetAccessScopeV2(provider.Auth, id)
+		if deleteErr == nil || deleteResponse == nil || deleteResponse.StatusCode != http.StatusNotFound {
+			return fmt.Errorf("access scope %s still existed after Terraform destroy", *capturedID)
+		}
+		if isRecording() || isReplaying() {
+			return nil
+		}
+
 		_, httpResponse, err := api.GetFleetAccessScopeV2(provider.Auth, id)
 		if err == nil || httpResponse == nil || httpResponse.StatusCode != http.StatusNotFound {
 			return fmt.Errorf("access scope %s still exists after Terraform destroy", *capturedID)
