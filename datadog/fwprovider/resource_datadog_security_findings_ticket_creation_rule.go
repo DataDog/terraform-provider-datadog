@@ -23,9 +23,9 @@ import (
 )
 
 var (
-	_ resource.ResourceWithConfigure        = &securityFindingsTicketCreationRuleResource{}
-	_ resource.ResourceWithImportState      = &securityFindingsTicketCreationRuleResource{}
-	_ resource.ResourceWithConfigValidators = &securityFindingsTicketCreationRuleResource{}
+	_ resource.ResourceWithConfigure      = &securityFindingsTicketCreationRuleResource{}
+	_ resource.ResourceWithImportState    = &securityFindingsTicketCreationRuleResource{}
+	_ resource.ResourceWithValidateConfig = &securityFindingsTicketCreationRuleResource{}
 )
 
 type securityFindingsTicketCreationRuleResource struct {
@@ -89,12 +89,12 @@ func (r *securityFindingsTicketCreationRuleResource) Schema(_ context.Context, _
 				Required:    true,
 				Attributes: map[string]schema.Attribute{
 					"project_id": schema.StringAttribute{
-						Description: "The UUID of the Datadog Work Management (formerly Case Management) project in which the cases are created. Without `integration_template_id`, Jira, Linear, and ServiceNow tickets are created from the project's default integration template for `target`, so the project must have one. Required when `integration_template_id` is not set or `target` is `case_management`.",
+						Description: "The UUID of the Datadog Work Management (formerly Case Management) project in which the cases are created. Optional for `target: case_management`: without it, the cases are created in the organization's Security Findings project. For Jira, Linear, and ServiceNow, required when `integration_template_id` is not set; without `integration_template_id`, the tickets are created from the project's default integration template for `target`, so the project must have one.",
 						Optional:    true,
 						Validators:  []validator.String{uuidValidator},
 					},
 					"integration_template_id": schema.StringAttribute{
-						Description: "The UUID of the integration template used to create the tickets: a Jira template for `target: jira`, a Linear template for `target: linear`, or a ServiceNow template for `target: servicenow`. Not supported for `target: case_management`. Required when `project_id` is not set. Datadog checks the template when the rule creates tickets, not when the rule is saved: if the template is missing or doesn't match `target`, Datadog disables the rule and sets `auto_disabled_reason`.",
+						Description: "The UUID of the integration template used to create the tickets: a Jira template for `target: jira`, a Linear template for `target: linear`, or a ServiceNow template for `target: servicenow`. Not supported for `target: case_management`. For Jira, Linear, and ServiceNow, required when `project_id` is not set. Datadog checks the template when the rule creates tickets, not when the rule is saved: if the template is missing or doesn't match `target`, Datadog disables the rule and sets `auto_disabled_reason`.",
 						Optional:    true,
 						Validators:  []validator.String{uuidValidator},
 					},
@@ -130,13 +130,16 @@ func (r *securityFindingsTicketCreationRuleResource) Schema(_ context.Context, _
 	}
 }
 
-func (r *securityFindingsTicketCreationRuleResource) ConfigValidators(_ context.Context) []resource.ConfigValidator {
-	return []resource.ConfigValidator{
-		resourcevalidator.AtLeastOneOf(
-			frameworkPath.MatchRoot("action").AtName("project_id"),
-			frameworkPath.MatchRoot("action").AtName("integration_template_id"),
-		),
+func (r *securityFindingsTicketCreationRuleResource) ValidateConfig(ctx context.Context, request resource.ValidateConfigRequest, response *resource.ValidateConfigResponse) {
+	var target types.String
+	response.Diagnostics.Append(request.Config.GetAttribute(ctx, frameworkPath.Root("action").AtName("target"), &target)...)
+	if response.Diagnostics.HasError() || target.IsUnknown() || target.ValueString() == string(datadogV2.TICKETCREATIONTARGET_CASE_MANAGEMENT) {
+		return
 	}
+	resourcevalidator.AtLeastOneOf(
+		frameworkPath.MatchRoot("action").AtName("project_id"),
+		frameworkPath.MatchRoot("action").AtName("integration_template_id"),
+	).ValidateResource(ctx, request, response)
 }
 
 func (r *securityFindingsTicketCreationRuleResource) ImportState(ctx context.Context, request resource.ImportStateRequest, response *resource.ImportStateResponse) {
