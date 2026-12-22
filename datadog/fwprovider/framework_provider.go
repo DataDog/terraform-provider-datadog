@@ -84,6 +84,7 @@ var Resources = []func() resource.Resource{
 	NewIntegrationGcpStsResource,
 	NewCloudInventorySyncConfigResource,
 	NewGovernanceControlResource,
+	NewTelemetryQuotaResource,
 	NewIpAllowListResource,
 	NewMonitorNotificationRuleResource,
 	NewSecurityNotificationRuleResource,
@@ -1085,6 +1086,13 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateGovernanceControl", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.GetGovernanceControlNotificationSettings", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateGovernanceControlNotificationSettings", true)
+
+	// Enable Telemetry Quotas
+	ddClientConfig.SetUnstableOperationEnabled("v2.CreateTelemetryQuota", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.GetTelemetryQuota", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateTelemetryQuota", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteTelemetryQuota", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.ListTelemetryQuotas", true)
 
 	// Enable Execution Policies
 	ddClientConfig.SetUnstableOperationEnabled("v2.CreateExecutionPolicy", true)
