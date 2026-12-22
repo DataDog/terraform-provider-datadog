@@ -173,7 +173,6 @@ func TestMonitorNotificationRuleBuildDynamicRecipientsRequest(t *testing.T) {
 		wantChannelTypes []datadogV2.MonitorNotificationRuleDynamicRecipientsChannelType
 	}{
 		{name: "null channel_types is not sent", channelTypes: types.SetNull(types.StringType)},
-		// A channel_types value that comes from an unknown expression.
 		{name: "unknown channel_types is not sent", channelTypes: types.SetUnknown(types.StringType)},
 		{
 			name: "channel_types are sent sorted",

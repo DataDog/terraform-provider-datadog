@@ -386,13 +386,9 @@ func (r *MonitorNotificationRuleResource) updateDynamicRecipientsState(ctx conte
 
 	channelTypes := types.SetNull(types.StringType)
 	if channelTypesResp, ok := dynamicRecipients.GetChannelTypesOk(); ok && channelTypesResp != nil {
-		// unset: channel_types is null in the plan (create, update) or in the prior state (read).
 		unset := state.DynamicRecipients == nil || state.DynamicRecipients.ChannelTypes.IsNull()
-		// routesToAll: Datadog routes to every channel type, which is what it returns when
-		// channel_types is omitted from the request.
 		routesToAll := containsAllChannelTypes(*channelTypesResp)
-		// Keep null only when both hold, so state matches the config. A narrower list is read back,
-		// and so is a full list that was configured explicitly.
+		// Datadog returns every channel type when channel_types is omitted; keep it null to match the config.
 		if !(unset && routesToAll) {
 			values := make([]string, 0, len(*channelTypesResp))
 			for _, channelType := range *channelTypesResp {
@@ -409,9 +405,7 @@ func (r *MonitorNotificationRuleResource) updateDynamicRecipientsState(ctx conte
 	}
 }
 
-// containsAllChannelTypes reports whether channelTypes includes every channel type the client
-// knows. Datadog may return channel types added after this client was generated, so extra values
-// still count as all.
+// Extra values count as all: Datadog may return channel types this client doesn't know yet.
 func containsAllChannelTypes(channelTypes []datadogV2.MonitorNotificationRuleDynamicRecipientsChannelType) bool {
 	present := make(map[datadogV2.MonitorNotificationRuleDynamicRecipientsChannelType]bool, len(channelTypes))
 	for _, channelType := range channelTypes {
@@ -583,8 +577,6 @@ func (r *MonitorNotificationRuleResource) buildRuleOptionsRequest(ctx context.Co
 	return datadogV2.NewMonitorNotificationRuleOptions(ruleOptions.IsThreaded.ValueBool())
 }
 
-// buildDynamicRecipientsRequest leaves channel_types unset when it is null or unknown, so Datadog
-// routes to all channel types.
 func (r *MonitorNotificationRuleResource) buildDynamicRecipientsRequest(ctx context.Context, dynamicRecipients *MonitorNotificationRuleDynamicRecipients) *datadogV2.MonitorNotificationRuleDynamicRecipients {
 	if dynamicRecipients == nil {
 		return nil

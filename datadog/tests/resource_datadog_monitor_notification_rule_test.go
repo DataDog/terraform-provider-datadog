@@ -363,7 +363,7 @@ func TestAccMonitorNotificationRuleWithDynamicRecipients_Update(t *testing.T) {
 				),
 			},
 			{
-				// channel_types omitted: Datadog routes to every channel type, and state keeps it null.
+				// Omitted: Datadog routes to every channel type; state stays null.
 				Config: testAccCheckDatadogMonitorNotificationRule_dynamicRecipients(uniq, `dynamic_recipients = {
 	  type                = "team"
 	  fallback_recipients = ["slack-foo"]
@@ -397,8 +397,7 @@ func TestAccMonitorNotificationRuleWithDynamicRecipients_Update(t *testing.T) {
 				),
 			},
 			{
-				// channel_types removed from config: it isn't sent, so Datadog routes to every channel type
-				// again. If Datadog kept ["slack"], the apply would fail with an inconsistent result.
+				// Removed from config: Datadog routes to every channel type again.
 				Config: testAccCheckDatadogMonitorNotificationRule_dynamicRecipients(uniq, `dynamic_recipients = {
 	  type                = "service"
 	  fallback_recipients = ["slack-foo", "slack-bar"]
@@ -412,7 +411,6 @@ func TestAccMonitorNotificationRuleWithDynamicRecipients_Update(t *testing.T) {
 				),
 			},
 			{
-				// dynamic_recipients removed from config: Datadog clears it.
 				Config: testAccCheckDatadogMonitorNotificationRule_dynamicRecipients(uniq, `recipients = ["slack-foo"]`),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckDatadogMonitorNotificationRuleExists(providers.frameworkProvider),
