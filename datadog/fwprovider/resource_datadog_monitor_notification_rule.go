@@ -384,13 +384,16 @@ func (r *MonitorNotificationRuleResource) updateDynamicRecipientsState(ctx conte
 		return
 	}
 
-	// When channel_types is omitted, Datadog routes to all channel types and returns every one of
-	// them. Keep it null in that case so the state matches the config; any narrower list is real
-	// and is read back.
 	channelTypes := types.SetNull(types.StringType)
 	if channelTypesResp, ok := dynamicRecipients.GetChannelTypesOk(); ok && channelTypesResp != nil {
-		omitted := state.DynamicRecipients == nil || state.DynamicRecipients.ChannelTypes.IsNull()
-		if !omitted || !containsAllChannelTypes(*channelTypesResp) {
+		// unset: channel_types is null in the plan (create, update) or in the prior state (read).
+		unset := state.DynamicRecipients == nil || state.DynamicRecipients.ChannelTypes.IsNull()
+		// routesToAll: Datadog routes to every channel type, which is what it returns when
+		// channel_types is omitted from the request.
+		routesToAll := containsAllChannelTypes(*channelTypesResp)
+		// Keep null only when both hold, so state matches the config. A narrower list is read back,
+		// and so is a full list that was configured explicitly.
+		if !(unset && routesToAll) {
 			values := make([]string, 0, len(*channelTypesResp))
 			for _, channelType := range *channelTypesResp {
 				values = append(values, string(channelType))
