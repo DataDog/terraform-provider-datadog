@@ -42,3 +42,22 @@ resource "datadog_security_findings_ticket_creation_rule" "exposed_secrets" {
     })
   }
 }
+
+# Create a rule that automatically opens ServiceNow tickets for critical vulnerabilities,
+# from a ServiceNow integration template and without a Work Management project.
+
+resource "datadog_security_findings_ticket_creation_rule" "critical_vulnerabilities" {
+  name    = "Auto-create ServiceNow tickets for critical vulnerabilities"
+  enabled = true
+
+  rule = {
+    finding_types = ["library_vulnerability"]
+    query         = "@severity:critical"
+  }
+
+  action = {
+    integration_template_id = "55555555-5555-5555-5555-555555555555"
+    target                  = "servicenow"
+    max_tickets_per_day     = 20
+  }
+}
