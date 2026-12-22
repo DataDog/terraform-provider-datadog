@@ -119,6 +119,7 @@ func MergeNormalizedSchemas(variant, common *Schema) *Schema {
 	variant.WriteOnlySecret = variant.WriteOnlySecret || common.WriteOnlySecret
 	variant.HasDefault = variant.HasDefault || common.HasDefault
 	variant.Default = variant.Default.Union(common.Default)
+	IntersectValidationConstraints(variant, common)
 	return variant
 }
 
@@ -177,6 +178,17 @@ func CloneSchema(s *Schema) *Schema {
 	out := *s
 	out.Default = cloneSchemaDefault(s.Default)
 	out.Enum = append([]string(nil), s.Enum...)
+	out.AdditionalPatterns = append([]string(nil), s.AdditionalPatterns...)
+	out.MinLength = cloneInt64Ptr(s.MinLength)
+	out.MaxLength = cloneInt64Ptr(s.MaxLength)
+	out.MinItems = cloneInt64Ptr(s.MinItems)
+	out.MaxItems = cloneInt64Ptr(s.MaxItems)
+	out.MinProperties = cloneInt64Ptr(s.MinProperties)
+	out.MaxProperties = cloneInt64Ptr(s.MaxProperties)
+	out.Minimum = cloneFloat64Ptr(s.Minimum)
+	out.Maximum = cloneFloat64Ptr(s.Maximum)
+	out.ExclusiveMinimum = cloneFloat64Ptr(s.ExclusiveMinimum)
+	out.ExclusiveMaximum = cloneFloat64Ptr(s.ExclusiveMaximum)
 	out.Required = append([]string(nil), s.Required...)
 	out.Items = CloneSchema(s.Items)
 	if s.Properties != nil {
@@ -542,11 +554,13 @@ func (m *resourceMerger) mergeCollection(kind SchemaKind, create, update, read *
 	if kind == SchemaKindArray && items.Kind != SchemaKindObject && items.Kind != SchemaKindOneOf {
 		unique = m.uniqueItems(create, update, read, path)
 	}
-	return m.stampCommon(&Schema{
+	out := &Schema{
 		Kind:        kind,
 		Items:       items,
 		UniqueItems: unique,
-	}, create, update, read, createRequired, updateRequired, path), nil
+	}
+	m.reconcileValidationConstraints(out, create, update, path)
+	return m.stampCommon(out, create, update, read, createRequired, updateRequired, path), nil
 }
 
 // elementFormatPresence records a warning when a primitive collection element
@@ -618,11 +632,13 @@ func (m *resourceMerger) mergePrimitive(create, update, read *Schema, createRequ
 	if err != nil {
 		return nil, err
 	}
-	return m.stampCommon(&Schema{
+	out := &Schema{
 		Kind:   SchemaKindPrimitive,
 		Type:   typ,
 		Format: format,
-	}, create, update, read, createRequired, updateRequired, path), nil
+	}
+	m.reconcileValidationConstraints(out, create, update, path)
+	return m.stampCommon(out, create, update, read, createRequired, updateRequired, path), nil
 }
 
 func (m *resourceMerger) mergeVerbatim(create, update, read *Schema, createRequired, updateRequired bool, path string) (*Schema, error) {

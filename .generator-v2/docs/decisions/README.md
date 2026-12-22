@@ -23,6 +23,8 @@ place someone discovers that a feature was only ever planned.
 | [0005](0005-separate-create-name-from-api-id.md) | Caller-assigned create names are separate from computed API identity. |
 | [0006](0006-explicit-resource-id-parameter.md) | Explicit resource ID path binding is independent of extraction and shares one selection step and conversion table with inference; generator and transformer releases precede source-spec adoption. |
 
+The [field-exclusion proposal](0008-explicit-resource-field-exclusions.md) is under review.
+
 Add a record when a choice would otherwise only be legible from a commit message, or
 when something documented as the plan stops being it. Unmerged work gets a record, not
 a reference page; see house rule 5 in [../README.md](../README.md).

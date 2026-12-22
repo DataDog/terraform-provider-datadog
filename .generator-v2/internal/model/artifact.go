@@ -17,6 +17,9 @@ func BuildArtifact(op *Operation) (*Artifact, error) {
 	if op == nil || op.Tracking == nil {
 		return nil, fmt.Errorf("model: BuildArtifact requires a tracked operation")
 	}
+	if len(op.Tracking.ExcludeFields) > 0 && op.Tracking.ArtifactKind != ArtifactKindResource {
+		return nil, fmt.Errorf("model: exclude_fields is only supported on resources")
+	}
 	if op.GenerationError != nil {
 		return nil, op.GenerationError
 	}
@@ -24,6 +27,9 @@ func BuildArtifact(op *Operation) (*Artifact, error) {
 	if err != nil {
 		return nil, err
 	}
+	identityValidators, diags := buildIdentityValidators(op, artifact)
+	artifact.IdentityValidators = identityValidators
+	artifact.Diagnostics = append(artifact.Diagnostics, diags...)
 	// A group reference naming an operationId the spec does not declare is an
 	// author error worth reporting even when the artifact still builds.
 	if diags := unresolvedGroupDiagnostics(op); len(diags) > 0 {
@@ -31,6 +37,40 @@ func BuildArtifact(op *Operation) (*Artifact, error) {
 	}
 	artifact.UnstableOperations = unstableOperationKeys(op)
 	return artifact, nil
+}
+
+// buildIdentityValidators preserves constraints for inputs rendered outside the
+// ordinary attribute tree. Use Create's own ID schema for caller-assigned names:
+// Update and Read describe the canonical API ID, which may be different.
+func buildIdentityValidators(op *Operation, artifact *Artifact) ([]ValidatorSpec, []Diagnostic) {
+	if artifact.Lifecycle == nil {
+		return nil, nil
+	}
+	var schema *Schema
+	path := "id"
+	if artifact.Kind == ArtifactKindResource {
+		create := artifact.Lifecycle.Create
+		if create == nil || !create.RequestDeclaresID || create.RequestIDReadOnly {
+			return nil, nil
+		}
+		if data := envelopeData(op.ResolvedGroup.Create.RequestSchema); data != nil {
+			schema = data.Properties["id"]
+		}
+		path = "name"
+	} else if artifact.Cardinality != CardinalityPlural && artifact.Lifecycle.Read != nil {
+		for _, arg := range artifact.Lifecycle.Read.Arguments {
+			if arg.TFName == "id" {
+				schema = arg.Schema
+				break
+			}
+		}
+	}
+	// Terraform identity inputs are strings even when their SDK argument is
+	// numeric. Numeric validators cannot be attached to a StringAttribute.
+	if schema == nil || schema.Kind != SchemaKindPrimitive || schema.Type != "string" {
+		return nil, nil
+	}
+	return BuildPrimitiveValidators(schema, path)
 }
 
 // UnstableOperationKey is the identifier the SDK gates a beta endpoint on:
@@ -102,6 +142,12 @@ func buildResourceArtifact(op *Operation) (*Artifact, error) {
 	if err := requireResolvedRoles(op, GroupRoleCreate, GroupRoleRead, GroupRoleDelete); err != nil {
 		return nil, err
 	}
+	// The CLI prepares before SDK binding. Retain preparation for callers
+	// building the model directly; a prepared copy has no pending exclusions.
+	op, exclusionDiags, err := ExcludeResourceFields(op)
+	if err != nil {
+		return nil, err
+	}
 	lifecycle, diags, err := buildResourceLifecycle(op)
 	if err != nil {
 		return nil, err
@@ -114,6 +160,7 @@ func buildResourceArtifact(op *Operation) (*Artifact, error) {
 	if err != nil {
 		return nil, err
 	}
+	diags = append(exclusionDiags, diags...)
 	diags = append(diags, mergeDiags...)
 	diags = append(diags, treeDiags...)
 
@@ -121,12 +168,13 @@ func buildResourceArtifact(op *Operation) (*Artifact, error) {
 	// sees it, yet all four lifecycle calls take it. Surface it as a top-level
 	// attribute. mergeRequiredInputLeaves is the agreement check: all four roles
 	// must describe the parameter identically, or the artifact fails.
-	pathInputs, err := mergeRequiredInputLeaves(
+	pathInputs, pathDiags, err := mergeRequiredInputLeaves(
 		argumentsOf(lifecycle.Create), argumentsOf(lifecycle.Read),
 		argumentsOf(lifecycle.Update), argumentsOf(lifecycle.Delete))
 	if err != nil {
 		return nil, err
 	}
+	diags = append(diags, pathDiags...)
 	for _, input := range pathInputs {
 		// Re-parenting a child under a different parent is a replace, not an
 		// update: the API offers no endpoint that moves one. Applied here rather
@@ -157,10 +205,11 @@ func buildSingularByIdArtifact(op *Operation) (*Artifact, error) {
 	if err != nil {
 		return nil, dataSourceIDError(op, err)
 	}
-	inputs, err := buildRequiredInputLeaves(read.Arguments)
+	inputs, inputDiags, err := buildRequiredInputLeaves(read.Arguments)
 	if err != nil {
 		return nil, err
 	}
+	diags = append(diags, inputDiags...)
 	schema.Attributes = append(inputs, schema.Attributes...)
 	return &Artifact{
 		Name:        op.Tracking.ArtifactName,
@@ -191,11 +240,12 @@ func buildSingularSearchArtifact(op *Operation) (*Artifact, error) {
 		return nil, err
 	}
 	search := listCall(op)
-	inputs, err := buildRequiredInputLeaves(search.Arguments)
+	inputs, inputDiags, err := buildRequiredInputLeaves(search.Arguments)
 	if err != nil {
 		return nil, err
 	}
 	filters, diags := buildFilterLeaves(op)
+	diags = append(inputDiags, diags...)
 	diags = append(diags, recDiags...)
 	return &Artifact{
 		Name:        op.Tracking.ArtifactName,
@@ -249,11 +299,12 @@ func buildSingularBothArtifact(op *Operation) (*Artifact, error) {
 		return nil, dataSourceIDError(op, err)
 	}
 	search := listCall(searchOp)
-	inputs, err := mergeRequiredInputLeaves(read.Arguments, search.Arguments)
+	inputs, inputDiags, err := mergeRequiredInputLeaves(read.Arguments, search.Arguments)
 	if err != nil {
 		return nil, err
 	}
 	filters, diags := buildFilterLeaves(searchOp)
+	diags = append(inputDiags, diags...)
 	diags = append(diags, recDiags...)
 	return &Artifact{
 		Name:        op.Tracking.ArtifactName,
@@ -341,11 +392,12 @@ func buildPluralArtifact(op *Operation) (*Artifact, error) {
 		return nil, err
 	}
 	read := listCall(op)
-	inputs, err := buildRequiredInputLeaves(read.Arguments)
+	inputs, inputDiags, err := buildRequiredInputLeaves(read.Arguments)
 	if err != nil {
 		return nil, err
 	}
 	filters, diags := buildFilterLeaves(op)
+	diags = append(inputDiags, diags...)
 	diags = append(diags, itemDiags...)
 	attrs := append(inputs, filters...)
 	if itemsBlock != nil {
@@ -590,51 +642,73 @@ func argumentsOf(call *SDKCall) []SDKArgument {
 	return call.Arguments
 }
 
-func buildRequiredInputLeaves(arguments []SDKArgument) ([]*Attribute, error) {
+func buildRequiredInputLeaves(arguments []SDKArgument) ([]*Attribute, []Diagnostic, error) {
 	var leaves []*Attribute
+	var diags []Diagnostic
 	for _, arg := range arguments {
 		if arg.TFName == "id" {
 			continue
 		}
 		if arg.Schema == nil || arg.Schema.Kind != SchemaKindPrimitive {
-			return nil, fmt.Errorf("model: SDK argument %s has unsupported scalar-first type %s", arg.Name, arg.GoType)
+			return nil, nil, fmt.Errorf("model: SDK argument %s has unsupported scalar-first type %s", arg.Name, arg.GoType)
 		}
 		tfType, goType, err := FrameworkType(arg.Schema)
 		if err != nil {
-			return nil, fmt.Errorf("model: SDK argument %s: %w", arg.Name, err)
+			return nil, nil, fmt.Errorf("model: SDK argument %s: %w", arg.Name, err)
 		}
 		description := arg.Description
 		if description == "" {
 			description = fmt.Sprintf("The %s argument.", arg.Name)
 		}
+		validators, valDiags := BuildPrimitiveValidators(arg.Schema, arg.TFName)
+		diags = append(diags, valDiags...)
 		leaves = append(leaves, &Attribute{
 			Path: arg.TFName, TfType: tfType, GoType: goType, Format: arg.Schema.Format,
 			Required: true, Description: description, FromPathParameter: true,
+			Validators: validators,
 		})
 	}
-	return leaves, nil
+	return leaves, diags, nil
 }
 
-func mergeRequiredInputLeaves(argumentGroups ...[]SDKArgument) ([]*Attribute, error) {
+func mergeRequiredInputLeaves(argumentGroups ...[]SDKArgument) ([]*Attribute, []Diagnostic, error) {
 	seen := map[string]*Attribute{}
 	var merged []*Attribute
+	var diags []Diagnostic
 	for _, arguments := range argumentGroups {
-		leaves, err := buildRequiredInputLeaves(arguments)
-		if err != nil {
-			return nil, err
-		}
-		for _, leaf := range leaves {
-			if prior, ok := seen[leaf.Path]; ok {
-				if prior.TfType != leaf.TfType {
-					return nil, fmt.Errorf("model: SDK argument %s has conflicting Terraform types %s and %s", leaf.Path, prior.TfType, leaf.TfType)
+		for _, arg := range arguments {
+			if arg.TFName == "id" {
+				continue
+			}
+			if arg.Schema == nil || arg.Schema.Kind != SchemaKindPrimitive {
+				return nil, nil, fmt.Errorf("model: SDK argument %s has unsupported scalar-first type %s", arg.Name, arg.GoType)
+			}
+			tfType, goType, err := FrameworkType(arg.Schema)
+			if err != nil {
+				return nil, nil, fmt.Errorf("model: SDK argument %s: %w", arg.Name, err)
+			}
+			if prior, ok := seen[arg.TFName]; ok {
+				if prior.TfType != tfType {
+					return nil, nil, fmt.Errorf("model: SDK argument %s has conflicting Terraform types %s and %s", arg.TFName, prior.TfType, tfType)
 				}
 				continue
 			}
-			seen[leaf.Path] = leaf
+			description := arg.Description
+			if description == "" {
+				description = fmt.Sprintf("The %s argument.", arg.Name)
+			}
+			validators, valDiags := BuildPrimitiveValidators(arg.Schema, arg.TFName)
+			diags = append(diags, valDiags...)
+			leaf := &Attribute{
+				Path: arg.TFName, TfType: tfType, GoType: goType, Format: arg.Schema.Format,
+				Required: true, Description: description, FromPathParameter: true,
+				Validators: validators,
+			}
+			seen[arg.TFName] = leaf
 			merged = append(merged, leaf)
 		}
 	}
-	return merged, nil
+	return merged, diags, nil
 }
 
 // buildFilterLeaves converts op's scalar query parameters into Optional
@@ -692,13 +766,17 @@ func buildFilterLeaves(op *Operation) ([]*Attribute, []Diagnostic) {
 				),
 			})
 		}
+		path := SnakeCase(p.Name)
+		validators, valDiags := BuildPrimitiveValidators(p.Schema, path)
+		diags = append(diags, valDiags...)
 		leaves = append(leaves, &Attribute{
-			Path:        SnakeCase(p.Name),
+			Path:        path,
 			TfType:      tfType,
 			GoType:      goType,
 			Format:      p.Schema.Format,
 			Optional:    true,
 			Description: p.Description,
+			Validators:  validators,
 		})
 	}
 	return leaves, diags

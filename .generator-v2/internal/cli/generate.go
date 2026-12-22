@@ -409,6 +409,16 @@ func generateResourceArtifact(op *model.Operation, outputRoot string, check bool
 		Kind: op.Tracking.ArtifactKind,
 	}
 
+	// Prune artifact-local copies before SDK binding: an excluded object/map
+	// may contain an inline oneOf that cannot bind, even though none of that
+	// subtree will appear in Terraform. BuildArtifact receives a prepared
+	// operation with no pending exclusions; shared operations remain untouched.
+	op, exclusionDiagnostics, err := model.ExcludeResourceFields(op)
+	if err != nil {
+		return failEntry(entry, err), nil
+	}
+	entry.Diagnostics = append(entry.Diagnostics, exclusionDiagnostics...)
+
 	// Bind each role of the CRUD quad independently: a oneOf can appear in any
 	// of the Create/Read/Update bodies the merge later unions. A groupless op
 	// falls back to binding itself.

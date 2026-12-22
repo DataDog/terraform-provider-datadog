@@ -452,6 +452,28 @@ type Schema struct {
 	Format string
 	// Enum holds the allowed values, if constrained.
 	Enum []string
+	// MinLength, MaxLength, and Pattern record OpenAPI string validation
+	// constraints.
+	MinLength *int64
+	MaxLength *int64
+	Pattern   string
+	// AdditionalPatterns retains independently applicable patterns contributed
+	// by composition. Pattern and every additional pattern must all match.
+	AdditionalPatterns []string
+	// MinItems, MaxItems, MinProperties, and MaxProperties record OpenAPI
+	// collection and map size constraints.
+	MinItems      *int64
+	MaxItems      *int64
+	MinProperties *int64
+	MaxProperties *int64
+	// Minimum, Maximum, ExclusiveMinimum, and ExclusiveMaximum record OpenAPI
+	// numeric bounds. ExclusiveMinimum and ExclusiveMaximum are normalized to
+	// numeric values regardless of whether the spec used OpenAPI 3.0 boolean
+	// modifiers or OpenAPI 3.1 numeric keywords.
+	Minimum          *float64
+	Maximum          *float64
+	ExclusiveMinimum *float64
+	ExclusiveMaximum *float64
 	// HasDefault records that the schema declares a `default`, ReadOnly that it
 	// declares `readOnly: true`. Together they reproduce the pinned SDK
 	// generator's predicate for whether New<Model>WithDefaults() pre-assigns a
@@ -625,6 +647,10 @@ type Artifact struct {
 	// resource from the union of the Create request, Update request and Read
 	// response bodies.
 	Schema *AttributeTree
+	// IdentityValidators holds string constraints for the synthetic configurable
+	// identity: a resource's caller-assigned name or a singular lookup's id.
+	// Computed-only identities never receive these validators.
+	IdentityValidators []ValidatorSpec
 	// Lifecycle holds the SDK call bindings. For data sources only Read is set
 	Lifecycle *LifecycleBindings
 	// SourceFile is the output path, e.g. datadog/fwprovider/<file>.go.

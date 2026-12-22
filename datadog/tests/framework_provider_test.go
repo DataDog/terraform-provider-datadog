@@ -47,6 +47,11 @@ func buildFrameworkDatadogClient(ctx context.Context, httpClient *http.Client) *
 	config.SetUnstableOperationEnabled("v2.CreateRUMOperationStrongLink", true)
 	config.SetUnstableOperationEnabled("v2.UpdateRUMOperationStrongLink", true)
 	config.SetUnstableOperationEnabled("v2.DeleteRUMOperationStrongLink", true)
+	config.SetUnstableOperationEnabled("v2.CreateSecurityFindingsNotificationRule", true)
+	config.SetUnstableOperationEnabled("v2.GetSecurityFindingsNotificationRule", true)
+	config.SetUnstableOperationEnabled("v2.ListSecurityFindingsNotificationRules", true)
+	config.SetUnstableOperationEnabled("v2.UpdateSecurityFindingsNotificationRule", true)
+	config.SetUnstableOperationEnabled("v2.DeleteSecurityFindingsNotificationRule", true)
 	config.SetUnstableOperationEnabled("v2.CreateOpenAPI", true)
 	config.SetUnstableOperationEnabled("v2.UpdateOpenAPI", true)
 	config.SetUnstableOperationEnabled("v2.GetOpenAPI", true)
@@ -299,6 +304,9 @@ func buildFrameworkDatadogClient(ctx context.Context, httpClient *http.Client) *
 	config.SetUnstableOperationEnabled("v2.GetSecurityAgentSituationalKnowledge", true)
 	config.SetUnstableOperationEnabled("v2.UpdateSecurityAgentSituationalKnowledge", true)
 	config.SetUnstableOperationEnabled("v2.DeleteSecurityAgentSituationalKnowledge", true)
+	// Enable Bits Security Analyst global knowledge
+	config.SetUnstableOperationEnabled("v2.GetSecurityAgentGlobalKnowledge", true)
+	config.SetUnstableOperationEnabled("v2.UpdateSecurityAgentGlobalKnowledge", true)
 	fwprovider.EnableGeneratedUnstableOperations(config)
 
 	// Invalid retry env vars fail test setup instead of silently changing retry behavior.

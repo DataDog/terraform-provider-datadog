@@ -23,3 +23,16 @@ resource "datadog_monitor_notification_rule" "team_payment_notification_rule" {
     fallback_recipients = ["slack-payment"]
   }
 }
+
+# Route alerts to the owners of the team tagged on the alert, over Slack and email only.
+resource "datadog_monitor_notification_rule" "team_owner_notification_rule" {
+  name = "Route alerts to the owning team"
+  filter {
+    tags = ["env:prod"]
+  }
+  dynamic_recipients = {
+    type                = "team"
+    fallback_recipients = ["slack-sre"]
+    channel_types       = ["slack", "email"]
+  }
+}

@@ -1,0 +1,202 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 334
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"aggregation":{"window":86400000},"enabled":true,"name":"test-ds-id-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_ByID-local-1797414511","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}},"type":"notification_rules"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 572
+        uncompressed: false
+        body: '{"data":{"id":"q0q-ftr-lh5","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797414514247,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797414514247,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"test-ds-id-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_ByID-local-1797414511","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 201 Created
+        code: 201
+        duration: 285.112834ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/q0q-ftr-lh5
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 572
+        uncompressed: false
+        body: '{"data":{"id":"q0q-ftr-lh5","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797414514247,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797414514247,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"test-ds-id-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_ByID-local-1797414511","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 106.48025ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/q0q-ftr-lh5
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 572
+        uncompressed: false
+        body: '{"data":{"id":"q0q-ftr-lh5","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797414514247,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797414514247,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"test-ds-id-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_ByID-local-1797414511","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 101.1385ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/q0q-ftr-lh5
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 572
+        uncompressed: false
+        body: '{"data":{"id":"q0q-ftr-lh5","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797414514247,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797414514247,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"test-ds-id-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_ByID-local-1797414511","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 107.723833ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/q0q-ftr-lh5
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 572
+        uncompressed: false
+        body: '{"data":{"id":"q0q-ftr-lh5","type":"notification_rules","attributes":{"aggregation":{"window":86400000},"created_at":1797414514247,"created_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"enabled":true,"modified_at":1797414514247,"modified_by":{"id":"00000000-0000-0000-0000-000000000000","name":"Test User"},"name":"test-ds-id-tf-TestAccDatadogSecurityFindingsNotificationRuleDataSource_ByID-local-1797414511","routing":{"mode":"manual","targets":["@slack-test"]},"rule":{"finding_types":["misconfiguration"],"query":"@severity:critical"}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 107.672208ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/security/findings/notification_rules/q0q-ftr-lh5
+        method: DELETE
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 110.215875ms

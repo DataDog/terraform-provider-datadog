@@ -64,6 +64,8 @@ type DataSourceView struct {
 	// UsesTime adds the time import for a date-time collection element, which
 	// state mapping formats with time.RFC3339Nano.
 	UsesTime bool
+	// UsesRegexp adds the regexp import for stringvalidator.RegexMatches.
+	UsesRegexp bool
 
 	// UsesValidators, UsesStringValidators, and ValidatorPackages add the
 	// validator imports when a singular data source attribute renders
@@ -79,6 +81,9 @@ type DataSourceView struct {
 	// optional (id Optional+Computed, lookup when set else search).
 	ByID       bool
 	Searchable bool
+	// IDValidators are string checks on a configurable singular lookup ID.
+	// They remain separate from Schema because the template renders id itself.
+	IDValidators []string
 
 	// Read describes the by-id SDK call. Set when ByID.
 	Read SDKReadView
@@ -652,6 +657,8 @@ type ResourceView struct {
 	// UsesTime adds the "time" import for a date-time request field's
 	// time.Parse call (see RequestFieldView.ParseCall).
 	UsesTime bool
+	// UsesRegexp adds the "regexp" import for stringvalidator.RegexMatches.
+	UsesRegexp bool
 
 	// WriteOnlySecrets is the deterministic resource-wide list used by request
 	// routing. UsesWriteOnly controls the fwutils import; schema placement is

@@ -107,6 +107,43 @@ verify routing and conversion, and do not establish live-API behavior. Release
 both the generator and OpenAPI transformer with annotation support before adding
 it to a source spec; see the [rollout record](../decisions/0006-explicit-resource-id-parameter.md).
 
+## Explicit resource field exclusions
+
+A resource block may set `exclude_fields` to a nonempty list of exact API body
+property paths, such as `data.attributes.migration_metadata`. This is an explicit
+choice to leave API-only properties outside one Terraform resource, not an
+automatic fallback for unsupported schema shapes. The public API and SDK retain
+the fields.
+
+The generator removes matches from artifact-local copies of all declared CRUD
+request and response schemas **before SDK binding**, lifecycle construction and
+schema merging. An excluded object or map removes its whole subtree, so an
+unbindable inline `oneOf` inside that subtree cannot fail SDK binding. Shared
+operations and sibling artifacts are unchanged. Omitting the setting preserves
+existing behavior, including SDK-binding and representability failures for
+included fields.
+
+Paths must start with `data.attributes.` and traverse named object properties.
+Each path must match at least one CRUD request or response; it need not occur in
+every role. Wildcards, array indexes and traversal through arrays, maps or unions
+are unsupported. Directly excluding a `oneOf` node is also unsupported; excluding
+an optional enclosing object/map is supported. Unmatched or overlapping paths,
+identity fields, required request properties and defaulted request properties fail
+the artifact. The default guard prevents the SDK from silently filling a field
+Terraform intended to omit. Required response properties may be excluded.
+
+The setting is resource-only. Malformed lists/paths, duplicate entries and
+placement on a data source fail annotation validation. Successful exclusions are
+reported with their paths and matched roles; see
+[exclusion diagnostics](diagnostics.md#resource-field-exclusions).
+
+Spec authors must verify that omitting the fields preserves the API behavior they
+need for both new and imported objects. Exclusion sends neither null nor an empty
+object as a substitute, and removing a previously released Terraform attribute
+still needs a compatibility plan. Confirm the source-spec transformer carries
+and validates the annotation before adoption; the generator change alone does
+not establish end-to-end pipeline support.
+
 ## Schema shapes
 
 The nullable UUID association behavior proposed in
@@ -319,7 +356,7 @@ Two of these are listed because earlier documentation described them as working.
 
 | Thing | Reality |
 |---|---|
-| `ignore`, omitting response attributes via the annotation | **Does not exist.** It was never merged to the default branch. The annotation schema sets `additionalProperties: false`, so passing `ignore` does not degrade gracefully: it fails validation at parse time and aborts the whole run with no report written. Note the transformer still accepts the field, so it passes upstream validation and only fails here. |
+| `ignore` annotation spelling | **Does not exist.** It was never merged to the default branch. Use the resource-only [`exclude_fields`](#explicit-resource-field-exclusions) contract for explicit property exclusion. Passing `ignore` still fails annotation validation because `additionalProperties` is `false`, aborting the run before a report is written. Upstream transformer acceptance of `ignore` does not make it a supported tfgen setting. |
 | `tfgen verify` | Registered, performs no checks, returns success. A passing `verify` is evidence of nothing. |
 | Go hooks / `--hooks-root` | Accepted and ignored. Hook discovery is not implemented. |
 | `--quiet` | Accepted and ignored. |

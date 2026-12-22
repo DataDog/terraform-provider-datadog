@@ -15,6 +15,9 @@ import (
 {{- if .UsesFmt }}
 	"fmt"
 {{- end }}
+{{- if .UsesRegexp }}
+	"regexp"
+{{- end }}
 {{- if .UsesStrconv }}
 	"strconv"
 {{- end }}
@@ -66,6 +69,13 @@ func (d *{{ .GoName }}DataSource) Schema(_ context.Context, _ datasource.SchemaR
 				Description: {{ printf "%q" (printf "The ID of this %s data source." .TypeName) }},
 				Optional:    true,
 				Computed:    true,
+{{- if .IDValidators }}
+				Validators: []validator.String{
+{{- range .IDValidators }}
+					{{ . }},
+{{- end }}
+				},
+{{- end }}
 			},
 {{- else }}
 			"id": utils.ResourceIDAttribute(),
@@ -75,6 +85,13 @@ func (d *{{ .GoName }}DataSource) Schema(_ context.Context, _ datasource.SchemaR
 			"id": schema.StringAttribute{
 				Description: {{ printf "%q" (printf "The ID of this %s data source." .TypeName) }},
 				Required:    true,
+{{- if .IDValidators }}
+				Validators: []validator.String{
+{{- range .IDValidators }}
+					{{ . }},
+{{- end }}
+				},
+{{- end }}
 			},
 {{- else }}
 			"id": utils.ResourceIDAttribute(),

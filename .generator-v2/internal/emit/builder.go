@@ -156,15 +156,18 @@ func (b *dataSourceBuilder) oneOfValueVariant(
 
 	tfName := tfNameOf(value.Path)
 	goField := model.SdkName(tfName)
+	valueValidators, valueValidatorType := b.validatorViews(value)
 
 	attrs = []AttrView{{
-		TFName:      tfName,
-		TFType:      value.TfType,
-		Description: value.Description,
-		Required:    value.Required,
-		Optional:    value.Optional,
-		Computed:    value.Computed,
-		Sensitive:   value.Sensitive,
+		TFName:        tfName,
+		TFType:        value.TfType,
+		Description:   value.Description,
+		Required:      value.Required,
+		Optional:      value.Optional,
+		Computed:      value.Computed,
+		Sensitive:     value.Sensitive,
+		Validators:    valueValidators,
+		ValidatorType: valueValidatorType,
 	}}
 	// The variant still needs the one-field model struct walk would have
 	// appended; the envelope's field points at it either way.
@@ -280,6 +283,12 @@ func BuildDataSourceView(a *model.Artifact) (DataSourceView, error) {
 	}
 	hasRead, searchable := read != nil, search != nil
 	byID := hasRead && (!read.BindingResolved || callHasArgument(read, "id"))
+	var idValidators []string
+	if byID {
+		idValidators, _ = b.validatorViews(&model.Attribute{
+			GoType: "types.String", Required: true, Validators: a.IdentityValidators,
+		})
+	}
 
 	// The primary call provides the SDK package/struct the data source binds to:
 	// the by-id call when present, otherwise the list call.
@@ -396,12 +405,14 @@ func BuildDataSourceView(a *model.Artifact) (DataSourceView, error) {
 		UsesUUID:             readUUID || searchUUID || filterUUID,
 		UsesStrconv:          readStrconv || searchStrconv || filterStrconv || b.stateUsesStrconv,
 		UsesTime:             b.stateUsesTime,
-		UsesValidators:       b.usesStringValidators || b.usesObjectValidators || b.usesCustomValidators,
+		UsesRegexp:           b.usesRegexp,
+		UsesValidators:       b.usesStringValidators || b.usesObjectValidators || b.usesCustomValidators || len(b.validatorPkgs) > 0,
 		UsesStringValidators: b.usesStringValidators,
 		UsesCustomValidators: b.usesCustomValidators,
 		ValidatorPackages:    sortedKeys(b.validatorPkgs),
 		ByID:                 byID,
 		Searchable:           searchable,
+		IDValidators:         idValidators,
 		Read:                 readView,
 		Search:               searchView,
 		Models:               models,
@@ -431,9 +442,11 @@ func (b *dataSourceBuilder) buildInputViews(leaves []*model.Attribute) (attrs []
 	for i, leaf := range leaves {
 		tfName := tfNameOf(leaf.Path)
 		planModifiers, planModifierType := b.planModifierViews(leaf)
+		validators, validatorType := b.validatorViews(leaf)
 		attrs = append(attrs, AttrView{
 			TFName: tfName, TFType: leaf.TfType, Description: leaf.Description,
 			Required: leaf.Required, Optional: leaf.Optional,
+			Validators: validators, ValidatorType: validatorType,
 			PlanModifiers: planModifiers, PlanModifierType: planModifierType,
 		})
 		field := ModelFieldView{GoField: model.SdkName(tfName), GoType: leaf.GoType, TFName: tfName}
@@ -799,6 +812,9 @@ type dataSourceBuilder struct {
 	// usesCustomValidators records that an attribute rendered a validator from
 	// datadog/internal/validators, for the template's import block.
 	usesCustomValidators bool
+	// usesRegexp records that a stringvalidator.RegexMatches call needs the
+	// standard library "regexp" import.
+	usesRegexp bool
 	// validatorPkgs records the collection validator subpackages
 	// (listvalidator, setvalidator, mapvalidator) an element enum's
 	// ValueStringsAre needs; the inner OneOf still records stringvalidator.
@@ -883,6 +899,9 @@ func (b *dataSourceBuilder) validatorViews(a *model.Attribute) (names []string, 
 			b.usesStringValidators = true
 		}
 		for _, arg := range v.Args {
+			if strings.Contains(arg, "regexp.MustCompile(") {
+				b.usesRegexp = true
+			}
 			if strings.HasPrefix(arg, "stringvalidator.") {
 				b.usesStringValidators = true
 			} else if pkg, _, ok := strings.Cut(arg, "."); ok && strings.HasSuffix(pkg, "validator") {
@@ -998,6 +1017,11 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 				continue
 			}
 			collection := isCollectionForm(a.TfType)
+			var oneOfValidators []string
+			var oneOfValidatorType string
+			if collection {
+				oneOfValidators, oneOfValidatorType = b.validatorViews(a)
+			}
 			fields = append(fields, ModelFieldView{GoField: field, GoType: goType, TFName: tfName})
 			blockViews = append(blockViews, AttrView{
 				TFName:              tfName,
@@ -1010,6 +1034,8 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 				ListBlock:           collection,
 				Blocks:              render.blocks,
 				HasWriteOnlySecrets: false,
+				Validators:          oneOfValidators,
+				ValidatorType:       oneOfValidatorType,
 				PlanModifiers:       pmNames,
 				PlanModifierType:    pmType,
 			})
@@ -1083,6 +1109,7 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 			loopVar, elemVar := base+"Item", base+"Model"
 			fields = append(fields, ModelFieldView{GoField: field, GoType: "[]*" + elemStruct, TFName: tfName})
 			childAttrs, childBlocks, childScalars, childLists := b.walk(elemStruct, childStem, loopVar, elemVar, a.Children)
+			listValidators, listValidatorType := b.validatorViews(a)
 			blockViews = append(blockViews, AttrView{
 				TFName:              tfName,
 				Description:         a.Description,
@@ -1095,6 +1122,8 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 				Attributes:          childAttrs,
 				Blocks:              childBlocks,
 				HasWriteOnlySecrets: hasWriteOnlySecrets(childAttrs),
+				Validators:          listValidators,
+				ValidatorType:       listValidatorType,
 				PlanModifiers:       pmNames,
 				PlanModifierType:    pmType,
 			})
@@ -1724,17 +1753,22 @@ func buildPluralView(a *model.Artifact) (DataSourceView, error) {
 	}
 
 	return DataSourceView{
-		Cardinality: Plural,
-		TypeName:    a.Name,
-		GoName:      goName,
-		RootModel:   rootStruct,
-		Description: a.Description,
-		SDKPackage:  call.GoPackage,
-		APIStruct:   call.GoApiStruct,
-		APIAccessor: defaultAPIAccessor(call),
-		UsesUUID:    usesUUID || filterUUID,
-		UsesStrconv: usesStrconv || filterStrconv || b.stateUsesStrconv,
-		UsesTime:    b.stateUsesTime,
+		Cardinality:          Plural,
+		TypeName:             a.Name,
+		GoName:               goName,
+		RootModel:            rootStruct,
+		Description:          a.Description,
+		SDKPackage:           call.GoPackage,
+		APIStruct:            call.GoApiStruct,
+		APIAccessor:          defaultAPIAccessor(call),
+		UsesUUID:             usesUUID || filterUUID,
+		UsesStrconv:          usesStrconv || filterStrconv || b.stateUsesStrconv,
+		UsesTime:             b.stateUsesTime,
+		UsesRegexp:           b.usesRegexp,
+		UsesValidators:       b.usesStringValidators || b.usesObjectValidators || b.usesCustomValidators || len(b.validatorPkgs) > 0,
+		UsesStringValidators: b.usesStringValidators,
+		UsesCustomValidators: b.usesCustomValidators,
+		ValidatorPackages:    sortedKeys(b.validatorPkgs),
 		Read: SDKReadView{
 			Method:             call.GoMethod,
 			Paginated:          call.Paginated,
@@ -2140,13 +2174,17 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 			nameModifier = goName + "NameRequiresReplace"
 			nameDescription = "Caller-assigned name sent as the create ID. After import, the first apply adopts the configured name through an update using the canonical API ID, without replacing the resource. Once the name is stored in state, changing it replaces the resource."
 		}
+		nameSpecs := append([]model.ValidatorSpec{{Name: "stringvalidator.LengthAtLeast", Args: []string{"1"}}}, a.IdentityValidators...)
+		nameValidators, _ := b.validatorViews(&model.Attribute{
+			GoType: "types.String", Required: true, Validators: nameSpecs,
+		})
 		models[0].Fields = append(models[0].Fields, ModelFieldView{GoField: "Name", GoType: "types.String", TFName: "name"})
 		recordAttrs = append([]AttrView{{
 			TFName: "name", TFType: "schema.StringAttribute",
 			Description: nameDescription,
 			Required:    true, PlanModifierType: "String",
 			PlanModifiers: []string{nameModifier},
-			Validators:    []string{"stringvalidator.LengthAtLeast(1)"}, ValidatorType: "String",
+			Validators:    nameValidators, ValidatorType: "String",
 		}}, recordAttrs...)
 		if b.planModifierPkgs == nil {
 			b.planModifierPkgs = make(map[string]struct{})
@@ -2210,7 +2248,8 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 		// request-only union never reaches oneOfRenders, since the state walk
 		// filters by response, hence the second term.
 		UsesFmt:                 len(b.oneOfRenders) > 0 || requestImps.fmt,
-		UsesValidators:          b.usesStringValidators || b.usesObjectValidators || b.usesCustomValidators,
+		UsesRegexp:              b.usesRegexp,
+		UsesValidators:          b.usesStringValidators || b.usesObjectValidators || b.usesCustomValidators || len(b.validatorPkgs) > 0,
 		UsesStringValidators:    b.usesStringValidators,
 		UsesCustomValidators:    b.usesCustomValidators,
 		UsesObjectValidators:    b.usesObjectValidators,

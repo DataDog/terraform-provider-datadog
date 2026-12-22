@@ -23,7 +23,7 @@ func TestAccRumOperationJourneyLink(t *testing.T) {
 	resourceName := "datadog_rum_operation_journey_link.foo"
 
 	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { testAccPreCheck(t) },
+		PreCheck:                 func() { testAccPreCheckRumTestApplication(t, rumSharedTestApplication) },
 		ProtoV6ProviderFactories: accProviders,
 		CheckDestroy:             testAccCheckDatadogRumOperationJourneyLinkDestroy(providers.frameworkProvider),
 		Steps: []resource.TestStep{
