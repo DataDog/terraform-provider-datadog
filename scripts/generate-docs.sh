@@ -29,7 +29,17 @@ fi
 # `terraform providers schema -json`, and write-only attribute rendering requires Terraform >= 1.11.
 echo "Active terraform: $(terraform version 2>/dev/null | head -1 || echo 'not found on PATH')"
 
-go tool tfplugindocs generate --provider-name datadog --rendered-provider-name "terraform-provider-datadog"
+schema_args=()
+if [[ -n "${TFDOCS_SCHEMA_CACHE_DIR:-}" ]] && command -v terraform >/dev/null; then
+  schema_path=$(python3 ./scripts/cache-provider-schema.py "$TFDOCS_SCHEMA_CACHE_DIR") || exit "$?"
+  if [[ -n "$schema_path" ]]; then
+    schema_args=(--providers-schema "$schema_path")
+  fi
+fi
+
+go tool tfplugindocs generate --provider-name datadog --rendered-provider-name "terraform-provider-datadog" "${schema_args[@]}"
+docs_status=$?
 
 # Remove the changes to files we don't autogenerate
-git checkout HEAD -- "${exclude_files[@]}"
+git checkout HEAD -- "${exclude_files[@]}" || exit "$?"
+exit "$docs_status"
