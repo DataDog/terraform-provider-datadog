@@ -2143,9 +2143,12 @@ func syntheticsHttpVersionOption() *schema.Schema {
  */
 
 func resourceDatadogSyntheticsTestCustomizeDiff(ctx context.Context, diff *schema.ResourceDiff, meta interface{}) error {
-	// validate locations are not empty for API and browser tests
+	// validate locations are not empty for API and browser tests. Skip the
+	// check while locations are unknown, for example when they reference a
+	// private location created in the same apply: Get returns an empty set
+	// for an unknown value. For a set, only the count key is marked unknown.
 	type_, typeOk := diff.GetOk("type")
-	if typeOk && (type_.(string) == string(datadogV1.SYNTHETICSTESTDETAILSTYPE_API) || type_.(string) == string(datadogV1.SYNTHETICSTESTDETAILSTYPE_BROWSER)) {
+	if typeOk && (type_.(string) == string(datadogV1.SYNTHETICSTESTDETAILSTYPE_API) || type_.(string) == string(datadogV1.SYNTHETICSTESTDETAILSTYPE_BROWSER)) && diff.NewValueKnown("locations.#") {
 		if locations := diff.Get("locations"); locations != nil {
 			if locations.(*schema.Set).Len() == 0 {
 				return fmt.Errorf("locations must not be empty for synthetics API and browser tests")
