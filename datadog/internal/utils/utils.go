@@ -115,6 +115,9 @@ var APIUrlEnvVars = []string{DDAPIUrlEnvName, DatadogAPIUrlEnvName}
 // CloudProviderTypeEnvVars names of env var for cloud provider type
 var CloudProviderTypeEnvVars = []string{DDCloudProviderTypeEnvName, DatadogCloudProviderTypeEnvName}
 
+// OIDCTokenFileEnvVars names of env vars for the Custom OIDC workload identity token file
+var OIDCTokenFileEnvVars = []string{"DD_OIDC_TOKEN_FILE", "DATADOG_OIDC_TOKEN_FILE"}
+
 // DatadogProvider holds a reference to the provider
 var DatadogProvider *schema.Provider
 

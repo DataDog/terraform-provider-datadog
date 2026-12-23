@@ -47,7 +47,7 @@ func clearWorkloadIdentityTestEnv(t *testing.T) {
 	t.Helper()
 	for _, names := range [][]string{
 		utils.APIKeyEnvVars, utils.APPKeyEnvVars, utils.BearerTokenEnvVars,
-		utils.CloudProviderTypeEnvVars, utils.OrgUUIDEnvVars, utils.APIUrlEnvVars,
+		utils.CloudProviderTypeEnvVars, utils.OrgUUIDEnvVars, utils.APIUrlEnvVars, utils.OIDCTokenFileEnvVars,
 		{terraformauth.TerraformWorkloadIdentityTokenEnv, terraformauth.TerraformWorkloadIdentityTokenFallbackEnv},
 	} {
 		for _, name := range names {
