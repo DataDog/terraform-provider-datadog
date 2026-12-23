@@ -151,6 +151,7 @@ resource "datadog_dashboard" "free_dashboard" {
 - `dashboard_lists_removed` (Set of Number) A list of dashboard lists this dashboard should be removed from. Internal only.
 - `default_timeframe` (Block List, Max: 1) The default timeframe applied when opening the dashboard. Set to `null` to disable after it has been configured. (see [below for nested schema](#nestedblock--default_timeframe))
 - `description` (String) The description of the dashboard.
+- `experience_type` (String) The experience type of the dashboard. Set it to `product_analytics` to create a Product Analytics dashboard. It can only be set when the dashboard is created, so changing it replaces the dashboard. The API doesn't return it to Terraform, so it's empty after an import, and adding it to a dashboard that already exists doesn't change or replace that dashboard. Valid values are `default`, `product_analytics`.
 - `is_read_only` (Boolean, Deprecated) Whether this dashboard is read-only. **Deprecated.** This field is deprecated and non-functional. Use `restricted_roles` instead to define which roles are required to edit the dashboard. Defaults to `false`.
 - `notify_list` (Set of String) The list of handles for the users to notify when changes are made to this dashboard.
 - `reflow_type` (String) The reflow type of a new dashboard layout. Set this only when layout type is `ordered`. If set to `fixed`, the dashboard expects all widgets to have a layout, and if it's set to `auto`, widgets should not have layouts. Valid values are `auto`, `fixed`.
