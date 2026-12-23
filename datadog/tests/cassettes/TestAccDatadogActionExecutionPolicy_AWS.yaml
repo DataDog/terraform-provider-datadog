@@ -1,0 +1,305 @@
+---
+# Recorded against a local mock Execution Policy API.
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 411
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"action_pattern":{"action_fqns":["com.datadoghq.aws.s3.listS3Buckets"],"integration":"INTEGRATION_AWS"},"effect":"deny","name":"tf-TestAccDatadogActionExecutionPolicy_AWS-local-1798037851","scope":{"aws":{"rules":[{"target_regions":["us-east-1"]}]}},"targets":[{"agent_tags":["aws_integration_id:34d69378-e778-4bfc-a513-4c8b49ca2676"],"name":"test-account"}]},"type":"execution_policy"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/actions/execution-policies
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 642
+        uncompressed: false
+        body: '{"data":{"id":"00000000-0000-4000-8000-000000000001","type":"execution_policy","attributes":{"name":"tf-TestAccDatadogActionExecutionPolicy_AWS-local-1798037851","effect":"deny","action_pattern":{"integration":"INTEGRATION_AWS","action_fqns":["com.datadoghq.aws.s3.listS3Buckets"]},"scope":{"aws":{"rules":[{"target_regions":["us-east-1"]}]}},"targets":[{"name":"test-account","agent_tags":["aws_integration_id:34d69378-e778-4bfc-a513-4c8b49ca2676"]}],"created_at":"2026-12-07T17:02:08Z","created_by":"00000000-0000-4000-8000-000000000003","updated_by":"00000000-0000-4000-8000-000000000003","updated_at":"2026-12-07T17:02:08Z","version":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 201 Created
+        code: 201
+        duration: 1.224625ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/actions/execution-policies/00000000-0000-4000-8000-000000000001
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 642
+        uncompressed: false
+        body: '{"data":{"id":"00000000-0000-4000-8000-000000000001","type":"execution_policy","attributes":{"name":"tf-TestAccDatadogActionExecutionPolicy_AWS-local-1798037851","effect":"deny","action_pattern":{"integration":"INTEGRATION_AWS","action_fqns":["com.datadoghq.aws.s3.listS3Buckets"]},"scope":{"aws":{"rules":[{"target_regions":["us-east-1"]}]}},"targets":[{"name":"test-account","agent_tags":["aws_integration_id:34d69378-e778-4bfc-a513-4c8b49ca2676"]}],"created_at":"2026-12-07T17:02:08Z","created_by":"00000000-0000-4000-8000-000000000003","updated_by":"00000000-0000-4000-8000-000000000003","updated_at":"2026-12-07T17:02:08Z","version":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 296.5µs
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/actions/execution-policies/00000000-0000-4000-8000-000000000001
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 642
+        uncompressed: false
+        body: '{"data":{"id":"00000000-0000-4000-8000-000000000001","type":"execution_policy","attributes":{"name":"tf-TestAccDatadogActionExecutionPolicy_AWS-local-1798037851","effect":"deny","action_pattern":{"integration":"INTEGRATION_AWS","action_fqns":["com.datadoghq.aws.s3.listS3Buckets"]},"scope":{"aws":{"rules":[{"target_regions":["us-east-1"]}]}},"targets":[{"name":"test-account","agent_tags":["aws_integration_id:34d69378-e778-4bfc-a513-4c8b49ca2676"]}],"created_at":"2026-12-07T17:02:08Z","created_by":"00000000-0000-4000-8000-000000000003","updated_by":"00000000-0000-4000-8000-000000000003","updated_at":"2026-12-07T17:02:08Z","version":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 365.5µs
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/actions/execution-policies/00000000-0000-4000-8000-000000000001
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 642
+        uncompressed: false
+        body: '{"data":{"id":"00000000-0000-4000-8000-000000000001","type":"execution_policy","attributes":{"name":"tf-TestAccDatadogActionExecutionPolicy_AWS-local-1798037851","effect":"deny","action_pattern":{"integration":"INTEGRATION_AWS","action_fqns":["com.datadoghq.aws.s3.listS3Buckets"]},"scope":{"aws":{"rules":[{"target_regions":["us-east-1"]}]}},"targets":[{"name":"test-account","agent_tags":["aws_integration_id:34d69378-e778-4bfc-a513-4c8b49ca2676"]}],"created_at":"2026-12-07T17:02:08Z","created_by":"00000000-0000-4000-8000-000000000003","updated_by":"00000000-0000-4000-8000-000000000003","updated_at":"2026-12-07T17:02:08Z","version":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 334.291µs
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 455
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"action_pattern":{"action_fqns":["com.datadoghq.aws.s3.listS3Buckets"],"integration":"INTEGRATION_AWS"},"effect":"deny","name":"tf-TestAccDatadogActionExecutionPolicy_AWS-local-1798037851","scope":{"aws":{"rules":[{"target_regions":["us-west-2"]}]}},"targets":[{"agent_tags":["aws_integration_id:34d69378-e778-4bfc-a513-4c8b49ca2676"],"name":"test-account"}]},"id":"00000000-0000-4000-8000-000000000001","type":"execution_policy"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/actions/execution-policies/00000000-0000-4000-8000-000000000001
+        method: PUT
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 642
+        uncompressed: false
+        body: '{"data":{"id":"00000000-0000-4000-8000-000000000001","type":"execution_policy","attributes":{"name":"tf-TestAccDatadogActionExecutionPolicy_AWS-local-1798037851","effect":"deny","action_pattern":{"integration":"INTEGRATION_AWS","action_fqns":["com.datadoghq.aws.s3.listS3Buckets"]},"scope":{"aws":{"rules":[{"target_regions":["us-west-2"]}]}},"targets":[{"name":"test-account","agent_tags":["aws_integration_id:34d69378-e778-4bfc-a513-4c8b49ca2676"]}],"created_at":"2026-12-07T17:02:08Z","created_by":"00000000-0000-4000-8000-000000000003","updated_by":"00000000-0000-4000-8000-000000000003","updated_at":"2026-12-07T17:02:09Z","version":2}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 364.042µs
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/actions/execution-policies/00000000-0000-4000-8000-000000000001
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 642
+        uncompressed: false
+        body: '{"data":{"id":"00000000-0000-4000-8000-000000000001","type":"execution_policy","attributes":{"name":"tf-TestAccDatadogActionExecutionPolicy_AWS-local-1798037851","effect":"deny","action_pattern":{"integration":"INTEGRATION_AWS","action_fqns":["com.datadoghq.aws.s3.listS3Buckets"]},"scope":{"aws":{"rules":[{"target_regions":["us-west-2"]}]}},"targets":[{"name":"test-account","agent_tags":["aws_integration_id:34d69378-e778-4bfc-a513-4c8b49ca2676"]}],"created_at":"2026-12-07T17:02:08Z","created_by":"00000000-0000-4000-8000-000000000003","updated_by":"00000000-0000-4000-8000-000000000003","updated_at":"2026-12-07T17:02:09Z","version":2}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 373.541µs
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/actions/execution-policies/00000000-0000-4000-8000-000000000001
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 642
+        uncompressed: false
+        body: '{"data":{"id":"00000000-0000-4000-8000-000000000001","type":"execution_policy","attributes":{"name":"tf-TestAccDatadogActionExecutionPolicy_AWS-local-1798037851","effect":"deny","action_pattern":{"integration":"INTEGRATION_AWS","action_fqns":["com.datadoghq.aws.s3.listS3Buckets"]},"scope":{"aws":{"rules":[{"target_regions":["us-west-2"]}]}},"targets":[{"name":"test-account","agent_tags":["aws_integration_id:34d69378-e778-4bfc-a513-4c8b49ca2676"]}],"created_at":"2026-12-07T17:02:08Z","created_by":"00000000-0000-4000-8000-000000000003","updated_by":"00000000-0000-4000-8000-000000000003","updated_at":"2026-12-07T17:02:09Z","version":2}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 355.334µs
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/actions/execution-policies/00000000-0000-4000-8000-000000000001
+        method: DELETE
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 326.959µs
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/actions/execution-policies/00000000-0000-4000-8000-000000000001
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 80
+        uncompressed: false
+        body: '{"errors":[{"title":"Generic Error","detail":"error getting execution policy"}]}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 404 Not Found
+        code: 404
+        duration: 344.167µs
