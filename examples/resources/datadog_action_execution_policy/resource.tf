@@ -97,11 +97,6 @@ resource "datadog_action_execution_policy" "slack_incident_channels" {
   }
 }
 
-variable "aws_integration_id" {
-  type        = string
-  description = "The UUID of the Datadog AWS account integration, not the AWS account ID."
-}
-
 # AWS: allow listing S3 buckets in one region for a specific AWS account integration.
 resource "datadog_action_execution_policy" "aws_allow_list_buckets" {
   name   = "aws-allow-list-buckets"
@@ -120,7 +115,7 @@ resource "datadog_action_execution_policy" "aws_allow_list_buckets" {
 
   target {
     name       = "aws-account"
-    agent_tags = ["aws_integration_id:${var.aws_integration_id}"]
+    agent_tags = ["aws_integration_id:<account-integration-uuid>"]
   }
 }
 
