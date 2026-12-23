@@ -42,7 +42,7 @@ resource "datadog_restriction_policy" "foo" {
 
 Resources to define `resource_type` : 
 * [List of supported resources](https://docs.datadoghq.com/account_management/rbac/granular_access)
-* [Resource type definition](https://docs.datadoghq.com/api/latest/restriction-policies/update-a-restriction-policy/)
+* [Resource type definition](https://docs.datadoghq.com/api/latest/restriction-policies/#supported-resources)
 
 Restrictions :
 * Dashboards : support is in private beta. Reach out to your Datadog contact or support to enable this.
@@ -61,7 +61,7 @@ Restrictions :
 Required:
 
 - `principals` (Set of String) An array of principals. A principal is a subject or group of subjects. Each principal is formatted as `type:id`. Supported types: `role`, `team`, `user`, and `org`. Org ID can be obtained using a `GET /api/v2/current_user` API request. Find it in the `data.relationships.org.data.id` field.
-- `relation` (String) The role/level of access. See this page for more details https://docs.datadoghq.com/api/latest/restriction-policies/update-a-restriction-policy/
+- `relation` (String) The role/level of access. See this page for more details https://docs.datadoghq.com/api/latest/restriction-policies/#supported-relations-for-resources
 
 ## Import
 

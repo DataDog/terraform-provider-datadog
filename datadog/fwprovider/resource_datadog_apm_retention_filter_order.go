@@ -41,7 +41,7 @@ func (r *ApmRetentionFiltersOrderResource) Metadata(_ context.Context, request r
 }
 func (d *ApmRetentionFiltersOrderResource) Schema(_ context.Context, _ resource.SchemaRequest, response *resource.SchemaResponse) {
 	response.Schema = schema.Schema{
-		Description: "Provides a Datadog [APM Retention Filters API](https://docs.datadoghq.com/api/latest/apm-retention-filters/) resource, which is used to manage Datadog APM retention filters order.",
+		Description: "Provides a Datadog [APM Retention Filters API](https://docs.datadoghq.com/api/v2/apm-retention-filters/) resource, which is used to manage Datadog APM retention filters order.",
 		Attributes: map[string]schema.Attribute{
 			"filter_ids": schema.ListAttribute{
 				Description: "The filter IDs list. The order of filters IDs in this attribute defines the overall APM retention filters order.",

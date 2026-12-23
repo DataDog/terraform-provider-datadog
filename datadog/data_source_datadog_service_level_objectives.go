@@ -73,7 +73,7 @@ func dataSourceDatadogServiceLevelObjectives() *schema.Resource {
 								Computed:    true,
 							},
 							"type": {
-								Description: "The type of the service level objective. The mapping from these types to the types found in the Datadog Web UI can be found in the Datadog API [documentation page](https://docs.datadoghq.com/api/latest/service-level-objectives/create-an-slo-object/). Available options to choose from are: `metric` and `monitor`.",
+								Description: "The type of the service level objective. The mapping from these types to the types found in the Datadog Web UI can be found in the Datadog API [documentation page](https://docs.datadoghq.com/api/v1/service-level-objectives/#create-a-slo-object). Available options to choose from are: `metric` and `monitor`.",
 								Type:        schema.TypeString,
 								Computed:    true,
 							},
