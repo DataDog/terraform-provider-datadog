@@ -3,12 +3,12 @@
 page_title: "datadog_apm_retention_filter_order Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Provides a Datadog APM Retention Filters API https://docs.datadoghq.com/api/v2/apm-retention-filters/ resource, which is used to manage Datadog APM retention filters order.
+  Provides a Datadog APM Retention Filters API https://docs.datadoghq.com/api/latest/apm-retention-filters/ resource, which is used to manage Datadog APM retention filters order.
 ---
 
 # datadog_apm_retention_filter_order (Resource)
 
-Provides a Datadog [APM Retention Filters API](https://docs.datadoghq.com/api/v2/apm-retention-filters/) resource, which is used to manage Datadog APM retention filters order.
+Provides a Datadog [APM Retention Filters API](https://docs.datadoghq.com/api/latest/apm-retention-filters/) resource, which is used to manage Datadog APM retention filters order.
 
 ## Example Usage
 

@@ -28,7 +28,7 @@ resource "datadog_logs_pipeline_order" "sample_pipeline_order" {
 
 ### Required
 
-- `name` (String) The name attribute in the resource `datadog_logs_pipeline_order` needs to be unique. It's recommended to use the same value as the resource name. No related field is available in [Logs Pipeline API](https://docs.datadoghq.com/api/v1/logs-pipelines/#get-pipeline-order).
+- `name` (String) The name attribute in the resource `datadog_logs_pipeline_order` needs to be unique. It's recommended to use the same value as the resource name. No related field is available in [Logs Pipeline API](https://docs.datadoghq.com/api/latest/logs-pipelines/get-pipeline-order/).
 - `pipelines` (List of String) The pipeline IDs in execution order. Include every pipeline in the organization unless `ignore_unlisted_pipelines` is `true`.
 
 ### Optional

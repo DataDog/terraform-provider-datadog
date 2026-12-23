@@ -3,12 +3,12 @@
 page_title: "datadog_logs_archive_order Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Provides a Datadog Logs Archive API https://docs.datadoghq.com/api/v2/logs-archives/ resource, which is used to manage Datadog log archives order.
+  Provides a Datadog Logs Archive API https://docs.datadoghq.com/api/latest/logs-archives/ resource, which is used to manage Datadog log archives order.
 ---
 
 # datadog_logs_archive_order (Resource)
 
-Provides a Datadog [Logs Archive API](https://docs.datadoghq.com/api/v2/logs-archives/) resource, which is used to manage Datadog log archives order.
+Provides a Datadog [Logs Archive API](https://docs.datadoghq.com/api/latest/logs-archives/) resource, which is used to manage Datadog log archives order.
 
 ## Example Usage
 

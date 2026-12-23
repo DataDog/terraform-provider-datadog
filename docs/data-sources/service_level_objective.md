@@ -41,7 +41,7 @@ data "datadog_service_level_objective" "api_slo" {
 - `tags` (Set of String) List of tags associated with the service level objective.
 - `target_threshold` (Number) The primary target threshold of the service level objective.
 - `timeframe` (String) The primary timeframe of the service level objective.
-- `type` (String) The type of the service level objective. The mapping from these types to the types found in the Datadog Web UI can be found in the Datadog API [documentation page](https://docs.datadoghq.com/api/v1/service-level-objectives/#create-a-slo-object). Available values are: `metric` and `monitor`.
+- `type` (String) The type of the service level objective. The mapping from these types to the types found in the Datadog Web UI can be found in the Datadog API [documentation page](https://docs.datadoghq.com/api/latest/service-level-objectives/create-an-slo-object/). Available values are: `metric` and `monitor`.
 - `warning_threshold` (Number) The primary warning threshold of the service level objective.
 
 <a id="nestedatt--query"></a>
