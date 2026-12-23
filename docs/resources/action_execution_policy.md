@@ -117,10 +117,10 @@ variable "aws_integration_id" {
   description = "The UUID of the Datadog AWS account integration, not the AWS account ID."
 }
 
-# AWS: deny listing S3 buckets in one region for a specific AWS account integration.
-resource "datadog_action_execution_policy" "aws_deny_list_buckets" {
-  name   = "aws-deny-list-buckets"
-  effect = "deny"
+# AWS: allow listing S3 buckets in one region for a specific AWS account integration.
+resource "datadog_action_execution_policy" "aws_allow_list_buckets" {
+  name   = "aws-allow-list-buckets"
+  effect = "allow"
 
   action_pattern {
     integration = "INTEGRATION_AWS"
