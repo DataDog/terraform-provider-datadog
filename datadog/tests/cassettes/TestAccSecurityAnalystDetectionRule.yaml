@@ -1,0 +1,276 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 99
+        transfer_encoding: []
+        trailer: {}
+        host: 127.0.0.1:62644
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"enabled":true},"id":"042-e2a-f47","type":"security_agent_detection_rule"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/detection_rules/042-e2a-f47
+        method: PUT
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 218
+        uncompressed: false
+        body: '{"data":{"id":"042-e2a-f47","type":"security_agent_detection_rule","attributes":{"eligible":true,"enabled":true,"name":"Google Cloud unauthorized user activity","severities":["high","medium","low"],"sources":["gcp"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.48235625s
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: 127.0.0.1:62644
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/detection_rules/042-e2a-f47
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 218
+        uncompressed: false
+        body: '{"data":{"id":"042-e2a-f47","type":"security_agent_detection_rule","attributes":{"eligible":true,"enabled":true,"name":"Google Cloud unauthorized user activity","severities":["high","medium","low"],"sources":["gcp"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.393980167s
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: 127.0.0.1:62644
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/detection_rules/042-e2a-f47
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 218
+        uncompressed: false
+        body: '{"data":{"id":"042-e2a-f47","type":"security_agent_detection_rule","attributes":{"eligible":true,"enabled":true,"name":"Google Cloud unauthorized user activity","severities":["high","medium","low"],"sources":["gcp"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.400859209s
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 100
+        transfer_encoding: []
+        trailer: {}
+        host: 127.0.0.1:62644
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"enabled":false},"id":"042-e2a-f47","type":"security_agent_detection_rule"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/detection_rules/042-e2a-f47
+        method: PUT
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 219
+        uncompressed: false
+        body: '{"data":{"id":"042-e2a-f47","type":"security_agent_detection_rule","attributes":{"eligible":true,"enabled":false,"name":"Google Cloud unauthorized user activity","severities":["high","medium","low"],"sources":["gcp"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.41166625s
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: 127.0.0.1:62644
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/detection_rules/042-e2a-f47
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 219
+        uncompressed: false
+        body: '{"data":{"id":"042-e2a-f47","type":"security_agent_detection_rule","attributes":{"eligible":true,"enabled":false,"name":"Google Cloud unauthorized user activity","severities":["high","medium","low"],"sources":["gcp"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.322222792s
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: 127.0.0.1:62644
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/detection_rules/042-e2a-f47
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 219
+        uncompressed: false
+        body: '{"data":{"id":"042-e2a-f47","type":"security_agent_detection_rule","attributes":{"eligible":true,"enabled":false,"name":"Google Cloud unauthorized user activity","severities":["high","medium","low"],"sources":["gcp"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.372057542s
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 100
+        transfer_encoding: []
+        trailer: {}
+        host: 127.0.0.1:62644
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"enabled":false},"id":"042-e2a-f47","type":"security_agent_detection_rule"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/detection_rules/042-e2a-f47
+        method: PUT
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 219
+        uncompressed: false
+        body: '{"data":{"id":"042-e2a-f47","type":"security_agent_detection_rule","attributes":{"eligible":true,"enabled":false,"name":"Google Cloud unauthorized user activity","severities":["high","medium","low"],"sources":["gcp"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.317598458s
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: 127.0.0.1:62644
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/detection_rules/042-e2a-f47
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 219
+        uncompressed: false
+        body: '{"data":{"id":"042-e2a-f47","type":"security_agent_detection_rule","attributes":{"eligible":true,"enabled":false,"name":"Google Cloud unauthorized user activity","severities":["high","medium","low"],"sources":["gcp"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 1.27336s
