@@ -115,7 +115,7 @@ resource "datadog_action_execution_policy" "aws_allow_list_buckets" {
 
   target {
     name       = "aws-account"
-    agent_tags = ["aws_integration_id:<account-integration-uuid>"]
+    agent_tags = ["aws_integration_id:11111111-1111-4111-8111-111111111111"]
   }
 }
 
