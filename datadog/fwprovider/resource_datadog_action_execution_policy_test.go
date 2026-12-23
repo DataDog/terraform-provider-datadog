@@ -2,10 +2,12 @@ package fwprovider
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadog"
@@ -15,6 +17,7 @@ import (
 	resourceschema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/stretchr/testify/require"
 )
 
 func TestActionExecutionPolicyTargetUsesSetSemantics(t *testing.T) {
@@ -183,6 +186,135 @@ func TestUpdateExecutionPolicyStateFromResponseDropsEmptyScope(t *testing.T) {
 	}
 	if state.Scope != nil {
 		t.Fatalf("scope = %#v, want nil for an empty API scope", state.Scope)
+	}
+}
+
+func TestActionExecutionPolicyCloudScopeRoundTrip(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	var diagnostics diag.Diagnostics
+	strList := func(values ...string) types.List {
+		return executionPolicyStringListValue(ctx, values, &diagnostics)
+	}
+
+	r := &actionExecutionPolicyResource{}
+	var schemaResponse resource.SchemaResponse
+	r.Schema(ctx, resource.SchemaRequest{}, &schemaResponse)
+
+	for _, tc := range []struct {
+		integration string
+		scope       *executionPolicyScopeModel
+		tags        []string
+		attributes  string
+	}{
+		{
+			integration: "INTEGRATION_AWS",
+			scope: &executionPolicyScopeModel{AWS: &executionPolicyAWSScopeModel{
+				Rule: []*executionPolicyAWSScopeRuleModel{
+					{TargetRegions: strList("us-east-1", "us-west-2")},
+					{TargetRegions: strList("eu-west-1")},
+				},
+			}},
+			tags: []string{"aws_integration_id:34d69378-e778-4bfc-a513-4c8b49ca2676"},
+			attributes: `{
+				"name": "test", "effect": "deny",
+				"action_pattern": {"integration": "INTEGRATION_AWS", "action_fqns": ["*"]},
+				"scope": {"aws": {"rules": [{"target_regions": ["us-east-1", "us-west-2"]}, {"target_regions": ["eu-west-1"]}]}},
+				"targets": [{"agent_tags": ["aws_integration_id:34d69378-e778-4bfc-a513-4c8b49ca2676"]}]
+			}`,
+		},
+		{
+			integration: "INTEGRATION_AZURE",
+			scope: &executionPolicyScopeModel{Azure: &executionPolicyAzureScopeModel{
+				Rule: []*executionPolicyAzureScopeRuleModel{{TargetSubscriptions: strList("11111111-1111-1111-1111-111111111111")}},
+			}},
+			tags: []string{"azure_client_id:33333333-3333-3333-3333-333333333333", "azure_tenant_id:22222222-2222-2222-2222-222222222222"},
+			attributes: `{
+				"name": "test", "effect": "deny",
+				"action_pattern": {"integration": "INTEGRATION_AZURE", "action_fqns": ["*"]},
+				"scope": {"azure": {"rules": [{"target_subscriptions": ["11111111-1111-1111-1111-111111111111"]}]}},
+				"targets": [{"agent_tags": ["azure_client_id:33333333-3333-3333-3333-333333333333", "azure_tenant_id:22222222-2222-2222-2222-222222222222"]}]
+			}`,
+		},
+	} {
+		t.Run(tc.integration, func(t *testing.T) {
+			model := actionExecutionPolicyModel{
+				Name:   types.StringValue("test"),
+				Effect: types.StringValue("deny"),
+				ActionPattern: &executionPolicyActionPatternModel{
+					Integration: types.StringValue(tc.integration),
+					ActionFqns:  strList("*"),
+				},
+				Scope:  tc.scope,
+				Target: []*executionPolicyTargetModel{{AgentTags: executionPolicyStringSetValue(ctx, tc.tags, &diagnostics)}},
+			}
+			require.False(t, diagnostics.HasError(), "%v", diagnostics)
+			plan := tfsdk.Plan{Schema: schemaResponse.Schema}
+			require.Empty(t, plan.Set(ctx, &model))
+			var validation resource.ValidateConfigResponse
+			r.ValidateConfig(ctx, resource.ValidateConfigRequest{Config: tfsdk.Config(plan)}, &validation)
+			require.Empty(t, validation.Diagnostics)
+
+			var decoded actionExecutionPolicyModel
+			require.Empty(t, plan.Get(ctx, &decoded))
+			body, err := json.Marshal(buildExecutionPolicyWriteAttributes(ctx, &decoded, &diagnostics))
+			require.NoError(t, err)
+			require.JSONEq(t, tc.attributes, string(body))
+
+			var response datadogV2.ExecutionPolicyResponseData
+			responseJSON := `{"id":"policy-id","type":"execution_policy","attributes":{
+				"created_at":"2026-12-07T17:02:08Z", "created_by":"test-user",
+				"updated_at":"2026-12-07T17:02:08Z", "updated_by":"test-user", "version":1,` + strings.TrimPrefix(tc.attributes, "{") + `}`
+			require.NoError(t, json.Unmarshal([]byte(responseJSON), &response))
+			require.Nil(t, response.UnparsedObject)
+			var state actionExecutionPolicyModel
+			updateExecutionPolicyStateFromResponse(ctx, &state, &response, &diagnostics)
+			require.False(t, diagnostics.HasError(), "%v", diagnostics)
+			require.Equal(t, model.ActionPattern, state.ActionPattern)
+			require.Equal(t, model.Scope, state.Scope)
+			require.True(t, model.Target[0].AgentTags.Equal(state.Target[0].AgentTags))
+		})
+	}
+}
+
+func TestActionExecutionPolicyCloudScopeValidation(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	r := &actionExecutionPolicyResource{}
+	var schemaResponse resource.SchemaResponse
+	r.Schema(ctx, resource.SchemaRequest{}, &schemaResponse)
+
+	aws := &executionPolicyAWSScopeModel{Rule: []*executionPolicyAWSScopeRuleModel{{TargetRegions: types.ListUnknown(types.StringType)}}}
+	azure := &executionPolicyAzureScopeModel{Rule: []*executionPolicyAzureScopeRuleModel{{TargetSubscriptions: types.ListUnknown(types.StringType)}}}
+	for _, tc := range []struct {
+		name, integration, want string
+		scope                   *executionPolicyScopeModel
+	}{
+		{"conflicting", "INTEGRATION_AWS", "Conflicting scope blocks", &executionPolicyScopeModel{AWS: aws, Azure: azure}},
+		{"aws mismatch", "INTEGRATION_AZURE", "Scope does not match integration", &executionPolicyScopeModel{AWS: aws}},
+		{"azure mismatch", "INTEGRATION_AWS", "Scope does not match integration", &executionPolicyScopeModel{Azure: azure}},
+		{"aws without rules", "INTEGRATION_AWS", "Missing scope rule block", &executionPolicyScopeModel{AWS: &executionPolicyAWSScopeModel{}}},
+		{"azure without rules", "INTEGRATION_AZURE", "Missing scope rule block", &executionPolicyScopeModel{Azure: &executionPolicyAzureScopeModel{}}},
+		{"no scope", "INTEGRATION_AWS", "", nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			plan := tfsdk.Plan{Schema: schemaResponse.Schema}
+			require.Empty(t, plan.Set(ctx, &actionExecutionPolicyModel{
+				ActionPattern: &executionPolicyActionPatternModel{
+					Integration: types.StringValue(tc.integration),
+					ActionFqns:  types.ListUnknown(types.StringType),
+				},
+				Scope: tc.scope,
+			}))
+			var response resource.ValidateConfigResponse
+			r.ValidateConfig(ctx, resource.ValidateConfigRequest{Config: tfsdk.Config(plan)}, &response)
+			if tc.want == "" {
+				require.Empty(t, response.Diagnostics)
+			} else {
+				require.Len(t, response.Diagnostics.Errors(), 1)
+				require.Equal(t, tc.want, response.Diagnostics.Errors()[0].Summary())
+			}
+		})
 	}
 }
 

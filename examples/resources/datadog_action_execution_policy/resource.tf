@@ -97,6 +97,53 @@ resource "datadog_action_execution_policy" "slack_incident_channels" {
   }
 }
 
+# AWS: allow listing S3 buckets in one region for a specific AWS account integration.
+resource "datadog_action_execution_policy" "aws_allow_list_buckets" {
+  name   = "aws-allow-list-buckets"
+  effect = "allow"
+
+  action_pattern {
+    integration = "INTEGRATION_AWS"
+    action_fqns = ["com.datadoghq.aws.s3.listS3Buckets"]
+  }
+
+  scope {
+    aws = {
+      rule = [{ target_regions = ["us-east-1"] }]
+    }
+  }
+
+  target {
+    name       = "aws-account"
+    agent_tags = ["aws_integration_id:11111111-1111-4111-8111-111111111111"]
+  }
+}
+
+# Azure: deny actions in one subscription for a specific Azure tenant and client.
+resource "datadog_action_execution_policy" "azure_deny_subscription" {
+  name   = "azure-deny-subscription"
+  effect = "deny"
+
+  action_pattern {
+    integration = "INTEGRATION_AZURE"
+    action_fqns = ["com.datadoghq.azure.*"]
+  }
+
+  scope {
+    azure = {
+      rule = [{ target_subscriptions = ["11111111-1111-1111-1111-111111111111"] }]
+    }
+  }
+
+  target {
+    name = "azure-account"
+    agent_tags = [
+      "azure_tenant_id:22222222-2222-2222-2222-222222222222",
+      "azure_client_id:33333333-3333-3333-3333-333333333333",
+    ]
+  }
+}
+
 # Access to a policy is managed separately via datadog_restriction_policy,
 # keyed by "execution-policy:<id>".
 resource "datadog_restriction_policy" "kubernetes_prod_perms" {
