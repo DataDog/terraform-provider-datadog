@@ -3,12 +3,12 @@ package fwprovider
 import (
 	"context"
 
-	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/utils"
-
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+
+	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/utils"
 )
 
 var (
@@ -57,6 +57,10 @@ func (d *datadogApmRetentionFiltersOrderDataSource) Read(ctx context.Context, re
 	ddResp, _, err := d.Api.ListApmRetentionFilters(d.Auth)
 	if err != nil {
 		resp.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error getting datadog team"))
+		return
+	}
+	if err := checkRetentionFiltersOrderResponse(ddResp); err != nil {
+		resp.Diagnostics.AddError("response contains unparsedObject", err.Error())
 		return
 	}
 
