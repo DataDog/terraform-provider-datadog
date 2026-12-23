@@ -242,6 +242,7 @@ var Datasources = []func() datasource.DataSource{
 	NewDatadogIntegrationSlackChannelsDataSource,
 	NewIPRangesDataSource,
 	NewRumApplicationDataSource,
+	NewDatadogRumApplicationsDataSource,
 	NewRumRetentionFiltersDataSource,
 	NewSensitiveDataScannerGroupOrderDatasource,
 	NewDatadogUsersDataSource,
