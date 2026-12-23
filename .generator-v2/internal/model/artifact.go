@@ -487,6 +487,8 @@ const (
 type idSelector struct {
 	mode      idSelection
 	parameter string
+	// A shared PUT's parent inputs cannot be the server-assigned record ID.
+	parents []string
 }
 
 func (s idSelector) matches(op *Operation, arg SDKArgument) bool {
@@ -495,7 +497,7 @@ func (s idSelector) matches(op *Operation, arg SDKArgument) bool {
 	}
 	switch s.mode {
 	case selectTerminalID:
-		return strings.HasSuffix(strings.TrimRight(op.Path, "/"), "/{"+arg.Name+"}")
+		return !slices.Contains(s.parents, arg.Name) && strings.HasSuffix(strings.TrimRight(op.Path, "/"), "/{"+arg.Name+"}")
 	case selectNamedID, rejectNamedID:
 		return arg.Name == s.parameter
 	}

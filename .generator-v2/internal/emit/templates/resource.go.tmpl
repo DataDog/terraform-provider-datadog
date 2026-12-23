@@ -18,7 +18,7 @@ import (
 {{- if .UsesStrconv }}
 	"strconv"
 {{- end }}
-{{- if .Import.Composite }}
+{{- if or .Import.Composite .Import.ParentsOnly }}
 	"strings"
 {{- end }}
 {{- if .UsesTime }}
@@ -124,9 +124,14 @@ func (r *{{ .GoName }}Resource) Schema(_ context.Context, _ resource.SchemaReque
 }
 
 func (r *{{ .GoName }}Resource) ImportState(ctx context.Context, request resource.ImportStateRequest, response *resource.ImportStateResponse) {
-{{- if .Import.Composite }}
+{{- if or .Import.Composite .Import.ParentsOnly }}
+{{- if .Import.ParentsOnly }}
+	parts := strings.Split(request.ID, ":")
+	if len(parts) != {{ len .Import.Parts }}{{ range $i, $_ := .Import.Parts }} || parts[{{ $i }}] == ""{{ end }} {
+{{- else }}
 	parts := strings.SplitN(request.ID, ":", {{ len .Import.Parts }})
 	if len(parts) != {{ len .Import.Parts }} {
+{{- end }}
 		response.Diagnostics.AddError(
 			"unexpected import identifier",
 			`expected "{{ .Import.Format }}", got: `+request.ID,
@@ -227,11 +232,17 @@ func (r *{{ .GoName }}Resource) Update(ctx context.Context, request resource.Upd
 {{- else }}
 	var state {{ .RootModel }}
 {{ template "decodePlan" . }}
-{{- if .CallerAssignedID }}
+{{- if .UpdateIDFromState }}
 	response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("id"), &state.ID)...)
 	if response.Diagnostics.HasError() {
 		return
 	}
+{{- if not .CallerAssignedID }}
+	if state.ID.IsNull() || state.ID.IsUnknown() || state.ID.ValueString() == "" {
+		response.Diagnostics.AddError("Missing resource ID", "An update requires the API ID from prior state.")
+		return
+	}
+{{- end }}
 {{- end }}
 
 {{ template "writeOnlySecretResults" .Update.WriteOnlySecrets }}

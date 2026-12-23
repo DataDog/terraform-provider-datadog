@@ -2053,6 +2053,13 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 	b.filterByResponse = true
 	recordAttrs, recordBlocks, recordScalars, recordLists := b.walk(rootStruct, "", b.receiver, "state", env.leaves)
 
+	if lc.ReadByParents {
+		if env.idAssign == nil {
+			return ResourceView{}, fmt.Errorf("emit: resource %q: import by parent inputs requires a response data.id", a.Name)
+		}
+		env.idAssign.RequiredField = "data.id"
+	}
+
 	// Each body-sending role gets its own field list, walked against its own
 	// data.attributes schema. A shared list cannot work: the merged tree's
 	// request side is the union of both bodies, and the SDK generates Set<Field>
@@ -2069,7 +2076,9 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 	// untypable body id fails rather than rendering an empty or ill-typed body.
 	createEnvelope := buildRequestEnvelope(a.Name, "Create", primary.GoPackage, lc.Create, createFields, &b.unsupported)
 
-	callerAssignedID := lc.Create.RequestDeclaresID && !lc.Create.RequestIDReadOnly
+	// On a shared PUT addressed by parent inputs, the optional ID comes
+	// from GET and is sent only when updating an existing record.
+	callerAssignedID := lc.Create.RequestDeclaresID && !lc.Create.RequestIDReadOnly && !lc.ReadByParents
 	if callerAssignedID {
 		var reason string
 		// A nil envelope already has an actionable construction diagnostic.
@@ -2114,7 +2123,7 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 		}
 		// Keyed on whether the body itself declares an id, and of what type —
 		// not on env.idAssign, which describes only the response side.
-		if envelope := updateView.Envelope; envelope != nil {
+		if envelope := updateView.Envelope; envelope != nil && !lc.Update.RequestIDReadOnly {
 			if reason := setRequestBodyID(envelope, lc.Update, updateArgs, "state.ID"); reason != "" {
 				b.unsupported = append(b.unsupported, UnsupportedNode{
 					Path:   "sdk." + lc.Update.GoMethod + ".data.id",
@@ -2206,6 +2215,7 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 
 	return ResourceView{
 		CallerAssignedID:  callerAssignedID,
+		UpdateIDFromState: callerAssignedID || (lc.ReadByParents && updateView.Envelope != nil && updateView.Envelope.IDExpr != ""),
 		TypeName:          a.Name,
 		GoName:            goName,
 		RootModel:         rootStruct,
@@ -2246,7 +2256,7 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 		// fmt comes from a oneOf's ambiguous-match diagnostic on the response
 		// side and its exactly-one selection check on the request side. A
 		// request-only union never reaches oneOfRenders, since the state walk
-		// filters by response, hence the second term.
+		// filters by response.
 		UsesFmt:                 len(b.oneOfRenders) > 0 || requestImps.fmt,
 		UsesRegexp:              b.usesRegexp,
 		UsesValidators:          b.usesStringValidators || b.usesObjectValidators || b.usesCustomValidators || len(b.validatorPkgs) > 0,
@@ -2257,7 +2267,7 @@ func BuildResourceView(a *model.Artifact) (ResourceView, error) {
 		UsesCustomPlanModifiers: b.usesCustomPlanModifiers,
 		PlanModifierPackages:    planModifierPkgs,
 		DefaultPackages:         defaultPkgs,
-		Import:                  buildImportView(pathAttrs),
+		Import:                  buildImportView(pathAttrs, lc),
 		UsesUUID:                createUUID || readUUID || updateUUID || deleteUUID || requestImps.uuid,
 		UsesStrconv:             createStrconv || readStrconv || updateStrconv || deleteStrconv || b.stateUsesStrconv,
 		UsesTime:                requestImps.time || b.stateUsesTime,
@@ -2312,21 +2322,26 @@ func setRequestBodyID(envelope *RequestEnvelopeView, call *model.SDKCall, args [
 	return ""
 }
 
-// buildImportView derives how ImportState recovers identity: the path
-// parameters in order, then "id", plus the "<a>:<b>" format a failure message
-// quotes.
-func buildImportView(pathAttrs []AttrView) ImportView {
+// buildImportView normally includes the Terraform ID after the parent inputs.
+// A lookup by parents alone gets that ID from Read instead.
+func buildImportView(pathAttrs []AttrView, lc *model.LifecycleBindings) ImportView {
 	parts := make([]string, 0, len(pathAttrs)+1)
-	for _, attr := range pathAttrs {
-		parts = append(parts, attr.TFName)
+	if lc.ReadByParents {
+		for _, arg := range lc.Read.Arguments {
+			parts = append(parts, arg.TFName)
+		}
+	} else {
+		for _, attr := range pathAttrs {
+			parts = append(parts, attr.TFName)
+		}
+		parts = append(parts, "id")
 	}
-	parts = append(parts, "id")
 
 	quoted := make([]string, len(parts))
 	for i, part := range parts {
 		quoted[i] = "<" + part + ">"
 	}
-	return ImportView{Parts: parts, Format: strings.Join(quoted, ":")}
+	return ImportView{ParentsOnly: lc.ReadByParents, Parts: parts, Format: strings.Join(quoted, ":")}
 }
 
 // requestDataVar and requestAttributesVar name the locals a resource's Create
