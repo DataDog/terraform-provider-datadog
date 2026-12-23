@@ -252,7 +252,7 @@ func TestActionExecutionPolicyCloudScopeRoundTrip(t *testing.T) {
 			plan := tfsdk.Plan{Schema: schemaResponse.Schema}
 			require.Empty(t, plan.Set(ctx, &model))
 			var validation resource.ValidateConfigResponse
-			r.ValidateConfig(ctx, resource.ValidateConfigRequest{Config: tfsdk.Config{Raw: plan.Raw, Schema: plan.Schema}}, &validation)
+			r.ValidateConfig(ctx, resource.ValidateConfigRequest{Config: tfsdk.Config(plan)}, &validation)
 			require.Empty(t, validation.Diagnostics)
 
 			var decoded actionExecutionPolicyModel
@@ -307,7 +307,7 @@ func TestActionExecutionPolicyCloudScopeValidation(t *testing.T) {
 				Scope: tc.scope,
 			}))
 			var response resource.ValidateConfigResponse
-			r.ValidateConfig(ctx, resource.ValidateConfigRequest{Config: tfsdk.Config{Raw: plan.Raw, Schema: plan.Schema}}, &response)
+			r.ValidateConfig(ctx, resource.ValidateConfigRequest{Config: tfsdk.Config(plan)}, &response)
 			if tc.want == "" {
 				require.Empty(t, response.Diagnostics)
 			} else {
