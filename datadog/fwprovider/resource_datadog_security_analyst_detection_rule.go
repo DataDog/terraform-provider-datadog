@@ -72,9 +72,8 @@ func (r *securityAnalystDetectionRuleResource) Schema(_ context.Context, _ resou
 				},
 			},
 			"enabled": schema.BoolAttribute{
-				Description: "Whether Bits Security Analyst investigates the rule's signals. It can be set to `true` only when `eligible` is `true`. " +
-					"When Datadog has turned Bits Security Analyst on for a rule's whole source, a rule with no stored setting can still be investigated: set it to `false` to be sure it is not.",
-				Required: true,
+				Description: "Whether Bits Security Analyst investigates the rule's signals. It can be set to `true` only when `eligible` is `true`.",
+				Required:    true,
 			},
 			"eligible": schema.BoolAttribute{
 				Description: "Whether Bits Security Analyst can investigate the rule's signals.",

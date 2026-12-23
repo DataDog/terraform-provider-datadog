@@ -24,7 +24,7 @@ resource "datadog_security_analyst_detection_rule" "tor_activity" {
 
 ### Required
 
-- `enabled` (Boolean) Whether Bits Security Analyst investigates the rule's signals. It can be set to `true` only when `eligible` is `true`. When Datadog has turned Bits Security Analyst on for a rule's whole source, a rule with no stored setting can still be investigated: set it to `false` to be sure it is not.
+- `enabled` (Boolean) Whether Bits Security Analyst investigates the rule's signals. It can be set to `true` only when `eligible` is `true`.
 - `rule_id` (String) The ID of the detection rule, as the Detection Rules API returns it.
 
 ### Read-Only
