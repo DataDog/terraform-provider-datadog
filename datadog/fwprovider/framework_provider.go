@@ -26,6 +26,7 @@ import (
 	datadogCommunity "github.com/zorkian/go-datadog-api"
 
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/cloudauth"
+	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/customoidcauth"
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/fwutils"
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/githubauth"
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/pupauth"
@@ -313,6 +314,7 @@ type ProviderSchema struct {
 	CloudProviderType                types.String `tfsdk:"cloud_provider_type"`
 	CloudProviderRegion              types.String `tfsdk:"cloud_provider_region"`
 	OrgUuid                          types.String `tfsdk:"org_uuid"`
+	OIDCTokenFile                    types.String `tfsdk:"oidc_token_file"`
 	AWSAccessKeyId                   types.String `tfsdk:"aws_access_key_id"`
 	AWSSecretAccessKey               types.String `tfsdk:"aws_secret_access_key"`
 	AWSSessionToken                  types.String `tfsdk:"aws_session_token"`
@@ -409,7 +411,7 @@ func (p *FrameworkProvider) Schema(_ context.Context, _ provider.SchemaRequest, 
 			},
 			"cloud_provider_type": schema.StringAttribute{
 				Optional:    true,
-				Description: "Specifies the cloud provider used for cloud-provider-based authentication, enabling keyless access without API or app keys. Valid values are [`aws`, `github`]; `github` authenticates from a GitHub Actions job. This can also be set using the `DD_CLOUD_PROVIDER_TYPE` environment variable. This feature is in Preview. If you'd like to enable it for your organization, contact [support](https://docs.datadoghq.com/help/).",
+				Description: "Specifies the cloud provider used for cloud-provider-based authentication, enabling keyless access without API or app keys. Valid values are [`aws`, `github`, `oidc`]; `github` authenticates from a GitHub Actions job, and `oidc` exchanges a workload identity token read from `oidc_token_file` through Custom OIDC. This can also be set using the `DD_CLOUD_PROVIDER_TYPE` environment variable. This feature is in Preview. If you'd like to enable it for your organization, contact [support](https://docs.datadoghq.com/help/).",
 			},
 			"cloud_provider_region": schema.StringAttribute{
 				Optional:    true,
@@ -417,7 +419,11 @@ func (p *FrameworkProvider) Schema(_ context.Context, _ provider.SchemaRequest, 
 			},
 			"org_uuid": schema.StringAttribute{
 				Optional:    true,
-				Description: "The organization UUID; required for AWS WIF, GitHub Actions WIF, and `use_pup`. Optional for Terraform Dynamic Provider Credentials, but when configured it must match the organization UUID in the token audience. This can also be set using the `DD_ORG_UUID` environment variable. See the [Datadog API documentation](https://docs.datadoghq.com/api/v1/organizations/) for more information.",
+				Description: "The organization UUID; required for AWS WIF, GitHub Actions WIF, Custom OIDC WIF, and `use_pup`. Optional for Terraform Dynamic Provider Credentials, but when configured it must match the organization UUID in the token audience. This can also be set using the `DD_ORG_UUID` environment variable. See the [Datadog API documentation](https://docs.datadoghq.com/api/v1/organizations/) for more information.",
+			},
+			"oidc_token_file": schema.StringAttribute{
+				Optional:    true,
+				Description: "Path to a file holding a workload identity token for Custom OIDC workload identity federation. Required when `cloud_provider_type` is `oidc`, and ignored otherwise. The token's audience must be `datadog/<org_uuid>`. The provider reads the file again on every token exchange, so a file that its writer keeps fresh, such as a Kubernetes projected service account token, keeps the provider authenticated for as long as the run lasts. This can also be set using the `DD_OIDC_TOKEN_FILE` environment variable.",
 			},
 			"aws_access_key_id": schema.StringAttribute{
 				Optional:    true,
@@ -575,6 +581,19 @@ func (p *FrameworkProvider) ConfigureConfigDefaults(ctx context.Context, config 
 		orgUUID, err := utils.GetMultiEnvVar(utils.OrgUUIDEnvVars[:]...)
 		if err == nil {
 			config.OrgUuid = types.StringValue(orgUUID)
+		}
+	}
+	if config.CloudProviderType.ValueString() == customoidcauth.Provider {
+		// An unknown path must not become empty and select the environment's file.
+		if config.OIDCTokenFile.IsUnknown() {
+			diags.AddError("Unknown provider authentication", "oidc_token_file must be known before configuring provider authentication")
+			return diags
+		}
+		if config.OIDCTokenFile.IsNull() {
+			oidcTokenFile, err := utils.GetMultiEnvVar(utils.OIDCTokenFileEnvVars...)
+			if err == nil {
+				config.OIDCTokenFile = types.StringValue(oidcTokenFile)
+			}
 		}
 	}
 	if config.AWSAccessKeyId.IsNull() {
@@ -746,7 +765,7 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 
 	if validate && workloadIdentityConfig == nil && pupConfig == nil {
 		if cloudProviderType == "" && bearerToken == "" && (config.ApiKey.ValueString() == "" || config.AppKey.ValueString() == "") {
-			diags.AddError("credentials are required unless validate = false: configure api_key and app_key, bearer_token, use_pup, AWS or GitHub Actions WIF, or Terraform Dynamic Provider Credentials", "")
+			diags.AddError("credentials are required unless validate = false: configure api_key and app_key, bearer_token, use_pup, AWS, GitHub Actions or Custom OIDC WIF, or Terraform Dynamic Provider Credentials", "")
 			return diags
 		} else if cloudProviderType != "" && orgUUID == "" {
 			diags.AddError("orgUUID must be set when using cloud provider auth unless validate = false", "")
@@ -803,6 +822,11 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 				diags.AddError("Unable to configure GitHub Actions delegated authentication", err.Error())
 				return diags
 			}
+		case customoidcauth.Provider:
+			if err := customoidcauth.ValidateTokenFile(config.OIDCTokenFile.ValueString()); err != nil {
+				diags.AddError("Unable to configure Custom OIDC delegated authentication", err.Error())
+				return diags
+			}
 		default:
 			diags.AddError("cloud_provider_type must be set to a valid value unless validate = false", "")
 			return diags
@@ -833,9 +857,9 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 	// Set once here: resource Configure runs concurrently and DefaultHeader is an unsynchronized map.
 	ddClientConfig.AddDefaultHeader("X-Datadog-Workflow-Automation-Source", "terraform")
 	// The SDK debug logger does not redact ContextDelegatedToken credentials.
-	// Suppress raw HTTP dumps for WIT, GitHub Actions and pup authentication until SDK redaction supports it.
+	// Suppress raw HTTP dumps for WIT, GitHub Actions, Custom OIDC and pup authentication until SDK redaction supports it.
 	ddClientConfig.Debug = logging.IsDebugOrHigher() && workloadIdentityConfig == nil && pupConfig == nil &&
-		cloudProviderType != githubauth.Provider
+		cloudProviderType != githubauth.Provider && cloudProviderType != customoidcauth.Provider
 
 	ddClientConfig.SetUnstableOperationEnabled("v2.CreateRUMOperation", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.GetRUMOperation", true)
@@ -1216,6 +1240,13 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 			}
 		case githubauth.Provider:
 			ddClientConfig.DelegatedTokenConfig = githubauth.GetDelegatedTokenConfig(orgUUID, datadogHTTPClient)
+		case customoidcauth.Provider:
+			delegatedTokenConfig, err := customoidcauth.GetDelegatedTokenConfig(orgUUID, config.OIDCTokenFile.ValueString(), datadogHTTPClient)
+			if err != nil {
+				diags.AddError("Unable to configure Custom OIDC delegated authentication", err.Error())
+				return diags
+			}
+			ddClientConfig.DelegatedTokenConfig = delegatedTokenConfig
 		}
 	}
 	datadogClient := datadog.NewAPIClient(ddClientConfig)
