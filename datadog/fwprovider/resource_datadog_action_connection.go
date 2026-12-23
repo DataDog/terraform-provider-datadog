@@ -1119,6 +1119,14 @@ func apiResponseToConnectionModel(ctx context.Context, connection datadogV2.GetA
 
 	if attributes.Integration.HTTPIntegration != nil {
 		httpAttr := attributes.Integration.HTTPIntegration
+		if httpAttr.Credentials.HTTPTokenAuth == nil {
+			credentials, _ := httpAttr.Credentials.UnparsedObject.(map[string]interface{})
+			// The client also leaves HTTPTokenAuth nil when token auth credentials fail to parse.
+			if credentialType, ok := credentials["type"].(string); ok && credentialType != string(datadogV2.HTTPTOKENAUTHTYPE_HTTPTOKENAUTH) {
+				return nil, fmt.Errorf("unsupported HTTP credential type %q", credentialType)
+			}
+			return nil, fmt.Errorf("HTTP credentials are missing or are not valid HTTPTokenAuth credentials")
+		}
 
 		tokenAuth := &httpTokenAuthConnectionModel{}
 		tokens := []*httpConnectionTokenModel{}
