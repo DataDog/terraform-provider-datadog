@@ -138,7 +138,7 @@ func resourceDatadogIntegrationSlackChannelRead(ctx context.Context, d *schema.R
 
 	slackChannel, httpresp, err := apiInstances.GetSlackIntegrationApiV1().GetSlackIntegrationChannel(auth, accountName, channelName)
 	if err != nil {
-		if httpresp.StatusCode == 404 {
+		if httpresp != nil && httpresp.StatusCode == 404 {
 			d.SetId("")
 			return nil
 		}
