@@ -72,7 +72,7 @@ func (r *securityAnalystDetectionRuleResource) Schema(_ context.Context, _ resou
 				},
 			},
 			"enabled": schema.BoolAttribute{
-				Description: "Whether Bits Security Analyst investigates the rule's signals. It can be set to `true` only when `eligible` is `true`.",
+				Description: "Whether Bits Security Analyst is turned on for the rule, as its toggle in the settings shows. It can be set to `true` only when `eligible` is `true`.",
 				Required:    true,
 			},
 			"eligible": schema.BoolAttribute{
