@@ -27,7 +27,7 @@ Use this data source to retrieve information about an existing custom allocation
 - `id` (String) The ID of this resource.
 - `last_modified_user_uuid` (String) The UUID of the user who last modified the rule.
 - `order_id` (Number) The order of the rule in the list of custom allocation rules.
-- `providernames` (List of String) List of cloud providers the rule applies to (e.g., `aws`, `azure`, `gcp`).
+- `providernames` (List of String) List of providers the rule applies to. Valid values are `aws`, `azure`, `gcp`, `Oracle`, and the name of any [supported SaaS provider](https://docs.datadoghq.com/cloud_cost_management/setup/saas_costs/), such as `Snowflake`. Grok Build costs use `Cursor`, ChatGPT Enterprise costs use `OpenAI`, and GitHub costs use `GitHub Costs`. Values are case-sensitive.
 - `rejected` (Boolean) Whether the rule was rejected by Datadog due to runtime errors. This field can be updated well after the rule was created. If rejected this rule is treated as disabled until modified where the rejection status is reset.
 - `rule_name` (String) The unique name of the custom allocation rule.
 - `strategy` (Block, Read-only) (see [below for nested schema](#nestedblock--strategy))
