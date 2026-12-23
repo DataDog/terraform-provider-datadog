@@ -11,12 +11,14 @@ import (
 	"github.com/google/uuid"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -53,6 +55,7 @@ type aiGatewayRateLimitModel struct {
 	TeamID                types.String `tfsdk:"team_id"`
 	UserID                types.String `tfsdk:"user_id"`
 	Tags                  types.Map    `tfsdk:"tags"`
+	Selector              types.Set    `tfsdk:"selector"`
 }
 
 func NewAiGatewayRateLimitResource() resource.Resource {
@@ -137,22 +140,47 @@ func (r *aiGatewayRateLimitResource) Schema(_ context.Context, _ resource.Schema
 				// The API returns cleared tags as {}, which maps to null, so an empty map would never match state.
 				Validators: []validator.Map{mapvalidator.SizeAtLeast(1)},
 			},
+			"selector": schema.SetNestedAttribute{
+				Description: "Dimension rules that make this rate limit a template. Each combination of values for the dimensions with `per_value = true` gets its own allowance with this rate limit's limits, and each request counts toward the allowance that matches its values. " +
+					"Can't be combined with `user_id`, `team_id`, or `tags`. Changing it replaces the rate limit.",
+				Optional: true,
+				Validators: []validator.Set{
+					setvalidator.SizeAtLeast(1),
+					setvalidator.ConflictsWith(path.MatchRoot("user_id"), path.MatchRoot("team_id"), path.MatchRoot("tags")),
+				},
+				PlanModifiers: []planmodifier.Set{
+					setplanmodifier.RequiresReplace(),
+				},
+				NestedObject: aiGatewaySelectorNestedObject("allowance", "the allowance"),
+			},
 		},
 	}
 }
 
-// ValidateConfig rejects tag keys the API would rewrite, since the rewritten key would differ from the configuration.
+// ValidateConfig rejects tag keys and selector entries the API would rewrite, since the rewritten value would differ
+// from the configuration. A rewritten selector would plan a replacement on every run.
 func (r *aiGatewayRateLimitResource) ValidateConfig(ctx context.Context, request resource.ValidateConfigRequest, response *resource.ValidateConfigResponse) {
-	var tags types.Map
-	response.Diagnostics.Append(request.Config.GetAttribute(ctx, path.Root("tags"), &tags)...)
-	if response.Diagnostics.HasError() || tags.IsNull() || tags.IsUnknown() {
+	var config aiGatewayRateLimitModel
+	response.Diagnostics.Append(request.Config.Get(ctx, &config)...)
+	if response.Diagnostics.HasError() {
 		return
 	}
-	for key := range tags.Elements() {
-		if err := validateAiGatewayRateLimitTagKey(key); err != nil {
-			response.Diagnostics.AddAttributeError(path.Root("tags"), "invalid tag key", err.Error())
+	if !config.Tags.IsNull() && !config.Tags.IsUnknown() {
+		for key := range config.Tags.Elements() {
+			if err := validateAiGatewayRateLimitTagKey(key); err != nil {
+				response.Diagnostics.AddAttributeError(path.Root("tags"), "invalid tag key", err.Error())
+			}
 		}
 	}
+	if config.Selector.IsNull() || config.Selector.IsUnknown() {
+		return
+	}
+	var entries []aiGatewaySelectorModel
+	response.Diagnostics.Append(config.Selector.ElementsAs(ctx, &entries, false)...)
+	if response.Diagnostics.HasError() {
+		return
+	}
+	response.Diagnostics.Append(validateAiGatewaySelector(entries)...)
 }
 
 func validateAiGatewayRateLimitTagKey(key string) error {
@@ -318,6 +346,10 @@ func updateAiGatewayRateLimitState(ctx context.Context, state *aiGatewayRateLimi
 		state.Tags = types.MapNull(types.StringType)
 	}
 
+	selector, d := aiGatewaySelectorValue(ctx, attributes.GetSelector())
+	diags.Append(d...)
+	state.Selector = selector
+
 	return diags
 }
 
@@ -358,13 +390,25 @@ func buildAiGatewayRateLimitCreateAttributes(ctx context.Context, state *aiGatew
 		diags.Append(state.Tags.ElementsAs(ctx, &tags, false)...)
 		attributes.SetTags(tags)
 	}
+	if !state.Selector.IsNull() {
+		selector, d := aiGatewaySelectorEntries(ctx, state.Selector, func(dim string, perValue bool, values []string) datadogV2.AiGatewayRateLimitSelectorEntry {
+			entry := datadogV2.NewAiGatewayRateLimitSelectorEntry(dim, perValue)
+			if values != nil {
+				entry.SetValues(values)
+			}
+			return *entry
+		})
+		diags.Append(d...)
+		attributes.SetSelector(selector)
+	}
 
 	return attributes, diags
 }
 
 // buildAiGatewayRateLimitUpdateAttributes sends every field. The API keeps a field that is omitted or null,
 // so a field removed from the configuration is sent as its clear value: 0 for a limit, "" for a scope ID, and
-// {} for tags.
+// {} for tags. A template's scope is its selector, which can't change, and the API rejects any user_id, team_id
+// or tags in an update of a template, even a clear value, so those are left out for a template.
 func buildAiGatewayRateLimitUpdateAttributes(ctx context.Context, state *aiGatewayRateLimitModel) (*datadogV2.AiGatewayRateLimitUpdateAttributes, diag.Diagnostics) {
 	var diags diag.Diagnostics
 	attributes := datadogV2.NewAiGatewayRateLimitUpdateAttributes()
@@ -377,6 +421,9 @@ func buildAiGatewayRateLimitUpdateAttributes(ctx context.Context, state *aiGatew
 	attributes.SetRequestsPerMinute(state.RequestsPerMinute.ValueInt64())
 	attributes.SetInputTokensPerMinute(state.InputTokensPerMinute.ValueInt64())
 	attributes.SetOutputTokensPerMinute(state.OutputTokensPerMinute.ValueInt64())
+	if !state.Selector.IsNull() {
+		return attributes, diags
+	}
 
 	for _, scope := range []struct {
 		name  string

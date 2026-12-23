@@ -27,7 +27,7 @@ func aiGatewayBudgetTestModel() aiGatewayBudgetModel {
 		TeamID:               types.StringNull(),
 		UserID:               types.StringNull(),
 		Tags:                 types.MapNull(types.StringType),
-		Selector:             types.SetNull(types.ObjectType{AttrTypes: aiGatewayBudgetSelectorAttrTypes}),
+		Selector:             types.SetNull(types.ObjectType{AttrTypes: aiGatewaySelectorAttrTypes}),
 		MonitorID:            types.Int64Null(),
 	}
 }
@@ -117,18 +117,18 @@ func TestBuildAiGatewayBudgetUpdateAttributes(t *testing.T) {
 func TestBuildAiGatewayBudgetCreateAttributes(t *testing.T) {
 	const teamID = "55555555-5555-5555-5555-555555555555"
 	ctx := context.Background()
-	selectorType := types.ObjectType{AttrTypes: aiGatewayBudgetSelectorAttrTypes}
+	selectorType := types.ObjectType{AttrTypes: aiGatewaySelectorAttrTypes}
 
 	state := aiGatewayBudgetTestModel()
 	state.TeamID = types.StringValue(strings.ToUpper(teamID))
 	state.Tags = types.MapValueMust(types.StringType, map[string]attr.Value{"ml_app": types.StringValue("coding")})
 	state.Selector = types.SetValueMust(selectorType, []attr.Value{
-		types.ObjectValueMust(aiGatewayBudgetSelectorAttrTypes, map[string]attr.Value{
+		types.ObjectValueMust(aiGatewaySelectorAttrTypes, map[string]attr.Value{
 			"dim":       types.StringValue("model"),
 			"per_value": types.BoolValue(true),
 			"values":    types.SetNull(types.StringType),
 		}),
-		types.ObjectValueMust(aiGatewayBudgetSelectorAttrTypes, map[string]attr.Value{
+		types.ObjectValueMust(aiGatewaySelectorAttrTypes, map[string]attr.Value{
 			"dim":       types.StringValue("provider"),
 			"per_value": types.BoolValue(false),
 			"values":    types.SetValueMust(types.StringType, []attr.Value{types.StringValue("openai")}),
@@ -223,7 +223,7 @@ func TestUpdateAiGatewayBudgetState(t *testing.T) {
 			t.Errorf("team_id = %v", state.TeamID)
 		}
 
-		var entries []aiGatewayBudgetSelectorModel
+		var entries []aiGatewaySelectorModel
 		if diags := state.Selector.ElementsAs(ctx, &entries, false); diags.HasError() {
 			t.Fatal(diags)
 		}
@@ -267,7 +267,7 @@ func TestValidateAiGatewayBudgetSelectorDim(t *testing.T) {
 		"org":                 false,
 		"Model":               false,
 	} {
-		if err := validateAiGatewayBudgetSelectorDim(dim); (err == nil) != valid {
+		if err := validateAiGatewaySelectorDim(dim); (err == nil) != valid {
 			t.Errorf("%q: err = %v, want valid = %t", dim, err, valid)
 		}
 	}
