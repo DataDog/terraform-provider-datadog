@@ -31,6 +31,17 @@ Use this data source to list several existing monitors for use in other resource
 
 Read-Only:
 
+- `creator` (List of Object) (see [below for nested schema](#nestedobjatt--monitors--creator))
 - `id` (Number)
 - `name` (String)
+- `tags` (Set of String)
 - `type` (String)
+
+<a id="nestedobjatt--monitors--creator"></a>
+### Nested Schema for `monitors.creator`
+
+Read-Only:
+
+- `email` (String)
+- `handle` (String)
+- `name` (String)

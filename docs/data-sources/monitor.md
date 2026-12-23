@@ -30,6 +30,7 @@ data "datadog_monitor" "test" {
 
 ### Read-Only
 
+- `creator` (List of Object) Object describing the creator of the monitor. (see [below for nested schema](#nestedatt--creator))
 - `enable_logs_sample` (Boolean) Whether or not a list of log values which triggered the alert is included. This is only used by log monitors.
 - `enable_samples` (Boolean) Whether or not a list of samples which triggered the alert is included. This is only used by CI Test and Pipeline monitors.
 - `escalation_message` (String) Message included with a re-notification for this monitor.
@@ -60,6 +61,16 @@ data "datadog_monitor" "test" {
 - `tags` (Set of String) List of tags associated with the monitor.
 - `timeout_h` (Number) Number of hours of the monitor not reporting data before it automatically resolves from a triggered state.
 - `type` (String) Type of the monitor.
+
+<a id="nestedatt--creator"></a>
+### Nested Schema for `creator`
+
+Read-Only:
+
+- `email` (String)
+- `handle` (String)
+- `name` (String)
+
 
 <a id="nestedatt--monitor_threshold_windows"></a>
 ### Nested Schema for `monitor_threshold_windows`
