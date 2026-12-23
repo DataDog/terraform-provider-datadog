@@ -10066,6 +10066,61 @@ func TestAccDatadogSyntheticsBrowserTest_VideoPlayback(t *testing.T) {
 	})
 }
 
+func TestAccDatadogSyntheticsBrowserTest_VideoPlaybackRequestErrors(t *testing.T) {
+	cleanupSyntheticsTests(t)
+	t.Parallel()
+	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+	accProvider := providers.sdkV2Provider
+	testName := uniqueEntityName(ctx, t)
+	resourceName := "datadog_synthetics_test.video_playback"
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy:             testSyntheticsTestIsDestroyed(accProvider),
+		Steps: []resource.TestStep{
+			{
+				Config: createSyntheticsBrowserTestVideoPlaybackConfig(testName, `
+			fail_on_request_errors = true`),
+				ExpectError: regexp.MustCompile(`browser_step\[1\]: fail_on_request_errors requires keep_playing_for of at least 1`),
+			},
+			{
+				Config: createSyntheticsBrowserTestVideoPlaybackConfig(testName, `
+			keep_playing_for       = 10
+			fail_on_request_errors = true
+			allowed_request_errors = 3
+			request_url_pattern    = "\\.m3u8"`),
+				Check: resource.ComposeTestCheckFunc(
+					testSyntheticsTestExists(accProvider),
+					resource.TestCheckResourceAttr(resourceName, "browser_step.0.params.0.fail_on_request_errors", "false"),
+					resource.TestCheckResourceAttr(resourceName, "browser_step.0.params.0.allowed_request_errors", "0"),
+					resource.TestCheckResourceAttr(resourceName, "browser_step.0.params.0.request_url_pattern", ""),
+					resource.TestCheckResourceAttr(resourceName, "browser_step.1.params.0.keep_playing_for", "10"),
+					resource.TestCheckResourceAttr(resourceName, "browser_step.1.params.0.fail_on_request_errors", "true"),
+					resource.TestCheckResourceAttr(resourceName, "browser_step.1.params.0.allowed_request_errors", "3"),
+					resource.TestCheckResourceAttr(resourceName, "browser_step.1.params.0.request_url_pattern", `\.m3u8`),
+				),
+			},
+			{
+				ResourceName:            resourceName,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"options_list"},
+			},
+			{
+				Config: createSyntheticsBrowserTestVideoPlaybackConfig(testName, `
+			keep_playing_for = 10`),
+				Check: resource.ComposeTestCheckFunc(
+					testSyntheticsTestExists(accProvider),
+					resource.TestCheckResourceAttr(resourceName, "browser_step.1.params.0.fail_on_request_errors", "false"),
+					resource.TestCheckResourceAttr(resourceName, "browser_step.1.params.0.allowed_request_errors", "0"),
+					resource.TestCheckResourceAttr(resourceName, "browser_step.1.params.0.request_url_pattern", ""),
+				),
+			},
+		},
+	})
+}
+
 func createSyntheticsBrowserTestVideoPlaybackConfig(testName string, settings string) string {
 	return fmt.Sprintf(`
 resource "datadog_synthetics_test" "video_playback" {

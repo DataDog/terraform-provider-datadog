@@ -607,16 +607,17 @@ func browserStepDiff(t *testing.T, state *terraform.InstanceState, raw map[strin
 func TestSyntheticsVideoPlaybackStep_RoundTrip(t *testing.T) {
 	element := `"element":{"userLocator":{"failTestOnCannotLocate":false,"values":[{"type":"css","value":"video"}]}}`
 	cases := []struct {
-		name       string
-		params     map[string]interface{}
-		wantWire   string
-		wantKeep   int
-		wantFreeze float64
+		name     string
+		params   map[string]interface{}
+		wantWire string
 	}{
-		{"plain", map[string]interface{}{}, `{` + element + `}`, 0, 0},
-		{"both settings", map[string]interface{}{"keep_playing_for": 10, "freeze_threshold": 1.5}, `{` + element + `,"keepPlayingFor":10,"freezeThreshold":1.5}`, 10, 1.5},
-		{"keep playing only", map[string]interface{}{"keep_playing_for": 60}, `{` + element + `,"keepPlayingFor":60}`, 60, 0},
-		{"zero keep playing", map[string]interface{}{"keep_playing_for": 0, "freeze_threshold": 60.0}, `{` + element + `,"freezeThreshold":60}`, 0, 60},
+		{"plain", map[string]interface{}{}, `{` + element + `}`},
+		{"both settings", map[string]interface{}{"keep_playing_for": 10, "freeze_threshold": 1.5}, `{` + element + `,"keepPlayingFor":10,"freezeThreshold":1.5}`},
+		{"keep playing only", map[string]interface{}{"keep_playing_for": 60}, `{` + element + `,"keepPlayingFor":60}`},
+		{"zero keep playing", map[string]interface{}{"keep_playing_for": 0, "freeze_threshold": 60.0}, `{` + element + `,"freezeThreshold":60}`},
+		{"request errors", map[string]interface{}{"keep_playing_for": 10, "fail_on_request_errors": true, "allowed_request_errors": 3, "request_url_pattern": `\.m3u8`}, `{` + element + `,"keepPlayingFor":10,"failOnRequestErrors":true,"allowedRequestErrors":3,"requestUrlPattern":"\\.m3u8"}`},
+		{"zero request errors", map[string]interface{}{"keep_playing_for": 5, "fail_on_request_errors": false, "allowed_request_errors": 0, "request_url_pattern": ""}, `{` + element + `,"keepPlayingFor":5}`},
+		{"request error options without the check", map[string]interface{}{"allowed_request_errors": 100, "request_url_pattern": `(?<=/cdn/)[^]+`}, `{` + element + `,"allowedRequestErrors":100,"requestUrlPattern":"(?<=/cdn/)[^]+"}`},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -636,8 +637,11 @@ func TestSyntheticsVideoPlaybackStep_RoundTrip(t *testing.T) {
 			var decoded datadogV1.SyntheticsBrowserTest
 			require.NoError(t, json.Unmarshal(encoded, &decoded))
 			require.False(t, updateSyntheticsBrowserTestLocalState(data, &decoded).HasError())
-			assert.Equal(t, tc.wantKeep, data.Get("browser_step.0.params.0.keep_playing_for"))
-			assert.Equal(t, tc.wantFreeze, data.Get("browser_step.0.params.0.freeze_threshold"))
+			for key, want := range tc.params {
+				if key != "element_user_locator" {
+					assert.Equal(t, want, data.Get("browser_step.0.params.0."+key), key)
+				}
+			}
 
 			data.SetId("synthetics-test")
 			assert.Empty(t, browserStepDiff(t, data.State(), raw))
@@ -666,6 +670,56 @@ func TestSyntheticsVideoPlaybackStep_ReadZeroKeepPlayingFor(t *testing.T) {
 	assert.Empty(t, browserStepDiff(t, data.State(), raw))
 }
 
+func TestSyntheticsVideoPlaybackStep_ReadRequestErrors(t *testing.T) {
+	wire := `{"type":"browser","name":"Video","message":"","status":"paused","locations":["aws:eu-central-1"],
+		"config":{"request":{"method":"GET","url":"https://www.example.com"},"assertions":[]},
+		"options":{"tick_every":3600,"device_ids":["laptop_large"]},
+		"steps":[{"name":"Video","type":"assertVideoPlaying","params":{"element":{"userLocator":{"failTestOnCannotLocate":false,"values":[{"type":"css","value":"video"}]}},"keepPlayingFor":10,"failOnRequestErrors":true,"allowedRequestErrors":0,"requestUrlPattern":"\\.m3u8"}}]}`
+	for _, params := range []map[string]interface{}{
+		{"keep_playing_for": 10, "fail_on_request_errors": true, "request_url_pattern": `\.m3u8`},
+		{"keep_playing_for": 10, "fail_on_request_errors": true, "allowed_request_errors": 0, "request_url_pattern": `\.m3u8`},
+	} {
+		var test datadogV1.SyntheticsBrowserTest
+		require.NoError(t, json.Unmarshal([]byte(wire), &test))
+		raw := browserTestConfig(videoPlaybackStep("Video", params))
+		data := schema.TestResourceDataRaw(t, resourceDatadogSyntheticsTest().SchemaMap(), raw)
+		require.False(t, updateSyntheticsBrowserTestLocalState(data, &test).HasError())
+		assert.Equal(t, true, data.Get("browser_step.0.params.0.fail_on_request_errors"))
+		assert.Equal(t, 0, data.Get("browser_step.0.params.0.allowed_request_errors"))
+		assert.Equal(t, `\.m3u8`, data.Get("browser_step.0.params.0.request_url_pattern"))
+		data.SetId("synthetics-test")
+		assert.Empty(t, browserStepDiff(t, data.State(), raw), params)
+	}
+}
+
+func TestSyntheticsVideoPlaybackStep_RequestErrorsNeedKeepPlayingFor(t *testing.T) {
+	const unknown = "74D93920-ED26-11E3-AC10-0800200C9A66"
+	wait := map[string]interface{}{"name": "Wait", "type": "wait", "params": []interface{}{map[string]interface{}{"value": "1", "fail_on_request_errors": true}}}
+	cases := []struct {
+		name    string
+		steps   []interface{}
+		wantErr string
+	}{
+		{"check without keep playing", []interface{}{videoPlaybackStep("Video", map[string]interface{}{"fail_on_request_errors": true})}, "browser_step[0]: fail_on_request_errors requires keep_playing_for of at least 1"},
+		{"check with zero keep playing", []interface{}{videoPlaybackStep("Video", map[string]interface{}{"fail_on_request_errors": true, "keep_playing_for": 0, "allowed_request_errors": 3})}, "browser_step[0]: fail_on_request_errors requires keep_playing_for of at least 1"},
+		{"second step", []interface{}{videoPlaybackStep("Plain", map[string]interface{}{}), videoPlaybackStep("Video", map[string]interface{}{"fail_on_request_errors": true})}, "browser_step[1]: fail_on_request_errors requires keep_playing_for of at least 1"},
+		{"check with keep playing", []interface{}{videoPlaybackStep("Video", map[string]interface{}{"fail_on_request_errors": true, "keep_playing_for": 1})}, ""},
+		{"check off", []interface{}{videoPlaybackStep("Video", map[string]interface{}{"fail_on_request_errors": false, "allowed_request_errors": 3, "request_url_pattern": "cdn"})}, ""},
+		{"keep playing known at apply", []interface{}{videoPlaybackStep("Video", map[string]interface{}{"fail_on_request_errors": true, "keep_playing_for": unknown})}, ""},
+		{"other step type", []interface{}{wait}, ""},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := resourceDatadogSyntheticsTest().Diff(context.Background(), nil, terraform.NewResourceConfigRaw(browserTestConfig(tc.steps...)), nil)
+			if tc.wantErr == "" {
+				assert.NoError(t, err)
+			} else {
+				assert.ErrorContains(t, err, tc.wantErr)
+			}
+		})
+	}
+}
+
 func TestSyntheticsVideoPlaybackStep_Validation(t *testing.T) {
 	cases := []struct {
 		params  map[string]interface{}
@@ -680,6 +734,12 @@ func TestSyntheticsVideoPlaybackStep_Validation(t *testing.T) {
 		{map[string]interface{}{"freeze_threshold": 0.0}, true},
 		{map[string]interface{}{"freeze_threshold": 0.4}, true},
 		{map[string]interface{}{"freeze_threshold": 60.1}, true},
+		{map[string]interface{}{"allowed_request_errors": 0}, false},
+		{map[string]interface{}{"allowed_request_errors": 100}, false},
+		{map[string]interface{}{"allowed_request_errors": -1}, true},
+		{map[string]interface{}{"allowed_request_errors": 101}, true},
+		{map[string]interface{}{"request_url_pattern": strings.Repeat("a", 1500)}, false},
+		{map[string]interface{}{"request_url_pattern": strings.Repeat("a", 1501)}, true},
 	}
 	provider := &schema.Provider{ResourcesMap: map[string]*schema.Resource{"datadog_synthetics_test": resourceDatadogSyntheticsTest()}}
 	for _, tc := range cases {

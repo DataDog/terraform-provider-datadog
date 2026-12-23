@@ -686,8 +686,11 @@ resource "datadog_synthetics_test" "test_browser" {
           value = "video"
         }
       }
-      keep_playing_for = 10
-      freeze_threshold = 1.5
+      keep_playing_for       = 10
+      freeze_threshold       = 1.5
+      fail_on_request_errors = true
+      allowed_request_errors = 2
+      request_url_pattern    = "\\.m3u8"
     }
   }
 
@@ -1548,6 +1551,7 @@ Read-Only:
 
 Optional:
 
+- `allowed_request_errors` (Number) For an "assert video playing" step, how many video request errors are allowed before the step fails, from 0 to 100. Only used when `fail_on_request_errors` is true. Defaults to 0.
 - `append_to_content` (Boolean) Whether to append the `value` to existing text input content for a "typeText" step. By default, content is cleared before text input.
 - `attribute` (String) Name of the attribute to use for an "assert attribute" step.
 - `check` (String) Check type to use for an assertion step. Valid values are `equals`, `notEquals`, `contains`, `notContains`, `startsWith`, `notStartsWith`, `greater`, `lower`, `greaterEquals`, `lowerEquals`, `matchRegex`, `between`, `isEmpty`, `notIsEmpty`.
@@ -1559,6 +1563,7 @@ Optional:
 - `element` (String) Element to use for the step, as a JSON encoded string. Use it to import an element recorded with the browser test recorder, including its `multiLocator`. Steps that interact with an element (for example `click`, `typeText`, `hover`, `assertElementContent`, `assertElementPresent`) require a locator: set either `element` or `element_user_locator`. Refer to the examples for a usage example showing the schema.
 - `element_user_locator` (Block List, Max: 1) Custom user selector (CSS or XPath) to use for the step. This is a shortcut to target an element with your own selector, without a recorded element. Steps that interact with an element (for example `click`, `typeText`, `hover`, `assertElementContent`, `assertElementPresent`) require a locator: set either `element_user_locator` or `element`. (see [below for nested schema](#nestedblock--browser_step--params--element_user_locator))
 - `email` (String) Details of the email for an "assert email" step, JSON encoded string.
+- `fail_on_request_errors` (Boolean) For an "assert video playing" step, whether the step fails on video request errors. Each video playlist or chunk request that fails or returns a 4xx or 5xx status counts as an error, player retries included. Cancelled and blocked requests don't count. Requires `keep_playing_for` of at least 1.
 - `file` (String) JSON encoded string used for an "assert download" step. Refer to the examples for a usage example showing the schema.
 - `files` (String) Details of the files for an "upload files" step, JSON encoded string. Refer to the examples for a usage example showing the schema.
 - `freeze_threshold` (Number) For an "assert video playing" step, how long in seconds the video can stay frozen before the step fails, from 0.5 to 60. Only used when `keep_playing_for` is greater than 0. Defaults to 1 second.
@@ -1567,6 +1572,7 @@ Optional:
 - `pattern` (Block List, Max: 1) Pattern to use for an "extractFromEmailBody" step. (see [below for nested schema](#nestedblock--browser_step--params--pattern))
 - `playing_tab_id` (String) ID of the tab to play the subtest.
 - `request` (String) Request for an API step.
+- `request_url_pattern` (String) For an "assert video playing" step, a JavaScript regular expression, without slashes or flags, matched against the full request URL to pick the requests to check. It replaces the automatic video request detection. Up to 1500 characters. Only used when `fail_on_request_errors` is true.
 - `requests` (String) Details of the requests for an "assert request" step, JSON encoded string. Refer to the examples for a usage example showing the schema.
 - `subtest_public_id` (String) ID of the Synthetics test to use as subtest.
 - `value` (String) Value of the step.
