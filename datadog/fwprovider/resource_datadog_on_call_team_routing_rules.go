@@ -62,6 +62,7 @@ type slackMessageModel struct {
 	IncludeDescription types.Bool   `tfsdk:"include_description"`
 	IncludeSource      types.Bool   `tfsdk:"include_source"`
 	MirrorReplies      types.Bool   `tfsdk:"mirror_replies"`
+	ThreadTimeline     types.Bool   `tfsdk:"thread_timeline"`
 }
 
 type teamsMessageModel struct {
@@ -328,6 +329,12 @@ func (r *onCallTeamRoutingRulesResource) Schema(_ context.Context, _ resource.Sc
 												Computed:    true,
 												Default:     booldefault.StaticBool(false),
 												Description: "Whether to mirror replies in the Slack thread to the page timeline.",
+											},
+											"thread_timeline": schema.BoolAttribute{
+												Optional:    true,
+												Computed:    true,
+												Default:     booldefault.StaticBool(false),
+												Description: "Whether to post page timeline updates as replies in the Slack thread.",
 											},
 										},
 									},
@@ -725,19 +732,19 @@ func slackMessageModelFromAction(action *datadogV2.SendSlackMessageAction) *slac
 		IncludeDescription: types.BoolValue(content.GetIncludeDescription()),
 		IncludeSource:      types.BoolValue(content.GetIncludeSource()),
 		MirrorReplies:      types.BoolValue(content.GetMirrorReplies()),
+		ThreadTimeline:     types.BoolValue(content.GetThreadTimeline()),
 	}
 }
 
 func setSlackCustomizableContent(action *datadogV2.SendSlackMessageAction, model *slackMessageModel) {
-	if !model.IncludeDescription.ValueBool() && !model.IncludeSource.ValueBool() && !model.MirrorReplies.ValueBool() {
+	if !model.IncludeDescription.ValueBool() && !model.IncludeSource.ValueBool() && !model.MirrorReplies.ValueBool() && !model.ThreadTimeline.ValueBool() {
 		return
 	}
 	content := datadogV2.NewSendSlackMessageActionCustomizableContent()
 	content.SetIncludeDescription(model.IncludeDescription.ValueBool())
 	content.SetIncludeSource(model.IncludeSource.ValueBool())
 	content.SetMirrorReplies(model.MirrorReplies.ValueBool())
-	// thread_timeline is not exposed in the UI, which always writes it as false.
-	content.SetThreadTimeline(false)
+	content.SetThreadTimeline(model.ThreadTimeline.ValueBool())
 	action.SetCustomizableContent(*content)
 }
 
