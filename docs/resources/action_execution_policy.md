@@ -3,12 +3,12 @@
 page_title: "datadog_action_execution_policy Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Provides a Datadog Execution Policy resource. Execution policies control which Action Platform actions may run, and where. Each policy pairs an effect (allow or deny) with a pattern of actions, optionally narrowed to specific Kubernetes namespaces, scripts, remote shell paths or Slack channel names, and optionally scoped to targets matching a set of tags, such as agents matching Fleet Automation tags or a Slack workspace.
+  Provides a Datadog Execution Policy resource. Execution policies control which Action Platform actions may run, and where. Each policy pairs an effect (allow or deny) with a pattern of actions, optionally narrowed to specific Kubernetes namespaces, scripts, remote shell paths, Slack channel names, AWS regions or Azure subscriptions. Targets can further restrict a policy to matching resources, such as agents, Slack workspaces, or cloud accounts.
 ---
 
 # datadog_action_execution_policy (Resource)
 
-Provides a Datadog Execution Policy resource. Execution policies control which Action Platform actions may run, and where. Each policy pairs an effect (`allow` or `deny`) with a pattern of actions, optionally narrowed to specific Kubernetes namespaces, scripts, remote shell paths or Slack channel names, and optionally scoped to targets matching a set of tags, such as agents matching Fleet Automation tags or a Slack workspace.
+Provides a Datadog Execution Policy resource. Execution policies control which Action Platform actions may run, and where. Each policy pairs an effect (`allow` or `deny`) with a pattern of actions, optionally narrowed to specific Kubernetes namespaces, scripts, remote shell paths, Slack channel names, AWS regions or Azure subscriptions. Targets can further restrict a policy to matching resources, such as agents, Slack workspaces, or cloud accounts.
 
 ## Example Usage
 
@@ -112,6 +112,53 @@ resource "datadog_action_execution_policy" "slack_incident_channels" {
   }
 }
 
+# AWS: deny listing S3 buckets in one region for a specific AWS account integration.
+resource "datadog_action_execution_policy" "aws_deny_list_buckets" {
+  name   = "aws-deny-list-buckets"
+  effect = "deny"
+
+  action_pattern {
+    integration = "INTEGRATION_AWS"
+    action_fqns = ["com.datadoghq.aws.s3.listS3Buckets"]
+  }
+
+  scope {
+    aws = {
+      rule = [{ target_regions = ["us-east-1"] }]
+    }
+  }
+
+  target {
+    name       = "aws-account"
+    agent_tags = ["aws_integration_id:34d69378-e778-4bfc-a513-4c8b49ca2676"]
+  }
+}
+
+# Azure: deny actions in one subscription for a specific Azure tenant and client.
+resource "datadog_action_execution_policy" "azure_deny_subscription" {
+  name   = "azure-deny-subscription"
+  effect = "deny"
+
+  action_pattern {
+    integration = "INTEGRATION_AZURE"
+    action_fqns = ["com.datadoghq.azure.*"]
+  }
+
+  scope {
+    azure = {
+      rule = [{ target_subscriptions = ["11111111-1111-1111-1111-111111111111"] }]
+    }
+  }
+
+  target {
+    name = "azure-account"
+    agent_tags = [
+      "azure_tenant_id:22222222-2222-2222-2222-222222222222",
+      "azure_client_id:33333333-3333-3333-3333-333333333333",
+    ]
+  }
+}
+
 # Access to a policy is managed separately via datadog_restriction_policy,
 # keyed by "execution-policy:<id>".
 resource "datadog_restriction_policy" "kubernetes_prod_perms" {
@@ -135,8 +182,8 @@ resource "datadog_restriction_policy" "kubernetes_prod_perms" {
 ### Optional
 
 - `action_pattern` (Block, Optional) The set of actions this policy applies to. Required. (see [below for nested schema](#nestedblock--action_pattern))
-- `scope` (Block, Optional) Restricts where the policy applies, beyond `action_pattern`. When configured, exactly one of `kubernetes`, `scripts`, `remote_action_rshell` or `slack` must be set, and it must match `action_pattern.integration`. Omitting this block means the policy has no scope restriction. (see [below for nested schema](#nestedblock--scope))
-- `target` (Block Set) A target this policy is scoped to, expressed as a set of tags. Each target is matched independently; omitting all `target` blocks applies the policy fleet-wide. (see [below for nested schema](#nestedblock--target))
+- `scope` (Block, Optional) Restricts where the policy applies, beyond `action_pattern`. When configured, exactly one of `kubernetes`, `scripts`, `remote_action_rshell`, `slack`, `aws` or `azure` must be set, and it must match `action_pattern.integration`. Omitting this block means the policy has no scope restriction. (see [below for nested schema](#nestedblock--scope))
+- `target` (Block Set) A target this policy is scoped to, expressed as a set of tags. Each target is matched independently. Omitting all `target` blocks means the policy has no target restriction. (see [below for nested schema](#nestedblock--target))
 
 ### Read-Only
 
@@ -153,7 +200,7 @@ resource "datadog_restriction_policy" "kubernetes_prod_perms" {
 Required:
 
 - `action_fqns` (List of String) The fully qualified action names this policy matches. Use `*` to match all actions of the integration, or a fully qualified name prefixed with the integration's action namespace (for example `com.datadoghq.script.*` for the Script integration).
-- `integration` (String) The integration the actions belong to. Valid values are `INTEGRATION_KUBERNETES`, `INTEGRATION_SCRIPT`, `INTEGRATION_REMOTE_ACTION`, `INTEGRATION_SLACK`.
+- `integration` (String) The integration the actions belong to. Valid values are `INTEGRATION_KUBERNETES`, `INTEGRATION_SCRIPT`, `INTEGRATION_REMOTE_ACTION`, `INTEGRATION_SLACK`, `INTEGRATION_AWS`, `INTEGRATION_AZURE`.
 
 
 <a id="nestedblock--scope"></a>
@@ -161,10 +208,44 @@ Required:
 
 Optional:
 
+- `aws` (Attributes) Restricts the policy to specific AWS regions. Requires `action_pattern.integration` to be `INTEGRATION_AWS`. (see [below for nested schema](#nestedatt--scope--aws))
+- `azure` (Attributes) Restricts the policy to specific Azure subscriptions. Requires `action_pattern.integration` to be `INTEGRATION_AZURE`. (see [below for nested schema](#nestedatt--scope--azure))
 - `kubernetes` (Block, Optional) Restricts the policy to specific Kubernetes namespaces. Requires `action_pattern.integration` to be `INTEGRATION_KUBERNETES`. (see [below for nested schema](#nestedblock--scope--kubernetes))
 - `remote_action_rshell` (Block, Optional) Restricts the policy to specific remote shell paths. Requires `action_pattern.integration` to be `INTEGRATION_REMOTE_ACTION`. (see [below for nested schema](#nestedblock--scope--remote_action_rshell))
 - `scripts` (Block, Optional) Restricts the policy to specific scripts. Requires `action_pattern.integration` to be `INTEGRATION_SCRIPT`. (see [below for nested schema](#nestedblock--scope--scripts))
 - `slack` (Block, Optional) Restricts the policy to specific Slack channel names. Requires `action_pattern.integration` to be `INTEGRATION_SLACK`. (see [below for nested schema](#nestedblock--scope--slack))
+
+<a id="nestedatt--scope--aws"></a>
+### Nested Schema for `scope.aws`
+
+Required:
+
+- `rule` (Attributes List) The rules restricting the AWS scope to specific regions. (see [below for nested schema](#nestedatt--scope--aws--rule))
+
+<a id="nestedatt--scope--aws--rule"></a>
+### Nested Schema for `scope.aws.rule`
+
+Required:
+
+- `target_regions` (List of String) The AWS regions this rule applies to.
+
+
+
+<a id="nestedatt--scope--azure"></a>
+### Nested Schema for `scope.azure`
+
+Required:
+
+- `rule` (Attributes List) The rules restricting the Azure scope to specific subscriptions. (see [below for nested schema](#nestedatt--scope--azure--rule))
+
+<a id="nestedatt--scope--azure--rule"></a>
+### Nested Schema for `scope.azure.rule`
+
+Required:
+
+- `target_subscriptions` (List of String) The Azure subscription IDs this rule applies to.
+
+
 
 <a id="nestedblock--scope--kubernetes"></a>
 ### Nested Schema for `scope.kubernetes`
@@ -237,7 +318,7 @@ Required:
 
 Required:
 
-- `agent_tags` (Set of String) The tags identifying the target, for example `env:prod` for Agents or `slack_workspace_id:T0123456789` for a Slack workspace.
+- `agent_tags` (Set of String) The tags identifying the target, for example `env:prod` for Agents or `slack_workspace_id:T0123456789` for a Slack workspace. For AWS, use `aws_integration_id:<account-integration-uuid>`. For Azure, use `azure_tenant_id:<tenant-id>` and `azure_client_id:<client-id>`.
 
 Optional:
 

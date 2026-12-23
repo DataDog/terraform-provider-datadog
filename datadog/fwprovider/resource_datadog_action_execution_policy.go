@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"sort"
 	"strings"
 	"time"
 
@@ -36,6 +37,8 @@ var executionPolicyScopeIntegrations = map[string]string{
 	"scripts":              string(datadogV2.EXECUTIONPOLICYINTEGRATION_INTEGRATION_SCRIPT),
 	"remote_action_rshell": string(datadogV2.EXECUTIONPOLICYINTEGRATION_INTEGRATION_REMOTE_ACTION),
 	"slack":                string(datadogV2.EXECUTIONPOLICYINTEGRATION_INTEGRATION_SLACK),
+	"aws":                  string(datadogV2.EXECUTIONPOLICYINTEGRATION_INTEGRATION_AWS),
+	"azure":                string(datadogV2.EXECUTIONPOLICYINTEGRATION_INTEGRATION_AZURE),
 }
 
 type actionExecutionPolicyResource struct {
@@ -67,6 +70,8 @@ type executionPolicyScopeModel struct {
 	Scripts            *executionPolicyScriptScopeModel             `tfsdk:"scripts"`
 	RemoteActionRshell *executionPolicyRemoteActionRshellScopeModel `tfsdk:"remote_action_rshell"`
 	Slack              *executionPolicySlackScopeModel              `tfsdk:"slack"`
+	AWS                *executionPolicyAWSScopeModel                `tfsdk:"aws"`
+	Azure              *executionPolicyAzureScopeModel              `tfsdk:"azure"`
 }
 
 type executionPolicyKubernetesScopeModel struct {
@@ -102,6 +107,22 @@ type executionPolicySlackScopeRuleModel struct {
 	ChannelNameSelectors types.List `tfsdk:"channel_name_selectors"`
 }
 
+type executionPolicyAWSScopeModel struct {
+	Rule []*executionPolicyAWSScopeRuleModel `tfsdk:"rule"`
+}
+
+type executionPolicyAWSScopeRuleModel struct {
+	TargetRegions types.List `tfsdk:"target_regions"`
+}
+
+type executionPolicyAzureScopeModel struct {
+	Rule []*executionPolicyAzureScopeRuleModel `tfsdk:"rule"`
+}
+
+type executionPolicyAzureScopeRuleModel struct {
+	TargetSubscriptions types.List `tfsdk:"target_subscriptions"`
+}
+
 type executionPolicyTargetModel struct {
 	Name      types.String `tfsdk:"name"`
 	AgentTags types.Set    `tfsdk:"agent_tags"`
@@ -123,13 +144,13 @@ func (r *actionExecutionPolicyResource) Metadata(_ context.Context, _ resource.M
 
 // ValidateConfig covers the cross-field rules the schema cannot express
 func (r *actionExecutionPolicyResource) ValidateConfig(ctx context.Context, request resource.ValidateConfigRequest, response *resource.ValidateConfigResponse) {
-	var config actionExecutionPolicyModel
-	response.Diagnostics.Append(request.Config.Get(ctx, &config)...)
+	var actionPattern types.Object
+	response.Diagnostics.Append(request.Config.GetAttribute(ctx, frameworkPath.Root("action_pattern"), &actionPattern)...)
 	if response.Diagnostics.HasError() {
 		return
 	}
 
-	if config.ActionPattern == nil {
+	if actionPattern.IsNull() {
 		response.Diagnostics.AddAttributeError(
 			frameworkPath.Root("action_pattern"),
 			"Missing action_pattern block",
@@ -138,30 +159,29 @@ func (r *actionExecutionPolicyResource) ValidateConfig(ctx context.Context, requ
 		return
 	}
 
-	if config.Scope == nil {
+	var scope types.Object
+	response.Diagnostics.Append(request.Config.GetAttribute(ctx, frameworkPath.Root("scope"), &scope)...)
+	if response.Diagnostics.HasError() || scope.IsNull() || scope.IsUnknown() {
 		return
 	}
 
 	var set []string
-	if config.Scope.Kubernetes != nil {
-		set = append(set, "kubernetes")
-	}
-	if config.Scope.Scripts != nil {
-		set = append(set, "scripts")
-	}
-	if config.Scope.RemoteActionRshell != nil {
-		set = append(set, "remote_action_rshell")
-	}
-	if config.Scope.Slack != nil {
-		set = append(set, "slack")
+	hasUnknown := false
+	for name, variant := range scope.Attributes() {
+		if variant.IsUnknown() {
+			hasUnknown = true
+		} else if !variant.IsNull() {
+			set = append(set, name)
+		}
 	}
 
 	if len(set) > 1 {
+		sort.Strings(set)
 		response.Diagnostics.AddAttributeError(
 			frameworkPath.Root("scope"),
 			"Conflicting scope blocks",
 			fmt.Sprintf(
-				"At most one of `kubernetes`, `scripts`, `remote_action_rshell` or `slack` may be set, but %s were.",
+				"At most one of `kubernetes`, `scripts`, `remote_action_rshell`, `slack`, `aws` or `azure` may be set, but %s were.",
 				strings.Join(set, ", "),
 			),
 		)
@@ -169,26 +189,20 @@ func (r *actionExecutionPolicyResource) ValidateConfig(ctx context.Context, requ
 	}
 
 	if len(set) == 0 {
+		if hasUnknown {
+			return
+		}
 		response.Diagnostics.AddAttributeError(
 			frameworkPath.Root("scope"),
 			"Empty scope block",
-			"A configured `scope` block must contain one of `kubernetes`, `scripts`, `remote_action_rshell` or `slack`. Omit `scope` when the policy has no scope restriction.",
+			"A configured `scope` block must contain one of `kubernetes`, `scripts`, `remote_action_rshell`, `slack`, `aws` or `azure`. Omit `scope` when the policy has no scope restriction.",
 		)
 		return
 	}
 
-	var ruleCount int
-	switch set[0] {
-	case "kubernetes":
-		ruleCount = len(config.Scope.Kubernetes.Rule)
-	case "scripts":
-		ruleCount = len(config.Scope.Scripts.Rule)
-	case "remote_action_rshell":
-		ruleCount = len(config.Scope.RemoteActionRshell.Rule)
-	case "slack":
-		ruleCount = len(config.Scope.Slack.Rule)
-	}
-	if ruleCount == 0 {
+	variant := scope.Attributes()[set[0]].(types.Object)
+	rules := variant.Attributes()["rule"].(types.List)
+	if !rules.IsUnknown() && len(rules.Elements()) == 0 {
 		response.Diagnostics.AddAttributeError(
 			frameworkPath.Root("scope").AtName(set[0]).AtName("rule"),
 			"Missing scope rule block",
@@ -197,7 +211,10 @@ func (r *actionExecutionPolicyResource) ValidateConfig(ctx context.Context, requ
 		return
 	}
 
-	integration := config.ActionPattern.Integration
+	if actionPattern.IsUnknown() {
+		return
+	}
+	integration := actionPattern.Attributes()["integration"].(types.String)
 	if integration.IsNull() || integration.IsUnknown() {
 		return
 	}
@@ -216,7 +233,7 @@ func (r *actionExecutionPolicyResource) ValidateConfig(ctx context.Context, requ
 
 func (r *actionExecutionPolicyResource) Schema(_ context.Context, _ resource.SchemaRequest, response *resource.SchemaResponse) {
 	response.Schema = schema.Schema{
-		Description: "Provides a Datadog Execution Policy resource. Execution policies control which Action Platform actions may run, and where. Each policy pairs an effect (`allow` or `deny`) with a pattern of actions, optionally narrowed to specific Kubernetes namespaces, scripts, remote shell paths or Slack channel names, and optionally scoped to targets matching a set of tags, such as agents matching Fleet Automation tags or a Slack workspace.",
+		Description: "Provides a Datadog Execution Policy resource. Execution policies control which Action Platform actions may run, and where. Each policy pairs an effect (`allow` or `deny`) with a pattern of actions, optionally narrowed to specific Kubernetes namespaces, scripts, remote shell paths, Slack channel names, AWS regions or Azure subscriptions. Targets can further restrict a policy to matching resources, such as agents, Slack workspaces, or cloud accounts.",
 		Attributes: map[string]schema.Attribute{
 			"id": utils.ResourceIDAttribute(),
 			"name": schema.StringAttribute{
@@ -273,6 +290,8 @@ func (r *actionExecutionPolicyResource) Schema(_ context.Context, _ resource.Sch
 								string(datadogV2.EXECUTIONPOLICYINTEGRATION_INTEGRATION_SCRIPT),
 								string(datadogV2.EXECUTIONPOLICYINTEGRATION_INTEGRATION_REMOTE_ACTION),
 								string(datadogV2.EXECUTIONPOLICYINTEGRATION_INTEGRATION_SLACK),
+								string(datadogV2.EXECUTIONPOLICYINTEGRATION_INTEGRATION_AWS),
+								string(datadogV2.EXECUTIONPOLICYINTEGRATION_INTEGRATION_AZURE),
 							),
 						},
 					},
@@ -287,7 +306,19 @@ func (r *actionExecutionPolicyResource) Schema(_ context.Context, _ resource.Sch
 				},
 			},
 			"scope": schema.SingleNestedBlock{
-				Description: "Restricts where the policy applies, beyond `action_pattern`. When configured, exactly one of `kubernetes`, `scripts`, `remote_action_rshell` or `slack` must be set, and it must match `action_pattern.integration`. Omitting this block means the policy has no scope restriction.",
+				Description: "Restricts where the policy applies, beyond `action_pattern`. When configured, exactly one of `kubernetes`, `scripts`, `remote_action_rshell`, `slack`, `aws` or `azure` must be set, and it must match `action_pattern.integration`. Omitting this block means the policy has no scope restriction.",
+				Attributes: map[string]schema.Attribute{
+					"aws": executionPolicyCloudScopeSchema(
+						"Restricts the policy to specific AWS regions. Requires `action_pattern.integration` to be `INTEGRATION_AWS`.",
+						"The rules restricting the AWS scope to specific regions.",
+						"target_regions", "The AWS regions this rule applies to.",
+					),
+					"azure": executionPolicyCloudScopeSchema(
+						"Restricts the policy to specific Azure subscriptions. Requires `action_pattern.integration` to be `INTEGRATION_AZURE`.",
+						"The rules restricting the Azure scope to specific subscriptions.",
+						"target_subscriptions", "The Azure subscription IDs this rule applies to.",
+					),
+				},
 				Blocks: map[string]schema.Block{
 					"kubernetes": schema.SingleNestedBlock{
 						Description: "Restricts the policy to specific Kubernetes namespaces. Requires `action_pattern.integration` to be `INTEGRATION_KUBERNETES`.",
@@ -396,7 +427,7 @@ func (r *actionExecutionPolicyResource) Schema(_ context.Context, _ resource.Sch
 				},
 			},
 			"target": schema.SetNestedBlock{
-				Description: "A target this policy is scoped to, expressed as a set of tags. Each target is matched independently; omitting all `target` blocks applies the policy fleet-wide.",
+				Description: "A target this policy is scoped to, expressed as a set of tags. Each target is matched independently. Omitting all `target` blocks means the policy has no target restriction.",
 				NestedObject: schema.NestedBlockObject{
 					Attributes: map[string]schema.Attribute{
 						"name": schema.StringAttribute{
@@ -406,10 +437,34 @@ func (r *actionExecutionPolicyResource) Schema(_ context.Context, _ resource.Sch
 						"agent_tags": schema.SetAttribute{
 							Required:    true,
 							ElementType: types.StringType,
-							Description: "The tags identifying the target, for example `env:prod` for Agents or `slack_workspace_id:T0123456789` for a Slack workspace.",
+							Description: "The tags identifying the target, for example `env:prod` for Agents or `slack_workspace_id:T0123456789` for a Slack workspace. For AWS, use `aws_integration_id:<account-integration-uuid>`. For Azure, use `azure_tenant_id:<tenant-id>` and `azure_client_id:<client-id>`.",
 							Validators: []validator.Set{
 								setvalidator.SizeAtLeast(1),
 							},
+						},
+					},
+				},
+			},
+		},
+	}
+}
+
+func executionPolicyCloudScopeSchema(description, ruleDescription, targetName, targetDescription string) schema.SingleNestedAttribute {
+	return schema.SingleNestedAttribute{
+		Optional:    true,
+		Description: description,
+		Attributes: map[string]schema.Attribute{
+			"rule": schema.ListNestedAttribute{
+				Required:    true,
+				Description: ruleDescription,
+				Validators:  []validator.List{listvalidator.SizeAtLeast(1)},
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						targetName: schema.ListAttribute{
+							Required:    true,
+							ElementType: types.StringType,
+							Description: targetDescription,
+							Validators:  []validator.List{listvalidator.SizeAtLeast(1)},
 						},
 					},
 				},
@@ -637,7 +692,27 @@ func flattenExecutionPolicyScope(ctx context.Context, scope *datadogV2.Execution
 		model.Slack = &executionPolicySlackScopeModel{Rule: rules}
 	}
 
-	if model.Kubernetes == nil && model.Scripts == nil && model.RemoteActionRshell == nil && model.Slack == nil {
+	if scope.Aws != nil {
+		rules := make([]*executionPolicyAWSScopeRuleModel, 0, len(scope.Aws.Rules))
+		for _, rule := range scope.Aws.Rules {
+			rules = append(rules, &executionPolicyAWSScopeRuleModel{
+				TargetRegions: executionPolicyStringListValue(ctx, rule.TargetRegions, diags),
+			})
+		}
+		model.AWS = &executionPolicyAWSScopeModel{Rule: rules}
+	}
+
+	if scope.Azure != nil {
+		rules := make([]*executionPolicyAzureScopeRuleModel, 0, len(scope.Azure.Rules))
+		for _, rule := range scope.Azure.Rules {
+			rules = append(rules, &executionPolicyAzureScopeRuleModel{
+				TargetSubscriptions: executionPolicyStringListValue(ctx, rule.TargetSubscriptions, diags),
+			})
+		}
+		model.Azure = &executionPolicyAzureScopeModel{Rule: rules}
+	}
+
+	if model.Kubernetes == nil && model.Scripts == nil && model.RemoteActionRshell == nil && model.Slack == nil && model.AWS == nil && model.Azure == nil {
 		return nil
 	}
 	return model
@@ -735,6 +810,28 @@ func expandExecutionPolicyScope(ctx context.Context, scope *executionPolicyScope
 			))
 		}
 		apiScope.SetSlack(*datadogV2.NewExecutionPolicySlackScope(rules))
+		set = true
+	}
+
+	if scope.AWS != nil {
+		rules := make([]datadogV2.ExecutionPolicyAWSScopeRule, 0, len(scope.AWS.Rule))
+		for _, rule := range scope.AWS.Rule {
+			rules = append(rules, *datadogV2.NewExecutionPolicyAWSScopeRule(
+				executionPolicyStringSlice(ctx, rule.TargetRegions, diags),
+			))
+		}
+		apiScope.SetAws(*datadogV2.NewExecutionPolicyAWSScope(rules))
+		set = true
+	}
+
+	if scope.Azure != nil {
+		rules := make([]datadogV2.ExecutionPolicyAzureScopeRule, 0, len(scope.Azure.Rule))
+		for _, rule := range scope.Azure.Rule {
+			rules = append(rules, *datadogV2.NewExecutionPolicyAzureScopeRule(
+				executionPolicyStringSlice(ctx, rule.TargetSubscriptions, diags),
+			))
+		}
+		apiScope.SetAzure(*datadogV2.NewExecutionPolicyAzureScope(rules))
 		set = true
 	}
 
