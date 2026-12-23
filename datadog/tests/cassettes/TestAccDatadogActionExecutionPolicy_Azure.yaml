@@ -1,5 +1,4 @@
 ---
-# Recorded against a local mock Execution Policy API.
 version: 2
 interactions:
     - id: 0
@@ -14,7 +13,7 @@ interactions:
         remote_addr: ""
         request_uri: ""
         body: |
-            {"data":{"attributes":{"action_pattern":{"action_fqns":["com.datadoghq.azure.*"],"integration":"INTEGRATION_AZURE"},"effect":"deny","name":"tf-TestAccDatadogActionExecutionPolicy_Azure-local-1798037856","scope":{"azure":{"rules":[{"target_subscriptions":["11111111-1111-1111-1111-111111111111"]}]}},"targets":[{"agent_tags":["azure_client_id:33333333-3333-3333-3333-333333333333","azure_tenant_id:22222222-2222-2222-2222-222222222222"],"name":"test-account"}]},"type":"execution_policy"}}
+            {"data":{"attributes":{"action_pattern":{"action_fqns":["com.datadoghq.azure.*"],"integration":"INTEGRATION_AZURE"},"effect":"deny","name":"tf-TestAccDatadogActionExecutionPolicy_Azure-local-1798042987","scope":{"azure":{"rules":[{"target_subscriptions":["11111111-1111-1111-1111-111111111111"]}]}},"targets":[{"agent_tags":["azure_client_id:33333333-3333-3333-3333-333333333333","azure_tenant_id:22222222-2222-2222-2222-222222222222"],"name":"test-account"}]},"type":"execution_policy"}}
         form: {}
         headers:
             Accept:
@@ -31,13 +30,13 @@ interactions:
         trailer: {}
         content_length: 720
         uncompressed: false
-        body: '{"data":{"id":"00000000-0000-4000-8000-000000000002","type":"execution_policy","attributes":{"name":"tf-TestAccDatadogActionExecutionPolicy_Azure-local-1798037856","effect":"deny","action_pattern":{"integration":"INTEGRATION_AZURE","action_fqns":["com.datadoghq.azure.*"]},"scope":{"azure":{"rules":[{"target_subscriptions":["11111111-1111-1111-1111-111111111111"]}]}},"targets":[{"name":"test-account","agent_tags":["azure_client_id:33333333-3333-3333-3333-333333333333","azure_tenant_id:22222222-2222-2222-2222-222222222222"]}],"created_at":"2026-12-07T17:02:08Z","created_by":"00000000-0000-4000-8000-000000000003","updated_by":"00000000-0000-4000-8000-000000000003","updated_at":"2026-12-07T17:02:08Z","version":1}}}'
+        body: '{"data":{"id":"768c575b-3c7a-4476-8b5b-b6fb96376918","type":"execution_policy","attributes":{"action_pattern":{"integration":"INTEGRATION_AZURE","action_fqns":["com.datadoghq.azure.*"]},"created_at":"2026-12-23T16:23:08Z","created_by":"3ad549bf-eba0-11e9-a77a-0705486660d0","effect":"deny","name":"tf-TestAccDatadogActionExecutionPolicy_Azure-local-1798042987","scope":{"azure":{"rules":[{"target_subscriptions":["11111111-1111-1111-1111-111111111111"]}]}},"targets":[{"agent_tags":["azure_client_id:33333333-3333-3333-3333-333333333333","azure_tenant_id:22222222-2222-2222-2222-222222222222"],"name":"test-account"}],"updated_at":"2026-12-23T16:23:08Z","updated_by":"3ad549bf-eba0-11e9-a77a-0705486660d0","version":1}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 201 Created
         code: 201
-        duration: 406.917µs
+        duration: 179.267292ms
     - id: 1
       request:
         proto: HTTP/1.1
@@ -54,7 +53,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/actions/execution-policies/00000000-0000-4000-8000-000000000002
+        url: https://api.datadoghq.com/api/v2/actions/execution-policies/768c575b-3c7a-4476-8b5b-b6fb96376918
         method: GET
       response:
         proto: HTTP/1.1
@@ -64,13 +63,13 @@ interactions:
         trailer: {}
         content_length: 720
         uncompressed: false
-        body: '{"data":{"id":"00000000-0000-4000-8000-000000000002","type":"execution_policy","attributes":{"name":"tf-TestAccDatadogActionExecutionPolicy_Azure-local-1798037856","effect":"deny","action_pattern":{"integration":"INTEGRATION_AZURE","action_fqns":["com.datadoghq.azure.*"]},"scope":{"azure":{"rules":[{"target_subscriptions":["11111111-1111-1111-1111-111111111111"]}]}},"targets":[{"name":"test-account","agent_tags":["azure_client_id:33333333-3333-3333-3333-333333333333","azure_tenant_id:22222222-2222-2222-2222-222222222222"]}],"created_at":"2026-12-07T17:02:08Z","created_by":"00000000-0000-4000-8000-000000000003","updated_by":"00000000-0000-4000-8000-000000000003","updated_at":"2026-12-07T17:02:08Z","version":1}}}'
+        body: '{"data":{"id":"768c575b-3c7a-4476-8b5b-b6fb96376918","type":"execution_policy","attributes":{"action_pattern":{"integration":"INTEGRATION_AZURE","action_fqns":["com.datadoghq.azure.*"]},"created_at":"2026-12-23T16:23:08Z","created_by":"3ad549bf-eba0-11e9-a77a-0705486660d0","effect":"deny","name":"tf-TestAccDatadogActionExecutionPolicy_Azure-local-1798042987","scope":{"azure":{"rules":[{"target_subscriptions":["11111111-1111-1111-1111-111111111111"]}]}},"targets":[{"agent_tags":["azure_client_id:33333333-3333-3333-3333-333333333333","azure_tenant_id:22222222-2222-2222-2222-222222222222"],"name":"test-account"}],"updated_at":"2026-12-23T16:23:08Z","updated_by":"3ad549bf-eba0-11e9-a77a-0705486660d0","version":1}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 350.125µs
+        duration: 112.950833ms
     - id: 2
       request:
         proto: HTTP/1.1
@@ -87,7 +86,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/actions/execution-policies/00000000-0000-4000-8000-000000000002
+        url: https://api.datadoghq.com/api/v2/actions/execution-policies/768c575b-3c7a-4476-8b5b-b6fb96376918
         method: GET
       response:
         proto: HTTP/1.1
@@ -97,13 +96,13 @@ interactions:
         trailer: {}
         content_length: 720
         uncompressed: false
-        body: '{"data":{"id":"00000000-0000-4000-8000-000000000002","type":"execution_policy","attributes":{"name":"tf-TestAccDatadogActionExecutionPolicy_Azure-local-1798037856","effect":"deny","action_pattern":{"integration":"INTEGRATION_AZURE","action_fqns":["com.datadoghq.azure.*"]},"scope":{"azure":{"rules":[{"target_subscriptions":["11111111-1111-1111-1111-111111111111"]}]}},"targets":[{"name":"test-account","agent_tags":["azure_client_id:33333333-3333-3333-3333-333333333333","azure_tenant_id:22222222-2222-2222-2222-222222222222"]}],"created_at":"2026-12-07T17:02:08Z","created_by":"00000000-0000-4000-8000-000000000003","updated_by":"00000000-0000-4000-8000-000000000003","updated_at":"2026-12-07T17:02:08Z","version":1}}}'
+        body: '{"data":{"id":"768c575b-3c7a-4476-8b5b-b6fb96376918","type":"execution_policy","attributes":{"action_pattern":{"integration":"INTEGRATION_AZURE","action_fqns":["com.datadoghq.azure.*"]},"created_at":"2026-12-23T16:23:08Z","created_by":"3ad549bf-eba0-11e9-a77a-0705486660d0","effect":"deny","name":"tf-TestAccDatadogActionExecutionPolicy_Azure-local-1798042987","scope":{"azure":{"rules":[{"target_subscriptions":["11111111-1111-1111-1111-111111111111"]}]}},"targets":[{"agent_tags":["azure_client_id:33333333-3333-3333-3333-333333333333","azure_tenant_id:22222222-2222-2222-2222-222222222222"],"name":"test-account"}],"updated_at":"2026-12-23T16:23:08Z","updated_by":"3ad549bf-eba0-11e9-a77a-0705486660d0","version":1}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 300.958µs
+        duration: 111.692958ms
     - id: 3
       request:
         proto: HTTP/1.1
@@ -120,7 +119,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/actions/execution-policies/00000000-0000-4000-8000-000000000002
+        url: https://api.datadoghq.com/api/v2/actions/execution-policies/768c575b-3c7a-4476-8b5b-b6fb96376918
         method: GET
       response:
         proto: HTTP/1.1
@@ -130,13 +129,13 @@ interactions:
         trailer: {}
         content_length: 720
         uncompressed: false
-        body: '{"data":{"id":"00000000-0000-4000-8000-000000000002","type":"execution_policy","attributes":{"name":"tf-TestAccDatadogActionExecutionPolicy_Azure-local-1798037856","effect":"deny","action_pattern":{"integration":"INTEGRATION_AZURE","action_fqns":["com.datadoghq.azure.*"]},"scope":{"azure":{"rules":[{"target_subscriptions":["11111111-1111-1111-1111-111111111111"]}]}},"targets":[{"name":"test-account","agent_tags":["azure_client_id:33333333-3333-3333-3333-333333333333","azure_tenant_id:22222222-2222-2222-2222-222222222222"]}],"created_at":"2026-12-07T17:02:08Z","created_by":"00000000-0000-4000-8000-000000000003","updated_by":"00000000-0000-4000-8000-000000000003","updated_at":"2026-12-07T17:02:08Z","version":1}}}'
+        body: '{"data":{"id":"768c575b-3c7a-4476-8b5b-b6fb96376918","type":"execution_policy","attributes":{"action_pattern":{"integration":"INTEGRATION_AZURE","action_fqns":["com.datadoghq.azure.*"]},"created_at":"2026-12-23T16:23:08Z","created_by":"3ad549bf-eba0-11e9-a77a-0705486660d0","effect":"deny","name":"tf-TestAccDatadogActionExecutionPolicy_Azure-local-1798042987","scope":{"azure":{"rules":[{"target_subscriptions":["11111111-1111-1111-1111-111111111111"]}]}},"targets":[{"agent_tags":["azure_client_id:33333333-3333-3333-3333-333333333333","azure_tenant_id:22222222-2222-2222-2222-222222222222"],"name":"test-account"}],"updated_at":"2026-12-23T16:23:08Z","updated_by":"3ad549bf-eba0-11e9-a77a-0705486660d0","version":1}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 328.334µs
+        duration: 126.586834ms
     - id: 4
       request:
         proto: HTTP/1.1
@@ -149,14 +148,14 @@ interactions:
         remote_addr: ""
         request_uri: ""
         body: |
-            {"data":{"attributes":{"action_pattern":{"action_fqns":["com.datadoghq.azure.*"],"integration":"INTEGRATION_AZURE"},"effect":"deny","name":"tf-TestAccDatadogActionExecutionPolicy_Azure-local-1798037856","scope":{"azure":{"rules":[{"target_subscriptions":["44444444-4444-4444-4444-444444444444"]}]}},"targets":[{"agent_tags":["azure_client_id:33333333-3333-3333-3333-333333333333","azure_tenant_id:22222222-2222-2222-2222-222222222222"],"name":"test-account"}]},"id":"00000000-0000-4000-8000-000000000002","type":"execution_policy"}}
+            {"data":{"attributes":{"action_pattern":{"action_fqns":["com.datadoghq.azure.*"],"integration":"INTEGRATION_AZURE"},"effect":"deny","name":"tf-TestAccDatadogActionExecutionPolicy_Azure-local-1798042987","scope":{"azure":{"rules":[{"target_subscriptions":["44444444-4444-4444-4444-444444444444"]}]}},"targets":[{"agent_tags":["azure_client_id:33333333-3333-3333-3333-333333333333","azure_tenant_id:22222222-2222-2222-2222-222222222222"],"name":"test-account"}]},"id":"768c575b-3c7a-4476-8b5b-b6fb96376918","type":"execution_policy"}}
         form: {}
         headers:
             Accept:
                 - application/json
             Content-Type:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/actions/execution-policies/00000000-0000-4000-8000-000000000002
+        url: https://api.datadoghq.com/api/v2/actions/execution-policies/768c575b-3c7a-4476-8b5b-b6fb96376918
         method: PUT
       response:
         proto: HTTP/1.1
@@ -166,13 +165,13 @@ interactions:
         trailer: {}
         content_length: 720
         uncompressed: false
-        body: '{"data":{"id":"00000000-0000-4000-8000-000000000002","type":"execution_policy","attributes":{"name":"tf-TestAccDatadogActionExecutionPolicy_Azure-local-1798037856","effect":"deny","action_pattern":{"integration":"INTEGRATION_AZURE","action_fqns":["com.datadoghq.azure.*"]},"scope":{"azure":{"rules":[{"target_subscriptions":["44444444-4444-4444-4444-444444444444"]}]}},"targets":[{"name":"test-account","agent_tags":["azure_client_id:33333333-3333-3333-3333-333333333333","azure_tenant_id:22222222-2222-2222-2222-222222222222"]}],"created_at":"2026-12-07T17:02:08Z","created_by":"00000000-0000-4000-8000-000000000003","updated_by":"00000000-0000-4000-8000-000000000003","updated_at":"2026-12-07T17:02:09Z","version":2}}}'
+        body: '{"data":{"id":"768c575b-3c7a-4476-8b5b-b6fb96376918","type":"execution_policy","attributes":{"action_pattern":{"integration":"INTEGRATION_AZURE","action_fqns":["com.datadoghq.azure.*"]},"created_at":"2026-12-23T16:23:08Z","created_by":"3ad549bf-eba0-11e9-a77a-0705486660d0","effect":"deny","name":"tf-TestAccDatadogActionExecutionPolicy_Azure-local-1798042987","scope":{"azure":{"rules":[{"target_subscriptions":["44444444-4444-4444-4444-444444444444"]}]}},"targets":[{"agent_tags":["azure_client_id:33333333-3333-3333-3333-333333333333","azure_tenant_id:22222222-2222-2222-2222-222222222222"],"name":"test-account"}],"updated_at":"2026-12-23T16:23:10Z","updated_by":"3ad549bf-eba0-11e9-a77a-0705486660d0","version":2}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 320.542µs
+        duration: 125.912291ms
     - id: 5
       request:
         proto: HTTP/1.1
@@ -189,7 +188,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/actions/execution-policies/00000000-0000-4000-8000-000000000002
+        url: https://api.datadoghq.com/api/v2/actions/execution-policies/768c575b-3c7a-4476-8b5b-b6fb96376918
         method: GET
       response:
         proto: HTTP/1.1
@@ -199,13 +198,13 @@ interactions:
         trailer: {}
         content_length: 720
         uncompressed: false
-        body: '{"data":{"id":"00000000-0000-4000-8000-000000000002","type":"execution_policy","attributes":{"name":"tf-TestAccDatadogActionExecutionPolicy_Azure-local-1798037856","effect":"deny","action_pattern":{"integration":"INTEGRATION_AZURE","action_fqns":["com.datadoghq.azure.*"]},"scope":{"azure":{"rules":[{"target_subscriptions":["44444444-4444-4444-4444-444444444444"]}]}},"targets":[{"name":"test-account","agent_tags":["azure_client_id:33333333-3333-3333-3333-333333333333","azure_tenant_id:22222222-2222-2222-2222-222222222222"]}],"created_at":"2026-12-07T17:02:08Z","created_by":"00000000-0000-4000-8000-000000000003","updated_by":"00000000-0000-4000-8000-000000000003","updated_at":"2026-12-07T17:02:09Z","version":2}}}'
+        body: '{"data":{"id":"768c575b-3c7a-4476-8b5b-b6fb96376918","type":"execution_policy","attributes":{"action_pattern":{"integration":"INTEGRATION_AZURE","action_fqns":["com.datadoghq.azure.*"]},"created_at":"2026-12-23T16:23:08Z","created_by":"3ad549bf-eba0-11e9-a77a-0705486660d0","effect":"deny","name":"tf-TestAccDatadogActionExecutionPolicy_Azure-local-1798042987","scope":{"azure":{"rules":[{"target_subscriptions":["44444444-4444-4444-4444-444444444444"]}]}},"targets":[{"agent_tags":["azure_client_id:33333333-3333-3333-3333-333333333333","azure_tenant_id:22222222-2222-2222-2222-222222222222"],"name":"test-account"}],"updated_at":"2026-12-23T16:23:10Z","updated_by":"3ad549bf-eba0-11e9-a77a-0705486660d0","version":2}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 304.958µs
+        duration: 113.501459ms
     - id: 6
       request:
         proto: HTTP/1.1
@@ -222,7 +221,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/actions/execution-policies/00000000-0000-4000-8000-000000000002
+        url: https://api.datadoghq.com/api/v2/actions/execution-policies/768c575b-3c7a-4476-8b5b-b6fb96376918
         method: GET
       response:
         proto: HTTP/1.1
@@ -232,13 +231,13 @@ interactions:
         trailer: {}
         content_length: 720
         uncompressed: false
-        body: '{"data":{"id":"00000000-0000-4000-8000-000000000002","type":"execution_policy","attributes":{"name":"tf-TestAccDatadogActionExecutionPolicy_Azure-local-1798037856","effect":"deny","action_pattern":{"integration":"INTEGRATION_AZURE","action_fqns":["com.datadoghq.azure.*"]},"scope":{"azure":{"rules":[{"target_subscriptions":["44444444-4444-4444-4444-444444444444"]}]}},"targets":[{"name":"test-account","agent_tags":["azure_client_id:33333333-3333-3333-3333-333333333333","azure_tenant_id:22222222-2222-2222-2222-222222222222"]}],"created_at":"2026-12-07T17:02:08Z","created_by":"00000000-0000-4000-8000-000000000003","updated_by":"00000000-0000-4000-8000-000000000003","updated_at":"2026-12-07T17:02:09Z","version":2}}}'
+        body: '{"data":{"id":"768c575b-3c7a-4476-8b5b-b6fb96376918","type":"execution_policy","attributes":{"action_pattern":{"integration":"INTEGRATION_AZURE","action_fqns":["com.datadoghq.azure.*"]},"created_at":"2026-12-23T16:23:08Z","created_by":"3ad549bf-eba0-11e9-a77a-0705486660d0","effect":"deny","name":"tf-TestAccDatadogActionExecutionPolicy_Azure-local-1798042987","scope":{"azure":{"rules":[{"target_subscriptions":["44444444-4444-4444-4444-444444444444"]}]}},"targets":[{"agent_tags":["azure_client_id:33333333-3333-3333-3333-333333333333","azure_tenant_id:22222222-2222-2222-2222-222222222222"],"name":"test-account"}],"updated_at":"2026-12-23T16:23:10Z","updated_by":"3ad549bf-eba0-11e9-a77a-0705486660d0","version":2}}}'
         headers:
             Content-Type:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 386.125µs
+        duration: 129.139875ms
     - id: 7
       request:
         proto: HTTP/1.1
@@ -255,7 +254,7 @@ interactions:
         headers:
             Accept:
                 - '*/*'
-        url: https://api.datadoghq.com/api/v2/actions/execution-policies/00000000-0000-4000-8000-000000000002
+        url: https://api.datadoghq.com/api/v2/actions/execution-policies/768c575b-3c7a-4476-8b5b-b6fb96376918
         method: DELETE
       response:
         proto: HTTP/1.1
@@ -269,7 +268,7 @@ interactions:
         headers: {}
         status: 204 No Content
         code: 204
-        duration: 315.792µs
+        duration: 141.780125ms
     - id: 8
       request:
         proto: HTTP/1.1
@@ -286,7 +285,7 @@ interactions:
         headers:
             Accept:
                 - application/json
-        url: https://api.datadoghq.com/api/v2/actions/execution-policies/00000000-0000-4000-8000-000000000002
+        url: https://api.datadoghq.com/api/v2/actions/execution-policies/768c575b-3c7a-4476-8b5b-b6fb96376918
         method: GET
       response:
         proto: HTTP/1.1
@@ -302,4 +301,4 @@ interactions:
                 - application/vnd.api+json
         status: 404 Not Found
         code: 404
-        duration: 256.292µs
+        duration: 111.040375ms
