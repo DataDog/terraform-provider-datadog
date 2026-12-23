@@ -601,7 +601,7 @@ func syntheticsAPIAssertion() *schema.Schema {
 		Elem: &schema.Resource{
 			Schema: map[string]*schema.Schema{
 				"type": {
-					Description: "Type of assertion. **Note:** Only some combinations of `type` and `operator` are valid. For API tests, refer to `config.assertions` in the [Datadog API reference](https://docs.datadoghq.com/api/latest/synthetics/#create-an-api-test). For Network Path tests, refer to `config.assertions` in the [Datadog API reference](https://docs.datadoghq.com/api/latest/synthetics/#create-a-network-path-test).",
+					Description: "Type of assertion. **Note:** Only some combinations of `type` and `operator` are valid. For API tests, refer to `config.assertions` in the [Datadog API reference](https://docs.datadoghq.com/api/latest/synthetics/create-an-api-test/). For Network Path tests, refer to `config.assertions` in the [Datadog API reference](https://docs.datadoghq.com/api/latest/synthetics/create-a-network-path-test/).",
 					Type:        schema.TypeString,
 					ValidateDiagFunc: validators.ValidateEnumValue(
 						datadogV1.NewSyntheticsAssertionTypeFromValue,
@@ -613,7 +613,7 @@ func syntheticsAPIAssertion() *schema.Schema {
 					Required: true,
 				},
 				"operator": {
-					Description: "Assertion operator. **Note:** Only some combinations of `type` and `operator` are valid. Refer to `config.assertions` in the [Datadog API reference](https://docs.datadoghq.com/api/latest/synthetics/#create-an-api-test).",
+					Description: "Assertion operator. **Note:** Only some combinations of `type` and `operator` are valid. Refer to `config.assertions` in the [Datadog API reference](https://docs.datadoghq.com/api/latest/synthetics/create-an-api-test/).",
 					Type:        schema.TypeString,
 					Optional:    true,
 					ValidateDiagFunc: validators.ValidateEnumValue(
@@ -631,7 +631,7 @@ func syntheticsAPIAssertion() *schema.Schema {
 					Optional:    true,
 				},
 				"target": {
-					Description: "Expected value. **Note:** Depends on the assertion type. Refer to `config.assertions` in the [Datadog API reference](https://docs.datadoghq.com/api/latest/synthetics/#create-an-api-test).",
+					Description: "Expected value. **Note:** Depends on the assertion type. Refer to `config.assertions` in the [Datadog API reference](https://docs.datadoghq.com/api/latest/synthetics/create-an-api-test/).",
 					Type:        schema.TypeString,
 					Optional:    true,
 				},

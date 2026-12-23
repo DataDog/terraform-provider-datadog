@@ -321,7 +321,7 @@ resource "datadog_integration_aws_account" "foo" {
    terraform import datadog_integration_aws_account.example "<datadog-aws-account-config-id>"
    ```
 
-   The AWS Account Config ID can be retrieved by using the [List all AWS integrations](https://docs.datadoghq.com/api/latest/aws-integration/#list-all-aws-integrations) endpoint and querying by AWS Account ID.
+   The AWS Account Config ID can be retrieved by using the [List all AWS integrations](https://docs.datadoghq.com/api/latest/aws-integration/list-all-aws-integrations/) endpoint and querying by AWS Account ID.
 
 2. Once successfully imported, remove all resources of the deprecated types from your Terraform state:
 

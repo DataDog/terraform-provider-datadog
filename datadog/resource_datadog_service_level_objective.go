@@ -203,7 +203,7 @@ func resourceDatadogServiceLevelObjective() *schema.Resource {
 					ValidateDiagFunc: validators.ValidateEnumValue(datadogV1.NewSLOTimeframeFromValue),
 				},
 				"type": {
-					Description:      "The type of the service level objective. The mapping from these types to the types found in the Datadog Web UI can be found in the Datadog API [documentation page](https://docs.datadoghq.com/api/v1/service-level-objectives/#create-a-slo-object).",
+					Description:      "The type of the service level objective. The mapping from these types to the types found in the Datadog Web UI can be found in the Datadog API [documentation page](https://docs.datadoghq.com/api/latest/service-level-objectives/create-an-slo-object/).",
 					Type:             schema.TypeString,
 					Required:         true,
 					ForceNew:         true,

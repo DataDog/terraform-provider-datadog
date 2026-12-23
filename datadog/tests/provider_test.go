@@ -1559,7 +1559,7 @@ func testAccPreCheck(t *testing.T) {
 			"The keys you've set potentially belong to a production environment. "+
 				"Tests do all sorts of create/update/delete calls to the organisation, so only run them against a sandbox environment. "+
 				"If you know what you are doing, set the `%s` environment variable to the public ID of your organization. "+
-				"See https://docs.datadoghq.com/api/latest/organizations/#list-your-managed-organizations to get it.",
+				"See https://docs.datadoghq.com/api/latest/organizations/list-your-managed-organizations/ to get it.",
 			testOrgEnvName,
 		)
 	}

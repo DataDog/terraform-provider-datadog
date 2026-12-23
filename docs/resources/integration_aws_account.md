@@ -180,7 +180,7 @@ Optional:
 
 - `lambdas` (List of String) List of Datadog Lambda Log Forwarder ARNs in your AWS account. Defaults to `[]`.
 - `log_source_config` (Block, Optional) Configure log source collection for your Datadog Forwarder Lambda functions. (see [below for nested schema](#nestedblock--logs_config--lambda_forwarder--log_source_config))
-- `sources` (List of String) List of service IDs set to enable automatic log collection. Use [`datadog_integration_aws_available_logs_services` data source](https://registry.terraform.io/providers/DataDog/datadog/latest/docs/data-sources/integration_aws_available_logs_services) or [the AWS Logs Integration API](https://docs.datadoghq.com/api/latest/aws-logs-integration/?#get-list-of-aws-log-ready-services) to get allowed values. Defaults to `[]`.
+- `sources` (List of String) List of service IDs set to enable automatic log collection. Use [`datadog_integration_aws_available_logs_services` data source](https://registry.terraform.io/providers/DataDog/datadog/latest/docs/data-sources/integration_aws_available_logs_services) or [the AWS Logs Integration API](https://docs.datadoghq.com/api/latest/aws-logs-integration/get-list-of-aws-log-ready-services/) to get allowed values. Defaults to `[]`.
 
 <a id="nestedblock--logs_config--lambda_forwarder--log_source_config"></a>
 ### Nested Schema for `logs_config.lambda_forwarder.log_source_config`
@@ -308,4 +308,4 @@ Import is supported using the following syntax:
 ```shell
 terraform import datadog_integration_aws_account.example "<datadog-aws-account-config-id>"
 ```
- AWS Account Config ID can be retrieved by using the [List all AWS integrations](https://docs.datadoghq.com/api/latest/aws-integration/#list-all-aws-integrations) endpoint and querying by AWS Account ID.
+ AWS Account Config ID can be retrieved by using the [List all AWS integrations](https://docs.datadoghq.com/api/latest/aws-integration/list-all-aws-integrations/) endpoint and querying by AWS Account ID.
