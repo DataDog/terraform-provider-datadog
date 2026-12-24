@@ -59,10 +59,12 @@ func TestFleetScheduleResourceSchemaConstraints(t *testing.T) {
 		t.Fatal("rule must be required")
 	}
 	duration := rule.Attributes["maintenance_window_duration"].(resourceschema.Int64Attribute)
-	var durationValidation validator.Int64Response
-	duration.Validators[0].ValidateInt64(context.Background(), validator.Int64Request{ConfigValue: types.Int64Value(0)}, &durationValidation)
-	if !durationValidation.Diagnostics.HasError() {
-		t.Fatal("zero maintenance window duration must be rejected")
+	for value, wantError := range map[int64]bool{0: true, 15: true, 16: false, 5759: false, 5760: true} {
+		var durationValidation validator.Int64Response
+		duration.Validators[0].ValidateInt64(context.Background(), validator.Int64Request{ConfigValue: types.Int64Value(value)}, &durationValidation)
+		if durationValidation.Diagnostics.HasError() != wantError {
+			t.Fatalf("maintenance window duration %d: got error %v, want %v", value, durationValidation.Diagnostics.HasError(), wantError)
+		}
 	}
 	start := rule.Attributes["start_maintenance_window"].(resourceschema.StringAttribute)
 	var startValidation validator.StringResponse

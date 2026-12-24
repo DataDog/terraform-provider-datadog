@@ -54,7 +54,7 @@ resource "datadog_fleet_schedule" "nonproduction" {
 Required:
 
 - `days_of_week` (Set of String) Days when the schedule may run. Valid values are `Mon`, `Tue`, `Wed`, `Thu`, `Fri`, `Sat`, and `Sun`.
-- `maintenance_window_duration` (Number) Duration of the maintenance window in minutes. Value must be at least 1.
+- `maintenance_window_duration` (Number) Duration of the maintenance window in minutes. The API accepts 16 to 5759 minutes. Value must be between 16 and 5759.
 - `start_maintenance_window` (String) Start of the maintenance window in 24-hour `HH:MM` format. Must use HH:MM format.
 - `timezone` (String) IANA time zone used to interpret the maintenance window, for example `America/New_York` or `UTC`.
 

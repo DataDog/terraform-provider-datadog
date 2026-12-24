@@ -95,9 +95,9 @@ func (r *fleetScheduleResource) Schema(_ context.Context, _ resource.SchemaReque
 						},
 					},
 					"maintenance_window_duration": schema.Int64Attribute{
-						Description: "Duration of the maintenance window in minutes.",
+						Description: "Duration of the maintenance window in minutes. The API accepts 16 to 5759 minutes.",
 						Required:    true,
-						Validators:  []validator.Int64{int64validator.AtLeast(1)},
+						Validators:  []validator.Int64{int64validator.Between(16, 5759)},
 					},
 					"start_maintenance_window": schema.StringAttribute{
 						Description: "Start of the maintenance window in 24-hour `HH:MM` format.",
