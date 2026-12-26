@@ -76,6 +76,8 @@ func buildFrameworkDatadogClient(ctx context.Context, httpClient *http.Client) *
 	config.SetUnstableOperationEnabled("v2.GetFleetAccessScopeV2", true)
 	config.SetUnstableOperationEnabled("v2.UpdateFleetAccessScopeV2", true)
 	config.SetUnstableOperationEnabled("v2.DeleteFleetAccessScopeV2", true)
+	config.SetUnstableOperationEnabled("v2.CreateReportSchedule", true)
+	config.SetUnstableOperationEnabled("v2.PatchReportSchedule", true)
 	config.SetUnstableOperationEnabled("v2.CreateAWSCloudAuthPersonaMapping", true)
 	config.SetUnstableOperationEnabled("v2.GetAWSCloudAuthPersonaMapping", true)
 	config.SetUnstableOperationEnabled("v2.DeleteAWSCloudAuthPersonaMapping", true)
