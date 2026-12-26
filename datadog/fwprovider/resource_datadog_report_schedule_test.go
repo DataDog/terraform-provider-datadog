@@ -374,6 +374,24 @@ func TestReportScheduleHalfwayFailures(t *testing.T) {
 		require.Equal(t, "active", reportScheduleTestAttribute(t, state, "status").ValueString())
 	})
 
+	t.Run("unreadable update response", func(t *testing.T) {
+		a := newReportScheduleTestAPI(t)
+		prior, errors := a.apply(none, reportScheduleTestMinimal())
+		require.Empty(t, errors)
+		a.respond = func(_, data map[string]any) { delete(data, "id") }
+		state, errors := a.apply(prior, reportScheduleTestFull())
+		require.Contains(t, errors, "the report schedule was saved, but the API response could not be read")
+		require.Equal(t, []string{"PATCH " + reportScheduleTestItem, reportScheduleTestToggle}, a.calls, "the ID is known, so the schedule must be paused")
+		require.Equal(t, "inactive", a.schedule["status"])
+		require.True(t, state.Raw.Equal(prior.Raw), "the next plan must show the update again")
+
+		a.schedule["status"] = "active"
+		a.respond = func(schedule, data map[string]any) { data["id"], schedule["status"] = "not-a-uuid", "unknown_status" }
+		state, _ = a.apply(prior, reportScheduleTestFull())
+		require.Equal(t, "inactive", a.schedule["status"])
+		require.True(t, state.Raw.Equal(prior.Raw), "a response must not change the ID")
+	})
+
 	t.Run("patch", func(t *testing.T) {
 		a := newReportScheduleTestAPI(t)
 		prior, errors := a.apply(none, reportScheduleTestMinimal())

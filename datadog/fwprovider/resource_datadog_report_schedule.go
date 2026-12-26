@@ -274,7 +274,10 @@ func (r *reportScheduleResource) Delete(ctx context.Context, request resource.De
 func (r *reportScheduleResource) store(ctx context.Context, plan *reportScheduleModel, schedule datadogV2.ReportScheduleResponse, state *tfsdk.State) (diags diag.Diagnostics) {
 	if err := utils.CheckForUnparsed(schedule); err != nil {
 		diags.AddError("the report schedule was saved, but the API response could not be read", err.Error())
-		id := schedule.Data.GetId()
+		id := plan.ID.ValueString() // empty for a create
+		if id == "" {
+			id = schedule.Data.GetId()
+		}
 		if data, ok := schedule.UnparsedObject["data"].(map[string]interface{}); ok && id == "" {
 			id, _ = data["id"].(string) // the client drops the ID when a required field is missing
 		}
