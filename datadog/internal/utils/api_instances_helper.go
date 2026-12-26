@@ -95,6 +95,7 @@ type ApiInstances struct {
 	processesApiV2                 *datadogV2.ProcessesApi
 	powerpackApiV2                 *datadogV2.PowerpackApi
 	referenceTablesApiV2           *datadogV2.ReferenceTablesApi
+	reportSchedulesApiV2           *datadogV2.ReportSchedulesApi
 	restrictionPolicyApiV2         *datadogV2.RestrictionPoliciesApi
 	rolesApiV2                     *datadogV2.RolesApi
 	rumApiV2                       *datadogV2.RUMApi
@@ -890,6 +891,14 @@ func (i *ApiInstances) GetReferenceTablesApiV2() *datadogV2.ReferenceTablesApi {
 		i.referenceTablesApiV2 = datadogV2.NewReferenceTablesApi(i.HttpClient)
 	}
 	return i.referenceTablesApiV2
+}
+
+// GetReportSchedulesApiV2 get instance of ReportSchedulesApi
+func (i *ApiInstances) GetReportSchedulesApiV2() *datadogV2.ReportSchedulesApi {
+	if i.reportSchedulesApiV2 == nil {
+		i.reportSchedulesApiV2 = datadogV2.NewReportSchedulesApi(i.HttpClient)
+	}
+	return i.reportSchedulesApiV2
 }
 
 // GetWebIntegrationsApiV2 get instance of WebIntegrationsApi
