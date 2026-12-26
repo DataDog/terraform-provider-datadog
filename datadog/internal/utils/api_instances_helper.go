@@ -75,6 +75,7 @@ type ApiInstances struct {
 	featureFlagsApiV2              *datadogV2.FeatureFlagsApi
 	gcpStsIntegrationApiV2         *datadogV2.GCPIntegrationApi
 	governanceConsoleApiV2         *datadogV2.GovernanceConsoleApi
+	identityProvidersApiV2         *datadogV2.IdentityProvidersApi
 	incidentsApiV2                 *datadogV2.IncidentsApi
 	ipAllowlistApiV2               *datadogV2.IPAllowlistApi
 	keyManagementApiV2             *datadogV2.KeyManagementApi
@@ -501,6 +502,14 @@ func (i *ApiInstances) GetGovernanceConsoleApiV2() *datadogV2.GovernanceConsoleA
 		i.governanceConsoleApiV2 = datadogV2.NewGovernanceConsoleApi(i.HttpClient)
 	}
 	return i.governanceConsoleApiV2
+}
+
+// GetIdentityProvidersApiV2 get instance of IdentityProvidersApi
+func (i *ApiInstances) GetIdentityProvidersApiV2() *datadogV2.IdentityProvidersApi {
+	if i.identityProvidersApiV2 == nil {
+		i.identityProvidersApiV2 = datadogV2.NewIdentityProvidersApi(i.HttpClient)
+	}
+	return i.identityProvidersApiV2
 }
 
 // GetIncidentsApiV2 get instance of IncidentsApi
