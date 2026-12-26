@@ -43,6 +43,11 @@ func TestCaseManagementProjectDataSource(t *testing.T) {
 	require.Equal(t, want, got)
 	require.Equal(t, []string{"GET"}, c.takeRequests())
 
+	got, diagnostics = read(`{"key":"sec"}`)
+	require.Empty(t, diagnostics)
+	require.Equal(t, "sec", got.Key.ValueString())
+	require.Equal(t, want.ID, got.ID)
+
 	for _, test := range []struct{ key, detail string }{
 		{"NONE", `found 0 projects with the key "NONE"`},
 		{"OPS", `found 2 projects with the key "OPS"`},

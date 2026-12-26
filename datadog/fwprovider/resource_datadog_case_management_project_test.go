@@ -474,6 +474,14 @@ func TestCaseManagementProjectKeyInDifferentCase(t *testing.T) {
 	state := c.refresh(c.mustApply(c.none(), document))
 	require.Equal(t, "sec", c.model(state).Key.ValueString())
 	require.Empty(t, c.plan(state, c.config(document)).RequiresReplace)
+
+	imported, err := c.server.ImportResourceState(context.Background(), &tfprotov6.ImportResourceStateRequest{TypeName: caseProjectTestType, ID: caseProjectTestID})
+	require.NoError(t, err)
+	state = c.refresh(c.decode(imported.ImportedResources[0].State))
+	require.Equal(t, "SEC", c.model(state).Key.ValueString())
+	require.Empty(t, c.plan(state, c.config(document)).RequiresReplace)
+	state = c.refresh(c.mustApply(state, document))
+	require.Equal(t, "sec", c.model(state).Key.ValueString())
 }
 
 func TestCaseManagementProjectKeyValidation(t *testing.T) {

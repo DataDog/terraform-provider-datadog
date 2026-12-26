@@ -103,6 +103,7 @@ func (r *caseManagementProjectResource) Metadata(_ context.Context, _ resource.M
 }
 
 func (r *caseManagementProjectResource) Schema(_ context.Context, _ resource.SchemaRequest, response *resource.SchemaResponse) {
+	const replaceDescription = "Changing the key requires replacing the project."
 	// Optional attributes are also computed: omitting one keeps its current value, and the plan shows no change.
 	keepObject := []planmodifier.Object{objectplanmodifier.UseStateForUnknown()}
 	keepSet := []planmodifier.Set{setplanmodifier.UseStateForUnknown()}
@@ -123,9 +124,9 @@ func (r *caseManagementProjectResource) Schema(_ context.Context, _ resource.Sch
 		Attributes: map[string]schema.Attribute{
 			"id": utils.ResourceIDAttribute(),
 			"key": schema.StringAttribute{
-				Description:   "Key of the project, for example `SEC`. It must have 1 to 10 characters and cannot be `CASE`. Changing the key replaces the project, which deletes all the cases in it.",
+				Description:   "Key of the project, for example `SEC`. It must have 1 to 10 characters and cannot be `CASE`. Changing the key replaces the project, which deletes all the cases in it. A change of only the letter case is ignored.",
 				Required:      true,
-				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
+				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplaceIf(replaceCaseManagementProjectIfKeyChanged, replaceDescription, replaceDescription)},
 				Validators:    []validator.String{stringvalidator.LengthBetween(1, 10), stringvalidator.NoneOf("CASE")},
 			},
 			"name": schema.StringAttribute{
@@ -232,6 +233,11 @@ func (r *caseManagementProjectResource) Schema(_ context.Context, _ resource.Sch
 	}
 }
 
+// A replacement deletes all the cases of the project, so a key that differs only in case must not cause one.
+func replaceCaseManagementProjectIfKeyChanged(_ context.Context, request planmodifier.StringRequest, response *stringplanmodifier.RequiresReplaceIfFuncResponse) {
+	response.RequiresReplace = !strings.EqualFold(request.StateValue.ValueString(), request.PlanValue.ValueString())
+}
+
 func (r *caseManagementProjectResource) ImportState(ctx context.Context, request resource.ImportStateRequest, response *resource.ImportStateResponse) {
 	resource.ImportStatePassthroughID(ctx, path.Root("id"), request, response)
 }
@@ -299,12 +305,7 @@ func (r *caseManagementProjectResource) Read(ctx context.Context, request resour
 		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error reading Case Management project"))
 		return
 	}
-	key := state.Key
 	state.refresh(ctx, project)
-	// A different case is not a different project, and a changed key would plan a replacement, which deletes all the cases.
-	if strings.EqualFold(key.ValueString(), state.Key.ValueString()) {
-		state.Key = key
-	}
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
 
@@ -367,7 +368,10 @@ func getCaseManagementProject(auth context.Context, api *datadogV2.CaseManagemen
 
 func (m *caseManagementProjectModel) refresh(ctx context.Context, project datadogV2.Project) {
 	m.ID = types.StringValue(project.Id)
-	m.Key = types.StringPointerValue(project.Attributes.Key)
+	// The API may return the key in a different case. Keep the configured one.
+	if !strings.EqualFold(m.Key.ValueString(), project.Attributes.GetKey()) {
+		m.Key = types.StringPointerValue(project.Attributes.Key)
+	}
 	m.Name = types.StringPointerValue(project.Attributes.Name)
 	m.DefaultWorkTypeID = types.StringPointerValue(project.Attributes.DefaultWorkTypeId)
 	m.EnabledCustomCaseTypes = caseManagementSet(ctx, types.StringType, project.Attributes.EnabledCustomCaseTypes)

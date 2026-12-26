@@ -3,6 +3,7 @@ package fwprovider
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
@@ -50,7 +51,7 @@ func (d *caseManagementProjectDataSource) Schema(_ context.Context, _ datasource
 				Validators:  []validator.String{stringvalidator.ExactlyOneOf(path.MatchRoot("key"))},
 			},
 			"key": schema.StringAttribute{
-				Description: "Key of the project, for example `SEC`. Set exactly one of `id` or `key`.",
+				Description: "Key of the project, for example `SEC`. The letter case is ignored. Set exactly one of `id` or `key`.",
 				Optional:    true,
 				Computed:    true,
 			},
@@ -136,7 +137,7 @@ func (d *caseManagementProjectDataSource) findByKey(key string) (datadogV2.Proje
 	}
 	var found []datadogV2.Project
 	for _, project := range response.GetData() {
-		if project.Attributes.GetKey() == key {
+		if strings.EqualFold(project.Attributes.GetKey(), key) {
 			found = append(found, project)
 		}
 	}

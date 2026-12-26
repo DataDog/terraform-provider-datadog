@@ -54,7 +54,7 @@ resource "datadog_case_management_project" "security" {
 
 ### Required
 
-- `key` (String) Key of the project, for example `SEC`. It must have 1 to 10 characters and cannot be `CASE`. Changing the key replaces the project, which deletes all the cases in it.
+- `key` (String) Key of the project, for example `SEC`. It must have 1 to 10 characters and cannot be `CASE`. Changing the key replaces the project, which deletes all the cases in it. A change of only the letter case is ignored.
 - `name` (String) Name of the project.
 
 ### Optional

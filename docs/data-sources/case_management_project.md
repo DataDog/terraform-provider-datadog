@@ -24,7 +24,7 @@ data "datadog_case_management_project" "security" {
 ### Optional
 
 - `id` (String) ID of the project. Set exactly one of `id` or `key`.
-- `key` (String) Key of the project, for example `SEC`. Set exactly one of `id` or `key`.
+- `key` (String) Key of the project, for example `SEC`. The letter case is ignored. Set exactly one of `id` or `key`.
 
 ### Read-Only
 
