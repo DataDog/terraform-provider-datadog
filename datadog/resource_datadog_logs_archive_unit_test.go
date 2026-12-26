@@ -371,6 +371,44 @@ func TestLogsArchiveRestrictedRolesFailedRemovalKeepsRolesInState(t *testing.T) 
 	}
 }
 
+// Reads ignore the roles of an archive that has none in state, so roles added before a failure must not be forgotten.
+func TestLogsArchiveRestrictedRolesPartialFirstRestriction(t *testing.T) {
+	for name, failed := range map[string]string{
+		"add role-a": addRoleCall("role-a"), // one of these two fails after the other role was added
+		"add role-b": addRoleCall("role-b"),
+		"remove":     removeRoleCall("role-from-the-ui"),
+		"list":       listRolesCall(),
+		"update":     "PUT " + logsArchiveTestPath + "/" + logsArchiveTestID,
+	} {
+		t.Run(name, func(t *testing.T) {
+			tf := newLogsArchiveWithRoles(t, "null")
+			before := []string{"role-from-the-ui"}
+			tf.api.roles = slices.Clone(before)
+			tf.api.respond[failed] = failWith(http.StatusForbidden)
+			require.NotEmpty(t, tf.apply(tf.config("foo", `["role-a","role-b"]`)))
+
+			tf.api.respond = nil
+			require.Empty(t, tf.refresh())
+			if slices.Equal(tf.api.roles, before) {
+				require.Empty(t, restrictedRoles(tf.state), "nothing was added, so the roles stay unmanaged")
+				return
+			}
+			require.ElementsMatch(t, tf.api.roles, restrictedRoles(tf.state))
+			require.Empty(t, tf.apply(tf.config("foo", "null")))
+			require.Empty(t, tf.api.roles)
+		})
+	}
+}
+
+func TestLogsArchiveRestrictedRolesFirstRestrictionWithUnusableResponse(t *testing.T) {
+	tf := newLogsArchiveWithRoles(t, "null")
+	tf.api.respond["PUT "+logsArchiveTestPath+"/"+logsArchiveTestID] = respondWith(
+		`{"data":{"id":"archive-id","type":"archives","attributes":{"name":"foo","query":"service:foo","destination":null}}}`)
+	require.Contains(t, tf.apply(tf.config("foo", `["role-a"]`)), "failed to get archive definition")
+	require.Equal(t, []string{"role-a"}, tf.api.roles)
+	require.Equal(t, []string{"role-a"}, restrictedRoles(tf.state))
+}
+
 func TestLogsArchiveRestrictedRolesReadDrift(t *testing.T) {
 	tf := newLogsArchiveWithRoles(t, `["role-a"]`)
 	config := tf.config("foo", `["role-a"]`)

@@ -174,7 +174,7 @@ func resourceDatadogLogsArchiveCreate(ctx context.Context, d *schema.ResourceDat
 		return diag.FromErr(err)
 	}
 	d.SetId(*createdArchive.GetData().Id)
-	if err := applyLogsArchiveRestrictedRoles(d, providerConf); err != nil {
+	if _, err := applyLogsArchiveRestrictedRoles(d, providerConf); err != nil {
 		return diag.Errorf("logs archive %s was created, but it is not fully restricted yet: %s", d.Id(), err)
 	}
 	return updateLogsArchiveState(d, &createdArchive)
@@ -197,16 +197,16 @@ func getLogsArchiveRoles(providerConf *ProviderConfiguration, archiveID string) 
 }
 
 // applyLogsArchiveRestrictedRoles gives the archive the planned roles. If neither the plan nor the state has roles,
-// it does nothing, so that roles managed outside of Terraform stay as they are.
-func applyLogsArchiveRestrictedRoles(d *schema.ResourceData, providerConf *ProviderConfiguration) error {
+// it does nothing, so that roles managed outside of Terraform stay as they are. added is also set when an error is returned.
+func applyLogsArchiveRestrictedRoles(d *schema.ResourceData, providerConf *ProviderConfiguration) (added bool, err error) {
 	prior, plan := d.GetChange("restricted_roles")
 	planned := plan.(*schema.Set)
 	if prior.(*schema.Set).Len() == 0 && planned.Len() == 0 {
-		return nil
+		return false, nil
 	}
 	roles, _, err := getLogsArchiveRoles(providerConf, d.Id())
 	if err != nil {
-		return err
+		return false, err
 	}
 	current := schema.NewSet(planned.F, roles)
 
@@ -219,15 +219,16 @@ func applyLogsArchiveRestrictedRoles(d *schema.ResourceData, providerConf *Provi
 	// Add before removing: an archive without roles is readable by everyone who can read archives.
 	for _, role := range planned.Difference(current).List() {
 		if httpResponse, err := api.AddReadRoleToArchive(providerConf.Auth, d.Id(), relationship(role)); err != nil {
-			return utils.TranslateClientError(err, httpResponse, fmt.Sprintf("error adding role %s to the logs archive", role))
+			return added, utils.TranslateClientError(err, httpResponse, fmt.Sprintf("error adding role %s to the logs archive", role))
 		}
+		added = true
 	}
 	for _, role := range current.Difference(planned).List() {
 		if httpResponse, err := api.RemoveRoleFromArchive(providerConf.Auth, d.Id(), relationship(role)); err != nil {
-			return utils.TranslateClientError(err, httpResponse, fmt.Sprintf("error removing role %s from the logs archive", role))
+			return added, utils.TranslateClientError(err, httpResponse, fmt.Sprintf("error removing role %s from the logs archive", role))
 		}
 	}
-	return nil
+	return added, nil
 }
 
 func resourceDatadogLogsArchiveImport(ctx context.Context, d *schema.ResourceData, meta interface{}) ([]*schema.ResourceData, error) {
@@ -327,8 +328,9 @@ func resourceDatadogLogsArchiveRead(ctx context.Context, d *schema.ResourceData,
 }
 
 func resourceDatadogLogsArchiveUpdate(ctx context.Context, d *schema.ResourceData, meta interface{}) (diags diag.Diagnostics) {
+	keepPriorState := true
 	defer func() {
-		if diags.HasError() {
+		if diags.HasError() && keepPriorState {
 			// Without an ID, Terraform keeps the whole prior state of a failed update. d.Partial(true) does not work for
 			// restricted_roles: SDKv2 stores the planned set anyway, and an empty one hides roles that are still there.
 			d.SetId("")
@@ -349,7 +351,12 @@ func resourceDatadogLogsArchiveUpdate(ctx context.Context, d *schema.ResourceDat
 	if err := utils.CheckForUnparsed(updatedArchive); err != nil {
 		return diag.FromErr(err)
 	}
-	if err := applyLogsArchiveRestrictedRoles(d, providerConf); err != nil {
+	added, err := applyLogsArchiveRestrictedRoles(d, providerConf)
+	// Reads ignore the roles if the state has none, so going back to such a state would leave the added roles unmanaged.
+	// Keep the planned roles instead. The next refresh replaces them with the actual ones.
+	prior, _ := d.GetChange("restricted_roles")
+	keepPriorState = !added || prior.(*schema.Set).Len() > 0
+	if err != nil {
 		return diag.Errorf("the restricted roles of logs archive %s are not fully updated yet: %s", d.Id(), err)
 	}
 	return updateLogsArchiveState(d, &updatedArchive)
