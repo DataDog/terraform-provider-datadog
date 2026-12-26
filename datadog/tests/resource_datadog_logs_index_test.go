@@ -395,3 +395,61 @@ func TestAccDatadogLogsIndex_DefaultTags(t *testing.T) {
 		},
 	})
 }
+
+func TestAccDatadogLogsIndex_RemoveDailyLimit(t *testing.T) {
+	skipIfNoCassette(t)
+	t.Parallel()
+	ctx, accProviders := testAccProviders(context.Background(), t)
+	uniq := strings.ToLower(strings.ReplaceAll(uniqueEntityName(ctx, t), "_", "-"))
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:          func() { testAccPreCheck(t) },
+		ProviderFactories: accProviders,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccCheckDatadogLogsIndexDailyLimitConfig(uniq, `
+  daily_limit = 200000
+  daily_limit_reset {
+    reset_time       = "10:00"
+    reset_utc_offset = "+02:00"
+  }
+  daily_limit_warning_threshold_percentage = 70`),
+				Check: resource.ComposeTestCheckFunc(
+					sleep(),
+					resource.TestCheckResourceAttr("datadog_logs_index.foo", "disable_daily_limit", "false"),
+					resource.TestCheckResourceAttr("datadog_logs_index.foo", "daily_limit", "200000"),
+				),
+			},
+			{
+				Config: testAccCheckDatadogLogsIndexDailyLimitConfig(uniq, ""),
+				Check: resource.ComposeTestCheckFunc(
+					sleep(),
+					resource.TestCheckResourceAttr("datadog_logs_index.foo", "disable_daily_limit", "true"),
+					resource.TestCheckResourceAttr("datadog_logs_index.foo", "daily_limit", "0"),
+					resource.TestCheckResourceAttr("datadog_logs_index.foo", "daily_limit_reset.#", "0"),
+					resource.TestCheckResourceAttr("datadog_logs_index.foo", "daily_limit_warning_threshold_percentage", "0"),
+				),
+			},
+			{
+				Config: testAccCheckDatadogLogsIndexDailyLimitConfig(uniq, "daily_limit = 300000"),
+				Check: resource.ComposeTestCheckFunc(
+					sleep(),
+					resource.TestCheckResourceAttr("datadog_logs_index.foo", "disable_daily_limit", "false"),
+					resource.TestCheckResourceAttr("datadog_logs_index.foo", "daily_limit", "300000"),
+				),
+			},
+		},
+	})
+}
+
+func testAccCheckDatadogLogsIndexDailyLimitConfig(name, dailyLimit string) string {
+	return fmt.Sprintf(`
+resource "datadog_logs_index" "foo" {
+  name = "%s"
+  %s
+  filter {
+    query = "non-existent-query"
+  }
+}
+`, name, dailyLimit)
+}

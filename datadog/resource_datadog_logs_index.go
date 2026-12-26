@@ -9,7 +9,9 @@ import (
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/utils"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV1"
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/customdiff"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 )
@@ -28,7 +30,7 @@ var indexSchema = map[string]*schema.Schema{
 		),
 	},
 	"disable_daily_limit": {
-		Description: "If true, disables the daily limit and sets `daily_limit` to null. If false, enables the daily limit. When creating an index, if this attribute is omitted, the daily limit is enabled by default. When updating an index, if this attribute is omitted, the existing value is preserved. Providing a `daily_limit` value does not re-enable the limit if it was previously disabled unless `disable_daily_limit` is explicitly set to false.",
+		Description: "If true, disables the daily limit and sets `daily_limit` to null. If false, enables the daily limit. If omitted, the daily limit is enabled when `daily_limit` is set, and disabled when `daily_limit` is not set, even if the limit was changed outside of Terraform. To keep a limit that is managed outside of Terraform, add `daily_limit` to `ignore_changes`.",
 		Type:        schema.TypeBool,
 		Optional:    true,
 		Computed:    true,
@@ -152,13 +154,63 @@ var exclusionFilterSchema = map[string]*schema.Schema{
 	},
 }
 
-func suppressDiffWhenDisabledDailyLimit(_, old, new string, d *schema.ResourceData) bool {
-	// Ignore diff if disable_daily_limit is set to true
-	if v, ok := d.GetOk("disable_daily_limit"); ok && v.(bool) {
-		log.Printf("[DEBUG] Ignoring change because disable_daily_limit is set to true on index %s.", d.Get("name"))
-		return true
+func suppressDiffWhenDisabledDailyLimit(_, _, _ string, d *schema.ResourceData) bool {
+	disabled := d.Get("disable_daily_limit").(bool)
+	if config := d.GetRawConfig(); config.GetAttr("disable_daily_limit").IsNull() {
+		// The SDK also calls this during apply, where Get returns the planned value: compare with the state instead.
+		current, _ := d.GetChange("disable_daily_limit")
+		disabled = current.(bool) && isDailyLimitOmitted(config)
 	}
-	return false
+	if disabled {
+		log.Printf("[DEBUG] Ignoring change because the daily limit is disabled on index %s.", d.Get("name"))
+	}
+	return disabled
+}
+
+func isDailyLimitOmitted(config cty.Value) bool {
+	dailyLimit := config.GetAttr("daily_limit")
+	// With ignore_changes, this is the value from the state, which is 0 for an index without a limit.
+	return dailyLimit.IsNull() || dailyLimit.RawEquals(cty.Zero)
+}
+
+func isEmptyList(list cty.Value) bool {
+	return list.RawEquals(cty.ListValEmpty(list.Type().ElementType()))
+}
+
+// logsIndexDailyLimitDiff plans disable_daily_limit from daily_limit when only daily_limit decides.
+func logsIndexDailyLimitDiff(_ context.Context, d *schema.ResourceDiff, _ interface{}) error {
+	config := d.GetRawConfig()
+	if d.Id() == "" || !config.GetAttr("disable_daily_limit").IsNull() {
+		return nil
+	}
+	disabled := d.Get("disable_daily_limit").(bool)
+	omitted := isDailyLimitOmitted(config)
+	known := config.GetAttr("daily_limit").IsKnown()
+	if known && omitted == disabled {
+		return nil
+	}
+
+	configured := map[string]bool{
+		"daily_limit_reset":                        !isEmptyList(config.GetAttr("daily_limit_reset")),
+		"daily_limit_warning_threshold_percentage": !config.GetAttr("daily_limit_warning_threshold_percentage").IsNull(),
+	}
+	for key, isConfigured := range configured {
+		var err error
+		switch {
+		case omitted && !isConfigured:
+			// Otherwise the update sends the old value from the state.
+			err = d.SetNew(key, indexSchema[key].ZeroValue())
+		case !omitted && !isConfigured, !known && disabled:
+			err = d.SetNewComputed(key)
+		}
+		if err != nil {
+			return err
+		}
+	}
+	if !known {
+		return d.SetNewComputed("disable_daily_limit")
+	}
+	return d.SetNew("disable_daily_limit", omitted)
 }
 
 func resourceDatadogLogsIndex() *schema.Resource {
@@ -168,7 +220,7 @@ func resourceDatadogLogsIndex() *schema.Resource {
 		UpdateContext: resourceDatadogLogsIndexUpdate,
 		ReadContext:   resourceDatadogLogsIndexRead,
 		DeleteContext: resourceDatadogLogsIndexDelete,
-		CustomizeDiff: tagDiff,
+		CustomizeDiff: customdiff.All(tagDiff, logsIndexDailyLimitDiff),
 		Importer: &schema.ResourceImporter{
 			StateContext: schema.ImportStatePassthroughContext,
 		},
@@ -302,7 +354,9 @@ func buildDatadogIndexUpdateRequest(d *schema.ResourceData) *datadogV1.LogsIndex
 	if v, ok := d.GetOk("daily_limit"); ok {
 		ddIndex.SetDailyLimit(int64(v.(int)))
 	}
-	if tfDailyLimitReset := d.Get("daily_limit_reset").([]interface{}); len(tfDailyLimitReset) > 0 {
+	// The SDK drops the planned removal of this block, so Get still returns the value from the state.
+	isResetRemoved := isEmptyList(d.GetRawPlan().GetAttr("daily_limit_reset"))
+	if tfDailyLimitReset := d.Get("daily_limit_reset").([]interface{}); len(tfDailyLimitReset) > 0 && !isResetRemoved {
 		ddIndex.SetDailyLimitReset(*buildDatadogIndexDailyLimitReset(tfDailyLimitReset[0].(map[string]interface{})))
 	}
 	if v, ok := d.GetOk("daily_limit_warning_threshold_percentage"); ok {
