@@ -59,6 +59,7 @@ type ApiInstances struct {
 	authNMappingsApiV2             *datadogV2.AuthNMappingsApi
 	awsIntegrationApiV2            *datadogV2.AWSIntegrationApi
 	awsLogsIntegrationApiV2        *datadogV2.AWSLogsIntegrationApi
+	caseManagementApiV2            *datadogV2.CaseManagementApi
 	cloudAuthenticationApiV2       *datadogV2.CloudAuthenticationApi
 	cloudflareIntegrationApiV2     *datadogV2.CloudflareIntegrationApi
 	csmThreatsApiV2                *datadogV2.CSMThreatsApi
@@ -157,6 +158,14 @@ func (i *ApiInstances) GetAWSLogsIntegrationApiV2() *datadogV2.AWSLogsIntegratio
 		i.awsLogsIntegrationApiV2 = datadogV2.NewAWSLogsIntegrationApi(i.HttpClient)
 	}
 	return i.awsLogsIntegrationApiV2
+}
+
+// GetCaseManagementApiV2 get instance of CaseManagementApi
+func (i *ApiInstances) GetCaseManagementApiV2() *datadogV2.CaseManagementApi {
+	if i.caseManagementApiV2 == nil {
+		i.caseManagementApiV2 = datadogV2.NewCaseManagementApi(i.HttpClient)
+	}
+	return i.caseManagementApiV2
 }
 
 // GetCloudAuthenticationApiV2 get instance of CloudAuthenticationApi
