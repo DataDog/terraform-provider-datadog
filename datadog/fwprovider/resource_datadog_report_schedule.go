@@ -274,9 +274,17 @@ func (r *reportScheduleResource) Delete(ctx context.Context, request resource.De
 func (r *reportScheduleResource) store(ctx context.Context, plan *reportScheduleModel, schedule datadogV2.ReportScheduleResponse, state *tfsdk.State) (diags diag.Diagnostics) {
 	if err := utils.CheckForUnparsed(schedule); err != nil {
 		diags.AddError("the report schedule was saved, but the API response could not be read", err.Error())
-		// The schedule exists and can send reports, so keep it tracked when the response has its ID.
-		if id := schedule.Data.GetId(); id != "" {
-			diags.Append(state.SetAttribute(ctx, path.Root("id"), id)...)
+		id := schedule.Data.GetId()
+		if data, ok := schedule.UnparsedObject["data"].(map[string]interface{}); ok && id == "" {
+			id, _ = data["id"].(string) // the client drops the ID when a required field is missing
+		}
+		if id == "" {
+			return diags
+		}
+		// The schedule exists and can send reports, so keep it tracked, and pause it if it should be inactive.
+		diags.Append(state.SetAttribute(ctx, path.Root("id"), id)...)
+		if plan.Status.ValueString() == string(datadogV2.REPORTSCHEDULESTATUS_INACTIVE) {
+			diags.Append(r.setStatus(types.StringValue(id), plan.Status)...)
 		}
 		return diags
 	}
@@ -296,19 +304,26 @@ func (r *reportScheduleResource) store(ctx context.Context, plan *reportSchedule
 		return diags
 	}
 
-	id := parseReportScheduleID(plan.ID, &diags)
+	diags.Append(r.setStatus(plan.ID, status)...)
+	if diags.HasError() {
+		return diags
+	}
+	plan.Status = status
+	diags.Append(state.Set(ctx, plan)...)
+	return diags
+}
+
+func (r *reportScheduleResource) setStatus(scheduleID, status types.String) (diags diag.Diagnostics) {
+	id := parseReportScheduleID(scheduleID, &diags)
 	if diags.HasError() {
 		return diags
 	}
 	_, _, err := r.api.ToggleReportSchedule(r.auth, id, *datadogV2.NewReportScheduleToggleRequest(*datadogV2.NewReportScheduleToggleRequestData(
 		*datadogV2.NewReportScheduleToggleRequestAttributes(datadogV2.ReportScheduleStatus(status.ValueString())), datadogV2.REPORTSCHEDULETYPE_SCHEDULE)))
 	if err != nil {
-		diags.Append(utils.FrameworkErrorDiag(err, fmt.Sprintf("report schedule %s exists, but its status is still `%s` because setting it to `%s` failed. A schedule sends reports while it is `active`",
-			plan.ID.ValueString(), plan.Status.ValueString(), status.ValueString())))
-		return diags
+		diags.Append(utils.FrameworkErrorDiag(err, fmt.Sprintf("report schedule %s exists, but setting its status to `%s` failed. A schedule sends reports while it is `active`",
+			scheduleID.ValueString(), status.ValueString())))
 	}
-	plan.Status = status
-	diags.Append(state.Set(ctx, plan)...)
 	return diags
 }
 

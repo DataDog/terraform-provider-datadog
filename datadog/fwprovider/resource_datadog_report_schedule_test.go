@@ -329,7 +329,7 @@ func TestReportScheduleHalfwayFailures(t *testing.T) {
 		a := newReportScheduleTestAPI(t)
 		a.fail[reportScheduleTestToggle] = http.StatusForbidden
 		state, errors := a.apply(none, reportScheduleTestFull())
-		require.Contains(t, errors, "report schedule "+reportScheduleTestID+" exists, but its status is still `active`")
+		require.Contains(t, errors, "report schedule "+reportScheduleTestID+" exists, but setting its status to `inactive` failed")
 		require.Contains(t, errors, "Forbidden")
 		require.Equal(t, "active", reportScheduleTestAttribute(t, state, "status").ValueString())
 		refreshed, errors := a.read(state)
@@ -343,6 +343,25 @@ func TestReportScheduleHalfwayFailures(t *testing.T) {
 		state, errors := a.apply(none, reportScheduleTestFull())
 		require.Contains(t, errors, "the report schedule was saved, but the API response could not be read")
 		require.Equal(t, reportScheduleTestID, reportScheduleTestAttribute(t, state, "id").ValueString(), "the schedule exists, so it must stay tracked")
+
+		require.Equal(t, []string{reportScheduleTestCreate, reportScheduleTestToggle}, a.calls, "a schedule that should be inactive must not send reports")
+		require.Equal(t, "inactive", a.schedule["status"])
+
+		a.respond = func(_, data map[string]any) { delete(data, "relationships") } // the client then drops the whole response
+		state, errors = a.apply(none, reportScheduleTestFull())
+		require.Contains(t, errors, "the report schedule was saved, but the API response could not be read")
+		require.Equal(t, reportScheduleTestID, reportScheduleTestAttribute(t, state, "id").ValueString())
+		require.Equal(t, "inactive", a.schedule["status"])
+
+		_, errors = a.apply(none, reportScheduleTestMinimal())
+		require.Contains(t, errors, "the report schedule was saved, but the API response could not be read")
+		require.Equal(t, []string{reportScheduleTestCreate}, a.calls, "a schedule without a status needs no toggle")
+
+		a.fail[reportScheduleTestToggle] = http.StatusForbidden
+		_, errors = a.apply(none, reportScheduleTestFull())
+		require.Contains(t, errors, "the report schedule was saved, but the API response could not be read")
+		require.Contains(t, errors, "report schedule "+reportScheduleTestID+" exists, but setting its status to `inactive` failed")
+		delete(a.fail, reportScheduleTestToggle)
 
 		a.respond = func(_, data map[string]any) { delete(data, "id") }
 		state, errors = a.apply(none, reportScheduleTestFull())
@@ -379,7 +398,7 @@ func TestReportScheduleHalfwayFailures(t *testing.T) {
 			config.Title = types.StringValue("New title")
 			config.Status = types.StringValue(map[string]string{"active": "inactive", "inactive": "active"}[status])
 			state, errors := a.apply(prior, config)
-			require.Contains(t, errors, "exists, but its status is still `"+status+"`")
+			require.Contains(t, errors, "exists, but setting its status to `"+config.Status.ValueString()+"` failed")
 			require.Equal(t, "New title", reportScheduleTestAttribute(t, state, "title").ValueString())
 			require.Equal(t, status, reportScheduleTestAttribute(t, state, "status").ValueString())
 			refreshed, errors := a.read(state)
