@@ -39,6 +39,7 @@ resource "datadog_role" "api_key_manager" {
 
 - `default_permissions_opt_out` (Boolean) If set to `true`, the role does not have default (restricted) permissions unless they are explicitly set. The `include_restricted` attribute for the `datadog_permissions` data source must be set to `true` to manage default permissions in Terraform.
 - `permission` (Block Set) Set of objects containing the permission ID and the name of the permissions granted to this role. (see [below for nested schema](#nestedblock--permission))
+- `receives_permissions_from` (Set of String) The managed role from which this role automatically inherits new permissions. Specify one of the following: `Datadog Admin Role`, `Datadog Standard Role`, or `Datadog Read Only Role`. When omitted, Terraform does not manage this setting. Set to `[]` to stop inheriting permissions from any managed role.
 - `validate` (Boolean) If set to `false`, skip the validation call done during plan.
 
 ### Read-Only
