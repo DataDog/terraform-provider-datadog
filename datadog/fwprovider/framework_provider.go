@@ -61,6 +61,7 @@ var Resources = []func() resource.Resource{
 	NewIntegrationAwsAccountResource,
 	NewIntegrationAwsAccountCcmConfigResource,
 	NewCatalogEntityResource,
+	NewSoftwareCatalogKindResource,
 	NewDashboardListResource,
 	NewDatasetResource,
 	NewDomainAllowlistResource,
