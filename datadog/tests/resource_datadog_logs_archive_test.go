@@ -82,6 +82,81 @@ func TestAccDatadogLogsArchiveAzure_basic(t *testing.T) {
 	})
 }
 
+// create, change and remove restricted roles
+func archiveRestrictedRolesConfig(uniq, tenantName, restrictedRoles string) string {
+	return fmt.Sprintf(`
+resource "datadog_integration_azure" "an_azure_integration" {
+  tenant_name   = "%[2]s"
+  client_id     = "a75fbdd2-ade6-43d0-a810-4d886c53871e"
+  client_secret = "TestingRh2nx664kUy5dIApvM54T4AtO"
+}
+
+resource "datadog_role" "first" {
+  name = "%[1]s-first"
+}
+
+resource "datadog_role" "second" {
+  name = "%[1]s-second"
+}
+
+resource "datadog_logs_archive" "my_azure_archive" {
+  depends_on = [datadog_integration_azure.an_azure_integration]
+  name       = "%[1]s"
+  query      = "service:toto"
+  azure_archive {
+    container       = "my-container"
+    tenant_id       = "%[2]s"
+    client_id       = "a75fbdd2-ade6-43d0-a810-4d886c53871e"
+    storage_account = "storageaccount"
+    path            = "/path/blou"
+  }
+  %[3]s
+}`, uniq, tenantName, restrictedRoles)
+}
+
+func TestAccDatadogLogsArchive_RestrictedRoles(t *testing.T) {
+	skipIfNoCassette(t)
+	t.Parallel()
+	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+	cleanupLogsArchives(t)
+	uniq := uniqueEntityName(ctx, t)
+	hash := fmt.Sprintf("%x", sha256.Sum256([]byte(uniq)))
+	tenantName := fmt.Sprintf("%s-%s-%s-%s-%s", hash[:8], hash[8:12], hash[12:16], hash[16:20], hash[20:32])
+	archive := "datadog_logs_archive.my_azure_archive"
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy:             testAccCheckArchiveAndIntegrationAzureDestroy(providers.frameworkProvider),
+		Steps: []resource.TestStep{
+			{
+				Config: archiveRestrictedRolesConfig(uniq, tenantName, `restricted_roles = [datadog_role.first.id]`),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckArchiveExists(providers.frameworkProvider),
+					resource.TestCheckResourceAttr(archive, "restricted_roles.#", "1"),
+					resource.TestCheckTypeSetElemAttrPair(archive, "restricted_roles.*", "datadog_role.first", "id"),
+				),
+			},
+			{
+				Config: archiveRestrictedRolesConfig(uniq, tenantName, `restricted_roles = [datadog_role.second.id]`),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(archive, "restricted_roles.#", "1"),
+					resource.TestCheckTypeSetElemAttrPair(archive, "restricted_roles.*", "datadog_role.second", "id"),
+				),
+			},
+			{
+				ResourceName:      archive,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config: archiveRestrictedRolesConfig(uniq, tenantName, ""),
+				Check:  resource.TestCheckResourceAttr(archive, "restricted_roles.#", "0"),
+			},
+		},
+	})
+}
+
 // create: Ok gcs
 func archiveGCSConfigForCreation(uniq string) string {
 	return fmt.Sprintf(`
