@@ -43,6 +43,7 @@ resource "datadog_logs_archive" "my_s3_archive" {
 - `partitioning_attributes` (List of String) An array of attributes to use as partition keys for the archive. The attribute used most frequently for querying should be first.
 - `rehydration_max_scan_size_in_gb` (Number) To limit the rehydration scan size for the archive, set a value in GB.
 - `rehydration_tags` (List of String) An array of tags to add to rehydrated logs from an archive.
+- `restricted_roles` (Set of String) The IDs of the roles that can read and rehydrate the archive. You can find them in the `data.id` field of the [Roles API](https://docs.datadoghq.com/api/latest/roles/list-roles/). An archive with no roles is unrestricted: everyone who has permission to read archives can read it. If this attribute is omitted or empty and Terraform has no roles in its state, Terraform ignores the roles of the archive. **If you remove this attribute or set it to `[]` after Terraform applied or imported roles, Terraform removes these roles and the archive becomes unrestricted.** This attribute requires the `logs_read_config` permission in addition to `logs_write_archives`. An import without `logs_read_config` does not include the roles.
 - `s3_archive` (Block List, Max: 1) Definition of an s3 archive. (see [below for nested schema](#nestedblock--s3_archive))
 
 ### Read-Only

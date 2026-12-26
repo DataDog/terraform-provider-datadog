@@ -3,6 +3,8 @@ package datadog
 import (
 	"context"
 	"fmt"
+	"log"
+	"net/http"
 	"strings"
 
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/utils"
@@ -22,7 +24,7 @@ func resourceDatadogLogsArchive() *schema.Resource {
 		ReadContext:   resourceDatadogLogsArchiveRead,
 		DeleteContext: resourceDatadogLogsArchiveDelete,
 		Importer: &schema.ResourceImporter{
-			StateContext: schema.ImportStatePassthroughContext,
+			StateContext: resourceDatadogLogsArchiveImport,
 		},
 		SchemaFunc: func() map[string]*schema.Schema {
 			return map[string]*schema.Schema{
@@ -144,6 +146,12 @@ func resourceDatadogLogsArchive() *schema.Resource {
 					Optional:    true,
 					Elem:        &schema.Schema{Type: schema.TypeString},
 				},
+				"restricted_roles": {
+					Description: "The IDs of the roles that can read and rehydrate the archive. You can find them in the `data.id` field of the [Roles API](https://docs.datadoghq.com/api/latest/roles/list-roles/). An archive with no roles is unrestricted: everyone who has permission to read archives can read it. If this attribute is omitted or empty and Terraform has no roles in its state, Terraform ignores the roles of the archive. **If you remove this attribute or set it to `[]` after Terraform applied or imported roles, Terraform removes these roles and the archive becomes unrestricted.** This attribute requires the `logs_read_config` permission in addition to `logs_write_archives`. An import without `logs_read_config` does not include the roles.",
+					Type:        schema.TypeSet,
+					Optional:    true,
+					Elem:        &schema.Schema{Type: schema.TypeString},
+				},
 			}
 		},
 	}
@@ -166,7 +174,76 @@ func resourceDatadogLogsArchiveCreate(ctx context.Context, d *schema.ResourceDat
 		return diag.FromErr(err)
 	}
 	d.SetId(*createdArchive.GetData().Id)
+	if err := applyLogsArchiveRestrictedRoles(d, providerConf); err != nil {
+		return diag.Errorf("logs archive %s was created, but it is not fully restricted yet: %s", d.Id(), err)
+	}
 	return updateLogsArchiveState(d, &createdArchive)
+}
+
+// getLogsArchiveRoles returns the IDs of the roles that the archive is restricted to.
+func getLogsArchiveRoles(providerConf *ProviderConfiguration, archiveID string) ([]interface{}, *http.Response, error) {
+	response, httpResponse, err := providerConf.DatadogApiInstances.GetLogsArchivesApiV2().ListArchiveReadRoles(providerConf.Auth, archiveID)
+	if err == nil {
+		err = utils.CheckForUnparsed(response)
+	}
+	if err != nil {
+		return nil, httpResponse, utils.TranslateClientError(err, httpResponse, "error getting the roles of the logs archive")
+	}
+	roles := make([]interface{}, len(response.Data))
+	for i, role := range response.Data {
+		roles[i] = role.GetId()
+	}
+	return roles, httpResponse, nil
+}
+
+// applyLogsArchiveRestrictedRoles gives the archive the planned roles. If neither the plan nor the state has roles,
+// it does nothing, so that roles managed outside of Terraform stay as they are.
+func applyLogsArchiveRestrictedRoles(d *schema.ResourceData, providerConf *ProviderConfiguration) error {
+	prior, plan := d.GetChange("restricted_roles")
+	planned := plan.(*schema.Set)
+	if prior.(*schema.Set).Len() == 0 && planned.Len() == 0 {
+		return nil
+	}
+	roles, _, err := getLogsArchiveRoles(providerConf, d.Id())
+	if err != nil {
+		return err
+	}
+	current := schema.NewSet(planned.F, roles)
+
+	api := providerConf.DatadogApiInstances.GetLogsArchivesApiV2()
+	relationship := func(role interface{}) datadogV2.RelationshipToRole {
+		data := datadogV2.NewRelationshipToRoleDataWithDefaults()
+		data.SetId(role.(string))
+		return datadogV2.RelationshipToRole{Data: data}
+	}
+	// Add before removing: an archive without roles is readable by everyone who can read archives.
+	for _, role := range planned.Difference(current).List() {
+		if httpResponse, err := api.AddReadRoleToArchive(providerConf.Auth, d.Id(), relationship(role)); err != nil {
+			return utils.TranslateClientError(err, httpResponse, fmt.Sprintf("error adding role %s to the logs archive", role))
+		}
+	}
+	for _, role := range current.Difference(planned).List() {
+		if httpResponse, err := api.RemoveRoleFromArchive(providerConf.Auth, d.Id(), relationship(role)); err != nil {
+			return utils.TranslateClientError(err, httpResponse, fmt.Sprintf("error removing role %s from the logs archive", role))
+		}
+	}
+	return nil
+}
+
+func resourceDatadogLogsArchiveImport(ctx context.Context, d *schema.ResourceData, meta interface{}) ([]*schema.ResourceData, error) {
+	roles, httpResponse, err := getLogsArchiveRoles(meta.(*ProviderConfiguration), d.Id())
+	if httpResponse != nil && httpResponse.StatusCode == 403 {
+		// Only restricted_roles needs logs_read_config. Without it the roles stay unmanaged, so no plan removes them.
+		log.Printf("[WARN] logs archive %s is imported without its restricted_roles: %s", d.Id(), err)
+		return []*schema.ResourceData{d}, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	if err := d.Set("restricted_roles", roles); err != nil {
+		return nil, err
+	}
+	return []*schema.ResourceData{d}, nil
 }
 
 func updateLogsArchiveState(d *schema.ResourceData, ddArchive *datadogV2.LogsArchive) diag.Diagnostics {
@@ -235,10 +312,28 @@ func resourceDatadogLogsArchiveRead(ctx context.Context, d *schema.ResourceData,
 	if err := utils.CheckForUnparsed(ddArchive); err != nil {
 		return diag.FromErr(err)
 	}
-	return updateLogsArchiveState(d, &ddArchive)
+	if diags := updateLogsArchiveState(d, &ddArchive); diags.HasError() {
+		return diags
+	}
+	// Roles are in state only if they are configured or imported. Otherwise they are not managed here.
+	if d.Id() == "" || d.Get("restricted_roles").(*schema.Set).Len() == 0 {
+		return nil
+	}
+	roles, _, err := getLogsArchiveRoles(providerConf, d.Id())
+	if err != nil {
+		return diag.FromErr(err)
+	}
+	return diag.FromErr(d.Set("restricted_roles", roles))
 }
 
-func resourceDatadogLogsArchiveUpdate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceDatadogLogsArchiveUpdate(ctx context.Context, d *schema.ResourceData, meta interface{}) (diags diag.Diagnostics) {
+	defer func() {
+		if diags.HasError() {
+			// Without an ID, Terraform keeps the whole prior state of a failed update. d.Partial(true) does not work for
+			// restricted_roles: SDKv2 stores the planned set anyway, and an empty one hides roles that are still there.
+			d.SetId("")
+		}
+	}()
 	providerConf := meta.(*ProviderConfiguration)
 	apiInstances := providerConf.DatadogApiInstances
 	auth := providerConf.Auth
@@ -253,6 +348,9 @@ func resourceDatadogLogsArchiveUpdate(ctx context.Context, d *schema.ResourceDat
 	}
 	if err := utils.CheckForUnparsed(updatedArchive); err != nil {
 		return diag.FromErr(err)
+	}
+	if err := applyLogsArchiveRestrictedRoles(d, providerConf); err != nil {
+		return diag.Errorf("the restricted roles of logs archive %s are not fully updated yet: %s", d.Id(), err)
 	}
 	return updateLogsArchiveState(d, &updatedArchive)
 }
