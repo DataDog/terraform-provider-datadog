@@ -1,3 +1,40 @@
+## 4.35.0 (December 22, 2026)
+
+### BUGFIXES
+* [generated] Document user_access_manage on dataset GET routes by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4915
+### IMPROVEMENTS
+* [datadog_security_findings_mute_rule] Align the security findings automation resources with the API spec by @BusyBeaver-42 in https://github.com/DataDog/terraform-provider-datadog/pull/4903
+### FEATURES
+* [generated] Add Terraform support for Feature Flags environments by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4842
+* [generated] Publish the Bits Security Analyst skills API by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4851
+* [datadog_downtime_schedule] Add run_as attribute support in terraform by @Esteban-aleman21 in https://github.com/DataDog/terraform-provider-datadog/pull/4859
+* [datadog_event_pipeline] Add Plugin Framework skeleton for event pipelines by @fraseriver in https://github.com/DataDog/terraform-provider-datadog/pull/4707
+* [generated] Add client identity allowlists to Observability Pipelines mTLS sources by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4893
+* [datadog_feature_flag] Add Feature Flag resource and data sources by @ethan-romero-dg in https://github.com/DataDog/terraform-provider-datadog/pull/4882
+* [datadog_event_pipeline_order] Add pipeline order resource and shared write mutex by @fraseriver in https://github.com/DataDog/terraform-provider-datadog/pull/4708
+* [datadog_event_pipeline] Add processors schema, validators and converters by @fraseriver in https://github.com/DataDog/terraform-provider-datadog/pull/4709
+* [datadog_event_pipeline] Implement CRUD, import and 404 handling by @fraseriver in https://github.com/DataDog/terraform-provider-datadog/pull/4710
+* [datadog_event_pipeline] Add vrl_processor by @fraseriver in https://github.com/DataDog/terraform-provider-datadog/pull/4858
+* [datadog_provider] Add GitHub Actions workload identity federation by @jbunting in https://github.com/DataDog/terraform-provider-datadog/pull/4743
+* [datadog_security_findings_notification_rule] Add resource and data source by @BusyBeaver-42 in https://github.com/DataDog/terraform-provider-datadog/pull/4891
+* [datadog_on_call_schedule] Add max_responders by @daniel-m-dd in https://github.com/DataDog/terraform-provider-datadog/pull/4922
+* [datadog_monitor_notification_rule] Add `dynamic_recipients` to Monitor Notification Rule by @shaneyuandd in https://github.com/DataDog/terraform-provider-datadog/pull/4909
+* [datadog_security_analyst_global_knowledge] Add Bits Security Analyst global knowledge resource by @PROFeNoM in https://github.com/DataDog/terraform-provider-datadog/pull/4849
+* [datadog_telemetry_quota] Add telemetry quota resource by @ivanovart in https://github.com/DataDog/terraform-provider-datadog/pull/4906
+* [datadog_security_analyst_situational_knowledge] Add Bits Security Analyst situational knowledge resource by @PROFeNoM in https://github.com/DataDog/terraform-provider-datadog/pull/4868
+* [generated] Add Integration Accounts v2 API for OpenAI Compliance by @dd-octo-sts[bot] in https://github.com/DataDog/terraform-provider-datadog/pull/4890
+### NOTES
+* [datadog_cloud_workload_security_agent_rule] Remove the deprecated legacy agent rule resource and data source by @Raganof in https://github.com/DataDog/terraform-provider-datadog/pull/4916
+### DOCUMENTATION
+* [datadog_event_pipeline] Add docs and examples for event pipeline resources by @fraseriver in https://github.com/DataDog/terraform-provider-datadog/pull/4712
+
+## New Contributors
+* @fraseriver made their first contribution in https://github.com/DataDog/terraform-provider-datadog/pull/4707
+* @ethan-romero-dg made their first contribution in https://github.com/DataDog/terraform-provider-datadog/pull/4882
+* @PROFeNoM made their first contribution in https://github.com/DataDog/terraform-provider-datadog/pull/4849
+
+**Full Changelog**: https://github.com/DataDog/terraform-provider-datadog/compare/v4.34.0...v4.35.0
+
 ## 4.34.0 (December 16, 2026)
 
 ### BUGFIXES

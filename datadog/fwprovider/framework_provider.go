@@ -66,6 +66,7 @@ var Resources = []func() resource.Resource{
 	NewDomainAllowlistResource,
 	NewDowntimeScheduleResource,
 	NewFleetScheduleResource,
+	NewFleetAccessScopeResource,
 	NewFeatureFlagResource,
 	NewIntegrationAzureResource,
 	NewIntegrationAwsEventBridgeResource,
@@ -84,6 +85,7 @@ var Resources = []func() resource.Resource{
 	NewIntegrationGcpStsResource,
 	NewCloudInventorySyncConfigResource,
 	NewGovernanceControlResource,
+	NewTelemetryQuotaResource,
 	NewIpAllowListResource,
 	NewMonitorNotificationRuleResource,
 	NewSecurityNotificationRuleResource,
@@ -200,6 +202,8 @@ var Resources = []func() resource.Resource{
 	NewStatusPageDegradationTemplateResource,
 	NewStatusPageEmailAccessPolicyResource,
 	NewStatusPageMaintenanceTemplateResource,
+	NewDatadogSecurityAnalystSituationalKnowledgeResource,
+	NewSecurityAnalystGlobalKnowledgeResource,
 }
 
 var Datasources = []func() datasource.DataSource{
@@ -217,6 +221,8 @@ var Datasources = []func() datasource.DataSource{
 	NewDatadogDashboardListDataSource,
 	NewFleetScheduleDataSource,
 	NewFleetSchedulesDataSource,
+	NewFleetAccessScopeDataSource,
+	NewFleetAccessScopesDataSource,
 	NewDatadogIntegrationAWSNamespaceRulesDatasource,
 	NewDatadogMetricActiveTagsAndAggregationsDataSource,
 	NewDatadogMetricMetadataDataSource,
@@ -919,6 +925,10 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 	ddClientConfig.SetUnstableOperationEnabled("v2.CreateFleetSchedule", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateFleetSchedule", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteFleetSchedule", true)
+	// Fleet Automation access scope endpoints are in Preview.
+	for _, op := range fleetAccessScopesUnstableOperations {
+		ddClientConfig.SetUnstableOperationEnabled(op, true)
+	}
 
 	ddClientConfig.SetUnstableOperationEnabled("v2.ListIncidentUserDefinedFields", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.CreateIncidentUserDefinedField", true)
@@ -1094,6 +1104,13 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 	ddClientConfig.SetUnstableOperationEnabled("v2.GetGovernanceControlNotificationSettings", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateGovernanceControlNotificationSettings", true)
 
+	// Enable Telemetry Quotas
+	ddClientConfig.SetUnstableOperationEnabled("v2.CreateTelemetryQuota", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.GetTelemetryQuota", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateTelemetryQuota", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteTelemetryQuota", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.ListTelemetryQuotas", true)
+
 	// Enable Execution Policies
 	ddClientConfig.SetUnstableOperationEnabled("v2.CreateExecutionPolicy", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.GetExecutionPolicy", true)
@@ -1112,6 +1129,15 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 	ddClientConfig.SetUnstableOperationEnabled("v2.GetAiGatewayBudget", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateAiGatewayBudget", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteAiGatewayBudget", true)
+
+	// Enable Bits Security Analyst situational knowledge
+	ddClientConfig.SetUnstableOperationEnabled("v2.CreateSecurityAgentSituationalKnowledge", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.GetSecurityAgentSituationalKnowledge", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateSecurityAgentSituationalKnowledge", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.DeleteSecurityAgentSituationalKnowledge", true)
+	// Enable Bits Security Analyst global knowledge
+	ddClientConfig.SetUnstableOperationEnabled("v2.GetSecurityAgentGlobalKnowledge", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.UpdateSecurityAgentGlobalKnowledge", true)
 
 	EnableGeneratedUnstableOperations(ddClientConfig)
 

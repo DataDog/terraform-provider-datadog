@@ -141,7 +141,7 @@ terraform import datadog_csm_threats_agent_rule.my_agent_rule jm4-lwh-8cs:m0o-ht
 
 ## Migrate from `datadog_cloud_workload_security_agent_rule`
 
-The `datadog_cloud_workload_security_agent_rule` resource is deprecated. It can no longer create, update, or delete agent rules. Agent rules managed with it already exist in the `cws_custom` policy, with the same rule IDs. To move each rule to `datadog_csm_threats_agent_rule` without recreating it:
+The `datadog_cloud_workload_security_agent_rule` resource and the `datadog_cloud_workload_security_agent_rules` data source are removed from the provider. Agent rules managed with them already exist in the `cws_custom` policy, with the same rule IDs. To move each rule to `datadog_csm_threats_agent_rule` without recreating it, use a provider version that still includes the old resource, or replace the `removed` block with `terraform state rm`:
 
 1. Add a `datadog_csm_threats_agent_rule` resource with the same `name`, `expression`, `description`, and `enabled` values, and set `policy_id` to `cws_custom`.
 2. Import the existing rule with an `import` block, or run `terraform import datadog_csm_threats_agent_rule.<name> cws_custom:<rule_id>`.

@@ -252,6 +252,8 @@ datadog/**/*datadog_tag_pipeline_ruleset*         @DataDog/cloud-cost-management
 examples/**/datadog_tag_pipeline_ruleset*         @DataDog/cloud-cost-management
 datadog/**/*datadog_tag_rule*                     @DataDog/aaa-governance-console @DataDog/odp-governance
 examples/**/datadog_tag_rule*                     @DataDog/aaa-governance-console @DataDog/odp-governance
+datadog/**/*datadog_telemetry_quota*              @DataDog/aaa-governance-console @DataDog/odp-governance
+examples/**/datadog_telemetry_quota*              @DataDog/aaa-governance-console @DataDog/odp-governance
 datadog/**/*datadog_team*                         @DataDog/teams-and-ownership
 examples/**/datadog_team*                         @DataDog/teams-and-ownership
 datadog/**/*datadog_user*                         @DataDog/team-aaa
@@ -263,7 +265,9 @@ examples/**/datadog_workflow_automation*          @DataDog/workflow-automation-b
 datadog/**/*event_pipeline*                      @DataDog/event-management
 examples/**/datadog_event_pipeline*              @DataDog/event-management
 datadog/**/*fleet_schedule*                       @DataDog/fleet-automation
+datadog/**/*fleet_access_scope*                   @DataDog/fleet-automation
 examples/**/datadog_fleet_schedule*               @DataDog/fleet-automation
+examples/**/datadog_fleet_access_scope*           @DataDog/fleet-automation
 datadog/**/*github_oidc*                          @DataDog/delegated-auth-login @DataDog/credential-management
 examples/**/datadog_github_oidc*                  @DataDog/delegated-auth-login @DataDog/credential-management
 datadog/**/*hcp_terraform*                        @DataDog/delegated-auth-login @DataDog/credential-management
@@ -308,6 +312,12 @@ datadog/**/*datadog_feature_flag_environment*      @DataDog/api-reliability
 examples/**/datadog_feature_flag_environment*      @DataDog/api-reliability
 datadog/**/*datadog_security_analyst_skill*        @DataDog/api-reliability
 examples/**/datadog_security_analyst_skill*        @DataDog/api-reliability
+datadog/**/*datadog_security_analyst_situational_knowledge* @DataDog/api-reliability
+examples/**/datadog_security_analyst_situational_knowledge* @DataDog/api-reliability
+datadog/**/*datadog_security_analyst_global_knowledge* @DataDog/api-reliability
+examples/**/datadog_security_analyst_global_knowledge* @DataDog/api-reliability
+datadog/**/*datadog_integration_openai_compliance_account* @DataDog/api-reliability
+examples/**/datadog_integration_openai_compliance_account* @DataDog/api-reliability
 
 # Resource-specific sweepers
 datadog/tests/api_key_sweep_test.go               @DataDog/credential-management
@@ -343,6 +353,8 @@ docs/resources/status_page*.md                            @DataDog/incident-app
 docs/data-sources/status_page*.md                         @DataDog/incident-app
 docs/resources/fleet_schedule.md                          @DataDog/fleet-automation
 docs/data-sources/fleet_schedule*.md                      @DataDog/fleet-automation
+docs/resources/fleet_access_scope.md                      @DataDog/fleet-automation
+docs/data-sources/fleet_access_scope*.md                  @DataDog/fleet-automation
 docs/resources/tag_rule.md                                @DataDog/aaa-governance-console @DataDog/odp-governance
 docs/resources/team*.md                                   @DataDog/teams-and-ownership
 docs/data-sources/team*.md                                @DataDog/teams-and-ownership
@@ -350,6 +362,7 @@ scripts/*cloud-cost-import-existing-resources*            @DataDog/cloud-cost-ma
 templates/**/org_group*.md.tmpl                           @DataDog/org-management
 templates/resources/ai_gateway_*.md.tmpl                  @DataDog/frontier-prd-gateway
 docs/resources/governance_control.md                      @DataDog/aaa-governance-console
+docs/resources/telemetry_quota.md                         @DataDog/aaa-governance-console @DataDog/odp-governance
 docs/resources/github_oidc_identity_mapping.md            @DataDog/delegated-auth-login @DataDog/credential-management
 docs/resources/github_oidc_intake_mapping.md              @DataDog/delegated-auth-login @DataDog/credential-management
 docs/resources/aws_wif_identity_mapping.md              @DataDog/delegated-auth-login @DataDog/credential-management

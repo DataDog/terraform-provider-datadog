@@ -71,6 +71,11 @@ func buildFrameworkDatadogClient(ctx context.Context, httpClient *http.Client) *
 	config.SetUnstableOperationEnabled("v2.CreateFleetSchedule", true)
 	config.SetUnstableOperationEnabled("v2.UpdateFleetSchedule", true)
 	config.SetUnstableOperationEnabled("v2.DeleteFleetSchedule", true)
+	config.SetUnstableOperationEnabled("v2.ListFleetAccessScopesV2", true)
+	config.SetUnstableOperationEnabled("v2.CreateFleetAccessScopeV2", true)
+	config.SetUnstableOperationEnabled("v2.GetFleetAccessScopeV2", true)
+	config.SetUnstableOperationEnabled("v2.UpdateFleetAccessScopeV2", true)
+	config.SetUnstableOperationEnabled("v2.DeleteFleetAccessScopeV2", true)
 	config.SetUnstableOperationEnabled("v2.CreateAWSCloudAuthPersonaMapping", true)
 	config.SetUnstableOperationEnabled("v2.GetAWSCloudAuthPersonaMapping", true)
 	config.SetUnstableOperationEnabled("v2.DeleteAWSCloudAuthPersonaMapping", true)
@@ -249,6 +254,13 @@ func buildFrameworkDatadogClient(ctx context.Context, httpClient *http.Client) *
 	config.SetUnstableOperationEnabled("v2.GetGovernanceControlNotificationSettings", true)
 	config.SetUnstableOperationEnabled("v2.UpdateGovernanceControlNotificationSettings", true)
 
+	// Enable Telemetry Quotas
+	config.SetUnstableOperationEnabled("v2.CreateTelemetryQuota", true)
+	config.SetUnstableOperationEnabled("v2.GetTelemetryQuota", true)
+	config.SetUnstableOperationEnabled("v2.UpdateTelemetryQuota", true)
+	config.SetUnstableOperationEnabled("v2.DeleteTelemetryQuota", true)
+	config.SetUnstableOperationEnabled("v2.ListTelemetryQuotas", true)
+
 	// Enable Governance Tag Rules
 	config.SetUnstableOperationEnabled("v2.CreateTagRule", true)
 	config.SetUnstableOperationEnabled("v2.GetTagRule", true)
@@ -307,6 +319,14 @@ func buildFrameworkDatadogClient(ctx context.Context, httpClient *http.Client) *
 	config.SetUnstableOperationEnabled("v2.GetSignalGroupingStrategyConfiguration", true)
 	config.SetUnstableOperationEnabled("v2.UpdateSignalGroupingStrategyConfiguration", true)
 	config.SetUnstableOperationEnabled("v2.DeleteSignalGroupingStrategyConfiguration", true)
+	// Enable Bits Security Analyst situational knowledge
+	config.SetUnstableOperationEnabled("v2.CreateSecurityAgentSituationalKnowledge", true)
+	config.SetUnstableOperationEnabled("v2.GetSecurityAgentSituationalKnowledge", true)
+	config.SetUnstableOperationEnabled("v2.UpdateSecurityAgentSituationalKnowledge", true)
+	config.SetUnstableOperationEnabled("v2.DeleteSecurityAgentSituationalKnowledge", true)
+	// Enable Bits Security Analyst global knowledge
+	config.SetUnstableOperationEnabled("v2.GetSecurityAgentGlobalKnowledge", true)
+	config.SetUnstableOperationEnabled("v2.UpdateSecurityAgentGlobalKnowledge", true)
 	fwprovider.EnableGeneratedUnstableOperations(config)
 
 	// Invalid retry env vars fail test setup instead of silently changing retry behavior.

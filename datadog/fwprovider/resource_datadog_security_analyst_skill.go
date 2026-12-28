@@ -3,8 +3,10 @@ package fwprovider
 
 import (
 	"context"
+	"regexp"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
+	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -66,6 +68,9 @@ func (r *datadogSecurityAnalystSkillResource) Schema(_ context.Context, _ resour
 			"content": schema.StringAttribute{
 				Description: "The steps Bits Security Analyst follows.",
 				Required:    true,
+				Validators: []validator.String{
+					stringvalidator.UTF8LengthBetween(1, 30000),
+				},
 			},
 			"modified_at": schema.StringAttribute{
 				Description: "When this version was saved.",
@@ -74,6 +79,9 @@ func (r *datadogSecurityAnalystSkillResource) Schema(_ context.Context, _ resour
 			"name": schema.StringAttribute{
 				Description: "The name of the skill, unique in the organization.",
 				Required:    true,
+				Validators: []validator.String{
+					stringvalidator.UTF8LengthBetween(1, 200),
+				},
 			},
 			"status": schema.StringAttribute{
 				Description: "The status of a skill. Bits Security Analyst follows `enabled` skills only. These operations only\never return `enabled` or `disabled`: entries awaiting review in Datadog never appear in them.",
@@ -87,6 +95,10 @@ func (r *datadogSecurityAnalystSkillResource) Schema(_ context.Context, _ resour
 				ElementType: types.StringType,
 				Optional:    true,
 				Computed:    true,
+				Validators: []validator.List{
+					listvalidator.SizeAtMost(20),
+					listvalidator.ValueStringsAre(stringvalidator.UTF8LengthAtMost(60), stringvalidator.RegexMatches(regexp.MustCompile("^[^:A-Z]+:[^A-Z]+$"), "")),
+				},
 
 				PlanModifiers: []planmodifier.List{
 					listplanmodifier.UseStateForUnknown(),
