@@ -151,7 +151,9 @@ func TestGeneratedIdentityConstraintValidation(t *testing.T) {
 	if err != nil {
 		t.Fatalf("generated identity validation: %v\n%s", err, output)
 	}
-	if !strings.Contains(string(output), "PASS datadog/fwprovider.TestGeneratedIdentityValidators ") {
+	// A failed run already exited above. Match only the test name, because
+	// gotestsum puts color codes around PASS in GitHub Actions.
+	if !strings.Contains(string(output), "datadog/fwprovider.TestGeneratedIdentityValidators (") {
 		t.Fatalf("provider validation test did not execute:\n%s", output)
 	}
 	t.Log(string(output))
