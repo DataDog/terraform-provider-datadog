@@ -63,7 +63,7 @@ func (d *fleetScheduleDataSource) Read(ctx context.Context, request datasource.R
 			response.Diagnostics.AddError("Fleet Automation schedule not found", fmt.Sprintf("No schedule exists with ID %q.", config.ID.ValueString()))
 			return
 		}
-		response.Diagnostics.Append(utils.FrameworkErrorDiag(utils.TranslateClientError(err, httpResponse, "error retrieving Fleet Automation schedule"), ""))
+		response.Diagnostics.Append(utils.FrameworkErrorDiag(utils.TranslateClientError(err, httpResponse, "error retrieving Fleet Automation schedule"), "Error reading Fleet Automation schedule"))
 		return
 	}
 

@@ -95,9 +95,9 @@ func (r *fleetScheduleResource) Schema(_ context.Context, _ resource.SchemaReque
 						},
 					},
 					"maintenance_window_duration": schema.Int64Attribute{
-						Description: "Duration of the maintenance window in minutes.",
+						Description: "Duration of the maintenance window in minutes. The API accepts 16 to 5759 minutes.",
 						Required:    true,
-						Validators:  []validator.Int64{int64validator.AtLeast(1)},
+						Validators:  []validator.Int64{int64validator.Between(16, 5759)},
 					},
 					"start_maintenance_window": schema.StringAttribute{
 						Description: "Start of the maintenance window in 24-hour `HH:MM` format.",
@@ -144,7 +144,7 @@ func (r *fleetScheduleResource) Create(ctx context.Context, request resource.Cre
 	}
 	created, httpResponse, err := r.Api.CreateFleetSchedule(r.Auth, body)
 	if err != nil {
-		response.Diagnostics.Append(utils.FrameworkErrorDiag(utils.TranslateClientError(err, httpResponse, "error creating Fleet Automation schedule"), ""))
+		response.Diagnostics.Append(utils.FrameworkErrorDiag(utils.TranslateClientError(err, httpResponse, "error creating Fleet Automation schedule"), "Error creating Fleet Automation schedule"))
 		return
 	}
 	data, ok := created.GetDataOk()
@@ -178,7 +178,7 @@ func (r *fleetScheduleResource) Create(ctx context.Context, request resource.Cre
 				// The schedule still exists. Persist its ID even though Create returns
 				// errors so Terraform tracks and taints it instead of creating another.
 				response.Diagnostics.Append(response.State.Set(ctx, &plan)...)
-				response.Diagnostics.Append(utils.FrameworkErrorDiag(reconciliationError, ""))
+				response.Diagnostics.Append(utils.FrameworkErrorDiag(reconciliationError, "Error reconciling Fleet Automation schedule after creation"))
 				cleanupError := utils.TranslateClientError(cleanupErr, cleanupResponse, "error deleting Fleet Automation schedule after failed creation reconciliation")
 				response.Diagnostics.AddError(
 					"Fleet Automation schedule cleanup failed",
@@ -186,7 +186,7 @@ func (r *fleetScheduleResource) Create(ctx context.Context, request resource.Cre
 				)
 				return
 			}
-			response.Diagnostics.Append(utils.FrameworkErrorDiag(reconciliationError, ""))
+			response.Diagnostics.Append(utils.FrameworkErrorDiag(reconciliationError, "Error reconciling Fleet Automation schedule after creation"))
 			return
 		}
 	}
@@ -217,7 +217,7 @@ func (r *fleetScheduleResource) Read(ctx context.Context, request resource.ReadR
 			response.State.RemoveResource(ctx)
 			return
 		}
-		response.Diagnostics.Append(utils.FrameworkErrorDiag(utils.TranslateClientError(err, httpResponse, "error retrieving Fleet Automation schedule"), ""))
+		response.Diagnostics.Append(utils.FrameworkErrorDiag(utils.TranslateClientError(err, httpResponse, "error retrieving Fleet Automation schedule"), "Error reading Fleet Automation schedule"))
 		return
 	}
 	response.Diagnostics.Append(updateFleetScheduleResourceModel(ctx, &state, apiResponse.GetData())...)
@@ -241,7 +241,7 @@ func (r *fleetScheduleResource) Update(ctx context.Context, request resource.Upd
 	if changed {
 		_, httpResponse, err := r.Api.UpdateFleetSchedule(r.Auth, state.ID.ValueString(), body)
 		if err != nil {
-			response.Diagnostics.Append(utils.FrameworkErrorDiag(utils.TranslateClientError(err, httpResponse, "error updating Fleet Automation schedule"), ""))
+			response.Diagnostics.Append(utils.FrameworkErrorDiag(utils.TranslateClientError(err, httpResponse, "error updating Fleet Automation schedule"), "Error updating Fleet Automation schedule"))
 			return
 		}
 	}
@@ -262,14 +262,14 @@ func (r *fleetScheduleResource) Delete(ctx context.Context, request resource.Del
 
 	httpResponse, err := r.Api.DeleteFleetSchedule(r.Auth, state.ID.ValueString())
 	if err != nil && (httpResponse == nil || httpResponse.StatusCode != http.StatusNotFound) {
-		response.Diagnostics.Append(utils.FrameworkErrorDiag(utils.TranslateClientError(err, httpResponse, "error deleting Fleet Automation schedule"), ""))
+		response.Diagnostics.Append(utils.FrameworkErrorDiag(utils.TranslateClientError(err, httpResponse, "error deleting Fleet Automation schedule"), "Error deleting Fleet Automation schedule"))
 	}
 }
 
 func (r *fleetScheduleResource) readAfterMutation(ctx context.Context, id string, model *fleetScheduleResourceModel, diagnostics *diag.Diagnostics) {
 	apiResponse, httpResponse, err := r.Api.GetFleetScheduleV2(r.Auth, id)
 	if err != nil {
-		diagnostics.Append(utils.FrameworkErrorDiag(utils.TranslateClientError(err, httpResponse, "error refreshing Fleet Automation schedule"), ""))
+		diagnostics.Append(utils.FrameworkErrorDiag(utils.TranslateClientError(err, httpResponse, "error refreshing Fleet Automation schedule"), "Error refreshing Fleet Automation schedule"))
 		return
 	}
 	diagnostics.Append(updateFleetScheduleResourceModel(ctx, model, apiResponse.GetData())...)

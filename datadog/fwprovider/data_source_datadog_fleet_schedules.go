@@ -72,7 +72,7 @@ func (d *fleetSchedulesDataSource) Schema(_ context.Context, _ datasource.Schema
 func (d *fleetSchedulesDataSource) Read(ctx context.Context, _ datasource.ReadRequest, response *datasource.ReadResponse) {
 	apiResponse, httpResponse, err := d.Api.ListFleetSchedulesV2(d.Auth)
 	if err != nil {
-		response.Diagnostics.Append(utils.FrameworkErrorDiag(utils.TranslateClientError(err, httpResponse, "error listing Fleet Automation schedules"), ""))
+		response.Diagnostics.Append(utils.FrameworkErrorDiag(utils.TranslateClientError(err, httpResponse, "error listing Fleet Automation schedules"), "Error listing Fleet Automation schedules"))
 		return
 	}
 
