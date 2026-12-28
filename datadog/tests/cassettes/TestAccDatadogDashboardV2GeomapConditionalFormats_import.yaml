@@ -1,0 +1,208 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 631
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"description":"Created using the Datadog provider in Terraform","id":"","layout_type":"ordered","notify_list":[],"tags":[],"template_variable_presets":[],"template_variables":[],"title":"tf-TestAccDatadogDashboardV2GeomapConditionalFormats_import-local-1798442325","widgets":[{"definition":{"requests":[{"conditional_formats":[{"comparator":"\u003c","hide_value":false,"palette":"white_on_green","value":2},{"comparator":"\u003e=","hide_value":true,"palette":"white_on_red","value":2}],"q":"avg:system.load.1{*} by {country}"}],"style":{"palette":"hostmap_blues","palette_flip":false},"type":"geomap","view":{"focus":"WORLD"}}}]}
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/dashboard
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"2ie-aks-e6p","title":"tf-TestAccDatadogDashboardV2GeomapConditionalFormats_import-local-1798442325","description":"Created using the Datadog provider in Terraform","author_handle":"cedric.vanrompay@datadoghq.com","author_name":"Cédric Van Rompay","layout_type":"ordered","url":"/dashboard/2ie-aks-e6p/tf-testaccdatadogdashboardv2geomapconditionalformatsimport-local-1798442325","template_variables":[],"widgets":[{"definition":{"requests":[{"conditional_formats":[{"comparator":"<","hide_value":false,"palette":"white_on_green","value":2},{"comparator":">=","hide_value":true,"palette":"white_on_red","value":2}],"q":"avg:system.load.1{*} by {country}"}],"style":{"palette":"hostmap_blues","palette_flip":false},"type":"geomap","view":{"focus":"WORLD"}},"id":3510791801399474}],"notify_list":[],"created_at":"2026-12-28T07:18:49.652440+00:00","modified_at":"2026-12-28T07:18:49.652440+00:00","template_variable_presets":[],"tags":[]}'
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 535.291636ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/dashboard/2ie-aks-e6p
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"2ie-aks-e6p","title":"tf-TestAccDatadogDashboardV2GeomapConditionalFormats_import-local-1798442325","description":"Created using the Datadog provider in Terraform","author_handle":"cedric.vanrompay@datadoghq.com","author_name":"Cédric Van Rompay","layout_type":"ordered","url":"/dashboard/2ie-aks-e6p/tf-testaccdatadogdashboardv2geomapconditionalformatsimport-local-1798442325","template_variables":[],"widgets":[{"definition":{"requests":[{"conditional_formats":[{"comparator":"<","hide_value":false,"palette":"white_on_green","value":2},{"comparator":">=","hide_value":true,"palette":"white_on_red","value":2}],"q":"avg:system.load.1{*} by {country}"}],"style":{"palette":"hostmap_blues","palette_flip":false},"type":"geomap","view":{"focus":"WORLD"}},"id":3510791801399474}],"notify_list":[],"created_at":"2026-12-28T07:18:49.652440+00:00","modified_at":"2026-12-28T07:18:49.652440+00:00","template_variable_presets":[],"tags":[]}'
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 119.415953ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/dashboard/2ie-aks-e6p
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"2ie-aks-e6p","title":"tf-TestAccDatadogDashboardV2GeomapConditionalFormats_import-local-1798442325","description":"Created using the Datadog provider in Terraform","author_handle":"cedric.vanrompay@datadoghq.com","author_name":"Cédric Van Rompay","layout_type":"ordered","url":"/dashboard/2ie-aks-e6p/tf-testaccdatadogdashboardv2geomapconditionalformatsimport-local-1798442325","template_variables":[],"widgets":[{"definition":{"requests":[{"conditional_formats":[{"comparator":"<","hide_value":false,"palette":"white_on_green","value":2},{"comparator":">=","hide_value":true,"palette":"white_on_red","value":2}],"q":"avg:system.load.1{*} by {country}"}],"style":{"palette":"hostmap_blues","palette_flip":false},"type":"geomap","view":{"focus":"WORLD"}},"id":3510791801399474}],"notify_list":[],"created_at":"2026-12-28T07:18:49.652440+00:00","modified_at":"2026-12-28T07:18:49.652440+00:00","template_variable_presets":[],"tags":[]}'
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 117.361241ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/dashboard/2ie-aks-e6p
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"2ie-aks-e6p","title":"tf-TestAccDatadogDashboardV2GeomapConditionalFormats_import-local-1798442325","description":"Created using the Datadog provider in Terraform","author_handle":"cedric.vanrompay@datadoghq.com","author_name":"Cédric Van Rompay","layout_type":"ordered","url":"/dashboard/2ie-aks-e6p/tf-testaccdatadogdashboardv2geomapconditionalformatsimport-local-1798442325","template_variables":[],"widgets":[{"definition":{"requests":[{"conditional_formats":[{"comparator":"<","hide_value":false,"palette":"white_on_green","value":2},{"comparator":">=","hide_value":true,"palette":"white_on_red","value":2}],"q":"avg:system.load.1{*} by {country}"}],"style":{"palette":"hostmap_blues","palette_flip":false},"type":"geomap","view":{"focus":"WORLD"}},"id":3510791801399474}],"notify_list":[],"created_at":"2026-12-28T07:18:49.652440+00:00","modified_at":"2026-12-28T07:18:49.652440+00:00","template_variable_presets":[],"tags":[]}'
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 117.546522ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/dashboard/2ie-aks-e6p
+        method: DELETE
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"deleted_dashboard_id":"2ie-aks-e6p"}'
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 402.407019ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v1/dashboard/2ie-aks-e6p
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"errors":["Dashboard with ID 2ie-aks-e6p not found"]}'
+        headers:
+            Content-Type:
+                - application/json
+        status: 404 Not Found
+        code: 404
+        duration: 105.562824ms
