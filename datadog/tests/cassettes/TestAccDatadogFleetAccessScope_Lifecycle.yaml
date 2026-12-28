@@ -1,0 +1,1136 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/current_user
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 309
+        uncompressed: true
+        body: '{"data":{"attributes":{"email":"test@example.com","handle":"test@example.com","name":"Test User","service_account":false},"id":"11111111-2222-3333-4444-555555555555","type":"users"},"included":[{"attributes":{"name":"Test Org","public_id":"abcdef"},"id":"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee","type":"orgs"}]}'
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 262.779455ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 234
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118","features":{"configure":true,"upgrade":false},"query":"env:terraform-fleet-test host:nonexistent-1797949118"},"type":"access_scope"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes
+        method: POST
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 413
+        uncompressed: false
+        body: '{"data":{"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope","attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118","features":{"upgrade":false,"configure":true},"query":"env:terraform-fleet-test host:nonexistent-1797949118","updated_at":"2026-12-22T14:18:42Z","updated_by":"test@example.com"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 201 Created
+        code: 201
+        duration: 109.626685ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 413
+        uncompressed: false
+        body: '{"data":{"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope","attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118","features":{"upgrade":false,"configure":true},"query":"env:terraform-fleet-test host:nonexistent-1797949118","updated_at":"2026-12-22T14:18:42Z","updated_by":"test@example.com"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 107.686899ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes?page_number=0&page_size=100
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 449
+        uncompressed: true
+        body: '{"data":[{"attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118","features":{"configure":true,"upgrade":false},"query":"env:terraform-fleet-test host:nonexistent-1797949118","updated_at":"2026-12-22T14:18:42Z","updated_by":"test@example.com"},"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope"}],"meta":{"page":{"total_count":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 108.582446ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 284
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"bindings":[{"principals":["org:aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"],"relation":"viewer"},{"principals":["user:11111111-2222-3333-4444-555555555555"],"relation":"editor"}]},"id":"fleet-scope:d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"restriction_policy"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/restriction_policy/fleet-scope:d5f5367e-c52a-442f-ba09-d3a80f2de6ff
+        method: POST
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 284
+        uncompressed: false
+        body: |
+            {"data":{"type":"restriction_policy","id":"fleet-scope:d5f5367e-c52a-442f-ba09-d3a80f2de6ff","attributes":{"bindings":[{"relation":"editor","principals":["user:11111111-2222-3333-4444-555555555555"]},{"relation":"viewer","principals":["org:aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"]}]}}}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 153.15867ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 413
+        uncompressed: false
+        body: '{"data":{"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope","attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118","features":{"upgrade":false,"configure":true},"query":"env:terraform-fleet-test host:nonexistent-1797949118","updated_at":"2026-12-22T14:18:42Z","updated_by":"test@example.com"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 112.651095ms
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes?page_number=0&page_size=100
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 449
+        uncompressed: true
+        body: '{"data":[{"attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118","features":{"configure":true,"upgrade":false},"query":"env:terraform-fleet-test host:nonexistent-1797949118","updated_at":"2026-12-22T14:18:42Z","updated_by":"test@example.com"},"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope"}],"meta":{"page":{"total_count":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 112.827035ms
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/current_user
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 309
+        uncompressed: true
+        body: '{"data":{"attributes":{"email":"test@example.com","handle":"test@example.com","name":"Test User","service_account":false},"id":"11111111-2222-3333-4444-555555555555","type":"users"},"included":[{"attributes":{"name":"Test Org","public_id":"abcdef"},"id":"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee","type":"orgs"}]}'
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 874.399542ms
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 413
+        uncompressed: false
+        body: '{"data":{"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope","attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118","features":{"upgrade":false,"configure":true},"query":"env:terraform-fleet-test host:nonexistent-1797949118","updated_at":"2026-12-22T14:18:42Z","updated_by":"test@example.com"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 110.740814ms
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 413
+        uncompressed: false
+        body: '{"data":{"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope","attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118","features":{"upgrade":false,"configure":true},"query":"env:terraform-fleet-test host:nonexistent-1797949118","updated_at":"2026-12-22T14:18:42Z","updated_by":"test@example.com"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 110.540464ms
+    - id: 10
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes?page_number=0&page_size=100
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 449
+        uncompressed: true
+        body: '{"data":[{"attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118","features":{"configure":true,"upgrade":false},"query":"env:terraform-fleet-test host:nonexistent-1797949118","updated_at":"2026-12-22T14:18:42Z","updated_by":"test@example.com"},"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope"}],"meta":{"page":{"total_count":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 113.048416ms
+    - id: 11
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/current_user
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 309
+        uncompressed: true
+        body: '{"data":{"attributes":{"email":"test@example.com","handle":"test@example.com","name":"Test User","service_account":false},"id":"11111111-2222-3333-4444-555555555555","type":"users"},"included":[{"attributes":{"name":"Test Org","public_id":"abcdef"},"id":"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee","type":"orgs"}]}'
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 272.413565ms
+    - id: 12
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/restriction_policy/fleet-scope:d5f5367e-c52a-442f-ba09-d3a80f2de6ff
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 284
+        uncompressed: false
+        body: |
+            {"data":{"type":"restriction_policy","id":"fleet-scope:d5f5367e-c52a-442f-ba09-d3a80f2de6ff","attributes":{"bindings":[{"relation":"editor","principals":["user:11111111-2222-3333-4444-555555555555"]},{"relation":"viewer","principals":["org:aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"]}]}}}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 101.441027ms
+    - id: 13
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 413
+        uncompressed: false
+        body: '{"data":{"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope","attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118","features":{"upgrade":false,"configure":true},"query":"env:terraform-fleet-test host:nonexistent-1797949118","updated_at":"2026-12-22T14:18:42Z","updated_by":"test@example.com"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 110.8739ms
+    - id: 14
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/current_user
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 309
+        uncompressed: true
+        body: '{"data":{"attributes":{"email":"test@example.com","handle":"test@example.com","name":"Test User","service_account":false},"id":"11111111-2222-3333-4444-555555555555","type":"users"},"included":[{"attributes":{"name":"Test Org","public_id":"abcdef"},"id":"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee","type":"orgs"}]}'
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 378.461918ms
+    - id: 15
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/restriction_policy/fleet-scope:d5f5367e-c52a-442f-ba09-d3a80f2de6ff
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 284
+        uncompressed: false
+        body: |
+            {"data":{"type":"restriction_policy","id":"fleet-scope:d5f5367e-c52a-442f-ba09-d3a80f2de6ff","attributes":{"bindings":[{"relation":"editor","principals":["user:11111111-2222-3333-4444-555555555555"]},{"relation":"viewer","principals":["org:aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"]}]}}}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 102.772049ms
+    - id: 16
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 234
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118-updated","features":{"configure":false,"upgrade":true},"query":""},"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
+        method: PATCH
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 369
+        uncompressed: false
+        body: '{"data":{"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope","attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118-updated","features":{"upgrade":true,"configure":false},"query":"","updated_at":"2026-12-22T14:18:49Z","updated_by":"test@example.com"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 118.031097ms
+    - id: 17
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes?page_number=0&page_size=100
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 405
+        uncompressed: true
+        body: '{"data":[{"attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118-updated","features":{"configure":false,"upgrade":true},"query":"","updated_at":"2026-12-22T14:18:49Z","updated_by":"test@example.com"},"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope"}],"meta":{"page":{"total_count":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 106.960565ms
+    - id: 18
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 369
+        uncompressed: false
+        body: '{"data":{"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope","attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118-updated","features":{"upgrade":true,"configure":false},"query":"","updated_at":"2026-12-22T14:18:49Z","updated_by":"test@example.com"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 109.27185ms
+    - id: 19
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 369
+        uncompressed: false
+        body: '{"data":{"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope","attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118-updated","features":{"upgrade":true,"configure":false},"query":"","updated_at":"2026-12-22T14:18:49Z","updated_by":"test@example.com"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 109.375963ms
+    - id: 20
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes?page_number=0&page_size=100
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 405
+        uncompressed: true
+        body: '{"data":[{"attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118-updated","features":{"configure":false,"upgrade":true},"query":"","updated_at":"2026-12-22T14:18:49Z","updated_by":"test@example.com"},"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope"}],"meta":{"page":{"total_count":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 113.170604ms
+    - id: 21
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/current_user
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 309
+        uncompressed: true
+        body: '{"data":{"attributes":{"email":"test@example.com","handle":"test@example.com","name":"Test User","service_account":false},"id":"11111111-2222-3333-4444-555555555555","type":"users"},"included":[{"attributes":{"name":"Test Org","public_id":"abcdef"},"id":"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee","type":"orgs"}]}'
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 264.033514ms
+    - id: 22
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 369
+        uncompressed: false
+        body: '{"data":{"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope","attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118-updated","features":{"upgrade":true,"configure":false},"query":"","updated_at":"2026-12-22T14:18:49Z","updated_by":"test@example.com"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 105.870648ms
+    - id: 23
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes?page_number=0&page_size=100
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 405
+        uncompressed: true
+        body: '{"data":[{"attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118-updated","features":{"configure":false,"upgrade":true},"query":"","updated_at":"2026-12-22T14:18:49Z","updated_by":"test@example.com"},"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope"}],"meta":{"page":{"total_count":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 107.820461ms
+    - id: 24
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 369
+        uncompressed: false
+        body: '{"data":{"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope","attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118-updated","features":{"upgrade":true,"configure":false},"query":"","updated_at":"2026-12-22T14:18:49Z","updated_by":"test@example.com"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 109.510419ms
+    - id: 25
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/current_user
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 309
+        uncompressed: true
+        body: '{"data":{"attributes":{"email":"test@example.com","handle":"test@example.com","name":"Test User","service_account":false},"id":"11111111-2222-3333-4444-555555555555","type":"users"},"included":[{"attributes":{"name":"Test Org","public_id":"abcdef"},"id":"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee","type":"orgs"}]}'
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 300.157851ms
+    - id: 26
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/restriction_policy/fleet-scope:d5f5367e-c52a-442f-ba09-d3a80f2de6ff
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 284
+        uncompressed: false
+        body: |
+            {"data":{"type":"restriction_policy","id":"fleet-scope:d5f5367e-c52a-442f-ba09-d3a80f2de6ff","attributes":{"bindings":[{"relation":"editor","principals":["user:11111111-2222-3333-4444-555555555555"]},{"relation":"viewer","principals":["org:aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"]}]}}}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 102.896846ms
+    - id: 27
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 369
+        uncompressed: false
+        body: '{"data":{"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope","attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118-updated","features":{"upgrade":true,"configure":false},"query":"","updated_at":"2026-12-22T14:18:49Z","updated_by":"test@example.com"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 108.503284ms
+    - id: 28
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 369
+        uncompressed: false
+        body: '{"data":{"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope","attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118-updated","features":{"upgrade":true,"configure":false},"query":"","updated_at":"2026-12-22T14:18:49Z","updated_by":"test@example.com"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 105.279385ms
+    - id: 29
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes?page_number=0&page_size=100
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 405
+        uncompressed: true
+        body: '{"data":[{"attributes":{"created_at":"2026-12-22T14:18:42Z","created_by":"test@example.com","description":"tf-TestAccDatadogFleetAccessScope_Lifecycle-local-1797949118-updated","features":{"configure":false,"upgrade":true},"query":"","updated_at":"2026-12-22T14:18:49Z","updated_by":"test@example.com"},"id":"d5f5367e-c52a-442f-ba09-d3a80f2de6ff","type":"access_scope"}],"meta":{"page":{"total_count":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 108.427051ms
+    - id: 30
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/current_user
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 309
+        uncompressed: true
+        body: '{"data":{"attributes":{"email":"test@example.com","handle":"test@example.com","name":"Test User","service_account":false},"id":"11111111-2222-3333-4444-555555555555","type":"users"},"included":[{"attributes":{"name":"Test Org","public_id":"abcdef"},"id":"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee","type":"orgs"}]}'
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 266.44266ms
+    - id: 31
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/restriction_policy/fleet-scope:d5f5367e-c52a-442f-ba09-d3a80f2de6ff
+        method: DELETE
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers:
+            Content-Type:
+                - application/json
+        status: 204 No Content
+        code: 204
+        duration: 132.784778ms
+    - id: 32
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
+        method: DELETE
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 134.239285ms
+    - id: 33
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/fleet/access_scopes/d5f5367e-c52a-442f-ba09-d3a80f2de6ff
+        method: DELETE
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 96
+        uncompressed: false
+        body: '{"errors":[{"status":"404","title":"Access Scope Not Found","detail":"access scope not found"}]}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 404 Not Found
+        code: 404
+        duration: 109.941072ms
