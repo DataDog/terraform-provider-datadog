@@ -10661,6 +10661,148 @@ resource "datadog_observability_pipeline" "crowdstrike_fdr_source" {
 	})
 }
 
+func TestAccDatadogObservabilityPipeline_databaseSource(t *testing.T) {
+	_, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+
+	resourceName := "datadog_observability_pipeline.database_source"
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy:             testAccCheckDatadogPipelinesDestroy(providers.frameworkProvider),
+		Steps: []resource.TestStep{
+			{
+				Config: `
+resource "datadog_observability_pipeline" "database_source" {
+  name = "database-source-pipeline"
+
+  config {
+    source {
+      id = "database-source-1"
+
+      database {
+        max_connections = 2
+
+        engine {
+          type                  = "mssql"
+          connection_string_key = "SOURCE_DATABASE_CONNECTION_STRING"
+
+          auth {
+            strategy = "entra_id"
+
+            credential {
+              managed_identity {
+                user_assigned_managed_identity_id      = "00000000-0000-0000-0000-000000000000"
+                user_assigned_managed_identity_id_type = "client_id"
+              }
+            }
+          }
+        }
+
+        query {
+          name      = "orders-snapshot"
+          file_path = "queries/orders_snapshot.sql"
+          schedule  = "0 0 * * 0"
+
+          execution {
+            mode = "batch"
+          }
+        }
+
+        query {
+          name      = "new-orders"
+          file_path = "queries/new_orders.sql"
+          schedule  = "*/30 * * * *"
+
+          execution {
+            mode        = "incremental"
+            column      = "order_id"
+            start_value = "0"
+          }
+        }
+      }
+    }
+
+    destination {
+      id     = "destination-1"
+      inputs = ["database-source-1"]
+
+      datadog_logs {
+      }
+    }
+  }
+}
+`,
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogPipelinesExists(providers.frameworkProvider),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.id", "database-source-1"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.database.0.max_connections", "2"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.database.0.engine.0.type", "mssql"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.database.0.engine.0.connection_string_key", "SOURCE_DATABASE_CONNECTION_STRING"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.database.0.engine.0.auth.0.strategy", "entra_id"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.database.0.engine.0.auth.0.credential.0.managed_identity.0.user_assigned_managed_identity_id", "00000000-0000-0000-0000-000000000000"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.database.0.engine.0.auth.0.credential.0.managed_identity.0.user_assigned_managed_identity_id_type", "client_id"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.database.0.query.#", "2"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.database.0.query.0.name", "orders-snapshot"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.database.0.query.0.file_path", "queries/orders_snapshot.sql"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.database.0.query.0.schedule", "0 0 * * 0"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.database.0.query.0.execution.0.mode", "batch"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.database.0.query.1.name", "new-orders"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.database.0.query.1.execution.0.mode", "incremental"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.database.0.query.1.execution.0.column", "order_id"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.database.0.query.1.execution.0.start_value", "0"),
+				),
+			},
+			{
+				Config: `
+resource "datadog_observability_pipeline" "database_source" {
+  name = "database-source-pipeline"
+
+  config {
+    source {
+      id = "database-source-1"
+
+      database {
+        engine {
+          type = "mysql"
+        }
+
+        query {
+          name      = "orders-snapshot"
+          file_path = "queries/orders_snapshot.sql"
+          schedule  = "0 2 * * *"
+
+          execution {
+            mode = "batch"
+          }
+        }
+      }
+    }
+
+    destination {
+      id     = "destination-1"
+      inputs = ["database-source-1"]
+
+      datadog_logs {
+      }
+    }
+  }
+}
+`,
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogPipelinesExists(providers.frameworkProvider),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.database.0.engine.0.type", "mysql"),
+					resource.TestCheckNoResourceAttr(resourceName, "config.0.source.0.database.0.max_connections"),
+					resource.TestCheckNoResourceAttr(resourceName, "config.0.source.0.database.0.engine.0.connection_string_key"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.database.0.engine.0.auth.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "config.0.source.0.database.0.query.#", "1"),
+					resource.TestCheckNoResourceAttr(resourceName, "config.0.source.0.database.0.query.0.execution.0.column"),
+					resource.TestCheckNoResourceAttr(resourceName, "config.0.source.0.database.0.query.0.execution.0.start_value"),
+				),
+			},
+		},
+	})
+}
+
 func TestAccDatadogObservabilityPipeline_anomalyDetection(t *testing.T) {
 	_, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
 

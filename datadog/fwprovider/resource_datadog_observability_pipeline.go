@@ -165,6 +165,7 @@ type sourceModel struct {
 	WebsocketSource             []*observability_pipeline.WebsocketSourceModel             `tfsdk:"websocket"`
 	PrometheusRemoteWriteSource []*observability_pipeline.PrometheusRemoteWriteSourceModel `tfsdk:"prometheus_remote_write"`
 	CrowdStrikeFdrSource        []*observability_pipeline.CrowdStrikeFdrSourceModel        `tfsdk:"crowdstrike_fdr"`
+	DatabaseSource              []*observability_pipeline.DatabaseSourceModel              `tfsdk:"database"`
 }
 
 type logstashSourceModel struct {
@@ -1312,6 +1313,7 @@ func (r *observabilityPipelineResource) Schema(_ context.Context, _ resource.Sch
 									"websocket":               observability_pipeline.WebsocketSourceSchema(),
 									"prometheus_remote_write": observability_pipeline.PrometheusRemoteWriteSourceSchema(),
 									"crowdstrike_fdr":         observability_pipeline.CrowdStrikeFdrSourceSchema(),
+									"database":                observability_pipeline.DatabaseSourceSchema(),
 								},
 							},
 						},
@@ -3294,6 +3296,9 @@ func expandPipeline(ctx context.Context, state *observabilityPipelineModel) (*da
 		for _, c := range sourceBlock.CrowdStrikeFdrSource {
 			config.Sources = append(config.Sources, observability_pipeline.ExpandCrowdStrikeFdrSource(c, sourceId))
 		}
+		for _, d := range sourceBlock.DatabaseSource {
+			config.Sources = append(config.Sources, observability_pipeline.ExpandDatabaseSource(d, sourceId))
+		}
 	}
 
 	// Processors - iterate through processor groups
@@ -3540,6 +3545,10 @@ func flattenPipeline(ctx context.Context, state *observabilityPipelineModel, res
 		} else if c := observability_pipeline.FlattenCrowdStrikeFdrSource(src.ObservabilityPipelineCrowdStrikeFdrSource); c != nil {
 			sourceBlock.Id = types.StringValue(src.ObservabilityPipelineCrowdStrikeFdrSource.GetId())
 			sourceBlock.CrowdStrikeFdrSource = append(sourceBlock.CrowdStrikeFdrSource, c)
+			outCfg.Sources = append(outCfg.Sources, sourceBlock)
+		} else if d := observability_pipeline.FlattenDatabaseSource(src.ObservabilityPipelineDatabaseSource); d != nil {
+			sourceBlock.Id = types.StringValue(src.ObservabilityPipelineDatabaseSource.GetId())
+			sourceBlock.DatabaseSource = append(sourceBlock.DatabaseSource, d)
 			outCfg.Sources = append(outCfg.Sources, sourceBlock)
 		}
 	}

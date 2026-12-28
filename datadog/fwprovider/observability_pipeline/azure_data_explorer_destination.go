@@ -379,8 +379,8 @@ func azureDataExplorerManagedIdentityAttributes() map[string]schema.Attribute {
 	}
 }
 
-// AzureDataExplorerDestinationSchema returns the schema for the Azure Data Explorer destination.
-func AzureDataExplorerDestinationSchema() schema.ListNestedBlock {
+// azureCredentialBlocks returns one block per Azure credential kind. Exactly one of them must be set.
+func azureCredentialBlocks() map[string]schema.Block {
 	managedIdentityClientAssertionAttributes := azureDataExplorerManagedIdentityAttributes()
 	managedIdentityClientAssertionAttributes["client_assertion_client_id"] = schema.StringAttribute{
 		Required:    true,
@@ -391,6 +391,116 @@ func AzureDataExplorerDestinationSchema() schema.ListNestedBlock {
 		Description: "The tenant ID of the Microsoft Entra application that trusts the managed identity.",
 	}
 
+	return map[string]schema.Block{
+		"azure_cli": schema.ListNestedBlock{
+			Description: "Authenticate using the Azure CLI credentials available in the environment.",
+			NestedObject: schema.NestedBlockObject{
+				Attributes: map[string]schema.Attribute{},
+			},
+			Validators: []validator.List{
+				listvalidator.SizeAtMost(1),
+				listvalidator.ExactlyOneOf(
+					frameworkPath.MatchRelative().AtParent().AtName("client_secret"),
+					frameworkPath.MatchRelative().AtParent().AtName("client_certificate"),
+					frameworkPath.MatchRelative().AtParent().AtName("managed_identity"),
+					frameworkPath.MatchRelative().AtParent().AtName("managed_identity_client_assertion"),
+					frameworkPath.MatchRelative().AtParent().AtName("workload_identity"),
+				),
+			},
+		},
+		"client_secret": schema.ListNestedBlock{
+			Description: "Authenticate using a Microsoft Entra application client secret.",
+			NestedObject: schema.NestedBlockObject{
+				Attributes: map[string]schema.Attribute{
+					"azure_tenant_id": schema.StringAttribute{
+						Required:    true,
+						Description: "The Microsoft Entra tenant ID.",
+					},
+					"azure_client_id": schema.StringAttribute{
+						Required:    true,
+						Description: "The Microsoft Entra application (client) ID.",
+					},
+					"azure_client_secret_key": schema.StringAttribute{
+						Required:    true,
+						Description: "Name of the environment variable or secret that holds the Microsoft Entra application client secret.",
+					},
+				},
+			},
+			Validators: []validator.List{
+				listvalidator.SizeAtMost(1),
+			},
+		},
+		"client_certificate": schema.ListNestedBlock{
+			Description: "Authenticate using a Microsoft Entra application client certificate.",
+			NestedObject: schema.NestedBlockObject{
+				Attributes: map[string]schema.Attribute{
+					"azure_tenant_id": schema.StringAttribute{
+						Required:    true,
+						Description: "The Microsoft Entra tenant ID.",
+					},
+					"azure_client_id": schema.StringAttribute{
+						Required:    true,
+						Description: "The Microsoft Entra application (client) ID.",
+					},
+					"certificate_path": schema.StringAttribute{
+						Required:    true,
+						Description: "Path to the `.pfx` client certificate file on the Worker.",
+					},
+					"certificate_password_key": schema.StringAttribute{
+						Optional:    true,
+						Description: "Name of the environment variable or secret that holds the password for the client certificate.",
+					},
+				},
+			},
+			Validators: []validator.List{
+				listvalidator.SizeAtMost(1),
+			},
+		},
+		"managed_identity": schema.ListNestedBlock{
+			Description: "Authenticate using an Azure managed identity.",
+			NestedObject: schema.NestedBlockObject{
+				Attributes: azureDataExplorerManagedIdentityAttributes(),
+			},
+			Validators: []validator.List{
+				listvalidator.SizeAtMost(1),
+			},
+		},
+		"managed_identity_client_assertion": schema.ListNestedBlock{
+			Description: "Authenticate using a managed identity as a client assertion for a Microsoft Entra application.",
+			NestedObject: schema.NestedBlockObject{
+				Attributes: managedIdentityClientAssertionAttributes,
+			},
+			Validators: []validator.List{
+				listvalidator.SizeAtMost(1),
+			},
+		},
+		"workload_identity": schema.ListNestedBlock{
+			Description: "Authenticate using Azure Workload Identity (for example, on Kubernetes).",
+			NestedObject: schema.NestedBlockObject{
+				Attributes: map[string]schema.Attribute{
+					"client_id": schema.StringAttribute{
+						Optional:    true,
+						Description: "The client ID of the Microsoft Entra application. If omitted, it is read from the environment.",
+					},
+					"tenant_id": schema.StringAttribute{
+						Optional:    true,
+						Description: "The Microsoft Entra tenant ID. If omitted, it is read from the environment.",
+					},
+					"token_file_path": schema.StringAttribute{
+						Optional:    true,
+						Description: "Path to the federated token file. If omitted, it is read from the environment.",
+					},
+				},
+			},
+			Validators: []validator.List{
+				listvalidator.SizeAtMost(1),
+			},
+		},
+	}
+}
+
+// AzureDataExplorerDestinationSchema returns the schema for the Azure Data Explorer destination.
+func AzureDataExplorerDestinationSchema() schema.ListNestedBlock {
 	return schema.ListNestedBlock{
 		Description: "The `azure_data_explorer` destination sends log events to an Azure Data Explorer table.",
 		NestedObject: schema.NestedBlockObject{
@@ -420,112 +530,7 @@ func AzureDataExplorerDestinationSchema() schema.ListNestedBlock {
 				"auth": schema.ListNestedBlock{
 					Description: "Authentication configuration for Azure Data Explorer. Exactly one of `azure_cli`, `client_secret`, `client_certificate`, `managed_identity`, `managed_identity_client_assertion`, or `workload_identity` must be specified.",
 					NestedObject: schema.NestedBlockObject{
-						Blocks: map[string]schema.Block{
-							"azure_cli": schema.ListNestedBlock{
-								Description: "Authenticate using the Azure CLI credentials available in the environment.",
-								NestedObject: schema.NestedBlockObject{
-									Attributes: map[string]schema.Attribute{},
-								},
-								Validators: []validator.List{
-									listvalidator.SizeAtMost(1),
-									listvalidator.ExactlyOneOf(
-										frameworkPath.MatchRelative().AtParent().AtName("client_secret"),
-										frameworkPath.MatchRelative().AtParent().AtName("client_certificate"),
-										frameworkPath.MatchRelative().AtParent().AtName("managed_identity"),
-										frameworkPath.MatchRelative().AtParent().AtName("managed_identity_client_assertion"),
-										frameworkPath.MatchRelative().AtParent().AtName("workload_identity"),
-									),
-								},
-							},
-							"client_secret": schema.ListNestedBlock{
-								Description: "Authenticate using a Microsoft Entra application client secret.",
-								NestedObject: schema.NestedBlockObject{
-									Attributes: map[string]schema.Attribute{
-										"azure_tenant_id": schema.StringAttribute{
-											Required:    true,
-											Description: "The Microsoft Entra tenant ID.",
-										},
-										"azure_client_id": schema.StringAttribute{
-											Required:    true,
-											Description: "The Microsoft Entra application (client) ID.",
-										},
-										"azure_client_secret_key": schema.StringAttribute{
-											Required:    true,
-											Description: "Name of the environment variable or secret that holds the Microsoft Entra application client secret.",
-										},
-									},
-								},
-								Validators: []validator.List{
-									listvalidator.SizeAtMost(1),
-								},
-							},
-							"client_certificate": schema.ListNestedBlock{
-								Description: "Authenticate using a Microsoft Entra application client certificate.",
-								NestedObject: schema.NestedBlockObject{
-									Attributes: map[string]schema.Attribute{
-										"azure_tenant_id": schema.StringAttribute{
-											Required:    true,
-											Description: "The Microsoft Entra tenant ID.",
-										},
-										"azure_client_id": schema.StringAttribute{
-											Required:    true,
-											Description: "The Microsoft Entra application (client) ID.",
-										},
-										"certificate_path": schema.StringAttribute{
-											Required:    true,
-											Description: "Path to the `.pfx` client certificate file on the Worker.",
-										},
-										"certificate_password_key": schema.StringAttribute{
-											Optional:    true,
-											Description: "Name of the environment variable or secret that holds the password for the client certificate.",
-										},
-									},
-								},
-								Validators: []validator.List{
-									listvalidator.SizeAtMost(1),
-								},
-							},
-							"managed_identity": schema.ListNestedBlock{
-								Description: "Authenticate using an Azure managed identity.",
-								NestedObject: schema.NestedBlockObject{
-									Attributes: azureDataExplorerManagedIdentityAttributes(),
-								},
-								Validators: []validator.List{
-									listvalidator.SizeAtMost(1),
-								},
-							},
-							"managed_identity_client_assertion": schema.ListNestedBlock{
-								Description: "Authenticate using a managed identity as a client assertion for a Microsoft Entra application.",
-								NestedObject: schema.NestedBlockObject{
-									Attributes: managedIdentityClientAssertionAttributes,
-								},
-								Validators: []validator.List{
-									listvalidator.SizeAtMost(1),
-								},
-							},
-							"workload_identity": schema.ListNestedBlock{
-								Description: "Authenticate using Azure Workload Identity (for example, on Kubernetes).",
-								NestedObject: schema.NestedBlockObject{
-									Attributes: map[string]schema.Attribute{
-										"client_id": schema.StringAttribute{
-											Optional:    true,
-											Description: "The client ID of the Microsoft Entra application. If omitted, it is read from the environment.",
-										},
-										"tenant_id": schema.StringAttribute{
-											Optional:    true,
-											Description: "The Microsoft Entra tenant ID. If omitted, it is read from the environment.",
-										},
-										"token_file_path": schema.StringAttribute{
-											Optional:    true,
-											Description: "Path to the federated token file. If omitted, it is read from the environment.",
-										},
-									},
-								},
-								Validators: []validator.List{
-									listvalidator.SizeAtMost(1),
-								},
-							},
-						},
+						Blocks: azureCredentialBlocks(),
 					},
 					Validators: []validator.List{
 						listvalidator.IsRequired(),

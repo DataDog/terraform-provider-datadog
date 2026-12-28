@@ -1,0 +1,212 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 877
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"config":{"destinations":[{"id":"destination-1","inputs":["database-source-1"],"type":"datadog_logs"}],"pipeline_type":"logs","sources":[{"engine":{"auth":{"credential":{"azure_credential_kind":"managed_identity","user_assigned_managed_identity_id":"00000000-0000-0000-0000-000000000000","user_assigned_managed_identity_id_type":"client_id"},"strategy":"entra_id"},"connection_string_key":"SOURCE_DATABASE_CONNECTION_STRING","type":"mssql"},"id":"database-source-1","max_connections":2,"queries":[{"execution":{"mode":"batch"},"file_path":"queries/orders_snapshot.sql","name":"orders-snapshot","schedule":"0 0 * * 0"},{"execution":{"column":"order_id","mode":"incremental","start_value":"0"},"file_path":"queries/new_orders.sql","name":"new-orders","schedule":"*/30 * * * *"}],"type":"database"}]},"name":"database-source-pipeline"},"type":"pipelines"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 959
+        uncompressed: false
+        body: |
+            {"data":{"id":"21cd6584-fde5-11f1-9464-da7ad0900002","type":"pipelines","attributes":{"name":"database-source-pipeline","config":{"destinations":[{"id":"destination-1","inputs":["database-source-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[],"processors":[],"sources":[{"engine":{"auth":{"credential":{"azure_credential_kind":"managed_identity","user_assigned_managed_identity_id":"00000000-0000-0000-0000-000000000000","user_assigned_managed_identity_id_type":"client_id"},"strategy":"entra_id"},"connection_string_key":"SOURCE_DATABASE_CONNECTION_STRING","type":"mssql"},"id":"database-source-1","max_connections":2,"queries":[{"execution":{"mode":"batch"},"file_path":"queries/orders_snapshot.sql","name":"orders-snapshot","schedule":"0 0 * * 0"},{"execution":{"column":"order_id","mode":"incremental","start_value":"0"},"file_path":"queries/new_orders.sql","name":"new-orders","schedule":"*/30 * * * *"}],"type":"database"}]}}}}
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 201 Created
+        code: 201
+        duration: 783.653125ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/21cd6584-fde5-11f1-9464-da7ad0900002
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 959
+        uncompressed: false
+        body: |
+            {"data":{"id":"21cd6584-fde5-11f1-9464-da7ad0900002","type":"pipelines","attributes":{"name":"database-source-pipeline","config":{"destinations":[{"id":"destination-1","inputs":["database-source-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[],"processors":[],"sources":[{"engine":{"auth":{"credential":{"azure_credential_kind":"managed_identity","user_assigned_managed_identity_id":"00000000-0000-0000-0000-000000000000","user_assigned_managed_identity_id_type":"client_id"},"strategy":"entra_id"},"connection_string_key":"SOURCE_DATABASE_CONNECTION_STRING","type":"mssql"},"id":"database-source-1","max_connections":2,"queries":[{"execution":{"mode":"batch"},"file_path":"queries/orders_snapshot.sql","name":"orders-snapshot","schedule":"0 0 * * 0"},{"execution":{"column":"order_id","mode":"incremental","start_value":"0"},"file_path":"queries/new_orders.sql","name":"new-orders","schedule":"*/30 * * * *"}],"type":"database"}]}}}}
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 247.249625ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/21cd6584-fde5-11f1-9464-da7ad0900002
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 959
+        uncompressed: false
+        body: |
+            {"data":{"id":"21cd6584-fde5-11f1-9464-da7ad0900002","type":"pipelines","attributes":{"name":"database-source-pipeline","config":{"destinations":[{"id":"destination-1","inputs":["database-source-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[],"processors":[],"sources":[{"engine":{"auth":{"credential":{"azure_credential_kind":"managed_identity","user_assigned_managed_identity_id":"00000000-0000-0000-0000-000000000000","user_assigned_managed_identity_id_type":"client_id"},"strategy":"entra_id"},"connection_string_key":"SOURCE_DATABASE_CONNECTION_STRING","type":"mssql"},"id":"database-source-1","max_connections":2,"queries":[{"execution":{"mode":"batch"},"file_path":"queries/orders_snapshot.sql","name":"orders-snapshot","schedule":"0 0 * * 0"},{"execution":{"column":"order_id","mode":"incremental","start_value":"0"},"file_path":"queries/new_orders.sql","name":"new-orders","schedule":"*/30 * * * *"}],"type":"database"}]}}}}
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 297.128667ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 430
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"config":{"destinations":[{"id":"destination-1","inputs":["database-source-1"],"type":"datadog_logs"}],"pipeline_type":"logs","sources":[{"engine":{"type":"mysql"},"id":"database-source-1","queries":[{"execution":{"mode":"batch"},"file_path":"queries/orders_snapshot.sql","name":"orders-snapshot","schedule":"0 2 * * *"}],"type":"database"}]},"name":"database-source-pipeline"},"id":"","type":"pipelines"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/21cd6584-fde5-11f1-9464-da7ad0900002
+        method: PUT
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 504
+        uncompressed: false
+        body: |
+            {"data":{"id":"21cd6584-fde5-11f1-9464-da7ad0900002","type":"pipelines","attributes":{"name":"database-source-pipeline","config":{"destinations":[{"id":"destination-1","inputs":["database-source-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[],"processors":[],"sources":[{"engine":{"type":"mysql"},"id":"database-source-1","queries":[{"execution":{"mode":"batch"},"file_path":"queries/orders_snapshot.sql","name":"orders-snapshot","schedule":"0 2 * * *"}],"type":"database"}]}}}}
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 514.697833ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/21cd6584-fde5-11f1-9464-da7ad0900002
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 504
+        uncompressed: false
+        body: |
+            {"data":{"id":"21cd6584-fde5-11f1-9464-da7ad0900002","type":"pipelines","attributes":{"name":"database-source-pipeline","config":{"destinations":[{"id":"destination-1","inputs":["database-source-1"],"type":"datadog_logs"}],"pipeline_type":"logs","processor_groups":[],"processors":[],"sources":[{"engine":{"type":"mysql"},"id":"database-source-1","queries":[{"execution":{"mode":"batch"},"file_path":"queries/orders_snapshot.sql","name":"orders-snapshot","schedule":"0 2 * * *"}],"type":"database"}]}}}}
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 305.549791ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/obs-pipelines/pipelines/21cd6584-fde5-11f1-9464-da7ad0900002
+        method: DELETE
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers:
+            Content-Type:
+                - application/json
+        status: 204 No Content
+        code: 204
+        duration: 356.987ms

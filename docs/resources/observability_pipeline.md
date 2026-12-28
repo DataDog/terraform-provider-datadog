@@ -3156,6 +3156,7 @@ Optional:
 - `amazon_data_firehose` (Block List) The `amazon_data_firehose` source ingests logs from AWS Data Firehose. (see [below for nested schema](#nestedblock--config--source--amazon_data_firehose))
 - `amazon_s3` (Block List) The `amazon_s3` source ingests logs from an Amazon S3 bucket. It supports AWS authentication, TLS encryption, and configurable compression. (see [below for nested schema](#nestedblock--config--source--amazon_s3))
 - `crowdstrike_fdr` (Block List) The `crowdstrike_fdr` source ingests CrowdStrike Falcon Data Replicator (FDR) data. It reads file notifications from the CrowdStrike-managed SQS queue for your FDR feed and downloads the referenced objects from the CrowdStrike-managed S3 bucket. (see [below for nested schema](#nestedblock--config--source--crowdstrike_fdr))
+- `database` (Block List) The `database` source runs SQL queries against a MySQL or Microsoft SQL Server database on a schedule and emits each returned row as a log event. (see [below for nested schema](#nestedblock--config--source--database))
 - `datadog_agent` (Block List) The `datadog_agent` source collects logs from the Datadog Agent. (see [below for nested schema](#nestedblock--config--source--datadog_agent))
 - `fluent_bit` (Block List) The `fluent_bit` source ingests logs from Fluent Bit. (see [below for nested schema](#nestedblock--config--source--fluent_bit))
 - `fluentd` (Block List) The `fluentd` source ingests logs from a Fluentd-compatible service. (see [below for nested schema](#nestedblock--config--source--fluentd))
@@ -3276,6 +3277,142 @@ Optional:
 - `ca_file` (String) Path to the Certificate Authority (CA) file used to validate the server's TLS certificate.
 - `key_file` (String) Path to the private key file associated with the TLS client certificate. Used for mutual TLS authentication.
 - `key_pass_key` (String) Name of the environment variable or secret that holds the passphrase for the private key file.
+
+
+
+<a id="nestedblock--config--source--database"></a>
+### Nested Schema for `config.source.database`
+
+Optional:
+
+- `engine` (Block List) The database to connect to. (see [below for nested schema](#nestedblock--config--source--database--engine))
+- `max_connections` (Number) Size of the connection pool shared by all queries. Defaults to the number of queries, up to 50. Requires Worker version 2.27 or later. Value must be between 1 and 50.
+- `query` (Block List) The queries to run. Query names must be unique within the source. More than one query requires Worker version 2.27 or later. (see [below for nested schema](#nestedblock--config--source--database--query))
+
+<a id="nestedblock--config--source--database--engine"></a>
+### Nested Schema for `config.source.database.engine`
+
+Required:
+
+- `type` (String) The database engine. `mssql` covers Microsoft SQL Server, Azure SQL Database, and Azure SQL Managed Instance, and requires Worker version 2.27 or later. Valid values are `mysql`, `mssql`.
+
+Optional:
+
+- `auth` (Block List) How the source authenticates to Microsoft SQL Server. Required when `type` is `mssql`, and not allowed for other engines. (see [below for nested schema](#nestedblock--config--source--database--engine--auth))
+- `connection_string_key` (String) Name of the environment variable or secret that holds the database connection string. For `mssql`, use an ADO.NET connection string. Defaults to `SOURCE_DATABASE_CONNECTION_STRING`.
+
+<a id="nestedblock--config--source--database--engine--auth"></a>
+### Nested Schema for `config.source.database.engine.auth`
+
+Required:
+
+- `strategy` (String) The authentication strategy. `sql` uses SQL Server authentication, with `User ID` and `Password` in the connection string. `entra_id` uses Microsoft Entra ID authentication with `credential`, and the connection string must not contain `User ID` or `Password`. Valid values are `sql`, `entra_id`.
+
+Optional:
+
+- `credential` (Block List) Azure credential used to get Microsoft Entra ID tokens. Required when `strategy` is `entra_id`, and not allowed when `strategy` is `sql`. Exactly one of `azure_cli`, `client_secret`, `client_certificate`, `managed_identity`, `managed_identity_client_assertion`, or `workload_identity` must be specified. (see [below for nested schema](#nestedblock--config--source--database--engine--auth--credential))
+
+<a id="nestedblock--config--source--database--engine--auth--credential"></a>
+### Nested Schema for `config.source.database.engine.auth.credential`
+
+Optional:
+
+- `azure_cli` (Block List) Authenticate using the Azure CLI credentials available in the environment. (see [below for nested schema](#nestedblock--config--source--database--engine--auth--credential--azure_cli))
+- `client_certificate` (Block List) Authenticate using a Microsoft Entra application client certificate. (see [below for nested schema](#nestedblock--config--source--database--engine--auth--credential--client_certificate))
+- `client_secret` (Block List) Authenticate using a Microsoft Entra application client secret. (see [below for nested schema](#nestedblock--config--source--database--engine--auth--credential--client_secret))
+- `managed_identity` (Block List) Authenticate using an Azure managed identity. (see [below for nested schema](#nestedblock--config--source--database--engine--auth--credential--managed_identity))
+- `managed_identity_client_assertion` (Block List) Authenticate using a managed identity as a client assertion for a Microsoft Entra application. (see [below for nested schema](#nestedblock--config--source--database--engine--auth--credential--managed_identity_client_assertion))
+- `workload_identity` (Block List) Authenticate using Azure Workload Identity (for example, on Kubernetes). (see [below for nested schema](#nestedblock--config--source--database--engine--auth--credential--workload_identity))
+
+<a id="nestedblock--config--source--database--engine--auth--credential--azure_cli"></a>
+### Nested Schema for `config.source.database.engine.auth.credential.azure_cli`
+
+
+<a id="nestedblock--config--source--database--engine--auth--credential--client_certificate"></a>
+### Nested Schema for `config.source.database.engine.auth.credential.client_certificate`
+
+Required:
+
+- `azure_client_id` (String) The Microsoft Entra application (client) ID.
+- `azure_tenant_id` (String) The Microsoft Entra tenant ID.
+- `certificate_path` (String) Path to the `.pfx` client certificate file on the Worker.
+
+Optional:
+
+- `certificate_password_key` (String) Name of the environment variable or secret that holds the password for the client certificate.
+
+
+<a id="nestedblock--config--source--database--engine--auth--credential--client_secret"></a>
+### Nested Schema for `config.source.database.engine.auth.credential.client_secret`
+
+Required:
+
+- `azure_client_id` (String) The Microsoft Entra application (client) ID.
+- `azure_client_secret_key` (String) Name of the environment variable or secret that holds the Microsoft Entra application client secret.
+- `azure_tenant_id` (String) The Microsoft Entra tenant ID.
+
+
+<a id="nestedblock--config--source--database--engine--auth--credential--managed_identity"></a>
+### Nested Schema for `config.source.database.engine.auth.credential.managed_identity`
+
+Optional:
+
+- `user_assigned_managed_identity_id` (String) The ID of the user-assigned managed identity. If omitted, the system-assigned managed identity is used.
+- `user_assigned_managed_identity_id_type` (String) The type of the user-assigned managed identity ID. Valid values are `client_id`, `object_id`, and `resource_id`. Valid values are `client_id`, `object_id`, `resource_id`.
+
+
+<a id="nestedblock--config--source--database--engine--auth--credential--managed_identity_client_assertion"></a>
+### Nested Schema for `config.source.database.engine.auth.credential.managed_identity_client_assertion`
+
+Required:
+
+- `client_assertion_client_id` (String) The client ID of the Microsoft Entra application that trusts the managed identity.
+- `client_assertion_tenant_id` (String) The tenant ID of the Microsoft Entra application that trusts the managed identity.
+
+Optional:
+
+- `user_assigned_managed_identity_id` (String) The ID of the user-assigned managed identity. If omitted, the system-assigned managed identity is used.
+- `user_assigned_managed_identity_id_type` (String) The type of the user-assigned managed identity ID. Valid values are `client_id`, `object_id`, and `resource_id`. Valid values are `client_id`, `object_id`, `resource_id`.
+
+
+<a id="nestedblock--config--source--database--engine--auth--credential--workload_identity"></a>
+### Nested Schema for `config.source.database.engine.auth.credential.workload_identity`
+
+Optional:
+
+- `client_id` (String) The client ID of the Microsoft Entra application. If omitted, it is read from the environment.
+- `tenant_id` (String) The Microsoft Entra tenant ID. If omitted, it is read from the environment.
+- `token_file_path` (String) Path to the federated token file. If omitted, it is read from the environment.
+
+
+
+
+
+<a id="nestedblock--config--source--database--query"></a>
+### Nested Schema for `config.source.database.query`
+
+Required:
+
+- `file_path` (String) Relative path to the `.sql` file that holds the query, resolved under the Worker's configuration directory.
+- `name` (String) The name of the query. Only alphanumeric characters, underscores, and hyphens are allowed.
+- `schedule` (String) A 5-field cron expression (minute hour day month weekday), in UTC, for when to run the query.
+
+Optional:
+
+- `execution` (Block List) How the query runs and where it resumes between executions. (see [below for nested schema](#nestedblock--config--source--database--query--execution))
+
+<a id="nestedblock--config--source--database--query--execution"></a>
+### Nested Schema for `config.source.database.query.execution`
+
+Required:
+
+- `mode` (String) The execution mode. `batch` runs the same query on each execution and returns all results. `incremental` runs a parameterized query that returns only rows past a stored checkpoint; the query must include a placeholder for the checkpoint value (`?` for MySQL, `@P1` for Microsoft SQL Server) and an `ORDER BY` clause on `column`. Valid values are `batch`, `incremental`.
+
+Optional:
+
+- `column` (String) Column used to track new rows, such as an auto-incrementing ID or a timestamp. Required when `mode` is `incremental`.
+- `start_value` (String) Checkpoint value to start querying from when no checkpoint is stored. Required when `mode` is `incremental`. Changing `start_value` or `column` discards the stored checkpoint.
+
 
 
 
