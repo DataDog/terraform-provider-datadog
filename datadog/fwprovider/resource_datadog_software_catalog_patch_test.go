@@ -163,10 +163,11 @@ func TestIsPatchNotApplicable(t *testing.T) {
 		body   string
 		want   bool
 	}{
-		"entity or route missing":  {status: http.StatusNotFound, body: `{"errors":["not found"]}`, want: true},
-		"entity cannot be patched": {status: http.StatusBadRequest, body: `{"errors":["entity does not support partial updates"]}`, want: true},
-		"validation error":         {status: http.StatusBadRequest, body: `{"errors":["invalid patch: tier must be a string"]}`, want: false},
-		"server error":             {status: http.StatusInternalServerError, body: `{}`, want: false},
+		"entity or route missing":        {status: http.StatusNotFound, body: `{"errors":["not found"]}`, want: true},
+		"entity cannot be patched":       {status: http.StatusBadRequest, body: `{"errors":["entity does not support partial updates"]}`, want: true},
+		"stored with another apiVersion": {status: http.StatusBadRequest, body: `{"errors":[{"detail":"invalid patch: apiVersion does not match the stored entity"}]}`, want: true},
+		"validation error":               {status: http.StatusBadRequest, body: `{"errors":["invalid patch: tier must be a string"]}`, want: false},
+		"server error":                   {status: http.StatusInternalServerError, body: `{}`, want: false},
 	}
 	for name, tc := range tests {
 		t.Run(name, func(t *testing.T) {

@@ -15,9 +15,15 @@ import (
 )
 
 const (
-	catalogPatchModeOrgConfig      = "idp_catalog_sync_patch_mode_enabled"
-	catalogPatchUnsupportedMessage = "does not support partial updates"
+	catalogPatchModeOrgConfig = "idp_catalog_sync_patch_mode_enabled"
 )
+
+// catalogPatchNotApplicableMessages are the 400 errors of the server that a POST can fix:
+// the stored entity is not v3, or it is stored with another apiVersion than the declared one.
+var catalogPatchNotApplicableMessages = []string{
+	"does not support partial updates",
+	"apiVersion does not match the stored entity",
+}
 
 var errCatalogPatchNotApplicable = errors.New("catalog entity cannot be patched")
 
@@ -189,5 +195,8 @@ func isPatchNotApplicable(resp *http.Response, err error) bool {
 	if !errors.As(err, &apiErr) {
 		return false
 	}
-	return strings.Contains(string(apiErr.Body()), catalogPatchUnsupportedMessage)
+	body := string(apiErr.Body())
+	return slices.ContainsFunc(catalogPatchNotApplicableMessages, func(message string) bool {
+		return strings.Contains(body, message)
+	})
 }
