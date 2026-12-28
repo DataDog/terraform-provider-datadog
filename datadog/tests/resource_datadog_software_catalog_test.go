@@ -173,6 +173,52 @@ EOF
 }`, uniq)
 }
 
+func TestAccDatadogSoftwareCatalogEntity_Update(t *testing.T) {
+	t.Parallel()
+	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+	uniq := strings.ToLower(uniqueEntityName(ctx, t))
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy:             testAccCheckDatadogCatalogEntityDestroy(providers.frameworkProvider),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccCheckDatadogCatalogEntityUpdate(uniq, "myteam", "displayName: Shopping Cart"),
+				Check:  checkCatalogEntityExists(providers.frameworkProvider),
+			},
+			{
+				Config: testAccCheckDatadogCatalogEntityUpdate(uniq, "otherteam", ""),
+				Check: resource.ComposeTestCheckFunc(
+					checkCatalogEntityExists(providers.frameworkProvider),
+					resource.TestCheckResourceAttrWith("datadog_software_catalog.entity", "entity", func(value string) error {
+						if !strings.Contains(value, "otherteam") || strings.Contains(value, "displayName") {
+							return fmt.Errorf("unexpected entity after update: %s", value)
+						}
+						return nil
+					}),
+				),
+			},
+		},
+	})
+}
+
+func testAccCheckDatadogCatalogEntityUpdate(uniq, owner, displayName string) string {
+	return fmt.Sprintf(`
+resource "datadog_software_catalog" "entity" {
+  entity =<<EOF
+apiVersion: v3
+kind: service
+metadata:
+  name: %s
+  %s
+  owner: %s
+  tags:
+    - tag:value
+EOF
+}`, uniq, displayName, owner)
+}
+
 func checkCatalogEntityExists(accProvider *fwprovider.FrameworkProvider) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		apiInstances := accProvider.DatadogApiInstances

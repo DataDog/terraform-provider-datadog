@@ -6,8 +6,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
+	"net/http"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadog"
+	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/customtypes"
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/utils"
@@ -118,8 +121,9 @@ func (m Metadata) namespace() string {
 }
 
 type catalogEntityResource struct {
-	Api  *datadog.APIClient
-	Auth context.Context
+	Api    *datadog.APIClient
+	OrgApi *datadogV2.OrganizationsApi
+	Auth   context.Context
 }
 
 type entityTFState struct {
@@ -146,6 +150,7 @@ func NewCatalogEntityResource() resource.Resource {
 func (r *catalogEntityResource) Configure(_ context.Context, request resource.ConfigureRequest, response *resource.ConfigureResponse) {
 	providerData, _ := request.ProviderData.(*FrameworkProvider)
 	r.Api = providerData.DatadogApiInstances.HttpClient
+	r.OrgApi = providerData.DatadogApiInstances.GetOrganizationsApiV2()
 	r.Auth = providerData.Auth
 }
 
@@ -156,7 +161,7 @@ func (r *catalogEntityResource) Metadata(_ context.Context, request resource.Met
 func (r *catalogEntityResource) Schema(_ context.Context, _ resource.SchemaRequest, response *resource.SchemaResponse) {
 	const modifierDesc = "new entity if ref is updated"
 	response.Schema = schema.Schema{
-		Description: "Provides a Datadog Software Catalog Entity resource. This can be used to create and manage entities in Datadog Software Catalog using the YAML/JSON definition.",
+		Description: "Provides a Datadog Software Catalog Entity resource. This can be used to create and manage entities in Datadog Software Catalog using the YAML/JSON definition. Updates change only the fields that the definition declares, and fields set outside Terraform, such as in the UI, are kept. A field removed from the definition is removed from the entity. If the `idp_catalog_sync_patch_mode_enabled` organization setting is explicitly `false`, an update replaces the whole entity instead.",
 		Attributes: map[string]schema.Attribute{
 			"entity": schema.StringAttribute{
 				Description:   "The catalog entity definition.",
@@ -283,6 +288,11 @@ func (r *catalogEntityResource) Read(ctx context.Context, request resource.ReadR
 		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error marshalling entity"))
 		return
 	}
+	entityYAML, err = projectEntityYAML(entityYAML, state.entityYAML())
+	if err != nil {
+		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error projecting entity"))
+		return
+	}
 	state.update(entityYAML, e.reference())
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
@@ -303,18 +313,61 @@ func (r *catalogEntityResource) Create(ctx context.Context, request resource.Cre
 }
 
 func (r *catalogEntityResource) Update(ctx context.Context, request resource.UpdateRequest, response *resource.UpdateResponse) {
-	var state entityTFState
-	response.Diagnostics.Append(request.Plan.Get(ctx, &state)...)
+	var plan, prior entityTFState
+	response.Diagnostics.Append(request.Plan.Get(ctx, &plan)...)
+	response.Diagnostics.Append(request.State.Get(ctx, &prior)...)
 	if response.Diagnostics.HasError() {
 		return
 	}
-	err := r.resourceEntityUpsert(&state, "update")
+
+	err := r.resourceEntityUpdate(&plan, prior.entityYAML())
 	if err != nil {
 		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error while updating entity"))
 		return
 	}
 	// Save data into Terraform state
-	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
+	response.Diagnostics.Append(response.State.Set(ctx, &plan)...)
+}
+
+func (r *catalogEntityResource) patchModeEnabled() bool {
+	orgConfig, _, err := r.OrgApi.GetOrgConfig(r.Auth, catalogPatchModeOrgConfig)
+	enabled, reason := patchModeFromOrgConfig(orgConfig, err)
+	if reason != "" {
+		log.Printf("[DEBUG] %s", reason)
+	}
+	return enabled
+}
+
+func (r *catalogEntityResource) resourceEntityUpdate(state *entityTFState, previousYAML string) error {
+	if !r.patchModeEnabled() {
+		return r.resourceEntityUpsert(state, "update")
+	}
+
+	err := r.resourceEntityPatch(state, previousYAML)
+	if errors.Is(err, errCatalogPatchNotApplicable) {
+		log.Printf("[DEBUG] PATCH is not applicable to the entity, using POST")
+		return r.resourceEntityUpsert(state, "update")
+	}
+	return err
+}
+
+func (r *catalogEntityResource) resourceEntityPatch(state *entityTFState, previousYAML string) error {
+	body, err := buildEntityPatchBody(previousYAML, state.entityYAML())
+	if err != nil {
+		return err
+	}
+
+	respByte, resp, err := utils.SendRequest(r.Auth, r.Api, http.MethodPatch, catalogPath, body)
+	if err != nil {
+		if isPatchNotApplicable(resp, err) {
+			return errCatalogPatchNotApplicable
+		}
+		return err
+	}
+	if resp.StatusCode != http.StatusAccepted {
+		return fmt.Errorf("error while calling Software Catalog to patch entity: unexpected status %d", resp.StatusCode)
+	}
+	return r.updateStateFromResponse(state, respByte)
 }
 
 func (r *catalogEntityResource) resourceEntityUpsert(state *entityTFState, action string) error {
@@ -323,9 +376,12 @@ func (r *catalogEntityResource) resourceEntityUpsert(state *entityTFState, actio
 	if err != nil || resp.StatusCode != 202 {
 		return fmt.Errorf("error while calling Software Catalog to %s entity", action)
 	}
+	return r.updateStateFromResponse(state, respByte)
+}
 
+func (r *catalogEntityResource) updateStateFromResponse(state *entityTFState, respByte []byte) error {
 	var response EntityResponse
-	err = json.Unmarshal(respByte, &response)
+	err := json.Unmarshal(respByte, &response)
 	if err != nil {
 		return err
 	}
@@ -335,7 +391,7 @@ func (r *catalogEntityResource) resourceEntityUpsert(state *entityTFState, actio
 	}
 	e := response.Included[0].Attributes.Schema
 
-	state.update(entityYAML, e.reference())
+	state.update(state.entityYAML(), e.reference())
 	return nil
 }
 
