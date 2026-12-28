@@ -1227,6 +1227,15 @@ var geomapWidgetRequestFields = []FieldSpec{
 	{HCLKey: "formula", Type: TypeBlockList, OmitEmpty: true,
 		Description: "List of formulas that operate on queries.",
 		Children:    widgetFormulaFields},
+	// conditional_formats belongs to the regions layer request. The HCL name
+	// matches every other widget's conditional_formats block. Requests with
+	// formula or query blocks are rebuilt by the engine's formula path, which
+	// doesn't map conditional_formats for geomap, so ConflictsWith rejects that
+	// combination at plan time.
+	{HCLKey: "conditional_formats", Type: TypeBlockList, OmitEmpty: true,
+		ConflictsWith: []string{"query", "formula"},
+		Description:   "Threshold (numeric) conditional formatting rules may be used by a regions layer.",
+		Children:      widgetConditionalFormatFields},
 }
 
 var GeomapWidgetSpec = WidgetSpec{
