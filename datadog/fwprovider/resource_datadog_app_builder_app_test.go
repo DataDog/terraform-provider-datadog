@@ -23,6 +23,7 @@ func TestAppBuilderAppTagsToUpdate(t *testing.T) {
 		{name: "changed tags", plan: `{"tags":["a","c"]}`, state: `{"tags":["a","b"]}`, wantTags: []string{"a", "c"}, wantUpdate: true},
 		{name: "empty tags clear existing tags", plan: `{"tags":[]}`, state: `{"tags":["a"]}`, wantTags: []string{}, wantUpdate: true},
 		{name: "tags added when state has none", plan: `{"tags":["a"]}`, state: `{"name":"app"}`, wantTags: []string{"a"}, wantUpdate: true},
+		{name: "tags matching state after API normalization", plan: `{"tags":[" Team:Apps ","my tag","a","a"]}`, state: `{"tags":["my_tag","team:apps","a"]}`},
 	}
 
 	for _, tt := range tests {

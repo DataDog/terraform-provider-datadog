@@ -8,6 +8,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"unicode"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/google/uuid"
@@ -143,14 +144,6 @@ func (r *appBuilderAppResource) Create(ctx context.Context, request resource.Cre
 
 	appID := createResp.Data.GetId()
 
-	if ok := handleAppBuilderTags(r.Auth, &response.Diagnostics, r.Api, appID, plan.AppJson.ValueString(), ""); !ok {
-		return
-	}
-
-	if ok := handleAppBuilderPublishState(r.Auth, &response.Diagnostics, r.Api, &plan, appID); !ok {
-		return
-	}
-
 	// set computed values
 	plan.ID = types.StringValue(appID.String())
 	attributes := createReq.GetData().Attributes
@@ -173,9 +166,18 @@ func (r *appBuilderAppResource) Create(ctx context.Context, request resource.Cre
 		}
 	}
 
-	// Save data into Terraform state
+	// Set state before the follow-up calls so a failure in them taints the app instead of orphaning it.
 	diags = response.State.Set(ctx, &plan)
 	response.Diagnostics.Append(diags...)
+	if response.Diagnostics.HasError() {
+		return
+	}
+
+	if ok := handleAppBuilderTags(r.Auth, &response.Diagnostics, r.Api, appID, plan.AppJson.ValueString(), ""); !ok {
+		return
+	}
+
+	handleAppBuilderPublishState(r.Auth, &response.Diagnostics, r.Api, &plan, appID)
 }
 
 func (r *appBuilderAppResource) Read(ctx context.Context, request resource.ReadRequest, response *resource.ReadResponse) {
@@ -405,6 +407,16 @@ func (r *appBuilderAppResource) ModifyPlan(ctx context.Context, req resource.Mod
 	stateBytes, _ := json.Marshal(stateCopy)
 
 	planAndStateEq, _ := utils.AppJSONStringSemanticEquals(string(planBytes), string(stateBytes))
+
+	// AppJSONStringSemanticEquals ignores tags, so a tags-only change must not collapse the plan to state.
+	if planAndStateEq {
+		_, tagsChanged, err := appBuilderAppTagsToUpdate(plan.AppJson.ValueString(), state.AppJson.ValueString())
+		if err != nil {
+			resp.Diagnostics.AddError("error reading tags from app_json", err.Error())
+			return
+		}
+		planAndStateEq = !tagsChanged
+	}
 
 	// if the plan and state are equal, set the plan to the state
 	if planAndStateEq {
@@ -652,10 +664,26 @@ func appBuilderAppTagsToUpdate(planAppJson, stateAppJson string) (tags []string,
 	if err != nil {
 		return nil, false, err
 	}
-	if slices.Equal(slices.Sorted(slices.Values(planTags)), slices.Sorted(slices.Values(stateTags))) {
+	if slices.Equal(normalizeAppBuilderAppTags(planTags), normalizeAppBuilderAppTags(stateTags)) {
 		return nil, false, nil
 	}
 	return planTags, true, nil
+}
+
+// normalizeAppBuilderAppTags mirrors the API's tag formatting (trim, lowercase, unsupported characters to _),
+// then sorts and dedupes since the API doesn't return tags in a stable order.
+func normalizeAppBuilderAppTags(tags []string) []string {
+	normalized := make([]string, len(tags))
+	for i, tag := range tags {
+		normalized[i] = strings.Map(func(r rune) rune {
+			if unicode.IsLetter(r) || unicode.IsDigit(r) || strings.ContainsRune("_-:./", r) {
+				return r
+			}
+			return '_'
+		}, strings.ToLower(strings.TrimSpace(tag)))
+	}
+	slices.Sort(normalized)
+	return slices.Compact(normalized)
 }
 
 func appBuilderAppJSONTags(appJson string) (tags []string, ok bool, err error) {
