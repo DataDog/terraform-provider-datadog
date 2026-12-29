@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -16,6 +17,9 @@ import (
 	"github.com/terraform-providers/terraform-provider-datadog/generator/internal/sdkbind"
 	"github.com/terraform-providers/terraform-provider-datadog/generator/internal/sdkbinding"
 )
+
+// ansiColor matches terminal color codes such as "\x1b[32m".
+var ansiColor = regexp.MustCompile(`\x1b\[[0-9;]*m`)
 
 // TestGeneratedIdentityConstraintValidation runs the full parser-to-schema chain
 // and executes the emitted validators against the provider's pinned framework.
@@ -151,7 +155,10 @@ func TestGeneratedIdentityConstraintValidation(t *testing.T) {
 	if err != nil {
 		t.Fatalf("generated identity validation: %v\n%s", err, output)
 	}
-	if !strings.Contains(string(output), "PASS datadog/fwprovider.TestGeneratedIdentityValidators ") {
+	// gotestsum colors its output in GitHub Actions, so strip the color codes
+	// before looking for the PASS line.
+	plain := ansiColor.ReplaceAllString(string(output), "")
+	if !strings.Contains(plain, "PASS datadog/fwprovider.TestGeneratedIdentityValidators ") {
 		t.Fatalf("provider validation test did not execute:\n%s", output)
 	}
 	t.Log(string(output))
