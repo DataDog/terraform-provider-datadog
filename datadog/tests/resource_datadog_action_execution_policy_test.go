@@ -2,6 +2,7 @@ package test
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"regexp"
 	"strings"
@@ -152,6 +153,79 @@ func TestAccDatadogActionExecutionPolicy_Slack(t *testing.T) {
 					resource.TestCheckResourceAttr(actionExecutionPolicyResourceName, "scope.slack.rule.0.channel_name_selectors.1", "ops"),
 					testAccCheckDatadogActionExecutionPolicyTargetTags("test-workspace", "slack_workspace_id:T0123456789"),
 				),
+			},
+			{
+				ResourceName:      actionExecutionPolicyResourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func TestAccDatadogActionExecutionPolicy_AWS(t *testing.T) {
+	t.Parallel()
+	testAccDatadogActionExecutionPolicyCloud(t, "INTEGRATION_AWS", "com.datadoghq.aws.s3.listS3Buckets", "aws", "target_regions",
+		"us-east-1", "us-west-2", []string{"aws_integration_id:34d69378-e778-4bfc-a513-4c8b49ca2676"})
+}
+
+func TestAccDatadogActionExecutionPolicy_Azure(t *testing.T) {
+	t.Parallel()
+	testAccDatadogActionExecutionPolicyCloud(t, "INTEGRATION_AZURE", "com.datadoghq.azure.*", "azure", "target_subscriptions",
+		"11111111-1111-1111-1111-111111111111", "44444444-4444-4444-4444-444444444444",
+		[]string{"azure_client_id:33333333-3333-3333-3333-333333333333", "azure_tenant_id:22222222-2222-2222-2222-222222222222"})
+}
+
+func testAccDatadogActionExecutionPolicyCloud(t *testing.T, integration, actionFQN, scope, field, initial, updated string, tags []string) {
+	t.Helper()
+	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+	name := uniqueEntityName(ctx, t)
+	valuePath := fmt.Sprintf("scope.%s.rule.0.%s.0", scope, field)
+	tagList, err := json.Marshal(tags)
+	if err != nil {
+		t.Fatal(err)
+	}
+	config := func(value string) string {
+		return fmt.Sprintf(`
+resource "datadog_action_execution_policy" "test" {
+  name   = %q
+  effect = "deny"
+
+  action_pattern {
+    integration = %q
+    action_fqns = [%q]
+  }
+
+  scope {
+    %s = {
+      rule = [{ %s = [%q] }]
+    }
+  }
+
+  target {
+    name       = "test-account"
+    agent_tags = %s
+  }
+}`, name, integration, actionFQN, scope, field, value, tagList)
+	}
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy:             testAccCheckDatadogActionExecutionPolicyDestroy(providers.frameworkProvider),
+		Steps: []resource.TestStep{
+			{
+				Config: config(initial),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogActionExecutionPolicyExists(providers.frameworkProvider),
+					resource.TestCheckResourceAttr(actionExecutionPolicyResourceName, "action_pattern.integration", integration),
+					resource.TestCheckResourceAttr(actionExecutionPolicyResourceName, valuePath, initial),
+					testAccCheckDatadogActionExecutionPolicyTargetTags("test-account", tags...),
+				),
+			},
+			{
+				Config: config(updated),
+				Check:  resource.TestCheckResourceAttr(actionExecutionPolicyResourceName, valuePath, updated),
 			},
 			{
 				ResourceName:      actionExecutionPolicyResourceName,
