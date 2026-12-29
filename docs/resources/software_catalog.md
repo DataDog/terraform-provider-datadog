@@ -3,7 +3,7 @@
 page_title: "datadog_software_catalog Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Provides a Datadog Software Catalog Entity resource. This can be used to create and manage entities in Datadog Software Catalog using the YAML/JSON definition. Updates change only the fields that the definition declares, and fields set outside Terraform, such as in the UI, are kept. A field removed from the definition is removed from the entity. If the `idp_catalog_sync_patch_mode_enabled` organization setting is explicitly `false`, an update replaces the whole entity instead.
+  Provides a Datadog Software Catalog Entity resource. This can be used to create and manage entities in Datadog Software Catalog using the YAML/JSON definition. Updates change only the fields that the definition declares, and fields set outside Terraform, such as in the UI, are kept. A field removed from the definition is removed from the entity. If the idp_catalog_sync_patch_mode_enabled organization setting is explicitly false, an update replaces the whole entity instead.
 ---
 
 # datadog_software_catalog (Resource)
