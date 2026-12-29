@@ -98,7 +98,7 @@ func (r *securityMonitoringSignalGroupingStrategyConfigurationResource) Create(c
 	}
 	plan.Version = types.Int64Null()
 	if v, ok := current.Data.Attributes.GetVersionOk(); ok {
-		plan.Version = types.Int64Value(int64(*v))
+		plan.Version = types.Int64PointerValue(v)
 	}
 	response.Diagnostics.Append(r.put(&plan)...)
 	if response.Diagnostics.HasError() {
@@ -127,6 +127,9 @@ func (r *securityMonitoringSignalGroupingStrategyConfigurationResource) Read(ctx
 		return
 	}
 	response.Diagnostics.Append(updateSignalGroupingStrategyConfigurationState(&state, &res.Data)...)
+	if response.Diagnostics.HasError() {
+		return
+	}
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
 
@@ -162,9 +165,9 @@ func (r *securityMonitoringSignalGroupingStrategyConfigurationResource) Delete(c
 
 func (r *securityMonitoringSignalGroupingStrategyConfigurationResource) put(plan *signalGroupingStrategyConfigurationModel) diag.Diagnostics {
 	var diags diag.Diagnostics
-	values := map[string]interface{}{}
-	if err := json.Unmarshal([]byte(plan.Values.ValueString()), &values); err != nil {
-		diags.AddError("invalid values", err.Error())
+	var values map[string]interface{}
+	if err := json.Unmarshal([]byte(plan.Values.ValueString()), &values); err != nil || values == nil {
+		diags.AddError("invalid values", "values must be a JSON object")
 		return diags
 	}
 	var version *int64
@@ -205,7 +208,7 @@ func updateSignalGroupingStrategyConfigurationState(state *signalGroupingStrateg
 	state.Default = types.BoolValue(data.Attributes.Default)
 	state.Version = types.Int64Null()
 	if v, ok := data.Attributes.GetVersionOk(); ok {
-		state.Version = types.Int64Value(int64(*v))
+		state.Version = types.Int64PointerValue(v)
 	}
 	return diags
 }

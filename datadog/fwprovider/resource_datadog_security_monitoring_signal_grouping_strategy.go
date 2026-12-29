@@ -3,6 +3,7 @@ package fwprovider
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadog"
@@ -183,6 +184,10 @@ func (r *securityMonitoringSignalGroupingStrategyResource) Read(ctx context.Cont
 		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "response contains unparsed object"))
 		return
 	}
+	if res.Data.Attributes.StrategyType != datadogV2.SIGNALGROUPINGSTRATEGYTYPE_USER_DEFINED {
+		response.Diagnostics.AddError("unsupported signal grouping strategy", fmt.Sprintf("%s is not a user-defined strategy. Use datadog_security_monitoring_signal_grouping_strategy_configuration to configure system-defined strategies.", state.Id.ValueString()))
+		return
+	}
 
 	updateSignalGroupingStrategyState(&state, &res.Data)
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
@@ -215,7 +220,6 @@ func (r *securityMonitoringSignalGroupingStrategyResource) Update(ctx context.Co
 		return
 	}
 
-	plan.Id = state.Id
 	updateSignalGroupingStrategyState(&plan, &res.Data)
 	response.Diagnostics.Append(response.State.Set(ctx, &plan)...)
 }
@@ -275,7 +279,7 @@ func updateSignalGroupingStrategyState(state *signalGroupingStrategyModel, data 
 	state.Id = types.StringValue(data.Id)
 	state.Name = customtypes.TrimSpaceStringValue{StringValue: types.StringValue(attributes.Name)}
 	state.Description = customtypes.TrimSpaceStringValue{StringValue: types.StringValue(attributes.Description)}
-	state.Version = types.Int64Value(int64(attributes.GetVersion()))
+	state.Version = types.Int64Value(attributes.GetVersion())
 	spec, ok := attributes.GetSpecOk()
 	if !ok {
 		return
