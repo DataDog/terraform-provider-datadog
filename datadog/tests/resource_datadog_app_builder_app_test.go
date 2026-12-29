@@ -596,10 +596,10 @@ func TestAccDatadogAppBuilderAppResource_TagsManagedOutsideTerraform(t *testing.
 			},
 			{
 				PreConfig: func() {
+					data := datadogV2.NewUpdateAppTagsRequestData()
+					data.SetAttributes(*datadogV2.NewUpdateAppTagsRequestDataAttributes([]string{"team:apps"}))
 					req := datadogV2.NewUpdateAppTagsRequest()
-					req.SetData(datadogV2.UpdateAppTagsRequestData{
-						Attributes: datadogV2.NewUpdateAppTagsRequestDataAttributes([]string{"team:apps"}),
-					})
+					req.SetData(*data)
 					if _, err := providers.frameworkProvider.DatadogApiInstances.GetAppBuilderApiV2().UpdateAppTags(providers.frameworkProvider.Auth, appID, *req); err != nil {
 						t.Fatalf("error setting tags outside Terraform: %s", err)
 					}
