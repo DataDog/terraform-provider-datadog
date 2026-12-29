@@ -642,11 +642,11 @@ func testAccCheckDatadogAppBuilderAppTags(accProvider *fwprovider.FrameworkProvi
 	return func(s *terraform.State) error {
 		id, err := uuid.Parse(s.RootModule().Resources[n].Primary.ID)
 		if err != nil {
-			return fmt.Errorf("error parsing ID as UUID: %s", err)
+			return fmt.Errorf("error parsing ID as UUID: %w", err)
 		}
 		resp, _, err := accProvider.DatadogApiInstances.GetAppBuilderApiV2().GetApp(accProvider.Auth, id)
 		if err != nil {
-			return fmt.Errorf("error getting app: %s", err)
+			return fmt.Errorf("error getting app: %w", err)
 		}
 		data := resp.GetData()
 		attributes := data.GetAttributes()
