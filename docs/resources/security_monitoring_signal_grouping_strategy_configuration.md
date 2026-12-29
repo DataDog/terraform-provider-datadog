@@ -3,12 +3,12 @@
 page_title: "datadog_security_monitoring_signal_grouping_strategy_configuration Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Manages the configuration of a Datadog Security Monitoring system signal grouping strategy. Destroy resets it to the default.
+  Manages the configuration of a built-in Datadog Security Monitoring signal grouping strategy, such as repeated_detection. Destroy resets it to the default.
 ---
 
 # datadog_security_monitoring_signal_grouping_strategy_configuration (Resource)
 
-Manages the configuration of a Datadog Security Monitoring system signal grouping strategy. Destroy resets it to the default.
+Manages the configuration of a built-in Datadog Security Monitoring signal grouping strategy, such as `repeated_detection`. Destroy resets it to the default.
 
 ## Example Usage
 
@@ -24,7 +24,7 @@ resource "datadog_security_monitoring_signal_grouping_strategy_configuration" "r
 
 ### Required
 
-- `strategy_id` (String) The ID of the system strategy, for example `repeated_detection`.
+- `strategy_id` (String) The ID of the built-in strategy, for example `repeated_detection`.
 - `values` (String) The configuration values, as a JSON object. Allowed keys depend on the strategy.
 
 ### Read-Only

@@ -52,12 +52,12 @@ func (r *securityMonitoringSignalGroupingStrategyConfigurationResource) Configur
 
 func (r *securityMonitoringSignalGroupingStrategyConfigurationResource) Schema(_ context.Context, _ resource.SchemaRequest, response *resource.SchemaResponse) {
 	response.Schema = schema.Schema{
-		Description: "Manages the configuration of a Datadog Security Monitoring system signal grouping strategy. Destroy resets it to the default.",
+		Description: "Manages the configuration of a built-in Datadog Security Monitoring signal grouping strategy, such as `repeated_detection`. Destroy resets it to the default.",
 		Attributes: map[string]schema.Attribute{
 			"id": utils.ResourceIDAttribute(),
 			"strategy_id": schema.StringAttribute{
 				Required:      true,
-				Description:   "The ID of the system strategy, for example `repeated_detection`.",
+				Description:   "The ID of the built-in strategy, for example `repeated_detection`.",
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"values": schema.StringAttribute{

@@ -3,12 +3,12 @@
 page_title: "datadog_security_monitoring_signal_grouping_strategy Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Provides a Datadog Security Monitoring user-defined signal grouping strategy.
+  Provides a Datadog Security Monitoring signal grouping strategy.
 ---
 
 # datadog_security_monitoring_signal_grouping_strategy (Resource)
 
-Provides a Datadog Security Monitoring user-defined signal grouping strategy.
+Provides a Datadog Security Monitoring signal grouping strategy.
 
 ## Example Usage
 

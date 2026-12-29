@@ -68,7 +68,7 @@ func (r *securityMonitoringSignalGroupingStrategyResource) Configure(_ context.C
 
 func (r *securityMonitoringSignalGroupingStrategyResource) Schema(_ context.Context, _ resource.SchemaRequest, response *resource.SchemaResponse) {
 	response.Schema = schema.Schema{
-		Description: "Provides a Datadog Security Monitoring user-defined signal grouping strategy.",
+		Description: "Provides a Datadog Security Monitoring signal grouping strategy.",
 		Attributes: map[string]schema.Attribute{
 			"id": utils.ResourceIDAttribute(),
 			"name": schema.StringAttribute{
@@ -185,7 +185,7 @@ func (r *securityMonitoringSignalGroupingStrategyResource) Read(ctx context.Cont
 		return
 	}
 	if res.Data.Attributes.StrategyType != datadogV2.SIGNALGROUPINGSTRATEGYTYPE_USER_DEFINED {
-		response.Diagnostics.AddError("unsupported signal grouping strategy", fmt.Sprintf("%s is not a user-defined strategy. Use datadog_security_monitoring_signal_grouping_strategy_configuration to configure system-defined strategies.", state.Id.ValueString()))
+		response.Diagnostics.AddError("unsupported signal grouping strategy", fmt.Sprintf("%s is a built-in strategy managed by Datadog, so this resource cannot manage it. Use datadog_security_monitoring_signal_grouping_strategy_configuration to configure it.", state.Id.ValueString()))
 		return
 	}
 
