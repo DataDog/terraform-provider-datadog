@@ -551,7 +551,7 @@ func (m *resourceMerger) mergeCollection(kind SchemaKind, create, update, read *
 	}
 	m.elementFormatPresence(childCreate, childUpdate, childRead, items, ChildPath(path, suffix))
 	var unique bool
-	if kind == SchemaKindArray && items.Kind != SchemaKindObject && items.Kind != SchemaKindOneOf {
+	if kind == SchemaKindArray && items.Kind != SchemaKindOneOf {
 		unique = m.uniqueItems(create, update, read, path)
 	}
 	out := &Schema{
