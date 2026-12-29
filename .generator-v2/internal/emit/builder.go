@@ -1141,6 +1141,8 @@ func (b *dataSourceBuilder) walk(structName, stem, receiver, lhsPrefix string, a
 					Scalars:                    childScalars,
 					Lists:                      childLists,
 					PreserveExisting:           b.filterByResponse,
+					PreserveEmpty:              a.PreserveEmpty,
+					RebuildOnRead:              b.filterByResponse && a.Required && a.PreserveEmpty,
 					PreserveConfiguredPresence: a.PreserveConfiguredPresence,
 				})
 			}
@@ -2853,6 +2855,7 @@ func buildObjectCollectionField(a *model.Attribute, role *model.Schema, tfName, 
 		Required: a.Required,
 		Collection: &RequestCollectionView{
 			Kind:          "object",
+			PreserveEmpty: a.PreserveEmpty,
 			ConvertVar:    base + "Elements",
 			RangeExpr:     childState,
 			LoopVar:       loopVar,

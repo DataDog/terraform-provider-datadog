@@ -30,6 +30,18 @@ func settingsResource() *model.Operation {
 	}
 	for _, body := range []*model.Schema{op.RequestSchema, g.Read.ResponseSchema} {
 		body.Properties["data"].Properties["id"] = formatted("string", "uuid")
+		attrs := operationAttributes(body)
+		attrs.Properties["rules"] = arrSchema(&model.Schema{
+			Kind: model.SchemaKindObject, RefName: "Rule",
+			Properties: map[string]*model.Schema{
+				"token": prim("string", "Rule token."),
+				"schedule": {
+					Kind: model.SchemaKindObject, RefName: "Schedule",
+					Properties: map[string]*model.Schema{"start": prim("string", "Start time.")},
+				},
+			},
+		})
+		attrs.Required = append(attrs.Required, "rules")
 	}
 	g.Read.ResponseSchema.Properties["data"].Required = []string{"id"}
 	operationAttributes(g.Read.ResponseSchema).Properties["claimed"] = prim("boolean", "Managed by this client.")
@@ -80,6 +92,35 @@ var _ = Describe("shared PUT resources", func() {
 			`r.Api.ReleaseSettings(r.Auth, parsedProjectId, parsedRegionId)`,
 		)
 		Expect(strings.Count(out, "httpResp.StatusCode == 404")).To(Equal(2))
+	})
+
+	It("avoids positional carryover and preserves empty object lists on both sides", func() {
+		view, out := settingsOutput(settingsResource())
+		tree := schemaTree(view)
+		Expect(attrByPath(tree, "token").PlanModifiers).To(BeEmpty())
+		Expect(attrByPath(tree, "schedule").Computed).To(BeFalse())
+		Expect(attrByPath(tree, "schedule").Optional).To(BeTrue())
+		Expect(attrByPath(tree, "project_id").PlanModifiers).To(ContainElement("stringplanmodifier.RequiresReplace"))
+		Expect(strings.Count(out, "rulesElements := make([]datadogV2.Rule, 0, len(state.Rules))")).To(Equal(2))
+		expectSource(out, `state.Rules = make([]*`, `0, len(*rules))`)
+		// A GET can omit a schedule that occupied this position before a
+		// remote reorder. Only refresh should discard the old list.
+		Expect(strings.Count(out, "state.Rules = nil")).To(Equal(1))
+		Expect(out).To(MatchRegexp(`state\.Rules = nil\s+response\.Diagnostics\.Append\(r\.updateState`))
+		Expect(strings.Index(out, "state.Rules = nil")).To(BeNumerically(">", strings.Index(out, "r.Api.GetSettings(")))
+		Expect(strings.Index(out, "state.Rules = nil")).To(BeNumerically("<", strings.Index(out, "Resource) Update(")))
+	})
+
+	It("does not change optional list semantics", func() {
+		op := settingsResource()
+		operationAttributes(op.RequestSchema).Required = []string{"name"}
+		view, out := settingsOutput(op)
+		Expect(view.Import.ParentsOnly).To(BeTrue())
+		Expect(attrByPath(schemaTree(view), "token").PlanModifiers).To(ContainElement("stringplanmodifier.UseStateForUnknown"))
+		Expect(attrByPath(schemaTree(view), "schedule").Computed).To(BeTrue())
+		for _, fragment := range []string{"rulesElements := make(", "state.Rules = make("} {
+			Expect(out).NotTo(ContainSubstring(fragment))
+		}
 	})
 
 	It("treats a single terminal Create parent as an input without requiring a body ID", func() {

@@ -217,6 +217,12 @@ func (r *{{ .GoName }}Resource) Read(ctx context.Context, request resource.ReadR
 		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error reading {{ .TypeName }}"))
 		return
 	}
+{{- range .State.Lists }}
+{{- if .RebuildOnRead }}
+	// GET can remove or reorder items. Do not inherit omitted values by position.
+	{{ .LHS }} = nil
+{{- end }}
+{{- end }}
 {{ template "mapResponseState" . }}
 {{ template "commitState" .Read }}
 {{- if and .CallerAssignedID .UpdateUnsupported }}
@@ -534,7 +540,11 @@ response omitted from reaching final Create or Update state. */}}
 		{{ .Collection.ConvertVar }} = append({{ .Collection.ConvertVar }}, {{ .Collection.OneOf.Var }})
 	}
 {{- else }}
+{{- if .Collection.PreserveEmpty }}
+	{{ .Collection.ConvertVar }} := make([]{{ .Collection.ElementGoType }}, 0, len({{ .Collection.RangeExpr }}))
+{{- else }}
 	var {{ .Collection.ConvertVar }} []{{ .Collection.ElementGoType }}
+{{- end }}
 	for _, {{ .Collection.LoopVar }} := range {{ .Collection.RangeExpr }} {
 		{{ .Collection.ElemVar }} := {{ .Collection.Constructor }}
 {{- range .Collection.Fields }}

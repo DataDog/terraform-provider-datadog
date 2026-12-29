@@ -679,6 +679,8 @@ type Attribute struct {
 	Path string
 	// TfType is the framework type, e.g. schema.StringAttribute.
 	TfType string
+	// PreserveEmpty distinguishes an explicit [] from an omitted collection.
+	PreserveEmpty bool
 	// GoType is the corresponding model-struct type, e.g. types.String.
 	GoType string
 	// ElementType is the framework attr.Type for a list/map element value, e.g.
