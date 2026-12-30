@@ -65,6 +65,7 @@ func (r *securityAnalystSettingsResource) Schema(_ context.Context, _ resource.S
 			"minimum_severity": schema.StringAttribute{
 				Description: "The lowest signal severity that Bits Security Analyst investigates automatically. " +
 					"It does not turn on any detection rule: a lower severity adds investigations only for rules that Bits Security Analyst is already turned on for. " +
+					"The query filter and the supported sources still apply. " +
 					"It does not apply to investigations started by a person or through the API.",
 				Required: true,
 				Validators: []validator.String{

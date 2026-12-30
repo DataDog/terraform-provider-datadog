@@ -23,7 +23,7 @@ resource "datadog_security_analyst_settings" "this" {
 
 ### Required
 
-- `minimum_severity` (String) The lowest signal severity that Bits Security Analyst investigates automatically. It does not turn on any detection rule: a lower severity adds investigations only for rules that Bits Security Analyst is already turned on for. It does not apply to investigations started by a person or through the API. Valid values are `info`, `low`, `medium`, `high`, `critical`.
+- `minimum_severity` (String) The lowest signal severity that Bits Security Analyst investigates automatically. It does not turn on any detection rule: a lower severity adds investigations only for rules that Bits Security Analyst is already turned on for. The query filter and the supported sources still apply. It does not apply to investigations started by a person or through the API. Valid values are `info`, `low`, `medium`, `high`, `critical`.
 
 ### Read-Only
 
