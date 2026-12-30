@@ -87,6 +87,7 @@ var Resources = []func() resource.Resource{
 	NewGovernanceControlResource,
 	NewTelemetryQuotaResource,
 	NewIpAllowListResource,
+	NewOrgConfigResource,
 	NewMonitorNotificationRuleResource,
 	NewSecurityNotificationRuleResource,
 	NewSecurityFindingsNotificationRuleResource,

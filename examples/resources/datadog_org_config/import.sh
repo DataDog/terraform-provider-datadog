@@ -1,0 +1,1 @@
+terraform import datadog_org_config.data_deletion_enabled data_deletion_enabled
