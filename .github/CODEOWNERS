@@ -316,6 +316,8 @@ datadog/**/*datadog_security_analyst_situational_knowledge* @DataDog/api-reliabi
 examples/**/datadog_security_analyst_situational_knowledge* @DataDog/api-reliability
 datadog/**/*datadog_security_analyst_global_knowledge* @DataDog/api-reliability
 examples/**/datadog_security_analyst_global_knowledge* @DataDog/api-reliability
+datadog/**/*datadog_security_analyst_integration_connection* @DataDog/api-reliability
+examples/**/datadog_security_analyst_integration_connection* @DataDog/api-reliability
 datadog/**/*datadog_integration_openai_compliance_account* @DataDog/api-reliability
 examples/**/datadog_integration_openai_compliance_account* @DataDog/api-reliability
 
