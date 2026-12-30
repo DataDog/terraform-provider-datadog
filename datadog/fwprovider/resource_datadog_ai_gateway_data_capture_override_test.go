@@ -3,8 +3,12 @@ package fwprovider
 import (
 	"context"
 	"encoding/json"
+	"fmt"
+	"strings"
 	"testing"
 
+	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
+	"github.com/google/uuid"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
@@ -62,6 +66,65 @@ func TestAiGatewayDataCaptureScopeEqual(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			if got := aiGatewayDataCaptureScopeEqual(tt.a, tt.b); got != tt.want {
 				t.Errorf("got %t, want %t", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestFindAiGatewayDataCaptureOverride(t *testing.T) {
+	const managedID = "11111111-1111-1111-1111-111111111111"
+	const otherID = "22222222-2222-2222-2222-222222222222"
+	override := func(id, items string) string {
+		return fmt.Sprintf(`{"id": %s, "name": "o", "mode": "metadata_only", "metadata_capture": [%s], "scope": {}, "scope_restricted": false,
+			"revision": 3, "created_at": "2026-12-01T00:00:00Z", "updated_at": "2026-12-01T00:00:00Z"}`, id, items)
+	}
+	configuration := func(defaultMode, defaultItems string, overrides ...string) string {
+		return fmt.Sprintf(`{"data": {"id": "organization", "type": "data-capture-configurations", "attributes": {
+			"configuration_revision": "rev-1", "default_mode": %q, "default_metadata_capture": [%s], "overrides": [%s]}}}`,
+			defaultMode, defaultItems, strings.Join(overrides, ","))
+	}
+	known, unknown := `"tool_usage"`, `"tool_usage", "a_newer_item"`
+	quoted := func(id string) string { return `"` + id + `"` }
+
+	tests := []struct {
+		name      string
+		body      string
+		wantFound bool
+		wantErr   string
+	}{
+		{"finds the override", configuration("metadata_only", known, override(quoted(otherID), known), override(quoted(managedID), known)), true, ""},
+		{"ignores unknown items in another override", configuration("metadata_only", known, override(quoted(otherID), unknown), override(quoted(managedID), known)), true, ""},
+		{"ignores unknown items in the organization default", configuration("metadata_only", unknown, override(quoted(managedID), known)), true, ""},
+		{"reports a missing override", configuration("metadata_only", known, override(quoted(otherID), unknown)), false, ""},
+		{"rejects unknown items in this override", configuration("metadata_only", known, override(quoted(managedID), unknown)), false, "a_newer_item"},
+		{"rejects an override that can't be decoded", configuration("metadata_only", known, override("5", known), override(quoted(managedID), known)), false, "unparsed"},
+		{"rejects a configuration that can't be decoded", configuration("a_newer_mode", known, override(quoted(managedID), known)), false, "unparsed"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var resp datadogV2.AiGatewayCaptureConfigurationResponse
+			if err := json.Unmarshal([]byte(tt.body), &resp); err != nil {
+				t.Fatal(err)
+			}
+			revision, found, err := findAiGatewayDataCaptureOverride(resp, uuid.MustParse(managedID))
+			if tt.wantErr != "" {
+				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
+					t.Fatalf("err = %v, want it to mention %q", err, tt.wantErr)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if revision != "rev-1" {
+				t.Errorf("revision = %q, want rev-1", revision)
+			}
+			if (found != nil) != tt.wantFound {
+				t.Fatalf("found = %v, want found = %t", found, tt.wantFound)
+			}
+			if found != nil && found.GetId().String() != managedID {
+				t.Errorf("found override %s, want %s", found.GetId(), managedID)
 			}
 		})
 	}
