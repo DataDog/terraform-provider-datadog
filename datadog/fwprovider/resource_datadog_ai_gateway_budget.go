@@ -13,7 +13,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -64,18 +63,6 @@ type aiGatewayBudgetModel struct {
 	Tags                 types.Map     `tfsdk:"tags"`
 	Selector             types.Set     `tfsdk:"selector"`
 	MonitorID            types.Int64   `tfsdk:"monitor_id"`
-}
-
-type aiGatewayBudgetSelectorModel struct {
-	Dim      types.String `tfsdk:"dim"`
-	PerValue types.Bool   `tfsdk:"per_value"`
-	Values   types.Set    `tfsdk:"values"`
-}
-
-var aiGatewayBudgetSelectorAttrTypes = map[string]attr.Type{
-	"dim":       types.StringType,
-	"per_value": types.BoolType,
-	"values":    types.SetType{ElemType: types.StringType},
 }
 
 func NewAiGatewayBudgetResource() resource.Resource {
@@ -179,26 +166,7 @@ func (r *aiGatewayBudgetResource) Schema(_ context.Context, _ resource.SchemaReq
 				PlanModifiers: []planmodifier.Set{
 					setplanmodifier.RequiresReplace(),
 				},
-				NestedObject: schema.NestedAttributeObject{
-					Attributes: map[string]schema.Attribute{
-						"dim": schema.StringAttribute{
-							Description: "Dimension to match: `user_id`, `team_id`, `model`, `provider`, or `tag:<key>` with a lowercase key.",
-							Required:    true,
-						},
-						"per_value": schema.BoolAttribute{
-							Description: "Whether each matched value gets its own budget instance. When `false`, spend is pooled across all matched values.",
-							Optional:    true,
-							Computed:    true,
-							Default:     booldefault.StaticBool(false),
-						},
-						"values": schema.SetAttribute{
-							Description: "Values the dimension must have. Omit to match any value, including requests that don't have the dimension.",
-							Optional:    true,
-							ElementType: types.StringType,
-							Validators:  []validator.Set{setvalidator.SizeAtLeast(1)},
-						},
-					},
-				},
+				NestedObject: aiGatewaySelectorNestedObject("budget instance", "spend"),
 			},
 			"monitor_id": schema.Int64Attribute{
 				Description: "ID of the Datadog monitor created for the budget. Unset when the monitor wasn't created.",
@@ -229,53 +197,12 @@ func (r *aiGatewayBudgetResource) ValidateConfig(ctx context.Context, request re
 	if config.Selector.IsNull() || config.Selector.IsUnknown() {
 		return
 	}
-	var entries []aiGatewayBudgetSelectorModel
+	var entries []aiGatewaySelectorModel
 	response.Diagnostics.Append(config.Selector.ElementsAs(ctx, &entries, false)...)
 	if response.Diagnostics.HasError() {
 		return
 	}
-
-	seen := map[string]bool{}
-	for _, entry := range entries {
-		if entry.Dim.IsUnknown() || entry.PerValue.IsUnknown() || entry.Values.IsUnknown() {
-			continue
-		}
-		dim := entry.Dim.ValueString()
-		if err := validateAiGatewayBudgetSelectorDim(dim); err != nil {
-			response.Diagnostics.AddAttributeError(path.Root("selector"), "invalid selector dim", err.Error())
-			continue
-		}
-		if seen[dim] {
-			response.Diagnostics.AddAttributeError(path.Root("selector"), "invalid selector", fmt.Sprintf("dim %q appears more than once", dim))
-		}
-		seen[dim] = true
-
-		perValue := entry.PerValue.ValueBool()
-		values := len(entry.Values.Elements())
-		switch {
-		case entry.Values.IsNull() && !perValue:
-			response.Diagnostics.AddAttributeError(path.Root("selector"), "invalid selector",
-				fmt.Sprintf("dim %q has no values and per_value = false, so it matches everything; remove it", dim))
-		case values == 1 && perValue:
-			response.Diagnostics.AddAttributeError(path.Root("selector"), "invalid selector",
-				fmt.Sprintf("dim %q has a single value, which can't be split; set per_value = false", dim))
-		}
-	}
-}
-
-func validateAiGatewayBudgetSelectorDim(dim string) error {
-	switch dim {
-	case "user_id", "team_id", "model", "provider":
-		return nil
-	}
-	key, isTag := strings.CutPrefix(dim, "tag:")
-	if !isTag || key == "" {
-		return fmt.Errorf("dim %q must be user_id, team_id, model, provider, or tag:<key>", dim)
-	}
-	if err := validateAiGatewayBudgetTagKey(key); err != nil {
-		return fmt.Errorf("dim %q: %w", dim, err)
-	}
-	return nil
+	response.Diagnostics.Append(validateAiGatewaySelector(entries)...)
 }
 
 func validateAiGatewayBudgetTagKey(key string) error {
@@ -447,28 +374,9 @@ func updateAiGatewayBudgetState(ctx context.Context, state *aiGatewayBudgetModel
 		state.Tags = types.MapNull(types.StringType)
 	}
 
-	selectorType := types.ObjectType{AttrTypes: aiGatewayBudgetSelectorAttrTypes}
-	if selector := attributes.GetSelector(); len(selector) > 0 {
-		entries := make([]aiGatewayBudgetSelectorModel, 0, len(selector))
-		for _, entry := range selector {
-			model := aiGatewayBudgetSelectorModel{
-				Dim:      types.StringValue(entry.GetDim()),
-				PerValue: types.BoolValue(entry.GetPerValue()),
-				Values:   types.SetNull(types.StringType),
-			}
-			if values := entry.GetValues(); len(values) > 0 {
-				value, d := types.SetValueFrom(ctx, types.StringType, values)
-				diags.Append(d...)
-				model.Values = value
-			}
-			entries = append(entries, model)
-		}
-		value, d := types.SetValueFrom(ctx, selectorType, entries)
-		diags.Append(d...)
-		state.Selector = value
-	} else {
-		state.Selector = types.SetNull(selectorType)
-	}
+	selector, d := aiGatewaySelectorValue(ctx, attributes.GetSelector())
+	diags.Append(d...)
+	state.Selector = selector
 
 	return diags
 }
@@ -507,18 +415,14 @@ func buildAiGatewayBudgetCreateAttributes(ctx context.Context, state *aiGatewayB
 		attributes.SetTags(tags)
 	}
 	if !state.Selector.IsNull() {
-		var entries []aiGatewayBudgetSelectorModel
-		diags.Append(state.Selector.ElementsAs(ctx, &entries, false)...)
-		selector := make([]datadogV2.AiGatewayBudgetSelectorEntry, 0, len(entries))
-		for _, entry := range entries {
-			item := datadogV2.NewAiGatewayBudgetSelectorEntry(entry.Dim.ValueString(), entry.PerValue.ValueBool())
-			if !entry.Values.IsNull() {
-				var values []string
-				diags.Append(entry.Values.ElementsAs(ctx, &values, false)...)
-				item.SetValues(values)
+		selector, d := aiGatewaySelectorEntries(ctx, state.Selector, func(dim string, perValue bool, values []string) datadogV2.AiGatewayBudgetSelectorEntry {
+			entry := datadogV2.NewAiGatewayBudgetSelectorEntry(dim, perValue)
+			if values != nil {
+				entry.SetValues(values)
 			}
-			selector = append(selector, *item)
-		}
+			return *entry
+		})
+		diags.Append(d...)
 		attributes.SetSelector(selector)
 	}
 
