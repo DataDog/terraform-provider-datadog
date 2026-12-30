@@ -435,6 +435,9 @@ type StateAssignment struct {
 	NullExpr string
 	Var      string
 	GetterOk string
+	// RequiredField names a response field whose absence must not silently
+	// preserve the planned value or a previous resource's identity.
+	RequiredField string
 }
 
 // ListAssignment is one non-scalar state assignment rendered by updateState's
@@ -597,8 +600,10 @@ type OneOfVariantAssignment struct {
 type ResourceView struct {
 	// CallerAssignedID separates the create name from computed API identity.
 	CallerAssignedID bool
-	TypeName         string
-	GoName           string
+	// UpdateIDFromState binds the prior API identity independently of the plan.
+	UpdateIDFromState bool
+	TypeName          string
+	GoName            string
 	// RootModel is the Go struct the resource's state decodes into, named by
 	// modelNamer.root. Templates must not rebuild it from GoName.
 	RootModel   string
@@ -708,12 +713,13 @@ type UnknownNormalizationView struct {
 
 // ImportView describes how a resource recovers its identity from a terraform
 // import id. A top-level resource passes the id straight through; a
-// sub-resource's identity is its parent path parameters plus its own id, so the
-// import id is composite and has to be split. The part count, the per-segment
+// sub-resource generally includes parent path parameters and its own id.
+// The part count, the per-segment
 // SetAttribute calls and the quoted format string all derive from one place.
 type ImportView struct {
-	// Parts are the attributes the import id carries, in order: each parent
-	// path parameter, then "id". A single element means passthrough.
+	// ParentsOnly means Read resolves data.id from just the path inputs.
+	ParentsOnly bool
+	// Parts are the attributes the import id carries, in order.
 	Parts []string
 	// Format is the id shape a failure message quotes, e.g. "<team_id>:<id>".
 	Format string
