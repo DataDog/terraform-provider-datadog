@@ -177,7 +177,7 @@ Optional:
 
 Required:
 
-- `categories` (Attributes List) List of categories, each with a filter and the value to assign to events that match it. (see [below for nested schema](#nestedatt--processors--category_processor--categories))
+- `categories` (Attributes List) List of categories, each with a filter and the value to assign to events that match it. At least one category is required. (see [below for nested schema](#nestedatt--processors--category_processor--categories))
 - `target` (String) Name of the target attribute whose value is defined by the matching category.
 
 Optional:
@@ -188,10 +188,13 @@ Optional:
 <a id="nestedatt--processors--category_processor--categories"></a>
 ### Nested Schema for `processors.category_processor.categories`
 
+Required:
+
+- `name` (String) Value to assign to the target attribute when the category filter matches. String length must be at least 1.
+
 Optional:
 
 - `filter` (Attributes) Filter that selects the events that belong to the category. Omit it for no filter; the API stores an omitted filter as an empty query. (see [below for nested schema](#nestedatt--processors--category_processor--categories--filter))
-- `name` (String) Value to assign to the target attribute when the category filter matches. Omit it for no value; an empty string isn't accepted. String length must be at least 1.
 
 <a id="nestedatt--processors--category_processor--categories--filter"></a>
 ### Nested Schema for `processors.category_processor.categories.filter`

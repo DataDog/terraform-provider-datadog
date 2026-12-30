@@ -341,11 +341,11 @@ func TestEventPipelineStringBuilderTemplateLength(t *testing.T) {
 	}
 }
 
-// The API returns an omitted category name as "", an omitted category filter as
-// {"query":""}, and drops empty samples and processor names. Those must read back as null.
+// The API returns an omitted category filter as {"query":""}, and drops empty samples and
+// processor names. Those must read back as null.
 func TestEventPipelineProcessorsAPIEmptyValuesReadAsNull(t *testing.T) {
 	body := `[` +
-		`{"type":"category-processor","is_enabled":false,"target":"t","categories":[{"name":"","filter":{"query":""}},{"name":"all","filter":{"query":"*"}}]},` +
+		`{"type":"category-processor","is_enabled":false,"target":"t","categories":[{"name":"low","filter":{"query":""}},{"name":"all","filter":{"query":"*"}}]},` +
 		`{"type":"grok-parser","is_enabled":false,"source":"message","grok":{"support_rules":"","match_rules":"rule %{word:user}"}}` +
 		`]`
 	var decoded []datadogV2.EventPipelineProcessor
@@ -358,8 +358,8 @@ func TestEventPipelineProcessorsAPIEmptyValuesReadAsNull(t *testing.T) {
 	}
 
 	categories := out[0].CategoryProcessor.Categories
-	if !categories[0].Name.IsNull() || categories[0].Filter != nil {
-		t.Errorf("expected null name and filter, got %+v", categories[0])
+	if categories[0].Name.ValueString() != "low" || categories[0].Filter != nil {
+		t.Errorf("expected name to be kept and a null filter, got %+v", categories[0])
 	}
 	if categories[1].Name.ValueString() != "all" || categories[1].Filter == nil || categories[1].Filter.Query.ValueString() != "*" {
 		t.Errorf("expected name and filter to be kept, got %+v", categories[1])
@@ -389,9 +389,25 @@ func TestEventPipelineProcessorsRejectEmptyValues(t *testing.T) {
 	}
 
 	categories := eventPipelineNestedAttribute(t, eventPipelineCategoryProcessorAttr, "categories").(schema.ListNestedAttribute)
+	// The API rejects a category without a name and a category processor without categories.
 	categoryName := categories.NestedObject.Attributes["name"].(schema.StringAttribute)
-	if !stringErrors(categoryName, "") || stringErrors(categoryName, "high") {
-		t.Error("category name: expected only the empty string to be rejected")
+	if !categoryName.Required || !stringErrors(categoryName, "") || stringErrors(categoryName, "high") {
+		t.Error("category name: expected a required, non-empty name")
+	}
+	categoriesErrors := func(n int) bool {
+		elemType := categories.NestedObject.Type().(types.ObjectType)
+		elems := make([]attr.Value, n)
+		for i := range elems {
+			elems[i] = types.ObjectNull(elemType.AttrTypes)
+		}
+		resp := &validator.ListResponse{}
+		for _, v := range categories.Validators {
+			v.ValidateList(ctx, validator.ListRequest{Path: path.Root("categories"), ConfigValue: types.ListValueMust(elemType, elems)}, resp)
+		}
+		return resp.Diagnostics.HasError()
+	}
+	if !categoriesErrors(0) || categoriesErrors(1) {
+		t.Error("categories: expected an empty list to be rejected")
 	}
 	query := categories.NestedObject.Attributes["filter"].(schema.SingleNestedAttribute).Attributes["query"].(schema.StringAttribute)
 	if !query.Required || !stringErrors(query, "") || stringErrors(query, "*") {

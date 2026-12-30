@@ -283,13 +283,14 @@ func eventPipelineProcessorsAttribute() schema.ListNestedAttribute {
 							Required:    true,
 						},
 						"categories": schema.ListNestedAttribute{
-							Description: "List of categories, each with a filter and the value to assign to events that match it.",
+							Description: "List of categories, each with a filter and the value to assign to events that match it. At least one category is required.",
 							Required:    true,
+							Validators:  []validator.List{listvalidator.SizeAtLeast(1)},
 							NestedObject: schema.NestedAttributeObject{
 								Attributes: map[string]schema.Attribute{
 									"name": schema.StringAttribute{
-										Description: "Value to assign to the target attribute when the category filter matches. Omit it for no value; an empty string isn't accepted.",
-										Optional:    true,
+										Description: "Value to assign to the target attribute when the category filter matches.",
+										Required:    true,
 										Validators:  []validator.String{stringvalidator.LengthAtLeast(1)},
 									},
 									"filter": schema.SingleNestedAttribute{
@@ -783,12 +784,9 @@ func flattenEventPipelineProcessor(ctx context.Context, p datadogV2.EventPipelin
 		src := p.EventPipelineCategoryProcessor
 		categories := make([]eventPipelineCategoryModel, 0, len(src.Categories))
 		for _, c := range src.Categories {
-			// The API returns an omitted category name as "" and an omitted filter as
-			// {"query":""}. The schema rejects both empty values, so empty means omitted.
-			category := eventPipelineCategoryModel{Name: types.StringNull()}
-			if c.GetName() != "" {
-				category.Name = types.StringValue(c.GetName())
-			}
+			// The API returns an omitted filter as {"query":""}. The schema rejects an empty
+			// query, so an empty one means the filter was omitted.
+			category := eventPipelineCategoryModel{Name: types.StringValue(c.GetName())}
 			if query := c.Filter.GetQuery(); query != "" {
 				category.Filter = &eventPipelineCategoryFilterModel{Query: types.StringValue(query)}
 			}
