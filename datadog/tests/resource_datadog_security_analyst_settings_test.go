@@ -42,6 +42,18 @@ func TestAccSecurityAnalystSettings(t *testing.T) {
 				),
 			},
 			{
+				Config: testAccSecurityAnalystSettingsConfig(`
+  minimum_severity = "medium"
+  query_filter     = "source:okta"
+  lifecycle {
+    ignore_changes = [query_filter]
+  }`),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "minimum_severity", "medium"),
+					resource.TestCheckResourceAttr(resourceName, "query_filter", "source:cloudtrail"),
+				),
+			},
+			{
 				Config: testAccSecurityAnalystSettingsConfig(`minimum_severity = "low"`),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr(resourceName, "minimum_severity", "low"),

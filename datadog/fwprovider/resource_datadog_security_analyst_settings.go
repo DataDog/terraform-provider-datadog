@@ -80,9 +80,6 @@ func (r *securityAnalystSettingsResource) Schema(_ context.Context, _ resource.S
 					"It does not apply to investigations started by a person or through the API.",
 				Optional: true,
 				Computed: true,
-				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
-				},
 				Validators: []validator.String{
 					validators.NewEnumValidator[validator.String](datadogV2.NewSecurityAgentMinimumSeverityFromValue),
 				},
@@ -97,9 +94,6 @@ func (r *securityAnalystSettingsResource) Schema(_ context.Context, _ resource.S
 					"It does not apply to investigations that a person or an API call starts on a specific signal.",
 				Optional: true,
 				Computed: true,
-				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
-				},
 				Validators: []validator.String{
 					stringvalidator.UTF8LengthAtMost(512),
 				},
@@ -134,13 +128,13 @@ func (r *securityAnalystSettingsResource) Read(ctx context.Context, request reso
 }
 
 func (r *securityAnalystSettingsResource) Create(ctx context.Context, request resource.CreateRequest, response *resource.CreateResponse) {
-	var config securityAnalystSettingsModel
-	response.Diagnostics.Append(request.Config.Get(ctx, &config)...)
+	var plan securityAnalystSettingsModel
+	response.Diagnostics.Append(request.Plan.Get(ctx, &plan)...)
 	if response.Diagnostics.HasError() {
 		return
 	}
 
-	state, diags := r.write(&config)
+	state, diags := r.write(&plan)
 	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
 		return
@@ -149,13 +143,13 @@ func (r *securityAnalystSettingsResource) Create(ctx context.Context, request re
 }
 
 func (r *securityAnalystSettingsResource) Update(ctx context.Context, request resource.UpdateRequest, response *resource.UpdateResponse) {
-	var config securityAnalystSettingsModel
-	response.Diagnostics.Append(request.Config.Get(ctx, &config)...)
+	var plan securityAnalystSettingsModel
+	response.Diagnostics.Append(request.Plan.Get(ctx, &plan)...)
 	if response.Diagnostics.HasError() {
 		return
 	}
 
-	state, diags := r.write(&config)
+	state, diags := r.write(&plan)
 	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
 		return
@@ -166,18 +160,17 @@ func (r *securityAnalystSettingsResource) Update(ctx context.Context, request re
 func (r *securityAnalystSettingsResource) Delete(_ context.Context, _ resource.DeleteRequest, _ *resource.DeleteResponse) {
 }
 
-// write takes the configuration, not the plan: the plan also holds the last read value of a setting that is not configured,
-// and sending it could overwrite a change made in the Datadog app.
-func (r *securityAnalystSettingsResource) write(config *securityAnalystSettingsModel) (securityAnalystSettingsModel, diag.Diagnostics) {
+// A setting that is not configured is unknown in the plan. It is not sent, so a change made in the Datadog app stays.
+func (r *securityAnalystSettingsResource) write(plan *securityAnalystSettingsModel) (securityAnalystSettingsModel, diag.Diagnostics) {
 	var state securityAnalystSettingsModel
 	var diags diag.Diagnostics
 
 	attributes := datadogV2.NewSecurityAgentSettingsUpdateAttributes()
-	if !config.MinimumSeverity.IsNull() {
-		attributes.SetMinimumSeverity(datadogV2.SecurityAgentMinimumSeverity(config.MinimumSeverity.ValueString()))
+	if !plan.MinimumSeverity.IsUnknown() {
+		attributes.SetMinimumSeverity(datadogV2.SecurityAgentMinimumSeverity(plan.MinimumSeverity.ValueString()))
 	}
-	if !config.QueryFilter.IsNull() {
-		attributes.SetQueryFilter(config.QueryFilter.ValueString())
+	if !plan.QueryFilter.IsUnknown() {
+		attributes.SetQueryFilter(plan.QueryFilter.ValueString())
 	}
 	data := datadogV2.NewSecurityAgentSettingsUpdateData(*attributes, datadogV2.SECURITYAGENTSETTINGSTYPE_SETTINGS)
 	body := datadogV2.NewSecurityAgentSettingsUpdateRequest(*data)

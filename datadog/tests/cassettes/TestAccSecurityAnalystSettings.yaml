@@ -36,7 +36,7 @@ interactions:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 643.230166ms
+        duration: 342.172042ms
     - id: 1
       request:
         proto: HTTP/1.1
@@ -69,7 +69,7 @@ interactions:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 2.373823042s
+        duration: 335.978291ms
     - id: 2
       request:
         proto: HTTP/1.1
@@ -102,8 +102,110 @@ interactions:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 405.192667ms
+        duration: 297.886541ms
     - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 107
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"minimum_severity":"medium","query_filter":"source:cloudtrail"},"type":"settings"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/settings
+        method: PATCH
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 115
+        uncompressed: false
+        body: '{"data":{"id":"1234567","type":"settings","attributes":{"minimum_severity":"medium","query_filter":"source:cloudtrail"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 349.668292ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/settings
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 115
+        uncompressed: false
+        body: '{"data":{"id":"1234567","type":"settings","attributes":{"minimum_severity":"medium","query_filter":"source:cloudtrail"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 324.673583ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/security_agent/settings
+        method: GET
+      response:
+        proto: HTTP/1.0
+        proto_major: 1
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 115
+        uncompressed: false
+        body: '{"data":{"id":"1234567","type":"settings","attributes":{"minimum_severity":"medium","query_filter":"source:cloudtrail"}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 308.498666ms
+    - id: 6
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -138,8 +240,8 @@ interactions:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 334.727625ms
-    - id: 4
+        duration: 317.869875ms
+    - id: 7
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -171,8 +273,8 @@ interactions:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 321.760166ms
-    - id: 5
+        duration: 317.179584ms
+    - id: 8
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -204,8 +306,8 @@ interactions:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 1.525221416s
-    - id: 6
+        duration: 307.375208ms
+    - id: 9
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -240,8 +342,8 @@ interactions:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 334.082167ms
-    - id: 7
+        duration: 328.623833ms
+    - id: 10
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -273,8 +375,8 @@ interactions:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 384.67925ms
-    - id: 8
+        duration: 319.322375ms
+    - id: 11
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -306,8 +408,8 @@ interactions:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 627.0735ms
-    - id: 9
+        duration: 326.415125ms
+    - id: 12
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -342,8 +444,8 @@ interactions:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 339.701083ms
-    - id: 10
+        duration: 1.196765792s
+    - id: 13
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -375,8 +477,8 @@ interactions:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 401.599208ms
-    - id: 11
+        duration: 310.974917ms
+    - id: 14
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -408,8 +510,8 @@ interactions:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 357.593583ms
-    - id: 12
+        duration: 305.011958ms
+    - id: 15
       request:
         proto: HTTP/1.1
         proto_major: 1
@@ -441,4 +543,4 @@ interactions:
                 - application/vnd.api+json
         status: 200 OK
         code: 200
-        duration: 317.981625ms
+        duration: 312.6695ms
