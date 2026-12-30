@@ -83,6 +83,12 @@ func buildDashboardV2Schema() map[string]*schema.Schema {
 			return true
 		},
 	}
+	// The API leaves experience_type out of responses to Terraform, so a dashboard that was
+	// imported, or created before this attribute existed, has no value in state. Don't plan
+	// a replacement of that dashboard when the configuration only guesses its type.
+	topSchema["experience_type"].DiffSuppressFunc = func(_, old, new string, d *schema.ResourceData) bool {
+		return old == "" && new != "" && d != nil && d.Id() != ""
+	}
 	topSchema["validate"] = &schema.Schema{
 		Type:        schema.TypeBool,
 		Optional:    true,
@@ -489,8 +495,9 @@ func collectDashboardData(d *schema.ResourceData) map[string]interface{} {
 func setDashboardStateSDKv2(d *schema.ResourceData, resp map[string]interface{}) diag.Diagnostics {
 	var diags diag.Diagnostics
 
-	// Simple string fields
-	for _, key := range []string{"title", "layout_type", "reflow_type", "description", "url"} {
+	// Simple string fields. experience_type is absent from responses to Terraform, so the
+	// configured value stays in state unless the API returns it.
+	for _, key := range []string{"title", "layout_type", "reflow_type", "description", "url", "experience_type"} {
 		if v, ok := resp[key]; ok && v != nil {
 			if err := d.Set(key, fmt.Sprintf("%v", v)); err != nil {
 				diags = append(diags, diag.FromErr(err)...)

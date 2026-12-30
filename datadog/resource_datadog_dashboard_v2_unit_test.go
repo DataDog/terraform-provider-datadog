@@ -111,6 +111,113 @@ func TestBuildDashboardV2SchemaValidate(t *testing.T) {
 	}
 }
 
+func TestDashboardV2ExperienceType(t *testing.T) {
+	experienceTypeConfig := func(experienceType string) *terraform.ResourceConfig {
+		raw := map[string]interface{}{
+			"title":       "Product Analytics dashboard",
+			"layout_type": "ordered",
+			"validate":    false,
+		}
+		if experienceType != "" {
+			raw["experience_type"] = experienceType
+		}
+		return terraform.NewResourceConfigRaw(raw)
+	}
+	existingState := func(experienceType string) *terraform.InstanceState {
+		attributes := map[string]string{
+			"id":          "abc-def-ghi",
+			"title":       "Product Analytics dashboard",
+			"layout_type": "ordered",
+		}
+		if experienceType != "" {
+			attributes["experience_type"] = experienceType
+		}
+		return &terraform.InstanceState{ID: "abc-def-ghi", Attributes: attributes}
+	}
+	experienceTypeDiff := func(t *testing.T, state *terraform.InstanceState, config *terraform.ResourceConfig) *terraform.ResourceAttrDiff {
+		t.Helper()
+		diff, err := resourceDatadogDashboardV2().Diff(context.Background(), state, config, nil)
+		if err != nil {
+			t.Fatalf("unexpected diff error: %v", err)
+		}
+		if diff == nil {
+			return nil
+		}
+		return diff.Attributes["experience_type"]
+	}
+
+	t.Run("sent on create", func(t *testing.T) {
+		attrDiff := experienceTypeDiff(t, nil, experienceTypeConfig("product_analytics"))
+		if attrDiff == nil || attrDiff.New != "product_analytics" {
+			t.Fatalf("expected experience_type to be planned on create, got %#v", attrDiff)
+		}
+		body := dashboardmapping.BuildDashboardEngineJSONFromMap(map[string]interface{}{
+			"title":           "Product Analytics dashboard",
+			"layout_type":     "ordered",
+			"experience_type": "product_analytics",
+		}, "")
+		if body["experience_type"] != "product_analytics" {
+			t.Fatalf("expected experience_type in the request body, got %#v", body["experience_type"])
+		}
+	})
+
+	t.Run("omitted when unset", func(t *testing.T) {
+		body := dashboardmapping.BuildDashboardEngineJSONFromMap(map[string]interface{}{
+			"title":       "Dashboard",
+			"layout_type": "ordered",
+		}, "")
+		if _, ok := body["experience_type"]; ok {
+			t.Fatalf("experience_type must not be sent when unset: %#v", body["experience_type"])
+		}
+	})
+
+	t.Run("rejects unknown values", func(t *testing.T) {
+		validate := buildDashboardV2Schema()["experience_type"].ValidateDiagFunc
+		if validate == nil || !validate("surfaces", nil).HasError() {
+			t.Fatal("experience_type must reject values other than default and product_analytics")
+		}
+	})
+
+	t.Run("change replaces the dashboard", func(t *testing.T) {
+		attrDiff := experienceTypeDiff(t, existingState("product_analytics"), experienceTypeConfig("default"))
+		if attrDiff == nil || !attrDiff.RequiresNew {
+			t.Fatalf("changing experience_type must replace the dashboard, got %#v", attrDiff)
+		}
+	})
+
+	t.Run("removing it from the configuration keeps the dashboard", func(t *testing.T) {
+		if attrDiff := experienceTypeDiff(t, existingState("product_analytics"), experienceTypeConfig("")); attrDiff != nil {
+			t.Fatalf("removing experience_type must not plan a change, got %#v", attrDiff)
+		}
+	})
+
+	t.Run("no replacement when the state has no value", func(t *testing.T) {
+		if attrDiff := experienceTypeDiff(t, existingState(""), experienceTypeConfig("product_analytics")); attrDiff != nil {
+			t.Fatalf("an imported dashboard must not be replaced, got %#v", attrDiff)
+		}
+	})
+
+	t.Run("read keeps the configured value when the API omits it", func(t *testing.T) {
+		d := schema.TestResourceDataRaw(t, buildDashboardV2Schema(), map[string]interface{}{
+			"title":           "Product Analytics dashboard",
+			"layout_type":     "ordered",
+			"experience_type": "product_analytics",
+		})
+		if diags := setDashboardStateSDKv2(d, map[string]interface{}{"title": "Product Analytics dashboard", "layout_type": "ordered"}); diags.HasError() {
+			t.Fatalf("unexpected error: %v", diags)
+		}
+		if got := d.Get("experience_type"); got != "product_analytics" {
+			t.Fatalf("expected the configured experience_type to stay in state, got %q", got)
+		}
+		if diags := setDashboardStateSDKv2(d, map[string]interface{}{"title": "Product Analytics dashboard", "layout_type": "ordered", "experience_type": "default"}); diags.HasError() {
+			t.Fatalf("unexpected error: %v", diags)
+		}
+		if got := d.Get("experience_type"); got != "default" {
+			t.Fatalf("expected the API value to win when present, got %q", got)
+		}
+	})
+}
+
 func TestFlattenDashboardWidgets(t *testing.T) {
 	widgets := []interface{}{
 		map[string]interface{}{
