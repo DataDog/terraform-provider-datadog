@@ -75,6 +75,7 @@ var generatedUnstableOperations = []string{
 	"v2.ListOIDCCloudAuthIntakeMappings",
 	"v2.ListOIDCCloudAuthPersonaMappings",
 	"v2.ListOIDCCloudAuthProviders",
+	"v2.ListOpenAIComplianceIntegrationAccounts",
 	"v2.UpdateAnthropicUsageAndCostsIntegrationAccount",
 	"v2.UpdateAzureOpenAIIntegrationAccount",
 	"v2.UpdateChatGPTEnterpriseIntegrationAccount",
