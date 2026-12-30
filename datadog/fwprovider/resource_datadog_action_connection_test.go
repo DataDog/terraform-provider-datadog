@@ -6,6 +6,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
@@ -330,4 +331,62 @@ func TestActionConnectionHTTPUpdateOmitsUnchangedTokens(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestActionConnectionReadUnsupportedHTTPCredentials(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name        string
+		credentials string
+		wantError   string
+	}{
+		{
+			name:        "unsupported type",
+			credentials: `{"type":"HTTPTwoStepAuth","url":"https://auth.example.com/login"}`,
+			wantError:   `unsupported HTTP credential type "HTTPTwoStepAuth"`,
+		},
+		{
+			name:        "missing type",
+			credentials: `{"url":"https://auth.example.com/login"}`,
+			wantError:   "HTTP credentials are missing or are not valid HTTPTokenAuth credentials",
+		},
+		{
+			name:        "invalid token auth",
+			credentials: `{"type":"HTTPTokenAuth","tokens":"invalid"}`,
+			wantError:   "HTTP credentials are missing or are not valid HTTPTokenAuth credentials",
+		},
+		{
+			name:        "no credentials",
+			credentials: `{}`,
+			wantError:   "HTTP credentials are missing or are not valid HTTPTokenAuth credentials",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			payload := `{"data":{"id":"connection","type":"action_connection","attributes":{"name":"HTTP connection","integration":{"type":"HTTP","base_url":"https://api.example.com","credentials":` + tt.credentials + `}}}}`
+			var response datadogV2.GetActionConnectionResponse
+			if err := json.Unmarshal([]byte(payload), &response); err != nil {
+				t.Fatalf("parsing response: %v", err)
+			}
+			_, err := apiResponseToConnectionModel(context.Background(), response)
+			if err == nil || err.Error() != tt.wantError {
+				t.Fatalf("error = %v, want %q", err, tt.wantError)
+			}
+		})
+	}
+
+	t.Run("nil unparsed object", func(t *testing.T) {
+		integration := datadogV2.NewHTTPIntegration("https://api.example.com", datadogV2.HTTPCredentials{}, datadogV2.HTTPINTEGRATIONTYPE_HTTP)
+		attributes := datadogV2.NewActionConnectionAttributes(datadogV2.HTTPIntegrationAsActionConnectionIntegration(integration), "HTTP connection")
+		response := datadogV2.GetActionConnectionResponse{
+			Data: datadogV2.NewActionConnectionData(*attributes, datadogV2.ACTIONCONNECTIONDATATYPE_ACTION_CONNECTION),
+		}
+		_, err := apiResponseToConnectionModel(context.Background(), response)
+		want := "HTTP credentials are missing or are not valid HTTPTokenAuth credentials"
+		if err == nil || err.Error() != want {
+			t.Fatalf("error = %v, want %q", err, want)
+		}
+	})
 }
