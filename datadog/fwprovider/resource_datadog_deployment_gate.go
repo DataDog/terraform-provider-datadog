@@ -137,7 +137,7 @@ func (r *deploymentGateResource) Schema(_ context.Context, _ resource.SchemaRequ
 						},
 						"type": schema.StringAttribute{
 							Required:    true,
-							Description: "The rule type: 'faulty_deployment_detection', 'monitor', or 'bits_deployment_analysis'.",
+							Description: "The rule type: 'faulty_deployment_detection', 'monitor', or 'bits_deployment_analysis'. The 'bits_deployment_analysis' type must be enabled for your organization; request access at https://www.datadoghq.com/product-preview/bits-deployment-analysis/.",
 						},
 						"dry_run": schema.BoolAttribute{
 							Optional:    true,
