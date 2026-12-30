@@ -23,7 +23,7 @@ data "datadog_sensitive_data_scanner_standard_pattern" "aws_access_key_by_id" {
 
 ### Optional
 
-- `filter` (String) Filter all the Datadog standard patterns by name.
+- `filter` (String) Filter all the Datadog standard patterns by name. If the filter is exactly equal to the name of a pattern, that pattern is selected. Otherwise, the filter must be contained, ignoring case, in the name of exactly one pattern.
 - `standard_pattern_id` (String) Stable ID of the Datadog standard pattern to retrieve. This can be set directly to avoid Terraform configs breaking when Datadog renames a standard pattern.
 
 ### Read-Only

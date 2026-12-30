@@ -35,6 +35,29 @@ func TestAccDatadogStandardPatternDatasourceNameFilter(t *testing.T) {
 	})
 }
 
+func TestAccDatadogStandardPatternDatasourceNameFilterExactMatch(t *testing.T) {
+	t.Parallel()
+	if isRecording() || isReplaying() {
+		t.Skip("This test doesn't support recording or replaying")
+	}
+
+	_, accProviders := testAccProviders(context.Background(), t)
+	// "Cyprus Tax Identification Number Scanner" also contains this name, ignoring case
+	name := "US Tax Identification Number Scanner"
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:          func() { testAccPreCheck(t) },
+		ProviderFactories: accProviders,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccDatasourceStandardPatternConfig(name),
+				Check: resource.TestCheckResourceAttr(
+					"data.datadog_sensitive_data_scanner_standard_pattern.sample_sp", "name", name),
+			},
+		},
+	})
+}
+
 func TestAccDatadogStandardPatternDatasourceErrorMultiple(t *testing.T) {
 	t.Parallel()
 	if isRecording() || isReplaying() {

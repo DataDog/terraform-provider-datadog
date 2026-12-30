@@ -20,7 +20,7 @@ func dataSourceDatadogSensitiveDataScannerStandardPattern() *schema.Resource {
 		SchemaFunc: func() map[string]*schema.Schema {
 			return map[string]*schema.Schema{
 				"filter": {
-					Description:  "Filter all the Datadog standard patterns by name.",
+					Description:  "Filter all the Datadog standard patterns by name. If the filter is exactly equal to the name of a pattern, that pattern is selected. Otherwise, the filter must be contained, ignoring case, in the name of exactly one pattern.",
 					Type:         schema.TypeString,
 					Optional:     true,
 					ExactlyOneOf: []string{"filter", "standard_pattern_id"},
@@ -88,10 +88,19 @@ func dataSourceDatadogSensitiveDataScannerStandardPatternRead(ctx context.Contex
 	} else {
 		searchedName := d.Get("filter").(string)
 		matchDescription = fmt.Sprintf("name %s", searchedName)
+		exactMatches := make([]datadogV2.SensitiveDataScannerStandardPatternsResponseItem, 0)
 		for _, resource := range resp.GetData() {
-			if strings.Contains(strings.ToLower(*resource.Attributes.Name), strings.ToLower(searchedName)) {
+			name := *resource.Attributes.Name
+			if name == searchedName {
+				exactMatches = append(exactMatches, resource)
+			}
+			if strings.Contains(strings.ToLower(name), strings.ToLower(searchedName)) {
 				foundStandardPatterns = append(foundStandardPatterns, resource)
 			}
+		}
+		// A full name can also be part of another one: "US Tax..." is contained in "Cyprus Tax...".
+		if len(exactMatches) > 0 {
+			foundStandardPatterns = exactMatches
 		}
 	}
 
