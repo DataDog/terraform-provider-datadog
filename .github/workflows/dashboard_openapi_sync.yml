@@ -1,0 +1,220 @@
+name: Dashboard spec sync
+
+# Weekday job that keeps the dashboard resources in step with the public API
+# spec. Proof of concept; see .github/dashboard-sync/README.md.
+#
+# Security model. Each job gets only what it needs:
+#   find     No AI, no secrets. Runs scripts/dashboard-sync, which writes the
+#            simple gaps itself and lists the rest.
+#   design   Claude handles one gap that needs a design choice. Read-only
+#            GITHUB_TOKEN and the Anthropic key, which is scrubbed from the
+#            commands Claude runs. Its only output is a patch artifact.
+#            Skipped when no gap needs it.
+#   verify   No AI, no secrets. Applies the patch, regenerates docs, runs tests.
+#   open-pr  Never runs Claude and never builds the patched code. Checks that
+#            the patch only touches allowed paths, then pushes a branch and
+#            opens a draft PR with a dd-octo-sts token.
+# Do not give the design job any other secret or a token broker: a
+# prompt-injected Claude could read anything that reaches it.
+
+on:
+  schedule:
+    - cron: "0 7 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      spec_ref:
+        description: "datadog-api-client-go branch or commit to read the spec from"
+        default: master
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dashboard-sync
+  cancel-in-progress: false
+
+env:
+  SPEC_URL: https://raw.githubusercontent.com/DataDog/datadog-api-client-go/${{ inputs.spec_ref || 'master' }}/.generator/schemas/v1/openapi.yaml
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    outputs:
+      applied: ${{ steps.gaps.outputs.applied }}
+      design: ${{ steps.gaps.outputs.design }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Find gaps and write the simple ones
+        id: gaps
+        run: |
+          mkdir -p out
+          curl -sSfL "$SPEC_URL" -o out/openapi.yaml
+          go run ./scripts/dashboard-sync -spec out/openapi.yaml -apply -json out/gaps.json -report out/report.md
+          git add -A -- . ':(exclude)out'
+          git diff --cached > out/script.patch
+          echo "applied=$(jq '.counts.applied // 0' out/gaps.json)" >> "$GITHUB_OUTPUT"
+          echo "design=$(jq '[.gaps[] | select((.kind | IN("new-widget", "nested-field", "either-or", "free-form")) or ((.kind | IN("simple-field", "enum-value", "shared-block")) and (.applied | not)))] | length' out/gaps.json)" >> "$GITHUB_OUTPUT"
+          cat out/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: find
+          path: out/
+
+  design:
+    needs: find
+    if: needs.find.outputs.design != '0'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: find
+          path: out
+      - name: Apply the script's changes
+        run: if [ -s out/script.patch ]; then git apply out/script.patch; fi
+      - name: Claude handles one design-choice gap
+        uses: anthropics/claude-code-action@61a9c274fa7110a66dfafc1bbbced03833eb25fe # v1.0.269
+        env:
+          # Keep the API key out of the commands Claude runs.
+          CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ github.token }}
+          # Turns on the action's subprocess sandbox. Not a real user login.
+          allowed_non_write_users: "__force_sandbox_dummy__"
+          claude_args: |
+            --model claude-opus-5-5
+            --max-turns 80
+            --tools "Read,Glob,Grep,Edit,Write,Bash"
+            --allowedTools "Read,Glob,Grep,Edit,Write,Bash(go build:*),Bash(go test:*),Bash(gofmt:*)"
+            --permission-mode dontAsk
+          prompt: |
+            Follow .github/dashboard-sync/prompts/design-choice.md.
+            The gap report is out/gaps.json and the spec is out/openapi.yaml.
+            Write your summary for the PR description to out/design-summary.md.
+      - name: Save the patch
+        run: |
+          mkdir -p design
+          git add -A -- . ':(exclude)out' ':(exclude)design'
+          git diff --cached > design/combined.patch
+          if [ -f out/design-summary.md ]; then cp out/design-summary.md design/; fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: design
+          path: design/
+
+  verify:
+    needs: [find, design]
+    if: ${{ always() && needs.find.result == 'success' && (needs.design.result == 'success' || needs.design.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.final.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: hashicorp/setup-terraform@633666f66e0061ca3b725c73b2ec20cd13a8fdd1
+        with:
+          terraform_version: "1.13.1"
+          terraform_wrapper: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: find
+          path: out
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: needs.design.result == 'success'
+        with:
+          name: design
+          path: design
+      - name: Apply the changes
+        run: |
+          if [ -s design/combined.patch ]; then git apply design/combined.patch
+          elif [ -s out/script.patch ]; then git apply out/script.patch
+          fi
+      - name: Regenerate docs
+        run: make docs
+      - name: Test
+        run: |
+          go build ./...
+          go test ./datadog/dashboardmapping/...
+          go test ./datadog -run 'TestDashboardV2|TestPowerpackV2' -count=1
+      - name: Save the final patch
+        id: final
+        run: |
+          mkdir -p final
+          git add -A -- . ':(exclude)out' ':(exclude)design' ':(exclude)final'
+          git diff --cached > final/final.patch
+          cp out/report.md final/report.md
+          if [ -f design/design-summary.md ]; then
+            { echo; echo '### Design choices (Claude)'; echo; cat design/design-summary.md; } >> final/report.md
+          fi
+          if [ -s final/final.patch ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; else echo "changed=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: final
+          path: final/
+
+  open-pr:
+    needs: verify
+    if: needs.verify.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # dd-octo-sts
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: final
+          path: final
+      - name: Check the patch only touches allowed paths
+        run: |
+          git apply --numstat final/final.patch | cut -f3 > files.txt
+          cat files.txt
+          if grep -v -E '^(datadog/dashboardmapping/|datadog/tests/|docs/resources/(dashboard|dashboard_v2|powerpack_v2)\.md$)' files.txt; then
+            echo "::error::The patch changes files outside the allowed paths."
+            exit 1
+          fi
+      - name: Get a write token
+        id: token
+        uses: DataDog/dd-octo-sts-action@96a25462dbcb10ebf0bfd6e2ccc917d2ab235b9a # v1.0.4
+        with:
+          scope: DataDog/terraform-provider-datadog
+          policy: self.dashboard-sync.open-pr
+          pool_name: dd-api-reliability
+      - name: Push a branch and open a draft PR
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+        run: |
+          branch="dashboard-sync/${GITHUB_RUN_ID}"
+          git switch -c "$branch"
+          git apply final/final.patch
+          git add -A -- datadog docs
+          git -c user.name="dashboard-sync" -c user.email="dashboard-sync@users.noreply.github.com" \
+            commit -m "[datadog_dashboard] Sync widget fields with the API spec"
+          # If master requires signed commits, push through the GitHub API
+          # instead, so the commit is signed by the app.
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
+          gh pr create --draft --base master --head "$branch" \
+            --title "[datadog_dashboard] Sync widget fields with the API spec" \
+            --body-file final/report.md
