@@ -57,7 +57,7 @@ func (r *datadogSecurityAnalystSkillResource) Metadata(_ context.Context, reques
 
 func (r *datadogSecurityAnalystSkillResource) Schema(_ context.Context, _ resource.SchemaRequest, response *resource.SchemaResponse) {
 	response.Schema = schema.Schema{
-		Description: "Provides a Datadog Bits Security Analyst skill: step-by-step guidance Bits Security Analyst follows in the investigations its tags match. This API is in preview. To clear tags, set `tags = []`: removing the `tags` line keeps the current tags.",
+		Description: "Provides a Datadog Bits Security Analyst skill: step-by-step guidance Bits Security Analyst follows in the investigations its tags match. To clear tags, set `tags = []`: removing the `tags` line keeps the current tags.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": utils.ResourceIDAttribute(),
