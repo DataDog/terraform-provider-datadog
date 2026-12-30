@@ -84,6 +84,74 @@ repository, branch, or environment. Manage these mappings with the
 resource. Create the first mapping with API and application keys: a provider
 that authenticates through federation can't create the mapping it depends on.
 
+## Custom OIDC Workload Identity Federation
+
+Where a platform issues OIDC workload identity tokens into a file, such as a
+Kubernetes projected service account token or an SPIFFE or OIDC sidecar, the
+provider can authenticate with that token through Datadog's Custom OIDC
+integration:
+
+```terraform
+provider "datadog" {
+  org_uuid            = var.datadog_org_uuid
+  cloud_provider_type = "oidc"
+  oidc_token_file     = "/var/run/secrets/datadog/token"
+}
+```
+
+Instead of the provider block, you can set the `DD_ORG_UUID`,
+`DD_CLOUD_PROVIDER_TYPE`, and `DD_OIDC_TOKEN_FILE` environment variables.
+
+The token's `aud` claim must be exactly `datadog/<org_uuid>`, and the token must
+not be expired; otherwise the provider refuses it without sending it to Datadog.
+The provider reads the file every time it exchanges the token for a Datadog
+access token, including when that access token expires. It never writes or
+renews the file itself: whatever writes the file must keep a valid token in it
+for as long as Terraform runs.
+
+For example, a Kubernetes pod running Terraform can mount a projected service
+account token with the Datadog audience. The kubelet replaces the token before
+it expires. Mount the volume's directory, not the file with `subPath`: a file
+mounted with `subPath` is not updated.
+
+```yaml
+spec:
+  serviceAccountName: terraform
+  containers:
+    - name: terraform
+      image: hashicorp/terraform:latest
+      env:
+        - name: DD_ORG_UUID
+          value: 00000000-0000-0000-0000-000000000000
+        - name: DD_CLOUD_PROVIDER_TYPE
+          value: oidc
+        - name: DD_OIDC_TOKEN_FILE
+          value: /var/run/secrets/datadog/token
+      volumeMounts:
+        - name: datadog-token
+          mountPath: /var/run/secrets/datadog
+          readOnly: true
+  volumes:
+    - name: datadog-token
+      projected:
+        sources:
+          - serviceAccountToken:
+              path: token
+              audience: datadog/00000000-0000-0000-0000-000000000000
+              expirationSeconds: 3600
+```
+
+In Datadog, Custom OIDC must be enabled for the organization. It is in Preview;
+to enable it, contact [support](https://docs.datadoghq.com/help/). Register the
+token's issuer with the [`datadog_oidc_provider`](resources/oidc_provider.md)
+resource, with `org_uuid_source` set to `aud` and `datadog/<org_uuid>` among its
+`audiences`. Its `issuer_url` must match the token's `iss` claim, and Datadog
+must be able to reach the issuer's signing keys. Then map the token's claims,
+such as its exact `sub`, to a Datadog service account with the
+[`datadog_oidc_identity_mapping`](resources/oidc_identity_mapping.md) resource.
+Create the first provider and mapping with API and application keys: a provider
+that authenticates through federation can't create the mapping it depends on.
+
 ## Terraform Dynamic Provider Credentials
 
 For HCP Terraform, the provider discovers Terraform-issued workload identity tokens and exchanges them through Datadog Workload Identity Federation when authentication is not explicitly configured in the provider block. Use `workload_identity_token_tag` to select a distinct token for each provider configuration. Configure the WIF persona mapping and workspace audience as described in the [Dynamic Provider Credentials guide](guides/dynamic_provider_credentials.md).
