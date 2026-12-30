@@ -11,6 +11,8 @@ import "github.com/hashicorp/terraform-plugin-framework/datasource"
 // FrameworkProvider.DataSources registers this slice alongside the hand-written
 // Datasources.
 var generatedDatasources = []func() datasource.DataSource{
+	NewDatadogIntegrationOpenaiComplianceAccountDataSource,
+	NewDatadogIntegrationOpenaiComplianceAccountsDataSource,
 	NewDatadogOidcIdentityMappingDataSource,
 	NewDatadogOidcIdentityMappingsDataSource,
 	NewDatadogOidcIntakeMappingDataSource,
