@@ -386,7 +386,7 @@ func resourceDatadogServiceDefinitionRead(_ context.Context, d *schema.ResourceD
 	id := d.Id()
 	respByte, resp, err := utils.SendRequest(auth, apiInstances.HttpClient, "GET", serviceDefinitionPath+"/"+id, nil)
 	if err != nil {
-		if resp.StatusCode == 404 {
+		if resp != nil && resp.StatusCode == 404 {
 			d.SetId("")
 			return nil
 		}
@@ -405,7 +405,7 @@ func resourceDatadogServiceDefinitionRead(_ context.Context, d *schema.ResourceD
 	if strings.HasPrefix(response.Data.Attributes.Meta.IngestedSchemaVersion, "backstage.io") {
 		rawResp, resp, err := utils.SendRequest(auth, apiInstances.HttpClient, "GET", rawServiceDefinitionPath+"/"+id, nil)
 		if err != nil {
-			if resp.StatusCode == 404 {
+			if resp != nil && resp.StatusCode == 404 {
 				d.SetId("")
 				return nil
 			}

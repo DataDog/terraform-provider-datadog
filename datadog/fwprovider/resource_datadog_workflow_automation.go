@@ -618,7 +618,7 @@ func readWorkflow(authCtx context.Context, api *datadogV2.WorkflowAutomationApi,
 			}
 			return nil, fmt.Errorf("%s", body), httpResponse.StatusCode
 		}
-		return nil, err, httpResponse.StatusCode
+		return nil, err, 0
 	}
 
 	if _, ok := workflow.GetDataOk(); !ok {
