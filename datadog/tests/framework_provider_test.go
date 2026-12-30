@@ -311,6 +311,14 @@ func buildFrameworkDatadogClient(ctx context.Context, httpClient *http.Client) *
 	config.SetUnstableOperationEnabled("v2.UpdateAiGatewayBudget", true)
 	config.SetUnstableOperationEnabled("v2.DeleteAiGatewayBudget", true)
 
+	// Enable signal grouping strategies
+	config.SetUnstableOperationEnabled("v2.CreateSignalGroupingStrategy", true)
+	config.SetUnstableOperationEnabled("v2.GetSignalGroupingStrategy", true)
+	config.SetUnstableOperationEnabled("v2.UpdateSignalGroupingStrategy", true)
+	config.SetUnstableOperationEnabled("v2.DeleteSignalGroupingStrategy", true)
+	config.SetUnstableOperationEnabled("v2.GetSignalGroupingStrategyConfiguration", true)
+	config.SetUnstableOperationEnabled("v2.UpdateSignalGroupingStrategyConfiguration", true)
+	config.SetUnstableOperationEnabled("v2.DeleteSignalGroupingStrategyConfiguration", true)
 	// Enable Bits Security Analyst situational knowledge
 	config.SetUnstableOperationEnabled("v2.CreateSecurityAgentSituationalKnowledge", true)
 	config.SetUnstableOperationEnabled("v2.GetSecurityAgentSituationalKnowledge", true)

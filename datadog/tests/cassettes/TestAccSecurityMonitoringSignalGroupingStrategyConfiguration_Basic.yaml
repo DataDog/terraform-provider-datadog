@@ -1,0 +1,373 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datad0g.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/signal_grouping/strategies/repeated_detection/configuration
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 613
+        uncompressed: false
+        body: '{"data":{"id":"repeated_detection","type":"signal_grouping_strategies_configuration","attributes":{"configuration_schema":{"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false,"properties":{"lookback":{"description":"Lookback in seconds.","enum":[3600,21600,86400,172800],"type":"integer"}},"required":["lookback"],"type":"object"},"created_at":"2026-12-14T19:54:57.468864Z","created_by":"b8e7a21b-9451-4483-91bc-fa24e5c4745c","default":false,"updated_at":"2026-12-14T19:54:57.468864Z","updated_by":"b8e7a21b-9451-4483-91bc-fa24e5c4745c","values":{"lookback":86400},"version":1}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 131.584125ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 141
+        transfer_encoding: []
+        trailer: {}
+        host: api.datad0g.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"values":{"lookback":3600},"version":1},"id":"repeated_detection","type":"signal_grouping_strategies_configuration"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/signal_grouping/strategies/repeated_detection/configuration
+        method: PUT
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 612
+        uncompressed: false
+        body: '{"data":{"id":"repeated_detection","type":"signal_grouping_strategies_configuration","attributes":{"configuration_schema":{"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false,"properties":{"lookback":{"description":"Lookback in seconds.","enum":[3600,21600,86400,172800],"type":"integer"}},"required":["lookback"],"type":"object"},"created_at":"2026-12-14T19:54:57.468864Z","created_by":"b8e7a21b-9451-4483-91bc-fa24e5c4745c","default":false,"updated_at":"2026-12-21T11:55:13.885519Z","updated_by":"ee221899-73aa-46a7-9b82-838cb0c48d3f","values":{"lookback":3600},"version":2}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 173.676584ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datad0g.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/signal_grouping/strategies/repeated_detection/configuration
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 612
+        uncompressed: false
+        body: '{"data":{"id":"repeated_detection","type":"signal_grouping_strategies_configuration","attributes":{"configuration_schema":{"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false,"properties":{"lookback":{"description":"Lookback in seconds.","enum":[3600,21600,86400,172800],"type":"integer"}},"required":["lookback"],"type":"object"},"created_at":"2026-12-14T19:54:57.468864Z","created_by":"b8e7a21b-9451-4483-91bc-fa24e5c4745c","default":false,"updated_at":"2026-12-21T11:55:13.885519Z","updated_by":"ee221899-73aa-46a7-9b82-838cb0c48d3f","values":{"lookback":3600},"version":2}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 127.505834ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datad0g.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/signal_grouping/strategies/repeated_detection/configuration
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 612
+        uncompressed: false
+        body: '{"data":{"id":"repeated_detection","type":"signal_grouping_strategies_configuration","attributes":{"configuration_schema":{"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false,"properties":{"lookback":{"description":"Lookback in seconds.","enum":[3600,21600,86400,172800],"type":"integer"}},"required":["lookback"],"type":"object"},"created_at":"2026-12-14T19:54:57.468864Z","created_by":"b8e7a21b-9451-4483-91bc-fa24e5c4745c","default":false,"updated_at":"2026-12-21T11:55:13.885519Z","updated_by":"ee221899-73aa-46a7-9b82-838cb0c48d3f","values":{"lookback":3600},"version":2}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 127.864916ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 142
+        transfer_encoding: []
+        trailer: {}
+        host: api.datad0g.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"values":{"lookback":21600},"version":2},"id":"repeated_detection","type":"signal_grouping_strategies_configuration"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/signal_grouping/strategies/repeated_detection/configuration
+        method: PUT
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 613
+        uncompressed: false
+        body: '{"data":{"id":"repeated_detection","type":"signal_grouping_strategies_configuration","attributes":{"configuration_schema":{"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false,"properties":{"lookback":{"description":"Lookback in seconds.","enum":[3600,21600,86400,172800],"type":"integer"}},"required":["lookback"],"type":"object"},"created_at":"2026-12-14T19:54:57.468864Z","created_by":"b8e7a21b-9451-4483-91bc-fa24e5c4745c","default":false,"updated_at":"2026-12-21T11:55:16.151758Z","updated_by":"ee221899-73aa-46a7-9b82-838cb0c48d3f","values":{"lookback":21600},"version":3}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 261.241375ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datad0g.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/signal_grouping/strategies/repeated_detection/configuration
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 613
+        uncompressed: false
+        body: '{"data":{"id":"repeated_detection","type":"signal_grouping_strategies_configuration","attributes":{"configuration_schema":{"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false,"properties":{"lookback":{"description":"Lookback in seconds.","enum":[3600,21600,86400,172800],"type":"integer"}},"required":["lookback"],"type":"object"},"created_at":"2026-12-14T19:54:57.468864Z","created_by":"b8e7a21b-9451-4483-91bc-fa24e5c4745c","default":false,"updated_at":"2026-12-21T11:55:16.151758Z","updated_by":"ee221899-73aa-46a7-9b82-838cb0c48d3f","values":{"lookback":21600},"version":3}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 417.86975ms
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datad0g.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/signal_grouping/strategies/repeated_detection/configuration
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 613
+        uncompressed: false
+        body: '{"data":{"id":"repeated_detection","type":"signal_grouping_strategies_configuration","attributes":{"configuration_schema":{"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false,"properties":{"lookback":{"description":"Lookback in seconds.","enum":[3600,21600,86400,172800],"type":"integer"}},"required":["lookback"],"type":"object"},"created_at":"2026-12-14T19:54:57.468864Z","created_by":"b8e7a21b-9451-4483-91bc-fa24e5c4745c","default":false,"updated_at":"2026-12-21T11:55:16.151758Z","updated_by":"ee221899-73aa-46a7-9b82-838cb0c48d3f","values":{"lookback":21600},"version":3}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 256.390833ms
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datad0g.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/signal_grouping/strategies/repeated_detection/configuration
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 613
+        uncompressed: false
+        body: '{"data":{"id":"repeated_detection","type":"signal_grouping_strategies_configuration","attributes":{"configuration_schema":{"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false,"properties":{"lookback":{"description":"Lookback in seconds.","enum":[3600,21600,86400,172800],"type":"integer"}},"required":["lookback"],"type":"object"},"created_at":"2026-12-14T19:54:57.468864Z","created_by":"b8e7a21b-9451-4483-91bc-fa24e5c4745c","default":false,"updated_at":"2026-12-21T11:55:16.151758Z","updated_by":"ee221899-73aa-46a7-9b82-838cb0c48d3f","values":{"lookback":21600},"version":3}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 147.926084ms
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 141
+        transfer_encoding: []
+        trailer: {}
+        host: api.datad0g.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"values":{"lookback":1234},"version":3},"id":"repeated_detection","type":"signal_grouping_strategies_configuration"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/signal_grouping/strategies/repeated_detection/configuration
+        method: PUT
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 225
+        uncompressed: false
+        body: '{"errors":[{"status":"400","code":"invalid_field","title":"Invalid field","detail":"values.lookback: value must be one of \"3600\", \"21600\", \"86400\", \"172800\".","source":{"pointer":"/data/attributes/values/lookback"}}]}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 400 Bad Request
+        code: 400
+        duration: 138.374875ms
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datad0g.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/security_monitoring/signal_grouping/strategies/repeated_detection/configuration?version=3
+        method: DELETE
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 187.10425ms
+    - id: 10
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datad0g.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/security_monitoring/signal_grouping/strategies/repeated_detection/configuration
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: 410
+        uncompressed: false
+        body: '{"data":{"id":"repeated_detection","type":"signal_grouping_strategies_configuration","attributes":{"configuration_schema":{"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false,"properties":{"lookback":{"description":"Lookback in seconds.","enum":[3600,21600,86400,172800],"type":"integer"}},"required":["lookback"],"type":"object"},"default":true,"values":{"lookback":86400}}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 172.562833ms
