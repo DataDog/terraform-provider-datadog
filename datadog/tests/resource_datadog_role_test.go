@@ -125,6 +125,54 @@ func TestAccDatadogRole_InvalidPerm(t *testing.T) {
 	})
 }
 
+func TestAccDatadogRole_ReceivesPermissionsFrom(t *testing.T) {
+	skipIfNoCassette(t)
+	t.Cleanup(datadog.ResetPermissionsCache())
+	ctx, accProviders := testAccProviders(context.Background(), t)
+	rolename := strings.ToLower(uniqueEntityName(ctx, t))
+	accProvider := testAccProvider(t, accProviders)
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:          func() { testAccPreCheck(t) },
+		ProviderFactories: accProviders,
+		CheckDestroy:      testAccCheckDatadogRoleDestroy(accProvider),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccCheckDatadogRoleConfigReceivesPermissionsFrom(rolename, `receives_permissions_from = ["Datadog Standard Role"]`),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatadogRoleExists(accProvider, "datadog_role.foo"),
+					resource.TestCheckResourceAttr("datadog_role.foo", "receives_permissions_from.#", "1"),
+					resource.TestCheckTypeSetElemAttr("datadog_role.foo", "receives_permissions_from.*", "Datadog Standard Role"),
+				),
+			},
+			{
+				ResourceName:      "datadog_role.foo",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccCheckDatadogRoleConfigReceivesPermissionsFrom(rolename, `receives_permissions_from = ["Datadog Read Only Role"]`),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("datadog_role.foo", "receives_permissions_from.#", "1"),
+					resource.TestCheckTypeSetElemAttr("datadog_role.foo", "receives_permissions_from.*", "Datadog Read Only Role"),
+				),
+			},
+			{
+				// Omitting the attribute keeps the current value, also when another attribute changes
+				Config: testAccCheckDatadogRoleConfigReceivesPermissionsFrom(rolename+"-renamed", ""),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("datadog_role.foo", "name", rolename+"-renamed"),
+					resource.TestCheckResourceAttr("datadog_role.foo", "receives_permissions_from.#", "1"),
+				),
+			},
+			{
+				Config: testAccCheckDatadogRoleConfigReceivesPermissionsFrom(rolename+"-renamed", `receives_permissions_from = []`),
+				Check:  resource.TestCheckResourceAttr("datadog_role.foo", "receives_permissions_from.#", "0"),
+			},
+		},
+	})
+}
+
 func testCheckRolePermission(rolename string, permissionsSource string, permissionName string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rootModule := s.RootModule()
@@ -292,6 +340,14 @@ resource "datadog_role" "foo" {
   }
   default_permissions_opt_out = true
 }`, uniq, implicitRolePermissionsHCL())
+}
+
+func testAccCheckDatadogRoleConfigReceivesPermissionsFrom(uniq, receivesPermissionsFrom string) string {
+	return fmt.Sprintf(`
+resource "datadog_role" "foo" {
+  name = "%s"
+  %s
+}`, uniq, receivesPermissionsFrom)
 }
 
 func testAccCheckDatadogRoleConfigInvalidNonexistentPerm(uniq string) string {

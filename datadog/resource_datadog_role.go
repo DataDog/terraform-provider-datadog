@@ -63,6 +63,13 @@ func resourceDatadogRole() *schema.Resource {
 					Description: "Set of objects containing the permission ID and the name of the permissions granted to this role.",
 					Elem:        GetRolePermissionSchema(),
 				},
+				"receives_permissions_from": {
+					Type:        schema.TypeSet,
+					Optional:    true,
+					Computed:    true,
+					Description: "The managed role from which this role automatically inherits new permissions. Specify one of the following: `Datadog Admin Role`, `Datadog Standard Role`, or `Datadog Read Only Role`. When omitted, Terraform does not manage this setting. Set to `[]` to stop inheriting permissions from any managed role.",
+					Elem:        &schema.Schema{Type: schema.TypeString},
+				},
 				"user_count": {
 					Type:        schema.TypeInt,
 					Computed:    true,
@@ -120,6 +127,19 @@ func getValidPermissions(ctx context.Context, apiInstances *utils.ApiInstances) 
 }
 
 func resourceDatadogRoleCustomizeDiff(ctx context.Context, diff *schema.ResourceDiff, meta interface{}) error {
+	receivesPermissionsFrom := diff.GetRawConfig().GetAttr("receives_permissions_from")
+	if !receivesPermissionsFrom.IsKnown() {
+		// The SDK drops a wholly unknown set from the plan when the state has a value
+		if err := diff.SetNewComputed("receives_permissions_from"); err != nil {
+			return err
+		}
+	} else if receivesPermissionsFrom.IsNull() && diff.Id() != "" {
+		// The SDK plans a value for a state that was saved before this attribute existed
+		if err := diff.Clear("receives_permissions_from"); err != nil {
+			return err
+		}
+	}
+
 	if validate, ok := diff.GetOkExists("validate"); ok && !validate.(bool) {
 		// Explicitly skip validation
 		return nil
@@ -209,6 +229,7 @@ func resourceDatadogRoleCreate(ctx context.Context, d *schema.ResourceData, meta
 func updateRoleState(ctx context.Context, d *schema.ResourceData, roleAttrsI interface{}, roleRelations *datadogV2.RoleResponseRelationships, apiInstances *utils.ApiInstances) diag.Diagnostics {
 	type namer interface {
 		GetName() string
+		GetReceivesPermissionsFrom() []string
 	}
 	if roleAttrsI != nil {
 		switch roleAttrs := roleAttrsI.(type) {
@@ -222,6 +243,9 @@ func updateRoleState(ctx context.Context, d *schema.ResourceData, roleAttrsI int
 			}
 		default:
 			return diag.Errorf("unexpected type %s for role attributes", reflect.TypeOf(roleAttrsI).String())
+		}
+		if err := d.Set("receives_permissions_from", roleAttrsI.(namer).GetReceivesPermissionsFrom()); err != nil {
+			return diag.FromErr(err)
 		}
 	}
 
@@ -297,7 +321,7 @@ func resourceDatadogRoleUpdate(ctx context.Context, d *schema.ResourceData, meta
 	apiInstances := meta.(*ProviderConfiguration).DatadogApiInstances
 	auth := meta.(*ProviderConfiguration).Auth
 
-	if d.HasChange("name") || d.HasChange("permission") || d.HasChange("default_permissions_opt_out") {
+	if d.HasChange("name") || d.HasChange("permission") || d.HasChange("default_permissions_opt_out") || d.HasChange("receives_permissions_from") {
 		roleReq := buildRoleUpdateRequest(d)
 		resp, httpResponse, err := apiInstances.GetRolesApiV2().UpdateRole(auth, d.Id(), *roleReq)
 		if err != nil {
@@ -327,6 +351,15 @@ func resourceDatadogRoleDelete(ctx context.Context, d *schema.ResourceData, meta
 	return nil
 }
 
+// configuredReceivesPermissionsFrom returns nil when the attribute is omitted. d.Get cannot tell that
+// apart from a value read back from the API, which must not be sent.
+func configuredReceivesPermissionsFrom(d *schema.ResourceData) []string {
+	if d.GetRawConfig().GetAttr("receives_permissions_from").IsNull() {
+		return nil
+	}
+	return utils.AnyToSlice[string](d.Get("receives_permissions_from").(*schema.Set).List())
+}
+
 func buildRoleCreateRequest(d *schema.ResourceData) *datadogV2.RoleCreateRequest {
 	roleCreateRequest := datadogV2.NewRoleCreateRequestWithDefaults()
 	roleCreateData := datadogV2.NewRoleCreateDataWithDefaults()
@@ -340,6 +373,7 @@ func buildRoleCreateRequest(d *schema.ResourceData) *datadogV2.RoleCreateRequest
 			"default_permissions_opt_out": true,
 		}
 	}
+	roleCreateAttrs.ReceivesPermissionsFrom = configuredReceivesPermissionsFrom(d)
 	roleCreateData.SetAttributes(*roleCreateAttrs)
 
 	// Set permission relationships
@@ -379,6 +413,7 @@ func buildRoleUpdateRequest(d *schema.ResourceData) *datadogV2.RoleUpdateRequest
 			"default_permissions_opt_out": true,
 		}
 	}
+	roleUpdateAttributes.ReceivesPermissionsFrom = configuredReceivesPermissionsFrom(d)
 	roleUpdateData.SetAttributes(*roleUpdateAttributes)
 
 	// Set permission relationships
