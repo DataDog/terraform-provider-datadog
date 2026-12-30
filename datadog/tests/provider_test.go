@@ -332,6 +332,7 @@ var testFiles2EndpointTags = map[string]string{
 	"tests/data_source_datadog_org_group_policies_test":                                  "org_group_policy",
 	"tests/data_source_datadog_org_group_policy_overrides_test":                          "org_group_policy_override",
 	"tests/resource_datadog_reference_table_test":                                        "reference-tables",
+	"tests/resource_datadog_report_schedule_test":                                        "report-schedules",
 	"tests/resource_datadog_restriction_policy_test":                                     "restriction-policy",
 	"tests/resource_datadog_role_test":                                                   "roles",
 	"tests/resource_datadog_rum_application_test":                                        "rum-application",

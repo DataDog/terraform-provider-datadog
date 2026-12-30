@@ -90,6 +90,7 @@ var Resources = []func() resource.Resource{
 	NewMonitorNotificationRuleResource,
 	NewSecurityNotificationRuleResource,
 	NewSecurityFindingsNotificationRuleResource,
+	NewReportScheduleResource,
 	NewRestrictionPolicyResource,
 	NewRumApplicationResource,
 	NewRumExclusionFilterResource,
@@ -920,6 +921,9 @@ func defaultConfigureFunc(p *FrameworkProvider, request *provider.ConfigureReque
 	for _, op := range fleetAccessScopesUnstableOperations {
 		ddClientConfig.SetUnstableOperationEnabled(op, true)
 	}
+	// Report schedule create and update are in preview, the other endpoints are stable.
+	ddClientConfig.SetUnstableOperationEnabled("v2.CreateReportSchedule", true)
+	ddClientConfig.SetUnstableOperationEnabled("v2.PatchReportSchedule", true)
 
 	ddClientConfig.SetUnstableOperationEnabled("v2.ListIncidentUserDefinedFields", true)
 	ddClientConfig.SetUnstableOperationEnabled("v2.CreateIncidentUserDefinedField", true)
