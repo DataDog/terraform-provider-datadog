@@ -9,6 +9,7 @@ resource "datadog_on_call_team_routing_rules" "team_rules_test" {
         include_description = true
         include_source      = true
         mirror_replies      = true
+        thread_timeline     = true
       }
     }
     time_restrictions {
