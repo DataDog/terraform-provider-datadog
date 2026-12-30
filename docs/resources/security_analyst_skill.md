@@ -2,12 +2,12 @@
 page_title: "datadog_security_analyst_skill Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Provides a Datadog Bits Security Analyst skill: step-by-step guidance Bits Security Analyst follows in the investigations its tags match. This API is in preview. To clear tags, set tags = []: removing the tags line keeps the current tags.
+  Provides a Datadog Bits Security Analyst skill: step-by-step guidance Bits Security Analyst follows in the investigations its tags match. To clear tags, set tags = []: removing the tags line keeps the current tags.
 ---
 
 # datadog_security_analyst_skill (Resource)
 
-Provides a Datadog Bits Security Analyst skill: step-by-step guidance Bits Security Analyst follows in the investigations its tags match. This API is in preview. To clear tags, set `tags = []`: removing the `tags` line keeps the current tags.
+Provides a Datadog Bits Security Analyst skill: step-by-step guidance Bits Security Analyst follows in the investigations its tags match. To clear tags, set `tags = []`: removing the `tags` line keeps the current tags.
 
 ## Example Usage
 
