@@ -89,7 +89,7 @@ func (r *securityAnalystSettingsResource) Schema(_ context.Context, _ resource.S
 			},
 			"query_filter": schema.StringAttribute{
 				Description: "The query that a signal must match for Bits Security Analyst to investigate it automatically. " +
-					"It uses the signal search syntax, without the full-text search on all attributes (`*:`). Values are case-sensitive. " +
+					"It uses the signal search syntax, without the full-text search on all attributes (`*:`). Values are case-sensitive, and operators such as `AND` and `OR` must be uppercase. " +
 					"Set it to an empty string to remove the filter: removing the attribute from the configuration keeps the saved filter. " +
 					"The API checks the syntax during the apply. " +
 					"A valid query that matches no signal stops all automatic investigations. " +
