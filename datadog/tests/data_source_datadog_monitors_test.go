@@ -45,6 +45,20 @@ func checkDatasourceMonitorsAttrs(accProvider func() (*schema.Provider, error), 
 		resource.TestCheckResourceAttr("data.datadog_monitors.foo", "monitors.1.name", uniq),
 		resource.TestCheckResourceAttr("data.datadog_monitors.foo", "monitors.0.type", "query alert"),
 		resource.TestCheckResourceAttr("data.datadog_monitors.foo", "monitors.1.type", "query alert"),
+		resource.TestCheckResourceAttr("data.datadog_monitors.foo", "monitors.0.tags.#", "2"),
+		resource.TestCheckResourceAttr("data.datadog_monitors.foo", "monitors.1.tags.#", "2"),
+		resource.TestCheckTypeSetElemAttr(
+			"data.datadog_monitors.foo", "monitors.0.tags.*", "baz"),
+		resource.TestCheckTypeSetElemAttr(
+			"data.datadog_monitors.foo", "monitors.0.tags.*", fmt.Sprintf("test_datasource_monitor:%s", uniq)),
+		resource.TestCheckTypeSetElemAttr(
+			"data.datadog_monitors.foo", "monitors.1.tags.*", "baz"),
+		resource.TestCheckTypeSetElemAttr(
+			"data.datadog_monitors.foo", "monitors.1.tags.*", fmt.Sprintf("test_datasource_monitor:%s", uniq)),
+		resource.TestCheckResourceAttr("data.datadog_monitors.foo", "monitors.0.creator.#", "1"),
+		resource.TestCheckResourceAttr("data.datadog_monitors.foo", "monitors.1.creator.#", "1"),
+		resource.TestCheckResourceAttrSet("data.datadog_monitors.foo", "monitors.0.creator.0.handle"),
+		resource.TestCheckResourceAttrSet("data.datadog_monitors.foo", "monitors.1.creator.0.handle"),
 		resource.TestCheckResourceAttr("data.datadog_monitors.foo", "id", id),
 	)
 }

@@ -41,6 +41,12 @@ func dataSourceDatadogMonitor() *schema.Resource {
 				},
 
 				// Computed values
+				"creator": {
+					Description: "Object describing the creator of the monitor.",
+					Type:        schema.TypeList,
+					Computed:    true,
+					Elem:        dataSourceMonitorCreatorSchema(),
+				},
 				"name": {
 					Description: "Name of the monitor",
 					Type:        schema.TypeString,
@@ -387,6 +393,14 @@ func dataSourceDatadogMonitorRead(ctx context.Context, d *schema.ResourceData, m
 	d.Set("query", m.GetQuery())
 	d.Set("type", m.GetType())
 
+	creator := []interface{}{}
+	if c, ok := m.GetCreatorOk(); ok && c != nil {
+		creator = append(creator, dataSourceMonitorCreatorToMap(c))
+	}
+	if err := d.Set("creator", creator); err != nil {
+		return diag.FromErr(err)
+	}
+
 	if err := d.Set("monitor_thresholds", []interface{}{thresholds}); err != nil {
 		return diag.FromErr(err)
 	}
@@ -477,4 +491,43 @@ func expandStringList(configured []interface{}) []string {
 		}
 	}
 	return vs
+}
+
+func dataSourceMonitorCreatorSchema() *schema.Resource {
+	return &schema.Resource{
+		Schema: map[string]*schema.Schema{
+			"email": {
+				Description: "Email of the creator.",
+				Type:        schema.TypeString,
+				Computed:    true,
+			},
+			"handle": {
+				Description: "Handle of the creator.",
+				Type:        schema.TypeString,
+				Computed:    true,
+			},
+			"name": {
+				Description: "Name of the creator.",
+				Type:        schema.TypeString,
+				Computed:    true,
+			},
+		},
+	}
+}
+
+func dataSourceMonitorCreatorToMap(creator *datadogV1.Creator) map[string]interface{} {
+	c := map[string]interface{}{}
+	if creator == nil {
+		return c
+	}
+	if email, ok := creator.GetEmailOk(); ok && email != nil {
+		c["email"] = *email
+	}
+	if handle, ok := creator.GetHandleOk(); ok && handle != nil {
+		c["handle"] = *handle
+	}
+	if name, ok := creator.GetNameOk(); ok && name != nil {
+		c["name"] = *name
+	}
+	return c
 }
