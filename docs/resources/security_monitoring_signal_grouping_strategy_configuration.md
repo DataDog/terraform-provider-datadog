@@ -3,12 +3,12 @@
 page_title: "datadog_security_monitoring_signal_grouping_strategy_configuration Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Manages the configuration of a built-in Datadog Security Monitoring signal grouping strategy, such as repeated_detection. Destroy resets it to the default.
+  Manages the configuration of a built-in Datadog Security Monitoring signal grouping strategy, such as repeated_detection. The configuration always exists: creating the resource overwrites its current values, including values set in the Datadog app, and the plan does not show the values it replaces. To see the current values in a plan first, import the resource before the first apply. Destroy resets it to the default.
 ---
 
 # datadog_security_monitoring_signal_grouping_strategy_configuration (Resource)
 
-Manages the configuration of a built-in Datadog Security Monitoring signal grouping strategy, such as `repeated_detection`. Destroy resets it to the default.
+Manages the configuration of a built-in Datadog Security Monitoring signal grouping strategy, such as `repeated_detection`. The configuration always exists: creating the resource overwrites its current values, including values set in the Datadog app, and the plan does not show the values it replaces. To see the current values in a plan first, import the resource before the first apply. Destroy resets it to the default.
 
 ## Example Usage
 
@@ -40,5 +40,7 @@ Import is supported using the following syntax:
 The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
 
 ```shell
+# The import ID is the ID of the built-in strategy, for example repeated_detection.
+# Import before the first apply to see the current values in the plan.
 terraform import datadog_security_monitoring_signal_grouping_strategy_configuration.repeated_detection "repeated_detection"
 ```

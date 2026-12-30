@@ -76,5 +76,6 @@ Import is supported using the following syntax:
 The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
 
 ```shell
+# The import ID is the ID of the strategy.
 terraform import datadog_security_monitoring_signal_grouping_strategy.same_user "12345678-1234-1234-1234-123456789012"
 ```
