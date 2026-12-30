@@ -572,6 +572,49 @@ func TestSyntheticsUndefinedTargetValue(t *testing.T) {
 	}
 }
 
+func TestSyntheticsLocationsPlanValidation(t *testing.T) {
+	// This is the SDKv2 sentinel accepted by terraform.NewResourceConfigRaw for
+	// values that will only become known after dependencies are resolved, for
+	// example the id of a datadog_synthetics_private_location in the same apply.
+	const unknownValue = "74D93920-ED26-11E3-AC10-0800200C9A66"
+
+	tests := map[string]struct {
+		locations interface{}
+		wantError bool
+	}{
+		"unknown element": {locations: []interface{}{unknownValue}},
+		"unknown set":     {locations: unknownValue},
+		"known location":  {locations: []interface{}{"aws:eu-central-1"}},
+		"empty set":       {locations: []interface{}{}, wantError: true},
+	}
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			config := map[string]interface{}{
+				"type":      "api",
+				"subtype":   "http",
+				"name":      "test",
+				"status":    "live",
+				"locations": tc.locations,
+				"request_definition": []interface{}{map[string]interface{}{
+					"method": "GET",
+					"url":    "https://example.com",
+				}},
+				"assertion": []interface{}{map[string]interface{}{
+					"type":     "statusCode",
+					"operator": "is",
+					"target":   "200",
+				}},
+			}
+			_, err := resourceDatadogSyntheticsTest().Diff(context.Background(), nil, terraform.NewResourceConfigRaw(config), nil)
+			if tc.wantError {
+				require.ErrorContains(t, err, "locations must not be empty")
+			} else {
+				require.NoError(t, err)
+			}
+		})
+	}
+}
+
 func videoPlaybackStep(name string, params map[string]interface{}) map[string]interface{} {
 	params["element_user_locator"] = []interface{}{map[string]interface{}{
 		"value": []interface{}{map[string]interface{}{"type": "css", "value": "video"}},
