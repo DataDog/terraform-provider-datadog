@@ -246,7 +246,7 @@ func signalGroupingErrorDiag(err error, httpResp *http.Response, msg string) dia
 		if body, ok := apiErr.Model().(datadogV2.JSONAPIErrorResponse); ok {
 			for _, e := range body.Errors {
 				if e.GetCode() == "version_conflict" {
-					return diag.NewErrorDiagnostic(msg, "It was changed outside Terraform. Run terraform plan to review the changes, then apply again.")
+					return diag.NewErrorDiagnostic(msg, "It was changed outside Terraform. Run terraform plan to review the changes, then run the command again.")
 				}
 			}
 		}

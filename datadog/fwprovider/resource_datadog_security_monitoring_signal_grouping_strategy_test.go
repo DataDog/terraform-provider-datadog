@@ -13,7 +13,7 @@ import (
 )
 
 func TestSignalGroupingErrorDiagConflict(t *testing.T) {
-	const refresh = "It was changed outside Terraform. Run terraform plan to review the changes, then apply again."
+	const refresh = "It was changed outside Terraform. Run terraform plan to review the changes, then run the command again."
 	for _, tc := range []struct {
 		code       string
 		wantDetail string
@@ -37,7 +37,7 @@ func TestSignalGroupingErrorDiagConflict(t *testing.T) {
 }
 
 func TestJSONObjectValidator(t *testing.T) {
-	for value, wantErr := range map[string]bool{`{"lookback":3600}`: false, `[]`: true, `null`: true} {
+	for value, wantErr := range map[string]bool{`{"lookback":3600}`: false, `{`: false, `[]`: true, `null`: true} {
 		resp := &validator.StringResponse{}
 		jsonObjectValidator{}.ValidateString(context.Background(), validator.StringRequest{ConfigValue: types.StringValue(value)}, resp)
 		if resp.Diagnostics.HasError() != wantErr {

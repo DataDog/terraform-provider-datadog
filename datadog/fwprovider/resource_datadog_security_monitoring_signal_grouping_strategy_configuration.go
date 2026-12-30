@@ -234,7 +234,7 @@ func (v jsonObjectValidator) MarkdownDescription(ctx context.Context) string {
 }
 
 func (jsonObjectValidator) ValidateString(_ context.Context, req validator.StringRequest, resp *validator.StringResponse) {
-	if req.ConfigValue.IsNull() || req.ConfigValue.IsUnknown() {
+	if req.ConfigValue.IsNull() || req.ConfigValue.IsUnknown() || !json.Valid([]byte(req.ConfigValue.ValueString())) {
 		return
 	}
 	if _, ok := parseJSONObject(req.ConfigValue.ValueString()); !ok {
