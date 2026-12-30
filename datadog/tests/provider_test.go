@@ -294,6 +294,7 @@ var testFiles2EndpointTags = map[string]string{
 	"tests/resource_datadog_integration_pagerduty_service_object_test":                   "integration-pagerduty",
 	"tests/resource_datadog_integration_pagerduty_test":                                  "integration-pagerduty",
 	"tests/resource_datadog_integration_slack_channel_test":                              "integration-slack-channel",
+	"tests/resource_datadog_identity_provider_test":                                      "identity-providers",
 	"tests/resource_datadog_ip_allowlist_test":                                           "ip_allowlist",
 	"tests/resource_datadog_logs_archive_order_test":                                     "logs-archive-order",
 	"tests/resource_datadog_logs_archive_test":                                           "logs-archive",
