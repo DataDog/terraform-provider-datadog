@@ -3,12 +3,12 @@
 page_title: "datadog_metric_tag_configuration Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Provides a Datadog metric tag configuration resource. This can be used to modify tag configurations for metrics.
+  Deprecated: use datadog_metric_tag_configuration_v2 to manage metric tag configurations and datadog_metric_percentile_configuration to manage distribution percentile aggregations independently. For distribution metrics, this legacy resource always sends include_percentiles (even when omitted from HCL), coupling tags and percentiles. Do not manage the same metric with this resource alongside datadog_metric_tag_configuration_v2 or datadog_metric_percentile_configuration. Requires the metric_tags_write permission (which covers both tag configurations and percentile aggregations; metrics_read for reads). For least-privilege percentiles-only access without tag write access, use datadog_metric_percentile_configuration with metric_percentiles_write. See the migration guide https://registry.terraform.io/providers/DataDog/datadog/latest/docs/guides/metric_tag_configuration_v2_migration before transferring ownership; existing runtime behavior is unchanged.
 ---
 
 # datadog_metric_tag_configuration (Resource)
 
-Provides a Datadog metric tag configuration resource. This can be used to modify tag configurations for metrics.
+Deprecated: use `datadog_metric_tag_configuration_v2` to manage metric tag configurations and `datadog_metric_percentile_configuration` to manage distribution percentile aggregations independently. For distribution metrics, this legacy resource always sends `include_percentiles` (even when omitted from HCL), coupling tags and percentiles. Do not manage the same metric with this resource alongside `datadog_metric_tag_configuration_v2` or `datadog_metric_percentile_configuration`. Requires the `metric_tags_write` permission (which covers both tag configurations and percentile aggregations; `metrics_read` for reads). For least-privilege percentiles-only access without tag write access, use `datadog_metric_percentile_configuration` with `metric_percentiles_write`. See the [migration guide](https://registry.terraform.io/providers/DataDog/datadog/latest/docs/guides/metric_tag_configuration_v2_migration) before transferring ownership; existing runtime behavior is unchanged.
 
 ## Example Usage
 
@@ -43,7 +43,7 @@ resource "datadog_metric_tag_configuration" "example_count_metric" {
 
 - `aggregations` (Block Set, Deprecated) A list of queryable aggregation combinations for a count, rate, or gauge metric. By default, count and rate metrics require the (time: sum, space: sum) aggregation and gauge metrics require the (time: avg, space: avg) aggregation. Can only be applied to metrics that have a `metric_type` of count, rate, or gauge. **Deprecated.** The 'aggregations' field is no longer supported by the Datadog API and will be ignored. This field will be removed in a future version of the provider. (see [below for nested schema](#nestedblock--aggregations))
 - `exclude_tags_mode` (Boolean) Toggle to include/exclude tags as queryable for your metric. Can only be applied to metrics that have one or more tags configured. Defaults to `false`.
-- `include_percentiles` (Boolean) Toggle to include/exclude percentiles for a distribution metric. Defaults to false. Can only be applied to metrics that have a `metric_type` of distribution.
+- `include_percentiles` (Boolean, Deprecated) Toggle to include/exclude percentiles for a distribution metric. Defaults to false. Can only be applied to metrics that have a `metric_type` of distribution. **Deprecated.** Use datadog_metric_tag_configuration_v2 for tags and datadog_metric_percentile_configuration to manage distribution percentiles independently.
 
 ### Read-Only
 

@@ -308,6 +308,7 @@ var testFiles2EndpointTags = map[string]string{
 	"tests/resource_datadog_derived_metric_test":                                         "metrics",
 	"tests/resource_datadog_historical_metrics_configuration_test":                       "metrics",
 	"tests/resource_datadog_metric_tag_configuration_test":                               "metrics",
+	"tests/resource_datadog_metric_tag_configuration_v2_test":                            "metrics",
 	"tests/resource_datadog_tag_indexing_rule_test":                                      "metrics",
 	"tests/resource_datadog_tag_indexing_rule_exemption_test":                            "metrics",
 	"tests/resource_datadog_tag_indexing_rule_order_test":                                "metrics",

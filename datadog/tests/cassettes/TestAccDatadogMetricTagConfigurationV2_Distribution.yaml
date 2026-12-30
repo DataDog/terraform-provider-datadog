@@ -1,0 +1,370 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 211
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"exclude_tags_mode":false,"metric_type":"distribution","tags":["datacenter","sport"]},"id":"tf_TestAccDatadogMetricTagConfigurationV2_Distribution_local_1797537116","type":"manage_tags"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/metrics/tf_TestAccDatadogMetricTagConfigurationV2_Distribution_local_1797537116/tags
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 334
+        uncompressed: false
+        body: '{"data":{"id":"tf_TestAccDatadogMetricTagConfigurationV2_Distribution_local_1797537116","type":"manage_tags","attributes":{"created_at":"2026-12-17T19:52:07.699649+00:00","exclude_tags_mode":false,"include_percentiles":true,"metric_type":"distribution","modified_at":"2026-12-17T19:52:10.344620+00:00","tags":["datacenter","sport"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 201 Created
+        code: 201
+        duration: 214.881165ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/metrics/tf_TestAccDatadogMetricTagConfigurationV2_Distribution_local_1797537116/tags
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 334
+        uncompressed: false
+        body: '{"data":{"id":"tf_TestAccDatadogMetricTagConfigurationV2_Distribution_local_1797537116","type":"manage_tags","attributes":{"created_at":"2026-12-17T19:52:07.699649+00:00","exclude_tags_mode":false,"include_percentiles":true,"metric_type":"distribution","modified_at":"2026-12-17T19:52:10.344620+00:00","tags":["datacenter","sport"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 36.825382ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/metrics/tf_TestAccDatadogMetricTagConfigurationV2_Distribution_local_1797537116/tags
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 334
+        uncompressed: false
+        body: '{"data":{"id":"tf_TestAccDatadogMetricTagConfigurationV2_Distribution_local_1797537116","type":"manage_tags","attributes":{"created_at":"2026-12-17T19:52:07.699649+00:00","exclude_tags_mode":false,"include_percentiles":true,"metric_type":"distribution","modified_at":"2026-12-17T19:52:10.344620+00:00","tags":["datacenter","sport"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 47.167037ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/metrics/tf_TestAccDatadogMetricTagConfigurationV2_Distribution_local_1797537116/tags
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 334
+        uncompressed: false
+        body: '{"data":{"id":"tf_TestAccDatadogMetricTagConfigurationV2_Distribution_local_1797537116","type":"manage_tags","attributes":{"created_at":"2026-12-17T19:52:07.699649+00:00","exclude_tags_mode":false,"include_percentiles":true,"metric_type":"distribution","modified_at":"2026-12-17T19:52:10.344620+00:00","tags":["datacenter","sport"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 31.465272ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/metrics/tf_TestAccDatadogMetricTagConfigurationV2_Distribution_local_1797537116/tags
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 334
+        uncompressed: false
+        body: '{"data":{"id":"tf_TestAccDatadogMetricTagConfigurationV2_Distribution_local_1797537116","type":"manage_tags","attributes":{"created_at":"2026-12-17T19:52:07.699649+00:00","exclude_tags_mode":false,"include_percentiles":true,"metric_type":"distribution","modified_at":"2026-12-17T19:52:10.344620+00:00","tags":["datacenter","sport"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 233.519519ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 169
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: |
+            {"data":{"attributes":{"exclude_tags_mode":false,"tags":["sport"]},"id":"tf_TestAccDatadogMetricTagConfigurationV2_Distribution_local_1797537116","type":"manage_tags"}}
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/metrics/tf_TestAccDatadogMetricTagConfigurationV2_Distribution_local_1797537116/tags
+        method: PATCH
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 321
+        uncompressed: false
+        body: '{"data":{"id":"tf_TestAccDatadogMetricTagConfigurationV2_Distribution_local_1797537116","type":"manage_tags","attributes":{"created_at":"2026-12-17T19:52:07.699649+00:00","exclude_tags_mode":false,"include_percentiles":true,"metric_type":"distribution","modified_at":"2026-12-17T19:52:16.596626+00:00","tags":["sport"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 212.203089ms
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/metrics/tf_TestAccDatadogMetricTagConfigurationV2_Distribution_local_1797537116/tags
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 321
+        uncompressed: false
+        body: '{"data":{"id":"tf_TestAccDatadogMetricTagConfigurationV2_Distribution_local_1797537116","type":"manage_tags","attributes":{"created_at":"2026-12-17T19:52:07.699649+00:00","exclude_tags_mode":false,"include_percentiles":true,"metric_type":"distribution","modified_at":"2026-12-17T19:52:16.596626+00:00","tags":["sport"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 70.851757ms
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/metrics/tf_TestAccDatadogMetricTagConfigurationV2_Distribution_local_1797537116/tags
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 321
+        uncompressed: false
+        body: '{"data":{"id":"tf_TestAccDatadogMetricTagConfigurationV2_Distribution_local_1797537116","type":"manage_tags","attributes":{"created_at":"2026-12-17T19:52:07.699649+00:00","exclude_tags_mode":false,"include_percentiles":true,"metric_type":"distribution","modified_at":"2026-12-17T19:52:16.596626+00:00","tags":["sport"]}}}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 200 OK
+        code: 200
+        duration: 59.515986ms
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://api.datadoghq.com/api/v2/metrics/tf_TestAccDatadogMetricTagConfigurationV2_Distribution_local_1797537116/tags
+        method: DELETE
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 220.600292ms
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/metrics/tf_TestAccDatadogMetricTagConfigurationV2_Distribution_local_1797537116/tags
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 111
+        uncompressed: false
+        body: '{"errors":["No tag configuration for tf_TestAccDatadogMetricTagConfigurationV2_Distribution_local_1797537116"]}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 404 Not Found
+        code: 404
+        duration: 43.969606ms
+    - id: 10
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.datadoghq.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.datadoghq.com/api/v2/metrics/tf_TestAccDatadogMetricTagConfigurationV2_Distribution_local_1797537116/tags
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 111
+        uncompressed: false
+        body: '{"errors":["No tag configuration for tf_TestAccDatadogMetricTagConfigurationV2_Distribution_local_1797537116"]}'
+        headers:
+            Content-Type:
+                - application/vnd.api+json
+        status: 404 Not Found
+        code: 404
+        duration: 38.773841ms
