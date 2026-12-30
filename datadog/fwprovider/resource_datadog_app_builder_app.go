@@ -8,6 +8,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"unicode"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/google/uuid"
@@ -143,10 +144,6 @@ func (r *appBuilderAppResource) Create(ctx context.Context, request resource.Cre
 
 	appID := createResp.Data.GetId()
 
-	if ok := handleAppBuilderPublishState(r.Auth, &response.Diagnostics, r.Api, &plan, appID); !ok {
-		return
-	}
-
 	// set computed values
 	plan.ID = types.StringValue(appID.String())
 	attributes := createReq.GetData().Attributes
@@ -169,9 +166,18 @@ func (r *appBuilderAppResource) Create(ctx context.Context, request resource.Cre
 		}
 	}
 
-	// Save data into Terraform state
+	// Set state before the follow-up calls so a failure in them taints the app instead of orphaning it.
 	diags = response.State.Set(ctx, &plan)
 	response.Diagnostics.Append(diags...)
+	if response.Diagnostics.HasError() {
+		return
+	}
+
+	if ok := handleAppBuilderTags(r.Auth, &response.Diagnostics, r.Api, appID, plan.AppJson.ValueString(), ""); !ok {
+		return
+	}
+
+	handleAppBuilderPublishState(r.Auth, &response.Diagnostics, r.Api, &plan, appID)
 }
 
 func (r *appBuilderAppResource) Read(ctx context.Context, request resource.ReadRequest, response *resource.ReadResponse) {
@@ -239,6 +245,10 @@ func (r *appBuilderAppResource) Update(ctx context.Context, request resource.Upd
 		} else {
 			response.Diagnostics.AddError("error updating app", err.Error())
 		}
+		return
+	}
+
+	if ok := handleAppBuilderTags(r.Auth, &response.Diagnostics, r.Api, appID, plan.AppJson.ValueString(), state.AppJson.ValueString()); !ok {
 		return
 	}
 
@@ -397,6 +407,16 @@ func (r *appBuilderAppResource) ModifyPlan(ctx context.Context, req resource.Mod
 	stateBytes, _ := json.Marshal(stateCopy)
 
 	planAndStateEq, _ := utils.AppJSONStringSemanticEquals(string(planBytes), string(stateBytes))
+
+	// AppJSONStringSemanticEquals ignores tags, so a tags-only change must not collapse the plan to state.
+	if planAndStateEq {
+		_, tagsChanged, err := appBuilderAppTagsToUpdate(plan.AppJson.ValueString(), state.AppJson.ValueString())
+		if err != nil {
+			resp.Diagnostics.AddError("error reading tags from app_json", err.Error())
+			return
+		}
+		planAndStateEq = !tagsChanged
+	}
 
 	// if the plan and state are equal, set the plan to the state
 	if planAndStateEq {
@@ -601,6 +621,85 @@ func replaceConnectionIDsInActionQueries(overrideActionQueryNamesToConnectionIDs
 	}
 
 	return nil
+}
+
+// CreateApp and UpdateApp ignore tags; they can only be set through the UpdateAppTags endpoint.
+func handleAppBuilderTags(ctx context.Context, diags *diag.Diagnostics, api *datadogV2.AppBuilderApi, appID uuid.UUID, planAppJson, stateAppJson string) (ok bool) {
+	tags, update, err := appBuilderAppTagsToUpdate(planAppJson, stateAppJson)
+	if err != nil {
+		diags.AddError("error reading tags from app_json", err.Error())
+		return false
+	}
+	if !update {
+		return true
+	}
+
+	data := datadogV2.NewUpdateAppTagsRequestData()
+	data.SetAttributes(*datadogV2.NewUpdateAppTagsRequestDataAttributes(tags))
+	req := datadogV2.NewUpdateAppTagsRequest()
+	req.SetData(*data)
+
+	httpResp, err := api.UpdateAppTags(ctx, appID, *req)
+	if err != nil {
+		if httpResp != nil {
+			body, _ := io.ReadAll(httpResp.Body)
+			diags.AddError("error updating app tags", string(body))
+		} else {
+			diags.AddError("error updating app tags", err.Error())
+		}
+		return false
+	}
+
+	return true
+}
+
+// appBuilderAppTagsToUpdate returns the tags from the planned app_json and whether they need to be sent.
+// Tags are left alone when app_json doesn't set them, so tags managed outside Terraform are kept.
+func appBuilderAppTagsToUpdate(planAppJson, stateAppJson string) (tags []string, update bool, err error) {
+	planTags, ok, err := appBuilderAppJSONTags(planAppJson)
+	if err != nil || !ok {
+		return nil, false, err
+	}
+	stateTags, _, err := appBuilderAppJSONTags(stateAppJson)
+	if err != nil {
+		return nil, false, err
+	}
+	if slices.Equal(normalizeAppBuilderAppTags(planTags), normalizeAppBuilderAppTags(stateTags)) {
+		return nil, false, nil
+	}
+	return planTags, true, nil
+}
+
+// normalizeAppBuilderAppTags mirrors the API's tag formatting (trim, lowercase, unsupported characters to _),
+// then sorts and dedupes since the API doesn't return tags in a stable order.
+func normalizeAppBuilderAppTags(tags []string) []string {
+	normalized := make([]string, len(tags))
+	for i, tag := range tags {
+		normalized[i] = strings.Map(func(r rune) rune {
+			if unicode.IsLetter(r) || unicode.IsDigit(r) || strings.ContainsRune("_-:./", r) {
+				return r
+			}
+			return '_'
+		}, strings.ToLower(strings.TrimSpace(tag)))
+	}
+	slices.Sort(normalized)
+	return slices.Compact(normalized)
+}
+
+func appBuilderAppJSONTags(appJson string) (tags []string, ok bool, err error) {
+	if appJson == "" {
+		return nil, false, nil
+	}
+	var parsed struct {
+		Tags *[]string `json:"tags"`
+	}
+	if err := json.Unmarshal([]byte(appJson), &parsed); err != nil {
+		return nil, false, fmt.Errorf("error unmarshalling app JSON: %w", err)
+	}
+	if parsed.Tags == nil {
+		return nil, false, nil
+	}
+	return *parsed.Tags, true, nil
 }
 
 func handleAppBuilderPublishState(ctx context.Context, diags *diag.Diagnostics, api *datadogV2.AppBuilderApi, plan *appBuilderAppResourceModel, appID uuid.UUID) (ok bool) {

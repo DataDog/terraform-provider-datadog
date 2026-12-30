@@ -7,10 +7,13 @@ import (
 	"fmt"
 	"os"
 	"regexp"
+	"slices"
 	"testing"
 
+	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/google/uuid"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/fwprovider"
@@ -536,6 +539,123 @@ func testAppBuilderAppPublishConfig(name string, published bool) string {
 		})
 		published = %t
 	}`, name, published)
+}
+
+func TestAccDatadogAppBuilderAppResource_Tags(t *testing.T) {
+	t.Parallel()
+
+	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+
+	appName := uniqueEntityName(ctx, t)
+	resourceName := "datadog_app_builder_app.test_app_tags"
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy:             testAccCheckDatadogAppBuilderAppDestroy(providers.frameworkProvider, resourceName),
+		Steps: []resource.TestStep{
+			{
+				Config: testAppBuilderAppTagsConfig(appName, `"tags" : ["Team:Apps", "env:prod"],`),
+				Check:  testAccCheckDatadogAppBuilderAppTags(providers.frameworkProvider, resourceName, "env:prod", "team:apps"),
+			},
+			// Only tags change: the plan must still update the app.
+			{
+				Config: testAppBuilderAppTagsConfig(appName, `"tags" : ["team:apps", "env:staging"],`),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: testAccCheckDatadogAppBuilderAppTags(providers.frameworkProvider, resourceName, "env:staging", "team:apps"),
+			},
+		},
+	})
+}
+
+func TestAccDatadogAppBuilderAppResource_TagsManagedOutsideTerraform(t *testing.T) {
+	t.Parallel()
+
+	ctx, providers, accProviders := testAccFrameworkMuxProviders(context.Background(), t)
+
+	appName := uniqueEntityName(ctx, t)
+	resourceName := "datadog_app_builder_app.test_app_tags"
+	config := testAppBuilderAppTagsConfig(appName, "")
+	var appID uuid.UUID
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: accProviders,
+		CheckDestroy:             testAccCheckDatadogAppBuilderAppDestroy(providers.frameworkProvider, resourceName),
+		Steps: []resource.TestStep{
+			{
+				Config: config,
+				Check: func(s *terraform.State) (err error) {
+					appID, err = uuid.Parse(s.RootModule().Resources[resourceName].Primary.ID)
+					return err
+				},
+			},
+			{
+				PreConfig: func() {
+					data := datadogV2.NewUpdateAppTagsRequestData()
+					data.SetAttributes(*datadogV2.NewUpdateAppTagsRequestDataAttributes([]string{"team:apps"}))
+					req := datadogV2.NewUpdateAppTagsRequest()
+					req.SetData(*data)
+					if _, err := providers.frameworkProvider.DatadogApiInstances.GetAppBuilderApiV2().UpdateAppTags(providers.frameworkProvider.Auth, appID, *req); err != nil {
+						t.Fatalf("error setting tags outside Terraform: %s", err)
+					}
+				},
+				Config: config,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+				Check: testAccCheckDatadogAppBuilderAppTags(providers.frameworkProvider, resourceName, "team:apps"),
+			},
+		},
+	})
+}
+
+// testAppBuilderAppTagsConfig builds an app whose app_json includes tagsField verbatim (e.g. `"tags" : ["a"],`), or omits tags when empty.
+func testAppBuilderAppTagsConfig(name, tagsField string) string {
+	return fmt.Sprintf(`
+	resource "datadog_app_builder_app" "test_app_tags" {
+		app_json = jsonencode({
+			"queries" : [],
+			"components" : [
+				{
+					"events" : [],
+					"name" : "grid0",
+					"properties" : {
+						"children" : []
+					},
+					"type" : "grid"
+				}
+			],
+			"description" : "Test app for tags",
+			%s
+			"name" : "%s",
+			"rootInstanceName" : "grid0"
+		})
+	}`, tagsField, name)
+}
+
+func testAccCheckDatadogAppBuilderAppTags(accProvider *fwprovider.FrameworkProvider, n string, want ...string) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		id, err := uuid.Parse(s.RootModule().Resources[n].Primary.ID)
+		if err != nil {
+			return fmt.Errorf("error parsing ID as UUID: %w", err)
+		}
+		resp, _, err := accProvider.DatadogApiInstances.GetAppBuilderApiV2().GetApp(accProvider.Auth, id)
+		if err != nil {
+			return fmt.Errorf("error getting app: %w", err)
+		}
+		data := resp.GetData()
+		attributes := data.GetAttributes()
+		got := slices.Sorted(slices.Values(attributes.GetTags()))
+		if !slices.Equal(got, want) {
+			return fmt.Errorf("app tags: got %v, want %v", got, want)
+		}
+		return nil
+	}
 }
 
 func testAccCheckDatadogAppBuilderAppExists(accProvider *fwprovider.FrameworkProvider, n string) resource.TestCheckFunc {
