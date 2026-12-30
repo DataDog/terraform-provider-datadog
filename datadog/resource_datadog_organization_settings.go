@@ -93,7 +93,7 @@ func resourceDatadogOrganizationSettings() *schema.Resource {
 								Type:         schema.TypeString,
 								Optional:     true,
 								Computed:     true,
-								Description:  "The access role of the user. Options are `st` (standard user), `adm` (admin user), or `ro` (read-only user). Allowed enum values: `st`, `adm`, `ro`, `ERROR`. When omitted, the current value is left unchanged.",
+								Description:  "The access role of the user. Options are `st` (standard user), `adm` (admin user), or `ro` (read-only user). Allowed enum values: `st`, `adm`, `ro`, `ERROR`. When omitted, the current value is left unchanged. The role can't be cleared: the API accepts `ERROR`, but keeps the current role.",
 								ValidateFunc: validation.StringInSlice([]string{"st", "adm", "ro", "ERROR"}, false),
 							},
 							"saml_autocreate_users_domains": {
