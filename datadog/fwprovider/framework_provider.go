@@ -299,6 +299,9 @@ type FrameworkProvider struct {
 
 	// Captured before environment defaults so a WIT cannot override provider-block authentication.
 	hasExplicitAuth bool
+
+	// Shared by pointer: FrameworkResourceWrapper.Configure hands each resource a copy of the provider.
+	permissionAliases *permissionAliasCache
 }
 
 // ProviderSchema struct
@@ -501,6 +504,8 @@ func (p *FrameworkProvider) Configure(ctx context.Context, request provider.Conf
 	if response.Diagnostics.HasError() {
 		return
 	}
+
+	p.permissionAliases = &permissionAliasCache{}
 
 	// Make config available for data sources and resources
 	response.DataSourceData = p

@@ -27,8 +27,9 @@ var (
 )
 
 type serviceAccessTokenResource struct {
-	Api  *datadogV2.ServiceAccountsApi
-	Auth context.Context
+	Api        *datadogV2.ServiceAccountsApi
+	Auth       context.Context
+	scopeNames scopeNameResolver
 }
 
 type serviceAccessTokenModel struct {
@@ -51,6 +52,7 @@ func (r *serviceAccessTokenResource) Configure(_ context.Context, request resour
 	providerData, _ := request.ProviderData.(*FrameworkProvider)
 	r.Api = providerData.DatadogApiInstances.GetServiceAccountsApiV2()
 	r.Auth = providerData.Auth
+	r.scopeNames = newScopeNameResolver(providerData)
 }
 
 func (r *serviceAccessTokenResource) Metadata(_ context.Context, request resource.MetadataRequest, response *resource.MetadataResponse) {
@@ -278,7 +280,7 @@ func (r *serviceAccessTokenResource) updateStatePartialToken(ctx context.Context
 		state.PublicPortion = types.StringValue(*publicPortion)
 	}
 	if attributes.HasScopes() {
-		state.Scopes, _ = types.SetValueFrom(ctx, types.StringType, attributes.GetScopes())
+		state.Scopes, _ = types.SetValueFrom(ctx, types.StringType, r.scopeNames.resolve(state.Scopes, attributes.GetScopes()))
 	}
 }
 
@@ -313,7 +315,7 @@ func (r *serviceAccessTokenResource) updateStateFullToken(ctx context.Context, s
 		state.PublicPortion = types.StringValue(*publicPortion)
 	}
 	if attributes.HasScopes() {
-		state.Scopes, _ = types.SetValueFrom(ctx, types.StringType, attributes.GetScopes())
+		state.Scopes, _ = types.SetValueFrom(ctx, types.StringType, r.scopeNames.resolve(state.Scopes, attributes.GetScopes()))
 	}
 }
 

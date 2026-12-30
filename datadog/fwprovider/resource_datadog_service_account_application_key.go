@@ -25,8 +25,9 @@ var (
 )
 
 type serviceAccountApplicationKeyResource struct {
-	Api  *datadogV2.ServiceAccountsApi
-	Auth context.Context
+	Api        *datadogV2.ServiceAccountsApi
+	Auth       context.Context
+	scopeNames scopeNameResolver
 }
 
 type serviceAccountApplicationKeyModel struct {
@@ -47,6 +48,7 @@ func (r *serviceAccountApplicationKeyResource) Configure(_ context.Context, requ
 	providerData, _ := request.ProviderData.(*FrameworkProvider)
 	r.Api = providerData.DatadogApiInstances.GetServiceAccountsApiV2()
 	r.Auth = providerData.Auth
+	r.scopeNames = newScopeNameResolver(providerData)
 }
 
 func (r *serviceAccountApplicationKeyResource) Metadata(_ context.Context, request resource.MetadataRequest, response *resource.MetadataResponse) {
@@ -241,7 +243,7 @@ func (r *serviceAccountApplicationKeyResource) updateStatePartialKey(ctx context
 	}
 
 	if attributes.HasScopes() {
-		state.Scopes, _ = types.SetValueFrom(ctx, types.StringType, attributes.GetScopes())
+		state.Scopes, _ = types.SetValueFrom(ctx, types.StringType, r.scopeNames.resolve(state.Scopes, attributes.GetScopes()))
 	}
 }
 
@@ -270,7 +272,7 @@ func (r *serviceAccountApplicationKeyResource) updateStateFullKey(ctx context.Co
 	}
 
 	if attributes.HasScopes() {
-		state.Scopes, _ = types.SetValueFrom(ctx, types.StringType, attributes.GetScopes())
+		state.Scopes, _ = types.SetValueFrom(ctx, types.StringType, r.scopeNames.resolve(state.Scopes, attributes.GetScopes()))
 	}
 }
 
