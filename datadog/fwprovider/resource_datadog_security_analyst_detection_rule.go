@@ -84,7 +84,7 @@ func (r *securityAnalystDetectionRuleResource) Schema(_ context.Context, _ resou
 				Computed:    true,
 			},
 			"severities": schema.ListAttribute{
-				Description: "The distinct severities of the rule's cases, in the order of the cases.",
+				Description: "The rule's distinct severities, highest first.",
 				Computed:    true,
 				ElementType: types.StringType,
 			},

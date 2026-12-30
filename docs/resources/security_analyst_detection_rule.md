@@ -32,7 +32,7 @@ resource "datadog_security_analyst_detection_rule" "tor_activity" {
 - `eligible` (Boolean) Whether Bits Security Analyst can investigate the rule's signals.
 - `id` (String) The ID of the detection rule.
 - `name` (String) The name of the detection rule.
-- `severities` (List of String) The distinct severities of the rule's cases, in the order of the cases.
+- `severities` (List of String) The rule's distinct severities, highest first.
 - `sources` (List of String) The log sources the rule applies to.
 
 ## Import
