@@ -11,11 +11,6 @@ resource "datadog_action_connection" "cloudflare" {
       api_token = var.cloudflare_api_token
     }
   }
-
-  # If the connection is replaced, the tool moves to the new one before the old one is deleted.
-  lifecycle {
-    create_before_destroy = true
-  }
 }
 
 resource "datadog_security_analyst_integration_connection" "cloudflare" {

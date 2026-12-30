@@ -26,11 +26,6 @@ resource "datadog_action_connection" "cloudflare" {
       api_token = var.cloudflare_api_token
     }
   }
-
-  # If the connection is replaced, the tool moves to the new one before the old one is deleted.
-  lifecycle {
-    create_before_destroy = true
-  }
 }
 
 resource "datadog_security_analyst_integration_connection" "cloudflare" {
@@ -44,7 +39,7 @@ resource "datadog_security_analyst_integration_connection" "cloudflare" {
 
 ### Required
 
-- `connection_id` (String) The ID of the Action Platform connection, a lowercase UUID. Its credentials are not checked. Its type must fit the tool, and connection groups are not supported. If access to the connection is restricted, applying this resource also gives Bits Security Analyst the `resolver` relation in the connection's restriction policy. If a `datadog_restriction_policy` resource manages that policy, its next plan shows this relation as removed: add it to its bindings to keep the access. Must be a lowercase UUID.
+- `connection_id` (String) The ID of the Action Platform connection. Its credentials are not checked. Its type must fit the tool, and connection groups are not supported. If access to the connection is restricted, applying this resource also gives Bits Security Analyst the `resolver` relation in the connection's restriction policy. If a `datadog_restriction_policy` resource manages that policy, its next plan shows this relation as removed: add it to its bindings to keep the access. This resource does not detect access removed later. Must be a lowercase UUID.
 - `source` (String) The external tool: `aws`, `azure`, `cloudflare`, `crowdstrike`, `gcp`, `github`, `gitlab`, `googleworkspace`, `kubernetes`, `okta`, or `sentinelone`. Changing it replaces the resource.
 
 ### Read-Only

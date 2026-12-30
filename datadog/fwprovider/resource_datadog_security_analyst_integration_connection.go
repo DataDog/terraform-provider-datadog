@@ -66,9 +66,9 @@ func (r *securityAnalystIntegrationConnectionResource) Schema(_ context.Context,
 				},
 			},
 			"connection_id": schema.StringAttribute{
-				Description: "The ID of the Action Platform connection, a lowercase UUID. Its credentials are not checked. Its type must fit the tool, and connection groups are not supported. " +
+				Description: "The ID of the Action Platform connection. Its credentials are not checked. Its type must fit the tool, and connection groups are not supported. " +
 					"If access to the connection is restricted, applying this resource also gives Bits Security Analyst the `resolver` relation in the connection's restriction policy. " +
-					"If a `datadog_restriction_policy` resource manages that policy, its next plan shows this relation as removed: add it to its bindings to keep the access.",
+					"If a `datadog_restriction_policy` resource manages that policy, its next plan shows this relation as removed: add it to its bindings to keep the access. This resource does not detect access removed later.",
 				Required: true,
 				Validators: []validator.String{
 					stringvalidator.RegexMatches(regexp.MustCompile(`^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$`), "must be a lowercase UUID"),
