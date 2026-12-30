@@ -2,12 +2,12 @@
 page_title: "datadog_security_analyst_situational_knowledge Resource - terraform-provider-datadog"
 subcategory: ""
 description: |-
-  Provides a Datadog Bits Security Analyst situational knowledge entry: a short note Bits Security Analyst reads when it applies to an investigation. This API is in preview. To clear an optional attribute, remove it from the configuration.
+  Provides a Datadog Bits Security Analyst situational knowledge entry: a short note Bits Security Analyst reads when it applies to an investigation. To clear an optional attribute, remove it from the configuration.
 ---
 
 # datadog_security_analyst_situational_knowledge (Resource)
 
-Provides a Datadog Bits Security Analyst situational knowledge entry: a short note Bits Security Analyst reads when it applies to an investigation. This API is in preview. To clear an optional attribute, remove it from the configuration.
+Provides a Datadog Bits Security Analyst situational knowledge entry: a short note Bits Security Analyst reads when it applies to an investigation. To clear an optional attribute, remove it from the configuration.
 
 ## Example Usage
 

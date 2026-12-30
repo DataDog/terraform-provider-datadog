@@ -59,7 +59,7 @@ func (r *datadogSecurityAnalystSituationalKnowledgeResource) Metadata(_ context.
 
 func (r *datadogSecurityAnalystSituationalKnowledgeResource) Schema(_ context.Context, _ resource.SchemaRequest, response *resource.SchemaResponse) {
 	response.Schema = schema.Schema{
-		Description: "Provides a Datadog Bits Security Analyst situational knowledge entry: a short note Bits Security Analyst reads when it applies to an investigation. This API is in preview. To clear an optional attribute, remove it from the configuration.",
+		Description: "Provides a Datadog Bits Security Analyst situational knowledge entry: a short note Bits Security Analyst reads when it applies to an investigation. To clear an optional attribute, remove it from the configuration.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": utils.ResourceIDAttribute(),
