@@ -2,8 +2,7 @@ package fwprovider
 
 import (
 	"context"
-
-	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/utils"
+	"fmt"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -11,6 +10,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+
+	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/utils"
 )
 
 var (
@@ -72,7 +73,7 @@ func (r *ApmRetentionFiltersOrderResource) Read(ctx context.Context, request res
 		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error retrieving retention filter"))
 		return
 	}
-	if err := utils.CheckForUnparsed(resp); err != nil {
+	if err := checkRetentionFiltersOrderResponse(resp); err != nil {
 		response.Diagnostics.AddError("response contains unparsedObject", err.Error())
 		return
 	}
@@ -102,12 +103,12 @@ func (r *ApmRetentionFiltersOrderResource) Create(ctx context.Context, request r
 
 	}
 
-	listData, httpResponse, err := r.Api.ListApmRetentionFilters(r.Auth)
+	listData, _, err := r.Api.ListApmRetentionFilters(r.Auth)
 	if err != nil {
 		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error retrieving retention filters order"))
 		return
 	}
-	if err := utils.CheckForUnparsed(httpResponse); err != nil {
+	if err := checkRetentionFiltersOrderResponse(listData); err != nil {
 		response.Diagnostics.AddError("response contains unparsedObject", err.Error())
 		return
 	}
@@ -137,11 +138,23 @@ func (r *ApmRetentionFiltersOrderResource) Update(ctx context.Context, request r
 				response.Diagnostics.AddError("response contains unparsedObject", err.Error())
 				return
 			}
+			if unparsedErr := checkRetentionFiltersOrderResponse(listData); unparsedErr != nil {
+				response.Diagnostics.AddError("response contains unparsedObject", unparsedErr.Error())
+				return
+			}
 			r.updateState(ctx, &state, &listData)
 			response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error updating order, the current order is saved into the state"))
 			return
 		}
 		response.Diagnostics.Append(utils.FrameworkErrorDiag(err, "error updating retention filters order"))
+		return
+	}
+	if listErr != nil {
+		response.Diagnostics.Append(utils.FrameworkErrorDiag(listErr, "error retrieving retention filters order"))
+		return
+	}
+	if err := checkRetentionFiltersOrderResponse(listData); err != nil {
+		response.Diagnostics.AddError("response contains unparsedObject", err.Error())
 		return
 	}
 
@@ -151,6 +164,18 @@ func (r *ApmRetentionFiltersOrderResource) Update(ctx context.Context, request r
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
 }
 func (r *ApmRetentionFiltersOrderResource) Delete(ctx context.Context, request resource.DeleteRequest, response *resource.DeleteResponse) {
+}
+
+func checkRetentionFiltersOrderResponse(resp datadogV2.RetentionFiltersResponse) error {
+	if resp.UnparsedObject != nil {
+		return fmt.Errorf("object contains unparsed element: %+v", resp.UnparsedObject)
+	}
+	for _, rf := range resp.Data {
+		if rf.Id == "" && rf.UnparsedObject != nil {
+			return fmt.Errorf("object contains unparsed element: %+v", rf.UnparsedObject)
+		}
+	}
+	return nil
 }
 
 func GetApmFilterIds(apmRetentionFiltersOrder datadogV2.RetentionFiltersResponse) []types.String {
