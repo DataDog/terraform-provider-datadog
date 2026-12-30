@@ -1,16 +1,19 @@
 package fwprovider
 
 import (
+	"context"
 	"net/http"
 	"strings"
 	"testing"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadog"
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 func TestSignalGroupingErrorDiagConflict(t *testing.T) {
-	const refresh = "It was changed outside Terraform. Refresh the state and apply again."
+	const refresh = "It was changed outside Terraform. Run terraform plan to review the changes, then apply again."
 	for _, tc := range []struct {
 		code       string
 		wantDetail string
@@ -30,5 +33,15 @@ func TestSignalGroupingErrorDiagConflict(t *testing.T) {
 				t.Errorf("diagnostic %q does not contain %q", got, tc.wantDetail)
 			}
 		})
+	}
+}
+
+func TestJSONObjectValidator(t *testing.T) {
+	for value, wantErr := range map[string]bool{`{"lookback":3600}`: false, `[]`: true, `null`: true} {
+		resp := &validator.StringResponse{}
+		jsonObjectValidator{}.ValidateString(context.Background(), validator.StringRequest{ConfigValue: types.StringValue(value)}, resp)
+		if resp.Diagnostics.HasError() != wantErr {
+			t.Errorf("%s: got error %v, want %v", value, resp.Diagnostics.HasError(), wantErr)
+		}
 	}
 }

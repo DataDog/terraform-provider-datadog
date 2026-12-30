@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/terraform-providers/terraform-provider-datadog/datadog/internal/utils"
@@ -67,6 +68,7 @@ func (r *securityMonitoringSignalGroupingStrategyConfigurationResource) Schema(_
 				Required:    true,
 				CustomType:  jsontypes.NormalizedType{},
 				Description: "The configuration values, as a JSON object. Allowed keys depend on the strategy.",
+				Validators:  []validator.String{jsonObjectValidator{}},
 			},
 			"default": schema.BoolAttribute{
 				Computed:    true,
@@ -168,8 +170,8 @@ func (r *securityMonitoringSignalGroupingStrategyConfigurationResource) Delete(c
 
 func (r *securityMonitoringSignalGroupingStrategyConfigurationResource) put(plan *signalGroupingStrategyConfigurationModel) diag.Diagnostics {
 	var diags diag.Diagnostics
-	var values map[string]interface{}
-	if err := json.Unmarshal([]byte(plan.Values.ValueString()), &values); err != nil || values == nil {
+	values, ok := parseJSONObject(plan.Values.ValueString())
+	if !ok {
 		diags.AddError("invalid values", "values must be a JSON object")
 		return diags
 	}
@@ -214,4 +216,28 @@ func updateSignalGroupingStrategyConfigurationState(state *signalGroupingStrateg
 		state.Version = types.Int64PointerValue(v)
 	}
 	return diags
+}
+
+func parseJSONObject(s string) (map[string]interface{}, bool) {
+	var values map[string]interface{}
+	return values, json.Unmarshal([]byte(s), &values) == nil && values != nil
+}
+
+type jsonObjectValidator struct{}
+
+func (jsonObjectValidator) Description(context.Context) string {
+	return "value must be a JSON object"
+}
+
+func (v jsonObjectValidator) MarkdownDescription(ctx context.Context) string {
+	return v.Description(ctx)
+}
+
+func (jsonObjectValidator) ValidateString(_ context.Context, req validator.StringRequest, resp *validator.StringResponse) {
+	if req.ConfigValue.IsNull() || req.ConfigValue.IsUnknown() {
+		return
+	}
+	if _, ok := parseJSONObject(req.ConfigValue.ValueString()); !ok {
+		resp.Diagnostics.AddAttributeError(req.Path, "invalid values", "values must be a JSON object")
+	}
 }
