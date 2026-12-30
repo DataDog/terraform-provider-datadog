@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/ephemeral"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/provider/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -34,6 +35,7 @@ import (
 )
 
 var _ provider.Provider = &FrameworkProvider{}
+var _ provider.ProviderWithEphemeralResources = &FrameworkProvider{}
 
 // EnableGeneratedUnstableOperations enables every unstable SDK operation used
 // by generated provider artifacts. Keeping this in the provider package lets
@@ -286,6 +288,10 @@ var Datasources = []func() datasource.DataSource{
 	NewStatusPageMaintenanceTemplatesDataSource,
 }
 
+var EphemeralResources = []func() ephemeral.EphemeralResource{
+	NewAPIKeyEphemeralResource,
+}
+
 // FrameworkProvider struct
 type FrameworkProvider struct {
 	CommunityClient     *datadogCommunity.Client
@@ -364,6 +370,18 @@ func (p *FrameworkProvider) DataSources(_ context.Context) []func() datasource.D
 	}
 
 	return wrappedDatasources
+}
+
+func (p *FrameworkProvider) EphemeralResources(_ context.Context) []func() ephemeral.EphemeralResource {
+	wrappedEphemeralResources := make([]func() ephemeral.EphemeralResource, 0, len(EphemeralResources))
+	for _, f := range EphemeralResources {
+		wrappedEphemeralResources = append(wrappedEphemeralResources, func() ephemeral.EphemeralResource {
+			r := f()
+			return NewFrameworkEphemeralResourceWrapper(&r)
+		})
+	}
+
+	return wrappedEphemeralResources
 }
 
 func (p *FrameworkProvider) Metadata(_ context.Context, _ provider.MetadataRequest, response *provider.MetadataResponse) {
@@ -502,9 +520,10 @@ func (p *FrameworkProvider) Configure(ctx context.Context, request provider.Conf
 		return
 	}
 
-	// Make config available for data sources and resources
+	// Make config available for data sources, resources and ephemeral resources
 	response.DataSourceData = p
 	response.ResourceData = p
+	response.EphemeralResourceData = p
 }
 
 func (p *FrameworkProvider) ConfigureConfigDefaults(ctx context.Context, config *ProviderSchema) diag.Diagnostics {
