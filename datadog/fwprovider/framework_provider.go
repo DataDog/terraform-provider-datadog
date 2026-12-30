@@ -208,6 +208,7 @@ var Datasources = []func() datasource.DataSource{
 	NewFeatureFlagDataSource,
 	NewFeatureFlagsDataSource,
 	NewAPIKeyDataSource,
+	NewTenantBasedHandleDataSource,
 	NewAwsAvailableNamespacesDataSource,
 	NewAwsIntegrationAccountDataSource,
 	NewAwsIntegrationExternalIDDataSource,
