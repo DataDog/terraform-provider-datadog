@@ -380,7 +380,7 @@ func (r *datadogCustomAllocationRuleResource) Schema(_ context.Context, _ resour
 			},
 			"providernames": schema.ListAttribute{
 				Required:    true,
-				Description: "List of cloud providers the rule applies to. Valid values include `aws`, `azure`, and `gcp`.",
+				Description: "List of providers the rule applies to. Valid values are `aws`, `azure`, `gcp`, `Oracle`, and the name of any [supported SaaS provider](https://docs.datadoghq.com/cloud_cost_management/setup/saas_costs/), such as `Snowflake`. Grok Build costs use `Cursor`, ChatGPT Enterprise costs use `OpenAI`, and GitHub costs use `GitHub Costs`. Values are case-sensitive.",
 				ElementType: types.StringType,
 			},
 			"id": utils.ResourceIDAttribute(),

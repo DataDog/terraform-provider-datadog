@@ -77,7 +77,7 @@ resource "datadog_custom_allocation_rule" "my_timeseries_allocation_rule" {
 ### Required
 
 - `enabled` (Boolean) Whether the custom allocation rule is enabled.
-- `providernames` (List of String) List of cloud providers the rule applies to. Valid values include `aws`, `azure`, and `gcp`.
+- `providernames` (List of String) List of providers the rule applies to. Valid values are `aws`, `azure`, `gcp`, `Oracle`, and the name of any [supported SaaS provider](https://docs.datadoghq.com/cloud_cost_management/setup/saas_costs/), such as `Snowflake`. Grok Build costs use `Cursor`, ChatGPT Enterprise costs use `OpenAI`, and GitHub costs use `GitHub Costs`. Values are case-sensitive.
 - `rule_name` (String) The name of the custom allocation rule. This field is immutable - changing it will force replacement of the resource.
 
 ### Optional
