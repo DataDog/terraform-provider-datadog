@@ -268,6 +268,7 @@ var Datasources = []func() datasource.DataSource{
 	NewSecurityFindingsNotificationRuleDataSource,
 	NewDatadogAwsCurConfigDataSource,
 	NewDatadogGcpUcConfigDataSource,
+	NewDatadogGcpUcConfigsDataSource,
 	NewDatadogCustomAllocationRuleDataSource,
 	NewDatadogAzureUcConfigDataSource,
 	NewDatadogReferenceTableDataSource,
