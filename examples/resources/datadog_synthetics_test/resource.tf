@@ -645,8 +645,11 @@ resource "datadog_synthetics_test" "test_browser" {
           value = "video"
         }
       }
-      keep_playing_for = 10
-      freeze_threshold = 1.5
+      keep_playing_for       = 10
+      freeze_threshold       = 1.5
+      fail_on_request_errors = true
+      allowed_request_errors = 2
+      request_url_pattern    = "\\.m3u8"
     }
   }
 
