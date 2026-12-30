@@ -296,7 +296,7 @@ func resourceDatadogLogsIndexDelete(ctx context.Context, d *schema.ResourceData,
 func buildDatadogIndexUpdateRequest(d *schema.ResourceData) *datadogV1.LogsIndexUpdateRequest {
 	var ddIndex datadogV1.LogsIndexUpdateRequest
 	if tfFilter := d.Get("filter").([]interface{}); len(tfFilter) > 0 {
-		ddIndex.SetFilter(*buildDatadogIndexFilter(tfFilter[0].(map[string]interface{})))
+		ddIndex.SetFilter(*buildDatadogIndexFilter(tfFilter[0]))
 	}
 
 	if v, ok := d.GetOk("daily_limit"); ok {
@@ -333,7 +333,7 @@ func buildDatadogIndexCreateRequest(d *schema.ResourceData) *datadogV1.LogsIndex
 	ddIndex.SetName(d.Get("name").(string))
 
 	if tfFilter := d.Get("filter").([]interface{}); len(tfFilter) > 0 {
-		ddIndex.SetFilter(*buildDatadogIndexFilter(tfFilter[0].(map[string]interface{})))
+		ddIndex.SetFilter(*buildDatadogIndexFilter(tfFilter[0]))
 	}
 	if v, ok := d.GetOk("daily_limit"); ok {
 		ddIndex.SetDailyLimit(int64(v.(int)))
@@ -363,11 +363,12 @@ func buildDatadogIndexCreateRequest(d *schema.ResourceData) *datadogV1.LogsIndex
 	return &ddIndex
 }
 
-func buildDatadogIndexFilter(tfFilter map[string]interface{}) *datadogV1.LogsFilter {
+func buildDatadogIndexFilter(tfFilter interface{}) *datadogV1.LogsFilter {
+	// The SDK passes nil for a block that has only zero values, for example an empty query.
+	values, _ := tfFilter.(map[string]interface{})
+	query, _ := values["query"].(string)
 	ddFilter := datadogV1.NewLogsFilter()
-	if tfQuery, exists := tfFilter["query"].(string); exists {
-		ddFilter.SetQuery(tfQuery)
-	}
+	ddFilter.SetQuery(query)
 	return ddFilter
 }
 
@@ -416,11 +417,10 @@ func buildDatadogExclusionFilter(tfEFilter map[string]interface{}) *datadogV1.Lo
 		ddEFilter.SetIsEnabled(tfIsEnabled)
 	}
 	if tfFs, exists := tfEFilter["filter"].([]interface{}); exists && len(tfFs) > 0 {
-		tfFilter := tfFs[0].(map[string]interface{})
+		tfFilter, _ := tfFs[0].(map[string]interface{}) // nil if the block has only zero values
+		tfQuery, _ := tfFilter["query"].(string)
 		ddFilter := datadogV1.NewLogsExclusionFilterWithDefaults()
-		if tfQuery, exist := tfFilter["query"].(string); exist {
-			ddFilter.SetQuery(tfQuery)
-		}
+		ddFilter.SetQuery(tfQuery)
 		if tfSampleAttribute, exist := tfFilter["sample_attribute"].(string); exist && tfSampleAttribute != "" {
 			ddFilter.SetSampleAttribute(tfSampleAttribute)
 		}
