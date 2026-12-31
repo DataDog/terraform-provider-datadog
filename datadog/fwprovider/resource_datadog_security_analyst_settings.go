@@ -4,6 +4,8 @@ import (
 	"context"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
+	"github.com/hashicorp/terraform-plugin-framework-validators/resourcevalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -18,8 +20,9 @@ import (
 )
 
 var (
-	_ resource.ResourceWithConfigure   = &securityAnalystSettingsResource{}
-	_ resource.ResourceWithImportState = &securityAnalystSettingsResource{}
+	_ resource.ResourceWithConfigure        = &securityAnalystSettingsResource{}
+	_ resource.ResourceWithConfigValidators = &securityAnalystSettingsResource{}
+	_ resource.ResourceWithImportState      = &securityAnalystSettingsResource{}
 )
 
 type securityAnalystSettingsResource struct {
@@ -30,6 +33,7 @@ type securityAnalystSettingsResource struct {
 type securityAnalystSettingsModel struct {
 	ID              types.String `tfsdk:"id"`
 	MinimumSeverity types.String `tfsdk:"minimum_severity"`
+	QueryFilter     types.String `tfsdk:"query_filter"`
 }
 
 func NewSecurityAnalystSettingsResource() resource.Resource {
@@ -46,13 +50,21 @@ func (r *securityAnalystSettingsResource) Metadata(_ context.Context, _ resource
 	response.TypeName = "security_analyst_settings"
 }
 
+func (r *securityAnalystSettingsResource) ConfigValidators(_ context.Context) []resource.ConfigValidator {
+	return []resource.ConfigValidator{
+		resourcevalidator.AtLeastOneOf(path.MatchRoot("minimum_severity"), path.MatchRoot("query_filter")),
+	}
+}
+
 func (r *securityAnalystSettingsResource) Schema(_ context.Context, _ resource.SchemaRequest, response *resource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		Description: "Provides a Datadog Bits Security Analyst settings resource. " +
 			"The settings are one object per organization that always exists, so declare this resource at most once per organization. " +
-			"The first apply overwrites the current settings, including changes made in the Datadog app: to see them in a plan first, import the resource before the first apply. " +
+			"Set at least one setting. A setting that is not in the configuration keeps its current value, so removing one from the configuration does not reset it. " +
+			"The first apply overwrites the current value of each setting in the configuration, including changes made in the Datadog app: to see them in a plan first, import the resource before the first apply. " +
+			"Applying a saved plan can undo a change made in the Datadog app after the plan was created, even to a setting listed in `ignore_changes`: create a new plan before you apply. " +
 			"Destroying the resource only removes it from the Terraform state: the organization keeps its settings. " +
-			"Changes made in the Datadog app show as drift in the next plan, and so does the reset to `medium` when Bits Security Analyst is turned off. " +
+			"Changes made in the Datadog app show as drift in the next plan, and so does the reset to `medium` and no query filter when Bits Security Analyst is turned off. " +
 			"Not available in the US1-FED and US2-FED sites.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
@@ -67,9 +79,24 @@ func (r *securityAnalystSettingsResource) Schema(_ context.Context, _ resource.S
 					"It does not turn on any detection rule: a lower severity adds investigations only for rules that Bits Security Analyst is already turned on for. " +
 					"The query filter and the supported sources still apply. " +
 					"It does not apply to investigations started by a person or through the API.",
-				Required: true,
+				Optional: true,
+				Computed: true,
 				Validators: []validator.String{
 					validators.NewEnumValidator[validator.String](datadogV2.NewSecurityAgentMinimumSeverityFromValue),
+				},
+			},
+			"query_filter": schema.StringAttribute{
+				Description: "The query that a signal must match for Bits Security Analyst to investigate it automatically. " +
+					"It uses the signal search syntax, without the full-text search on all attributes (`*:`). Values are case-sensitive, and operators such as `AND` and `OR` must be uppercase. " +
+					"Set it to an empty string to remove the filter: removing the attribute from the configuration keeps the saved filter. " +
+					"The API checks the syntax during the apply. " +
+					"A valid query that matches no signal stops all automatic investigations. " +
+					"The minimum severity and the supported sources still apply. " +
+					"It does not apply to investigations that a person or an API call starts on a specific signal.",
+				Optional: true,
+				Computed: true,
+				Validators: []validator.String{
+					stringvalidator.UTF8LengthAtMost(512),
 				},
 			},
 		},
@@ -102,13 +129,14 @@ func (r *securityAnalystSettingsResource) Read(ctx context.Context, request reso
 }
 
 func (r *securityAnalystSettingsResource) Create(ctx context.Context, request resource.CreateRequest, response *resource.CreateResponse) {
-	var state securityAnalystSettingsModel
-	response.Diagnostics.Append(request.Plan.Get(ctx, &state)...)
+	var plan securityAnalystSettingsModel
+	response.Diagnostics.Append(request.Plan.Get(ctx, &plan)...)
 	if response.Diagnostics.HasError() {
 		return
 	}
 
-	response.Diagnostics.Append(r.write(&state)...)
+	state, diags := r.write(&plan)
+	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
 		return
 	}
@@ -116,13 +144,14 @@ func (r *securityAnalystSettingsResource) Create(ctx context.Context, request re
 }
 
 func (r *securityAnalystSettingsResource) Update(ctx context.Context, request resource.UpdateRequest, response *resource.UpdateResponse) {
-	var state securityAnalystSettingsModel
-	response.Diagnostics.Append(request.Plan.Get(ctx, &state)...)
+	var plan securityAnalystSettingsModel
+	response.Diagnostics.Append(request.Plan.Get(ctx, &plan)...)
 	if response.Diagnostics.HasError() {
 		return
 	}
 
-	response.Diagnostics.Append(r.write(&state)...)
+	state, diags := r.write(&plan)
+	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
 		return
 	}
@@ -132,26 +161,33 @@ func (r *securityAnalystSettingsResource) Update(ctx context.Context, request re
 func (r *securityAnalystSettingsResource) Delete(_ context.Context, _ resource.DeleteRequest, _ *resource.DeleteResponse) {
 }
 
-func (r *securityAnalystSettingsResource) write(state *securityAnalystSettingsModel) diag.Diagnostics {
+// A setting that is not configured is unknown in the plan. It is not sent, so a change made in the Datadog app stays.
+func (r *securityAnalystSettingsResource) write(plan *securityAnalystSettingsModel) (securityAnalystSettingsModel, diag.Diagnostics) {
+	var state securityAnalystSettingsModel
 	var diags diag.Diagnostics
 
 	attributes := datadogV2.NewSecurityAgentSettingsUpdateAttributes()
-	attributes.SetMinimumSeverity(datadogV2.SecurityAgentMinimumSeverity(state.MinimumSeverity.ValueString()))
+	if !plan.MinimumSeverity.IsUnknown() {
+		attributes.SetMinimumSeverity(datadogV2.SecurityAgentMinimumSeverity(plan.MinimumSeverity.ValueString()))
+	}
+	if !plan.QueryFilter.IsUnknown() {
+		attributes.SetQueryFilter(plan.QueryFilter.ValueString())
+	}
 	data := datadogV2.NewSecurityAgentSettingsUpdateData(*attributes, datadogV2.SECURITYAGENTSETTINGSTYPE_SETTINGS)
 	body := datadogV2.NewSecurityAgentSettingsUpdateRequest(*data)
 
 	resp, _, err := r.Api.UpdateSecurityAgentSettings(r.Auth, *body)
 	if err != nil {
 		diags.Append(utils.FrameworkErrorDiag(err, "error writing security analyst settings"))
-		return diags
+		return state, diags
 	}
 	if err := utils.CheckForUnparsed(resp); err != nil {
 		diags.AddError("response contains unparsed object", err.Error())
-		return diags
+		return state, diags
 	}
 
-	updateSecurityAnalystSettingsState(state, &resp)
-	return diags
+	updateSecurityAnalystSettingsState(&state, &resp)
+	return state, diags
 }
 
 func updateSecurityAnalystSettingsState(state *securityAnalystSettingsModel, resp *datadogV2.SecurityAgentSettingsResponse) {
@@ -159,4 +195,5 @@ func updateSecurityAnalystSettingsState(state *securityAnalystSettingsModel, res
 	attributes := data.GetAttributes()
 	state.ID = types.StringValue(data.GetId())
 	state.MinimumSeverity = types.StringValue(string(attributes.GetMinimumSeverity()))
+	state.QueryFilter = types.StringValue(attributes.GetQueryFilter())
 }
