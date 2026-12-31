@@ -158,9 +158,18 @@ func TestScopeNameResolver(t *testing.T) {
 // whose scopes use the canonical name the backend returns after a rename.
 func newAliasTestServer(t *testing.T, keyJSON string) *datadog.APIClient {
 	t.Helper()
+	client, _ := newCountingAliasTestServer(t, keyJSON)
+	return client
+}
+
+// newCountingAliasTestServer is newAliasTestServer that also counts /api/v2/permissions requests.
+func newCountingAliasTestServer(t *testing.T, keyJSON string) (*datadog.APIClient, *int32) {
+	t.Helper()
+	var permissionCalls int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		if r.URL.Path == "/api/v2/permissions" {
+			atomic.AddInt32(&permissionCalls, 1)
 			_, _ = w.Write([]byte(testPermissionsResponse))
 			return
 		}
@@ -174,7 +183,7 @@ func newAliasTestServer(t *testing.T, keyJSON string) *datadog.APIClient {
 	cfg.Servers = datadog.ServerConfigurations{{URL: server.URL}}
 	cfg.OperationServers = nil
 	cfg.HTTPClient = server.Client()
-	return datadog.NewAPIClient(cfg)
+	return datadog.NewAPIClient(cfg), &permissionCalls
 }
 
 func scopesFromState(t *testing.T, ctx context.Context, s tfsdk.State) []string {
@@ -235,28 +244,29 @@ func TestServiceAccountCredentialsKeepConfiguredScopeAlias(t *testing.T) {
 		name     string
 		resource resource.ResourceWithConfigure
 		keyJSON  string
-		model    any
+		plan     any
 	}{
 		{
 			name:     "service_account_application_key",
 			resource: NewServiceAccountApplicationKeyResource().(resource.ResourceWithConfigure),
-			keyJSON:  `{"data":{"id":"key-id","type":"application_keys","attributes":{"name":"k","scopes":["infrastructure_read"]}}}`,
-			model: &serviceAccountApplicationKeyModel{
-				ID: types.StringValue("key-id"), ServiceAccountId: types.StringValue("sa"), Name: types.StringValue("k"),
-				Key: types.StringValue(""), CreatedAt: types.StringNull(), Last4: types.StringNull(), Scopes: stringSet("hosts_read"),
+			keyJSON:  `{"data":{"id":"key-id","type":"application_keys","attributes":{"name":"k","key":"secret","scopes":["infrastructure_read"]}}}`,
+			plan: &serviceAccountApplicationKeyModel{
+				ID: types.StringUnknown(), ServiceAccountId: types.StringValue("sa"), Name: types.StringValue("k"),
+				Key: types.StringUnknown(), CreatedAt: types.StringUnknown(), Last4: types.StringUnknown(), Scopes: stringSet("hosts_read"),
 			},
 		},
 		{
 			name:     "service_access_token",
 			resource: NewServiceAccessTokenResource().(resource.ResourceWithConfigure),
-			keyJSON:  `{"data":{"id":"token-id","type":"service_access_tokens","attributes":{"name":"k","scopes":["infrastructure_read"]}}}`,
-			model: &serviceAccessTokenModel{
-				ID: types.StringValue("token-id"), ServiceAccountId: types.StringValue("sa"), Name: types.StringValue("k"),
-				Scopes: stringSet("hosts_read"), ExpiresAt: types.StringNull(), Key: types.StringValue(""),
-				CreatedAt: types.StringNull(), LastUsedAt: types.StringNull(), PublicPortion: types.StringNull(),
+			keyJSON:  `{"data":{"id":"token-id","type":"service_access_tokens","attributes":{"name":"k","key":"secret","scopes":["infrastructure_read"]}}}`,
+			plan: &serviceAccessTokenModel{
+				ID: types.StringUnknown(), ServiceAccountId: types.StringValue("sa"), Name: types.StringValue("k"),
+				Scopes: stringSet("hosts_read"), ExpiresAt: types.StringNull(), Key: types.StringUnknown(),
+				CreatedAt: types.StringUnknown(), LastUsedAt: types.StringUnknown(), PublicPortion: types.StringUnknown(),
 			},
 		},
 	}
+	want := []string{"hosts_read"}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
@@ -266,16 +276,78 @@ func TestServiceAccountCredentialsKeepConfiguredScopeAlias(t *testing.T) {
 			var schemaResp resource.SchemaResponse
 			tc.resource.Schema(ctx, resource.SchemaRequest{}, &schemaResp)
 
-			state := tfsdk.State{Schema: schemaResp.Schema}
-			if diags := state.Set(ctx, tc.model); diags.HasError() {
-				t.Fatalf("setting state: %v", diags)
+			plan := tfsdk.Plan{Schema: schemaResp.Schema}
+			if diags := plan.Set(ctx, tc.plan); diags.HasError() {
+				t.Fatalf("setting plan: %v", diags)
 			}
-			readResp := resource.ReadResponse{State: state}
-			tc.resource.Read(ctx, resource.ReadRequest{State: state}, &readResp)
+			createResp := resource.CreateResponse{State: tfsdk.State{Schema: schemaResp.Schema}}
+			tc.resource.Create(ctx, resource.CreateRequest{Plan: plan}, &createResp)
+			if createResp.Diagnostics.HasError() {
+				t.Fatalf("create: %v", createResp.Diagnostics)
+			}
+			assertStrings(t, scopesFromState(t, ctx, createResp.State), want)
+
+			readResp := resource.ReadResponse{State: createResp.State}
+			tc.resource.Read(ctx, resource.ReadRequest{State: createResp.State}, &readResp)
 			if readResp.Diagnostics.HasError() {
 				t.Fatalf("read: %v", readResp.Diagnostics)
 			}
-			assertStrings(t, scopesFromState(t, ctx, readResp.State), []string{"hosts_read"})
+			assertStrings(t, scopesFromState(t, ctx, readResp.State), want)
+
+			updatePlan := tfsdk.Plan{Schema: schemaResp.Schema, Raw: readResp.State.Raw}
+			updateResp := resource.UpdateResponse{State: readResp.State}
+			tc.resource.Update(ctx, resource.UpdateRequest{Plan: updatePlan, State: readResp.State}, &updateResp)
+			if updateResp.Diagnostics.HasError() {
+				t.Fatalf("update: %v", updateResp.Diagnostics)
+			}
+			assertStrings(t, scopesFromState(t, ctx, updateResp.State), want)
 		})
+	}
+}
+
+// Resources are configured through FrameworkResourceWrapper, which gives each one a copy of
+// the provider; the alias cache must survive that copy and be shared across resources.
+func TestPermissionAliasCacheSharedAcrossWrappedResources(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	client, permissionCalls := newCountingAliasTestServer(t, `{"data":{"id":"key-id","type":"application_keys","attributes":{"name":"k","scopes":["infrastructure_read"]}}}`)
+	provider := New().(*FrameworkProvider)
+	provider.Auth = ctx
+	provider.DatadogApiInstances = &utils.ApiInstances{HttpClient: client}
+
+	cases := []struct {
+		inner resource.Resource
+		state any
+	}{
+		{NewApplicationKeyResource(), &applicationKeyResourceModel{
+			ID: types.StringValue("key-id"), Name: types.StringValue("k"), Key: types.StringValue(""), Scopes: stringSet("hosts_read"),
+		}},
+		{NewServiceAccountApplicationKeyResource(), &serviceAccountApplicationKeyModel{
+			ID: types.StringValue("key-id"), ServiceAccountId: types.StringValue("sa"), Name: types.StringValue("k"),
+			Key: types.StringValue(""), CreatedAt: types.StringNull(), Last4: types.StringNull(), Scopes: stringSet("hosts_read"),
+		}},
+	}
+	for _, tc := range cases {
+		inner := tc.inner
+		wrapped := NewFrameworkResourceWrapper(&inner)
+		var metaResp resource.MetadataResponse
+		wrapped.Metadata(ctx, resource.MetadataRequest{ProviderTypeName: "datadog"}, &metaResp)
+		wrapped.(resource.ResourceWithConfigure).Configure(ctx, resource.ConfigureRequest{ProviderData: provider}, &resource.ConfigureResponse{})
+
+		var schemaResp resource.SchemaResponse
+		wrapped.Schema(ctx, resource.SchemaRequest{}, &schemaResp)
+		state := tfsdk.State{Schema: schemaResp.Schema}
+		if diags := state.Set(ctx, tc.state); diags.HasError() {
+			t.Fatalf("setting state: %v", diags)
+		}
+		readResp := resource.ReadResponse{State: state}
+		wrapped.Read(ctx, resource.ReadRequest{State: state}, &readResp)
+		if readResp.Diagnostics.HasError() {
+			t.Fatalf("%s read: %v", metaResp.TypeName, readResp.Diagnostics)
+		}
+		assertStrings(t, scopesFromState(t, ctx, readResp.State), []string{"hosts_read"})
+	}
+	if got := atomic.LoadInt32(permissionCalls); got != 1 {
+		t.Fatalf("expected 1 permissions request across resources, got %d", got)
 	}
 }
