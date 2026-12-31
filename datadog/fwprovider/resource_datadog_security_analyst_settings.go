@@ -62,6 +62,7 @@ func (r *securityAnalystSettingsResource) Schema(_ context.Context, _ resource.S
 			"The settings are one object per organization that always exists, so declare this resource at most once per organization. " +
 			"Set at least one setting. A setting that is not in the configuration keeps its current value, so removing one from the configuration does not reset it. " +
 			"The first apply overwrites the current value of each setting in the configuration, including changes made in the Datadog app: to see them in a plan first, import the resource before the first apply. " +
+			"Applying a saved plan can undo a change made in the Datadog app after the plan was created, even to a setting listed in `ignore_changes`: create a new plan before you apply. " +
 			"Destroying the resource only removes it from the Terraform state: the organization keeps its settings. " +
 			"Changes made in the Datadog app show as drift in the next plan, and so does the reset to `medium` and no query filter when Bits Security Analyst is turned off. " +
 			"Not available in the US1-FED and US2-FED sites.",
