@@ -31,8 +31,9 @@ type applicationKeyResourceModel struct {
 }
 
 type applicationKeyResource struct {
-	Api  *datadogV2.KeyManagementApi
-	Auth context.Context
+	Api        *datadogV2.KeyManagementApi
+	Auth       context.Context
+	scopeNames scopeNameResolver
 }
 
 func (r *applicationKeyResource) Schema(_ context.Context, _ resource.SchemaRequest, response *resource.SchemaResponse) {
@@ -68,6 +69,7 @@ func (r *applicationKeyResource) Configure(_ context.Context, request resource.C
 	providerData := request.ProviderData.(*FrameworkProvider)
 	r.Api = providerData.DatadogApiInstances.GetKeyManagementApiV2()
 	r.Auth = providerData.Auth
+	r.scopeNames = newScopeNameResolver(providerData)
 }
 
 func (r *applicationKeyResource) Metadata(_ context.Context, request resource.MetadataRequest, response *resource.MetadataResponse) {
@@ -176,7 +178,7 @@ func (r *applicationKeyResource) updateState(ctx context.Context, state *applica
 		state.Key = types.StringValue(applicationKeyAttributes.GetKey())
 	}
 	if applicationKeyAttributes.HasScopes() {
-		state.Scopes, _ = types.SetValueFrom(ctx, types.StringType, applicationKeyAttributes.GetScopes())
+		state.Scopes, _ = types.SetValueFrom(ctx, types.StringType, r.scopeNames.resolve(state.Scopes, applicationKeyAttributes.GetScopes()))
 	}
 }
 

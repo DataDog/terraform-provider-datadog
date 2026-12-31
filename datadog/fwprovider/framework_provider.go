@@ -299,6 +299,9 @@ type FrameworkProvider struct {
 
 	// Captured before environment defaults so a WIT cannot override provider-block authentication.
 	hasExplicitAuth bool
+
+	// Shared by pointer: FrameworkResourceWrapper.Configure hands each resource a copy of the provider.
+	permissionAliases *permissionAliasCache
 }
 
 // ProviderSchema struct
@@ -333,6 +336,7 @@ type DefaultTag struct {
 func New() provider.Provider {
 	return &FrameworkProvider{
 		ConfigureCallbackFunc: defaultConfigureFunc,
+		permissionAliases:     &permissionAliasCache{},
 	}
 }
 
