@@ -147,6 +147,18 @@ func TestScopeNameResolver(t *testing.T) {
 		}
 	})
 
+	t.Run("server error falls back and is retried on the next call", func(t *testing.T) {
+		t.Parallel()
+		r, calls := newTestScopeNameResolver(t, http.StatusInternalServerError, `{"errors":["boom"]}`)
+		for i := 0; i < 2; i++ {
+			got := r.resolve(stringSet("hosts_read"), []string{"infrastructure_read"})
+			assertStrings(t, got, []string{"infrastructure_read"})
+		}
+		if *calls != 2 {
+			t.Fatalf("expected 2 permissions requests, got %d", *calls)
+		}
+	})
+
 	t.Run("zero-value resolver returns scopes unchanged", func(t *testing.T) {
 		t.Parallel()
 		got := scopeNameResolver{}.resolve(stringSet("hosts_read"), []string{"infrastructure_read"})

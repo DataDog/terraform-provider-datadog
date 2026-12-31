@@ -3,6 +3,7 @@ package fwprovider
 import (
 	"context"
 	"log"
+	"net/http"
 	"sync"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
@@ -10,8 +11,8 @@ import (
 )
 
 // permissionAliasCache maps every permission name, canonical or alias, to its permission ID.
-// It is fetched at most once per provider configuration, including when the fetch fails, so a
-// credential without user_access_read costs one request per run rather than one per resource.
+// It is fetched at most once per provider. A 401/403 is cached too, so a credential without
+// user_access_read costs one request per run; other failures are retried on the next call.
 type permissionAliasCache struct {
 	mu       sync.Mutex
 	fetched  bool
@@ -24,17 +25,18 @@ func (c *permissionAliasCache) get(api *datadogV2.RolesApi, auth context.Context
 	if c.fetched {
 		return c.idByName
 	}
-	c.fetched = true
 
 	resp, httpResp, err := api.ListPermissions(auth, *datadogV2.NewListPermissionsOptionalParameters().WithIncludeScopes(true))
 	if err != nil {
-		status := 0
-		if httpResp != nil {
-			status = httpResp.StatusCode
+		if httpResp != nil && (httpResp.StatusCode == http.StatusUnauthorized || httpResp.StatusCode == http.StatusForbidden) {
+			c.fetched = true
+			log.Printf("[WARN] could not list permissions (status %d); the provider's credentials need the user_access_read permission to keep scope names as configured when a permission has more than one name. Storing scopes as returned by the API.", httpResp.StatusCode)
+			return nil
 		}
-		log.Printf("[DEBUG] could not list permissions to resolve scope name aliases (status %d), storing scopes as returned by the API: %v", status, err)
+		log.Printf("[DEBUG] could not list permissions to resolve scope name aliases, storing scopes as returned by the API: %v", err)
 		return nil
 	}
+	c.fetched = true
 
 	idByName := map[string]string{}
 	for _, perm := range resp.GetData() {
